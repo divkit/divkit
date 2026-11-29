@@ -31,24 +31,24 @@ internal class NetworkRestorationController(
     context: Context,
     @Named(Names.MAIN_COROUTINE_SCOPE)
     private val mainCoroutineScope: CoroutineScope,
-) {
+) : NetworkRetryScheduler {
     private val connectivityManager by lazy {
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     }
 
-    private val pendingRetries = mutableMapOf<() -> Unit, Any>()
+    private val pendingRetries = PendingNetworkRetries()
 
     private var isObserving = false
 
     @MainThread
-    fun addPendingRetry(retry: () -> Unit) {
-        pendingRetries.getOrPut(retry) { Any() }
+    override fun addPendingRetry(retry: () -> Unit) {
+        pendingRetries.addPendingRetry(retry)
         startObservingNetwork()
     }
 
     @MainThread
-    fun removePendingRetry(retry: () -> Unit) {
-        pendingRetries.remove(retry)
+    override fun removePendingRetry(retry: () -> Unit) {
+        pendingRetries.removePendingRetry(retry)
     }
 
     @MainThread
@@ -86,14 +86,7 @@ internal class NetworkRestorationController(
                 }
 
                 mainCoroutineScope.launch {
-                    pendingRetries.toList().forEach { (retry, token) ->
-                        // Another retry may have replaced this consumer's pending attempt.
-                        if (pendingRetries[retry] !== token) {
-                            return@forEach
-                        }
-                        pendingRetries.remove(retry)
-                        retry()
-                    }
+                    pendingRetries.runPending()
                 }
             }
 
