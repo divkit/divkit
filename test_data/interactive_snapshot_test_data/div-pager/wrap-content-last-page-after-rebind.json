@@ -1,0 +1,297 @@
+{
+  "description": "Pager with wrap_content layout mode keeps its last page aligned to the end after the pager is scrolled off screen inside a gallery and back",
+  "platforms": [
+    "android",
+    "ios",
+    "web"
+  ],
+  "div_data": {
+    "templates": {
+      "topic_card": {
+        "type": "text",
+        "width": {
+          "type": "fixed",
+          "value": 120
+        },
+        "height": {
+          "type": "fixed",
+          "value": 160
+        },
+        "border": {
+          "corner_radius": 16
+        },
+        "background": [
+          {
+            "type": "solid",
+            "color": "#B0C4DE"
+          }
+        ],
+        "font_size": 16,
+        "text_color": "#000000",
+        "text_alignment_horizontal": "center",
+        "text_alignment_vertical": "center"
+      },
+      "row": {
+        "type": "text",
+        "width": {
+          "type": "match_parent"
+        },
+        "height": {
+          "type": "fixed",
+          "value": 200
+        },
+        "margins": {
+          "left": 16,
+          "right": 16
+        },
+        "border": {
+          "corner_radius": 16
+        },
+        "background": [
+          {
+            "type": "solid",
+            "color": "#EEEEEE"
+          }
+        ],
+        "font_size": 16,
+        "text_color": "#000000",
+        "text_alignment_horizontal": "center",
+        "text_alignment_vertical": "center"
+      }
+    },
+    "card": {
+      "log_id": "wrap_content_pager_last_page_after_rebind",
+      "states": [
+        {
+          "state_id": 0,
+          "div": {
+            "type": "gallery",
+            "id": "feed",
+            "orientation": "vertical",
+            "width": {
+              "type": "match_parent"
+            },
+            "height": {
+              "type": "match_parent"
+            },
+            "item_spacing": 8,
+            "items": [
+              {
+                "type": "pager",
+                "id": "topics_pager",
+                "width": {
+                  "type": "match_parent"
+                },
+                "layout_mode": {
+                  "type": "wrap_content"
+                },
+                "item_spacing": {
+                  "type": "fixed",
+                  "value": 8
+                },
+                "paddings": {
+                  "left": 16,
+                  "right": 16
+                },
+                "items": [
+                  {
+                    "type": "topic_card",
+                    "text": "Topic 0"
+                  },
+                  {
+                    "type": "topic_card",
+                    "text": "Topic 1"
+                  },
+                  {
+                    "type": "topic_card",
+                    "text": "Topic 2"
+                  },
+                  {
+                    "type": "topic_card",
+                    "text": "Topic 3"
+                  },
+                  {
+                    "type": "topic_card",
+                    "text": "Topic 4"
+                  },
+                  {
+                    "type": "topic_card",
+                    "text": "Topic 5"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "text": "Row 1"
+              },
+              {
+                "type": "row",
+                "text": "Row 2"
+              },
+              {
+                "type": "row",
+                "text": "Row 3"
+              },
+              {
+                "type": "row",
+                "text": "Row 4"
+              },
+              {
+                "type": "row",
+                "text": "Row 5"
+              },
+              {
+                "type": "row",
+                "text": "Row 6"
+              },
+              {
+                "type": "row",
+                "text": "Row 7"
+              },
+              {
+                "type": "row",
+                "text": "Row 8"
+              },
+              {
+                "type": "row",
+                "text": "Row 9"
+              },
+              {
+                "type": "row",
+                "text": "Row 10"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "select_last_topic",
+        "typed": {
+          "type": "scroll_to",
+          "id": "topics_pager",
+          "animated": false,
+          "destination": {
+            "type": "end"
+          }
+        }
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "name": "before_leaving",
+      "target": {
+        "type": "div_id",
+        "id": "topics_pager"
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_feed_down_1",
+        "typed": {
+          "type": "scroll_by",
+          "id": "feed",
+          "offset": 600,
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_feed_down_2",
+        "typed": {
+          "type": "scroll_by",
+          "id": "feed",
+          "offset": 600,
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_feed_down_3",
+        "typed": {
+          "type": "scroll_by",
+          "id": "feed",
+          "offset": 600,
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_feed_down_4",
+        "typed": {
+          "type": "scroll_by",
+          "id": "feed",
+          "offset": 600,
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_feed_up_1",
+        "typed": {
+          "type": "scroll_by",
+          "id": "feed",
+          "offset": -600,
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_feed_up_2",
+        "typed": {
+          "type": "scroll_by",
+          "id": "feed",
+          "offset": -600,
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_feed_up_3",
+        "typed": {
+          "type": "scroll_by",
+          "id": "feed",
+          "offset": -600,
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_feed_up_4",
+        "typed": {
+          "type": "scroll_by",
+          "id": "feed",
+          "offset": -600,
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "name": "after_return",
+      "target": {
+        "type": "div_id",
+        "id": "topics_pager"
+      }
+    }
+  ]
+}

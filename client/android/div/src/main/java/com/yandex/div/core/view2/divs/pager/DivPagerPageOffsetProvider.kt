@@ -42,15 +42,21 @@ internal class DivPagerPageOffsetProvider(
 
         val prevActivePage = pagePosition - ceil(position).toInt()
         val nextActivePage = pagePosition - floor(position).toInt()
-        if (contentIsSmallerThanPager(prevActivePage, nextActivePage )) {
-            return getOffsetForSmallContent( position, prevActivePage, nextActivePage)
+        val isContentSmaller = contentIsSmallerThanPager(prevActivePage, nextActivePage)
+        if (isContentSmaller == true) {
+            return getOffsetForSmallContent(position, prevActivePage, nextActivePage)
         }
 
-        if (infiniteScroll) return 0f
-
-        getStartOffset(position, prevActivePage, nextActivePage).let { if (it != 0f) return it }
-        getEndOffset(position, prevActivePage, nextActivePage).let { if (it != 0f) return it }
-        return 0f
+        val edgeOffset = if (infiniteScroll) {
+            0f
+        } else {
+            getStartOffset(position, prevActivePage, nextActivePage).takeIf { it != 0f }
+                ?: getEndOffset(position, prevActivePage, nextActivePage)
+        }
+        if (edgeOffset == 0f && isContentSmaller == null) {
+            return getOffsetForSmallContent(position, prevActivePage, nextActivePage)
+        }
+        return edgeOffset
     }
 
     private fun getStartOffset(position: Float, prevActivePage: Int, nextActivePage: Int): Float {
@@ -97,7 +103,7 @@ internal class DivPagerPageOffsetProvider(
 
     private fun Float.biggerThan(maxOffset: Float) = this >= abs(maxOffset)
 
-    private fun contentIsSmallerThanPager(prevActivePage: Int, nextActivePage: Int): Boolean {
+    private fun contentIsSmallerThanPager(prevActivePage: Int, nextActivePage: Int): Boolean? {
         val space = parentSize - paddings.start - paddings.end
         var itemsSize = pageSizeProvider.getItemSize(prevActivePage) ?: return true
         if (itemsSize >= space) return false
@@ -107,18 +113,26 @@ internal class DivPagerPageOffsetProvider(
             if (itemsSize >= space) return false
         }
 
-        for (i in prevActivePage - 1 downTo 0) {
-            itemsSize += itemSpacing + (pageSizeProvider.getItemSize(i) ?: break)
-            if (itemsSize >= space) return false
+        val prevPages = getKnownPagesSize(prevActivePage - 1 downTo 0)
+        val nextPages = getKnownPagesSize(nextActivePage + 1 until adapter.itemCount)
+        return when {
+            itemsSize + prevPages.size + nextPages.size >= space -> false
+            prevPages.hasUnknownPages || nextPages.hasUnknownPages -> null
+            else -> true
         }
-
-        for (i in nextActivePage + 1 until adapter.itemCount) {
-            itemsSize += itemSpacing + (pageSizeProvider.getItemSize(i) ?: break)
-            if (itemsSize >= space) return false
-        }
-
-        return true
     }
+
+    private fun getKnownPagesSize(pages: IntProgression): KnownPagesSize {
+        var size = 0f
+        for (page in pages) {
+            val pageSize = pageSizeProvider.getItemSize(page)
+                ?: return KnownPagesSize(size, hasUnknownPages = true)
+            size += itemSpacing + pageSize
+        }
+        return KnownPagesSize(size, hasUnknownPages = false)
+    }
+
+    private class KnownPagesSize(val size: Float, val hasUnknownPages: Boolean)
 
     private fun getOffsetForSmallContent(position: Float, prevActivePage: Int, nextActivePage: Int): Float {
         val part = if (position <= 0) position.frac else position.fracInverted
