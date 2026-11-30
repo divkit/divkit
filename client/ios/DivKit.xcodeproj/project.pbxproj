@@ -161,6 +161,7 @@
 		8C7B1BF62865C01C0036EF4C /* DivTextExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7B1B282865C01C0036EF4C /* DivTextExtensionsTests.swift */; };
 		8C7B1BF72865C01C0036EF4C /* DivContainerExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7B1B292865C01C0036EF4C /* DivContainerExtensionsTests.swift */; };
 		8C7B1BF82865C01C0036EF4C /* DivGifImageExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7B1B2A2865C01C0036EF4C /* DivGifImageExtensionsTests.swift */; };
+		D1130A01B2C3D4E5F6A7B802 /* ImageWithPreviewHolderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1130A01B2C3D4E5F6A7B801 /* ImageWithPreviewHolderTests.swift */; };
 		8C7B1BF92865C01C0036EF4C /* DivImageExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7B1B2B2865C01C0036EF4C /* DivImageExtensionsTests.swift */; };
 		8C7B1BFA2865C01C0036EF4C /* DivDataExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7B1B2C2865C01C0036EF4C /* DivDataExtensionsTests.swift */; };
 		8C7B1BFB2865C01C0036EF4C /* DivDataPatchExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7B1B2D2865C01C0036EF4C /* DivDataPatchExtensionsTests.swift */; };
@@ -511,6 +512,7 @@
 		8C7B1B282865C01C0036EF4C /* DivTextExtensionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DivTextExtensionsTests.swift; sourceTree = "<group>"; };
 		8C7B1B292865C01C0036EF4C /* DivContainerExtensionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DivContainerExtensionsTests.swift; sourceTree = "<group>"; };
 		8C7B1B2A2865C01C0036EF4C /* DivGifImageExtensionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DivGifImageExtensionsTests.swift; sourceTree = "<group>"; };
+		D1130A01B2C3D4E5F6A7B801 /* ImageWithPreviewHolderTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ImageWithPreviewHolderTests.swift; sourceTree = "<group>"; };
 		8C7B1B2B2865C01C0036EF4C /* DivImageExtensionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DivImageExtensionsTests.swift; sourceTree = "<group>"; };
 		8C7B1B2C2865C01C0036EF4C /* DivDataExtensionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DivDataExtensionsTests.swift; sourceTree = "<group>"; };
 		8C7B1B2D2865C01C0036EF4C /* DivDataPatchExtensionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DivDataPatchExtensionsTests.swift; sourceTree = "<group>"; };
@@ -1129,6 +1131,7 @@
 				8C7B1B282865C01C0036EF4C /* DivTextExtensionsTests.swift */,
 				8C80DB302D22C6470029C683 /* DivTooltipExtensionsTests.swift */,
 				8CC357F82BFE24B4001C2CFE /* FontFeatureSettingsParserTests.swift */,
+				D1130A01B2C3D4E5F6A7B801 /* ImageWithPreviewHolderTests.swift */,
 				52CD806A2A7172B400B828B0 /* XCTestCase+ViewVisibilityCallCount.swift */,
 				98D560C12ECCF6C600D01478 /* VisibleBoundsTracking+VisibilityHierarchyDepth.swift */,
 			);
@@ -2013,6 +2016,7 @@
 				8C09E9D82B349B8D0096D5CC /* DivContainerAccessibilityDescriptionTests.swift in Sources */,
 				8C23F44929DDB3810069F3F7 /* EntityUtils.swift in Sources */,
 				8C7B1BF82865C01C0036EF4C /* DivGifImageExtensionsTests.swift in Sources */,
+				D1130A01B2C3D4E5F6A7B802 /* ImageWithPreviewHolderTests.swift in Sources */,
 				8C7B1BFE2865C01C0036EF4C /* DivSerializationTests.swift in Sources */,
 				98730C102EDF3C8B00016117 /* DivSystemPropertyManagersTests.swift in Sources */,
 				8C23F43529DDB3810069F3F7 /* EntityWithStringEnumPropertyWithDefaultValue.swift in Sources */,

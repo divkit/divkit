@@ -8931,6 +8931,7 @@
   "client/ios/DivKitTests/Extensions/DivTextExtensionsTests.swift":"divkit/public/client/ios/DivKitTests/Extensions/DivTextExtensionsTests.swift",
   "client/ios/DivKitTests/Extensions/DivTooltipExtensionsTests.swift":"divkit/public/client/ios/DivKitTests/Extensions/DivTooltipExtensionsTests.swift",
   "client/ios/DivKitTests/Extensions/FontFeatureSettingsParserTests.swift":"divkit/public/client/ios/DivKitTests/Extensions/FontFeatureSettingsParserTests.swift",
+  "client/ios/DivKitTests/Extensions/ImageWithPreviewHolderTests.swift":"divkit/public/client/ios/DivKitTests/Extensions/ImageWithPreviewHolderTests.swift",
   "client/ios/DivKitTests/Extensions/VisibleBoundsTracking+VisibilityHierarchyDepth.swift":"divkit/public/client/ios/DivKitTests/Extensions/VisibleBoundsTracking+VisibilityHierarchyDepth.swift",
   "client/ios/DivKitTests/Extensions/XCTestCase+ViewVisibilityCallCount.swift":"divkit/public/client/ios/DivKitTests/Extensions/XCTestCase+ViewVisibilityCallCount.swift",
   "client/ios/DivKitTests/IdToPathTests.swift":"divkit/public/client/ios/DivKitTests/IdToPathTests.swift",

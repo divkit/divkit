@@ -248,6 +248,7 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
   }
 
   private func updatePreview(_ image: Image?) {
+    guard let image else { return }
     preview.value.image = image
     preview.value.contentMode = model.scale.previewContentMode
     preview.value.frame = adjustPreviewFrame()

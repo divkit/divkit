@@ -17,15 +17,35 @@ extension DivImageProtocol {
     return .trait(resolveContentHeightTrait(context))
   }
 
-  func resolvePlaceholder(
-    _ expressionResolver: ExpressionResolver,
-    highPriority: Bool = false
-  ) -> ImagePlaceholder {
-    if let base64 = resolvePreview(expressionResolver) {
-      .imageData(ImageData(base64: base64, highPriority: highPriority))
+  func makeImageHolder(
+    url: URL?,
+    previewURL: URL? = nil,
+    highPriority: Bool = false,
+    context: DivBlockModelingContext
+  ) -> ImageHolder {
+    let expressionResolver = context.expressionResolver
+    let preview = resolvePreview(expressionResolver)
+    let previewImageURL = preview.flatMap(makePreviewImageURL)
+    let placeholder: ImagePlaceholder = if let preview, previewImageURL == nil {
+      .imageData(ImageData(base64: preview, highPriority: highPriority))
     } else {
       .color(resolvePlaceholderColor(expressionResolver))
     }
+
+    let imageHolder = context.imageHolderFactory.make(url, placeholder)
+    let reusedHolder = imageHolder as? ImageWithPreviewHolder
+    let mainHolder = reusedHolder?.mainHolder ?? imageHolder
+    guard let previewURL = preview == nil ? previewURL : previewImageURL else {
+      return mainHolder
+    }
+    if let reusedHolder, reusedHolder.previewURL == previewURL {
+      return reusedHolder
+    }
+    return ImageWithPreviewHolder(
+      mainHolder: mainHolder,
+      previewURL: previewURL,
+      previewHolder: context.imageHolderFactory.make(previewURL)
+    )
   }
 
   private var typeName: String {
@@ -34,4 +54,13 @@ extension DivImageProtocol {
     }
     return String(typeName)
   }
+}
+
+func makePreviewImageURL(_ preview: String) -> URL? {
+  guard let url = URL(string: preview),
+        let scheme = url.scheme,
+        scheme.caseInsensitiveCompare("data") != .orderedSame else {
+    return nil
+  }
+  return url
 }

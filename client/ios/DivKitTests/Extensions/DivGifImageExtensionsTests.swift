@@ -78,6 +78,7 @@ final class DivGifImageExtensionsTests: XCTestCase {
         child: AnimatableImageBlock(
           imageHolder: ImageWithPreviewHolder(
             mainHolder: FakeImageHolder(),
+            previewURL: url("https://preview.url"),
             previewHolder: FakeImageHolder()
           ),
           widthTrait: .fixed(100),

@@ -19,18 +19,11 @@ extension DivGifImage: DivBlockModeling, DivImageProtocol {
 
   private func makeBaseBlock(context: DivBlockModelingContext) throws -> Block {
     let expressionResolver = context.expressionResolver
-    let placeholder = resolvePlaceholder(expressionResolver)
-    var imageHolder = context.imageHolderFactory.make(
-      resolveGifUrl(expressionResolver),
-      placeholder
+    let imageHolder = makeImageHolder(
+      url: resolveGifUrl(expressionResolver),
+      previewURL: resolvePreviewUrl(expressionResolver),
+      context: context
     )
-
-    if !(imageHolder is ImageWithPreviewHolder),
-       let previewUrl = resolvePreviewUrl(expressionResolver) {
-      let previewHolder = context.imageHolderFactory.make(previewUrl, placeholder)
-      imageHolder = ImageWithPreviewHolder(mainHolder: imageHolder, previewHolder: previewHolder)
-    }
-
     let widthTrait = resolveContentWidthTrait(context)
     let height = resolveHeight(context)
 

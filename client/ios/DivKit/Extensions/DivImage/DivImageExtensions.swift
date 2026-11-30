@@ -23,9 +23,10 @@ extension DivImage: DivBlockModeling, DivImageProtocol {
     let widthTrait = resolveContentWidthTrait(context)
     let height = resolveHeight(context)
     return ImageBlock(
-      imageHolder: context.imageHolderFactory.make(
-        resolveImageUrl(expressionResolver),
-        resolvePlaceholder(expressionResolver, highPriority: highPriority)
+      imageHolder: makeImageHolder(
+        url: resolveImageUrl(expressionResolver),
+        highPriority: highPriority,
+        context: context
       ),
       widthTrait: widthTrait,
       height: height,

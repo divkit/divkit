@@ -2,35 +2,48 @@ import Foundation
 import VGSL
 
 final class ImageWithPreviewHolder: ImageHolder {
-  private let mainHolder: ImageHolder
+  let mainHolder: ImageHolder
+  let previewURL: URL
+
   private let previewHolder: ImageHolder
 
   var image: Image? { mainHolder.image ?? previewHolder.image?.firstFrame }
   var placeholder: ImagePlaceholder? { mainHolder.placeholder }
+  var displaySize: CGSize? { mainHolder.displaySize ?? previewHolder.displaySize }
 
   var debugDescription: String {
     "ImageWithPreviewHolder(main: \(mainHolder), preview: \(previewHolder))"
   }
 
-  init(mainHolder: ImageHolder, previewHolder: ImageHolder) {
+  init(mainHolder: ImageHolder, previewURL: URL, previewHolder: ImageHolder) {
     self.mainHolder = mainHolder
+    self.previewURL = previewURL
     self.previewHolder = previewHolder
   }
 
   func requestImageWithCompletion(_ completion: @escaping @MainActor (Image?) -> Void)
     -> Cancellable? {
+    requestImageWithSource { completion($0?.0) }
+  }
+
+  func requestImageWithSource(_ completion: @escaping CompletionHandlerWithSource)
+    -> Cancellable? {
     var mainLoaded = false
+    var previewCancellable: Cancellable?
 
-    let previewCancellable = previewHolder.requestImageWithCompletion { image in
-      if !mainLoaded, let image {
-        completion(image.firstFrame)
-      }
-    }
-
-    let mainCancellable = mainHolder.requestImageWithCompletion { image in
+    let mainCancellable = mainHolder.requestImageWithSource { result in
+      guard let result else { return }
       mainLoaded = true
       previewCancellable?.cancel()
-      completion(image)
+      completion(result)
+    }
+
+    if !mainLoaded {
+      previewCancellable = previewHolder.requestImageWithCompletion { image in
+        if !mainLoaded, let image {
+          completion((image.firstFrame, .cache))
+        }
+      }
     }
 
     return CompositeCancellable([previewCancellable, mainCancellable])
@@ -42,7 +55,9 @@ final class ImageWithPreviewHolder: ImageHolder {
 
   func equals(_ other: ImageHolder) -> Bool {
     guard let other = other as? ImageWithPreviewHolder else { return false }
-    return mainHolder.equals(other.mainHolder) && previewHolder.equals(other.previewHolder)
+    return previewURL == other.previewURL
+      && mainHolder.equals(other.mainHolder)
+      && previewHolder.equals(other.previewHolder)
   }
 }
 

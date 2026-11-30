@@ -44,13 +44,12 @@ extension DivVideo: DivBlockModeling {
       context.makeBinding(variableName: $0, defaultValue: 0)
     }
 
-    let preview: ImageHolder? = if let data = resolvePreview(resolver) {
-      context.imageHolderFactory.make(
-        nil,
-        .imageData(ImageData(base64: data))
-      )
-    } else {
-      nil
+    let preview: ImageHolder? = resolvePreview(resolver).map { preview in
+      if let previewURL = makePreviewImageURL(preview) {
+        context.imageHolderFactory.make(previewURL)
+      } else {
+        context.imageHolderFactory.make(nil, .imageData(ImageData(base64: preview)))
+      }
     }
 
     let videoData = VideoData(videos: videoSources?
