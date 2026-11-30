@@ -155,7 +155,8 @@ class BaseEntity:
         return frozenset(
             name
             for name, type_ in cls.__field_types__.items()
-            if name not in tpl_values
+            if name != TYPE_FIELD  # Its setter calls the overridable type validator.
+            and name not in tpl_values
             and (
                 type_ is Any
                 or (get_origin(type_) is Union and NONE_TYPE in get_args(type_))

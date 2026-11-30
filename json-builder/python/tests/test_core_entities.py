@@ -34,6 +34,18 @@ class TestBaseEntityInit:
         entity = OptEntity()
         assert entity.label is None
 
+    def test_omitted_type_uses_subclass_validator(self):
+        class StrictTypeDefault(BaseEntity):
+            type: Optional[str] = Field()
+
+            def _validate_type_value(self, value: Any) -> None:
+                if value is None:
+                    raise ValueError("type must not be None")
+
+        assert "type" not in vars(StrictTypeDefault(type=None))
+        with pytest.raises(ValueError, match="type must not be None"):
+            StrictTypeDefault()
+
     def test_sequence_field(self):
         class SeqEntity(BaseEntity):
             items: Sequence[int] = Field()
