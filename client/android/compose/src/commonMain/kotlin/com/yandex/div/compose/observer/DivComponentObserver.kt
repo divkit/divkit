@@ -1,21 +1,14 @@
 package com.yandex.div.compose.observer
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
-import com.yandex.div.compose.DivConfiguration
-import com.yandex.div.compose.DivView
-import com.yandex.div.compose.defaultComponentObserver
-import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.observer.events.DivGalleryScrollEvent
 import com.yandex.div.compose.observer.events.DivPagerPageChangedEvent
 import com.yandex.div.compose.observer.events.DivTabChangedEvent
 import com.yandex.div.compose.observer.events.DivTabTitlesScrolledEvent
-import com.yandex.div.compose.views.tabs.LocalIsMeasurementPass
 
 /**
- * Observes scroll and selection events from [DivView] on the UI thread.
+ * Observes scroll and selection events from `DivView` on the UI thread.
  * Override only the events your application consumes, and install the observer via
- * [DivConfiguration.Builder.componentObserver]. For example:
+ * `DivConfiguration.Builder.componentObserver`. For example:
  *
  *     divConfiguration {
  *         componentObserver = object : DivComponentObserver {
@@ -58,15 +51,3 @@ public interface DivComponentObserver {
      */
     public fun onTabTitlesScrolled(event: DivTabTitlesScrolledEvent): Unit = Unit
 }
-
-/**
- * The configured observer, or null when none is installed or the content is only measured.
- */
-internal val activeComponentObserver: DivComponentObserver?
-    @Composable
-    @ReadOnlyComposable
-    get() = if (LocalIsMeasurementPass.current) {
-        null
-    } else {
-        LocalComponent.current.componentObserver.takeUnless { it === defaultComponentObserver }
-    }

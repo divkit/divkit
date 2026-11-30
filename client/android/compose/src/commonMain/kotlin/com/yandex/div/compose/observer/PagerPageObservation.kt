@@ -1,24 +1,9 @@
 package com.yandex.div.compose.observer
 
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.observer.events.DivPagerPageChangedEvent
 import com.yandex.div.compose.observer.events.DivScrollDirection
 import com.yandex.div.compose.views.pager.PagerPageListener
 import com.yandex.div.render.common.pager.PagerItemWindow
-
-/**
- * Returns the observation of the pager's selected page, or null when it is not observed.
- * The observation outlives updates to the page list of the same pager.
- */
-@Composable
-internal fun rememberPagerPageObservation(pagerId: String?, listState: LazyListState): PagerPageObservation? {
-    val observer = activeComponentObserver ?: return null
-    val component = LocalDivViewContext.current.component
-    return remember(component, listState) { PagerPageObservation(observer, component.data.logId, pagerId) }
-}
 
 /**
  * Reports changes of the selected page. The first settled page is the baseline.

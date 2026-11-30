@@ -27,11 +27,6 @@ internal fun interface PagerSelectedActionsHandler {
     fun onTargetPageCalculated(rawIndex: Int)
 }
 
-/** Receives every page the pager settles on, starting with the initial one. */
-internal fun interface PagerPageListener {
-    fun onPageSettled(itemWindow: PagerItemWindow, rawPage: Int)
-}
-
 /**
  * Remembers a snap target handler and dispatches queued selections when the list becomes idle.
  * A layout in which a page resized keeps the selection.

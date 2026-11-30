@@ -15,19 +15,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Velocity
-import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.observer.events.DivTabChangedEvent
 import com.yandex.div.compose.observer.events.DivTabTitlesScrolledEvent
-
-/**
- * Returns the observation of the selected tab, or null when it is not observed.
- */
-@Composable
-internal fun rememberTabSelectionObservation(tabsId: String?): TabSelectionObservation? {
-    val observer = activeComponentObserver ?: return null
-    val component = LocalDivViewContext.current.component
-    return remember(component, tabsId) { TabSelectionObservation(observer, component.data.logId, tabsId) }
-}
 
 internal class TabSelectionObservation(
     private val observer: DivComponentObserver,
@@ -58,13 +47,14 @@ internal fun Modifier.observeTitleScroll(
     listState: LazyListState,
     pagerState: PagerState,
     tabsId: String?,
+    observer: DivComponentObserver,
+    cardId: String,
+    cardKey: Any,
 ): Modifier {
-    val observer = activeComponentObserver ?: return this
-    val component = LocalDivViewContext.current.component
-    val connection = remember(component, tabsId, pagerState) {
+    val connection = remember(cardKey, tabsId, pagerState) {
         TitleScrollConnection {
             observer.onTabTitlesScrolled(
-                DivTabTitlesScrolledEvent(component.data.logId, tabsId, pagerState.settledPage)
+                DivTabTitlesScrolledEvent(cardId, tabsId, pagerState.settledPage)
             )
         }
     }
