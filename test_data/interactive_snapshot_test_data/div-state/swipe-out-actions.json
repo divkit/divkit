@@ -1,0 +1,91 @@
+{
+  "description": "#541 State with swipe_out_actions: the swiped element disappears",
+  "platforms": [
+    "android",
+    "ios"
+  ],
+  "div_data": {
+    "card": {
+      "log_id": "swipe_out_actions_example",
+      "states": [
+        {
+          "state_id": 0,
+          "div": {
+            "type": "state",
+            "id": "card",
+            "default_state_id": "visible",
+            "states": [
+              {
+                "state_id": "visible",
+                "swipe_out_actions": [
+                  {
+                    "url": "div-action://set_state?state_id=0/card/hidden"
+                  }
+                ],
+                "div": {
+                  "type": "text",
+                  "id": "swipe_text",
+                  "text": "Swipe me ← →",
+                  "font_size": 20,
+                  "text_alignment_horizontal": "center",
+                  "paddings": {
+                    "top": 30,
+                    "bottom": 30
+                  },
+                  "background": [
+                    {
+                      "type": "solid",
+                      "color": "#E3F2FD"
+                    }
+                  ]
+                }
+              },
+              {
+                "state_id": "hidden"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "swipe_text"
+      },
+      "text": "Swipe me ← →"
+    },
+    {
+      "type": "swipe",
+      "target": {
+        "type": "div_id",
+        "id": "card"
+      },
+      "direction": "left"
+    },
+    {
+      "type": "verify_snapshot",
+      "description": "The element disappears and the card is empty",
+      "name": "swiped_out"
+    },
+    {
+      "type": "div_action",
+      "description": "Show the element: works only if swipe_out_actions set the hidden state",
+      "action": {
+        "log_id": "show_card",
+        "url": "div-action://set_state?state_id=0/card/visible"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "swipe_text"
+      },
+      "text": "Swipe me ← →"
+    }
+  ]
+}

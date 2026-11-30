@@ -4449,6 +4449,9 @@
         "ios",
         "android"
       ],
+      "automated": [
+        "android"
+      ],
       "steps": [
         "Press buttons with div-actions."
       ],
@@ -4486,6 +4489,9 @@
       "platforms": [
         "android",
         "ios"
+      ],
+      "automated": [
+        "android"
       ],
       "tags": [
         "DivState"
