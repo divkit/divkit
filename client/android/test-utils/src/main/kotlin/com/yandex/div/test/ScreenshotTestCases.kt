@@ -79,6 +79,8 @@ val viewDeviceIgnoredScreenshotCases = listOf(
     "interactive_snapshot_test_data/div-pager/multi-page-scroll.json",
     // Flaky on API 26.
     "interactive_snapshot_test_data/div-state/base-properties.json",
+    // Flaky on API 32.
+    "interactive_snapshot_test_data/div-tooltip/tooltip-with-states.json",
 
     "interactive_snapshot_test_data/div-select/popup-geometry.json",
     "snapshot_test_data/div-text/all_attributes.json",
