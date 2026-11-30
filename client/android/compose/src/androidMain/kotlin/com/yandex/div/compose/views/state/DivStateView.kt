@@ -34,6 +34,7 @@ import com.yandex.div2.DivAlignmentHorizontal
 import com.yandex.div2.DivAlignmentVertical
 import com.yandex.div2.DivState
 import com.yandex.div2.DivTransitionSelector
+import com.yandex.div2.DivTransitionTrigger
 
 @Composable
 internal fun DivStateView(
@@ -120,10 +121,9 @@ private fun StateContent(
                 modifier = contentModifier,
                 transitionModifier = transitionModifier,
                 lookaheadScope = lookaheadScope,
-                initialState = committedState,
-                activeState = activeState,
-                parentPath = parentPath,
-                divId = divId,
+                initialState = rememberSceneState(parentPath, divId, committedState),
+                activeState = rememberSceneState(parentPath, divId, activeState),
+                trigger = DivTransitionTrigger.STATE_CHANGE,
                 boundaryVisibility = boundaryVisibility,
                 onTransitionFinished = transitionContentState::onTransitionFinished,
             )

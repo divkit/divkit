@@ -30,6 +30,7 @@ import com.yandex.div.test.data.prototype
 import com.yandex.div.test.data.setVariableAction
 import com.yandex.div.test.data.showTooltipAction
 import com.yandex.div.test.data.text
+import com.yandex.div.test.data.transitionSelectorExpression
 import com.yandex.div.test.data.variable
 import com.yandex.div2.Div
 import com.yandex.div2.DivAction
@@ -94,6 +95,49 @@ class DivViewWithTooltipsTest {
         rule.onNodeWithText("Tooltip text").assertDoesNotExist()
 
         rule.onNodeWithText("Show tooltip").performClick()
+
+        rule.onNodeWithText("Tooltip text").assertIsDisplayed()
+    }
+
+    @Test
+    fun `tooltip stays shown when the card stops animating data changes`() {
+        setContent(
+            DivData(
+                logId = "test",
+                states = listOf(
+                    DivData.State(
+                        div = container(
+                            items = listOf(
+                                text(
+                                    text = "Stop animations",
+                                    action = action(url = "div-action://set_variable?name=selector&value=none"),
+                                ),
+                                text(
+                                    text = "Show tooltip",
+                                    action = action(typed = showTooltipAction(id = "tooltip")),
+                                    tooltips = listOf(
+                                        DivTooltip(
+                                            id = "tooltip",
+                                            position = constant(DivTooltip.Position.BOTTOM),
+                                            duration = constant(0L),
+                                            mode = DivTooltipMode.NonModal(DivTooltipModeNonModal()),
+                                            div = text(text = "Tooltip text"),
+                                        )
+                                    ),
+                                ),
+                            )
+                        ),
+                        stateId = 0,
+                    )
+                ),
+                variables = listOf(variable("selector", "data_change")),
+                transitionAnimationSelector = transitionSelectorExpression("@{selector}"),
+            )
+        )
+        rule.onNodeWithText("Show tooltip").performClick()
+        rule.onNodeWithText("Tooltip text").assertIsDisplayed()
+
+        rule.onNodeWithText("Stop animations").performClick()
 
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
     }

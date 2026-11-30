@@ -964,6 +964,7 @@
   "client/android/compose/src/androidMain/AndroidManifest.xml":"divkit/public/client/android/compose/src/androidMain/AndroidManifest.xml",
   "client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivConfiguration.kt":"divkit/public/client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivConfiguration.kt",
   "client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivContext.kt":"divkit/public/client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivContext.kt",
+  "client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivRootStateView.kt":"divkit/public/client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivRootStateView.kt",
   "client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivView.kt":"divkit/public/client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivView.kt",
   "client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivViewHost.kt":"divkit/public/client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/DivViewHost.kt",
   "client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/LocalDivContext.kt":"divkit/public/client/android/compose/src/androidMain/kotlin/com/yandex/div/compose/LocalDivContext.kt",

@@ -16,6 +16,7 @@ internal fun StateChangeContentLayout(
     modifier: Modifier,
     entries: List<StateChangeContentEntry>,
     scene: StateChangeTransitionScene,
+    propagateMinConstraints: Boolean,
     content: @Composable () -> Unit,
 ) {
     val overlayModifier = Modifier.drawWithContent {
@@ -35,7 +36,11 @@ internal fun StateChangeContentLayout(
             .then(overlayModifier),
         content = content,
     ) { measurables, constraints ->
-        val contentConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+        val contentConstraints = if (propagateMinConstraints) {
+            constraints
+        } else {
+            constraints.copy(minWidth = 0, minHeight = 0)
+        }
         val placeables = measurables.mapIndexed { index, measurable ->
             val entry = entries[index]
             val childConstraints = if (entry.contentActive || !entry.hasLayoutSize) {

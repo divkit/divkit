@@ -19,7 +19,6 @@ import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div2.DivAppearanceTransition
 import com.yandex.div2.DivBase
-import com.yandex.div2.DivTransitionTrigger
 import com.yandex.div2.DivVisibility
 import com.yandex.div2.DivVisibility.VISIBLE
 
@@ -59,7 +58,7 @@ internal fun Modifier.applyStateChangeTransition(
     val ancestorOverlayCaptured = transitionContext.overlayCaptured
     val releasesOverlayCapture = !transitionContext.contentActive && ancestorOverlayCaptured && id in scope.commonIds
     val snapshot = rememberStateChangeSnapshot(data, visibility, scope, id, capturesScene, alphaOverride)
-    if (data.transitionTriggers?.contains(DivTransitionTrigger.STATE_CHANGE) == false) {
+    if (data.transitionTriggers?.contains(scope.trigger) == false) {
         val modifier = if (scope.scene.lookaheadScope == null) this else {
             withStateChangeGeometry(scope, id, snapshot?.node).modifier
         }
@@ -155,7 +154,7 @@ private fun rememberStateChangeSnapshot(
     val cache = scope.transitionState.snapshots
     val store = cache.layerStore ?: return null
     val node = remember(store, id, parent) { StateChangeSnapshotNode(id, parent, cache, store) }
-    val enabled = data.transitionTriggers?.contains(DivTransitionTrigger.STATE_CHANGE) != false
+    val enabled = data.transitionTriggers?.contains(scope.trigger) != false
     val snapshot = StateChangeSnapshot(
         node = node,
         transition = if (enabled) data.transitionOut?.frozenAppearance() else null,

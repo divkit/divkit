@@ -7,6 +7,7 @@ import com.yandex.div.test.data.text
 import com.yandex.div2.Div
 import com.yandex.div2.DivAppearanceTransition
 import com.yandex.div2.DivFadeTransition
+import com.yandex.div2.DivState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,17 +20,17 @@ class StateChangeContentTest {
         val first = state(div = text(text = FIRST_STATE, id = SHARED_ID), stateId = FIRST_STATE)
         val middle = state(div = text(text = MIDDLE_STATE, id = MIDDLE_ID), stateId = MIDDLE_STATE)
         val target = state(div = text(text = TARGET_STATE, id = SHARED_ID), stateId = TARGET_STATE)
-        val firstEntry = StateChangeContentEntry(first, initiallyVisible = true).apply {
+        val firstEntry = StateChangeContentEntry(first.toSceneState(), initiallyVisible = true).apply {
             transitionState.registerRenderedId(SHARED_ID)
         }
         val entries = mutableListOf(firstEntry)
 
-        entries.updateActiveState(middle, stateTransitionIds = ::rootId)
-        val retainedEntry = entries.first { it.state.stateId == FIRST_STATE }
+        entries.updateActiveState(middle.toSceneState(), stateTransitionIds = ::rootId)
+        val retainedEntry = entries.first { it.state.key == FIRST_STATE }
         assertEquals(setOf(SHARED_ID), retainedEntry.exitingIds)
         entries.first { it.contentActive }.transitionState.registerRenderedId(MIDDLE_ID)
 
-        entries.updateActiveState(target, stateTransitionIds = ::rootId)
+        entries.updateActiveState(target.toSceneState(), stateTransitionIds = ::rootId)
 
         assertEquals(emptySet(), retainedEntry.exitingIds)
         assertEquals(setOf(SHARED_ID), retainedEntry.commonIds)
@@ -82,6 +83,8 @@ class StateChangeContentTest {
     }
 
     private fun rootId(div: Div?): Set<String> = setOfNotNull(div?.value()?.id)
+
+    private fun DivState.State.toSceneState() = StateChangeSceneState(stateId, div) {}
 
     private companion object {
         const val FIRST_STATE = "first"

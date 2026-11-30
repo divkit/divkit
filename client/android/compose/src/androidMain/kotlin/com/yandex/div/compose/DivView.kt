@@ -2,14 +2,10 @@ package com.yandex.div.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div.compose.state.WithRootStatePath
-import com.yandex.div.compose.tooltips.TooltipsHost
 import com.yandex.div.compose.utils.reportError
-import com.yandex.div.compose.views.DivBlockView
 import com.yandex.div.compose.views.modifiers.bindRootFocus
 import com.yandex.div2.DivData
 import kotlin.time.measureTimedValue
@@ -52,15 +48,7 @@ public fun DivView(
                 return@CompositionLocalProvider
             }
 
-            WithRootStatePath(activeRootState.stateId) {
-                key(activeRootState.stateId) {
-                    DivBlockView(
-                        data = activeRootState.div,
-                        modifier = boundModifier
-                    )
-                }
-                TooltipsHost()
-            }
+            DivRootStateView(viewContext, activeRootState, boundModifier)
         }
     }
 }

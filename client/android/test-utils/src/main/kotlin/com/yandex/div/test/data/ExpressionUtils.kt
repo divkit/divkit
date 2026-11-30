@@ -16,6 +16,7 @@ import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.DivAlignmentHorizontal
 import com.yandex.div2.DivAlignmentVertical
 import com.yandex.div2.DivPager
+import com.yandex.div2.DivTransitionSelector
 import com.yandex.div2.DivVisibility
 import org.json.JSONArray
 import org.json.JSONObject
@@ -155,5 +156,16 @@ fun itemAlignmentExpression(expression: String): Expression<DivPager.ItemAlignme
         validator = { true },
         logger = throwingErrorLogger,
         typeHelper = TypeHelper.from(default = DivPager.ItemAlignment.CENTER) { it is DivPager.ItemAlignment },
+    )
+}
+
+fun transitionSelectorExpression(expression: String): Expression<DivTransitionSelector> {
+    return Expression.MutableExpression(
+        expressionKey = "test",
+        rawExpression = expression,
+        converter = DivTransitionSelector::fromString,
+        validator = { true },
+        logger = throwingErrorLogger,
+        typeHelper = TypeHelper.from(default = DivTransitionSelector.NONE) { it is DivTransitionSelector },
     )
 }

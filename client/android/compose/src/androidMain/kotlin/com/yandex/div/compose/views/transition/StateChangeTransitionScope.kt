@@ -22,6 +22,7 @@ import com.yandex.div.compose.views.DivVisibilityState
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.Div
 import com.yandex.div2.DivBase
+import com.yandex.div2.DivTransitionTrigger
 import com.yandex.div2.DivVisibility
 
 internal class StateChangeTransitionScope(
@@ -33,6 +34,7 @@ internal class StateChangeTransitionScope(
     val commonIds: Set<String> = emptySet(),
     val transitionState: StateChangeTransitionState = StateChangeTransitionState(),
     val scene: StateChangeTransitionScene = StateChangeTransitionScene(),
+    val trigger: DivTransitionTrigger = DivTransitionTrigger.STATE_CHANGE,
 )
 
 internal class StateChangeTransitionState(val boundsMatching: StateChangeBoundsMatching? = null) {

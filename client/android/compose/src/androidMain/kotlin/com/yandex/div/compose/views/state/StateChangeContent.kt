@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -40,20 +41,46 @@ import com.yandex.div.compose.views.transition.visibleStateTransitionIds
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div2.Div
 import com.yandex.div2.DivState
+import com.yandex.div2.DivTransitionTrigger
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+
+/** One of the states a scene switches between: a state of a div-state, or a root state of card data. */
+internal class StateChangeSceneState(
+    val key: Any,
+    val div: Div?,
+    val contentAlignment: @Composable () -> Alignment = { Alignment.TopStart },
+    val content: @Composable () -> Unit,
+)
+
+@Composable
+internal fun rememberSceneState(
+    parentPath: DivStatePath,
+    divId: String,
+    state: DivState.State,
+): StateChangeSceneState = remember(parentPath, divId, state) {
+    StateChangeSceneState(
+        key = state.stateId,
+        div = state.div,
+        contentAlignment = { state.observedContentAlignment() },
+    ) {
+        WithStatePath(parentPath, divId, state) {
+            state.div?.let { DivBlockView(it) }
+        }
+    }
+}
 
 @Composable
 internal fun TransitioningStateContent(
     modifier: Modifier,
     transitionModifier: Modifier,
     lookaheadScope: LookaheadScope?,
-    initialState: DivState.State,
-    activeState: DivState.State,
-    parentPath: DivStatePath,
-    divId: String,
+    initialState: StateChangeSceneState,
+    activeState: StateChangeSceneState,
+    trigger: DivTransitionTrigger,
     boundaryVisibility: DivVisibilityState,
     onTransitionFinished: () -> Unit,
+    propagateMinConstraints: Boolean = false,
 ) {
     val entries = remember {
         mutableStateListOf(StateChangeContentEntry(initialState, initiallyVisible = true))
@@ -66,15 +93,16 @@ internal fun TransitioningStateContent(
         modifier = modifier,
         entries = orderedEntries,
         scene = scene,
+        propagateMinConstraints = propagateMinConstraints,
     ) {
         orderedEntries.forEach { entry ->
             key(entry) {
                 entry.Content(
                     transitionModifier = transitionModifier,
-                    parentPath = parentPath,
-                    divId = divId,
+                    trigger = trigger,
                     scene = scene,
                     boundaryVisibility = boundaryVisibility,
+                    propagateMinConstraints = propagateMinConstraints,
                     onRemoved = {
                         entries.remove(entry)
                         if (entries.none { !it.contentActive }) {
@@ -90,10 +118,10 @@ internal fun TransitioningStateContent(
 @Composable
 private fun StateChangeContentEntry.Content(
     transitionModifier: Modifier,
-    parentPath: DivStatePath,
-    divId: String,
+    trigger: DivTransitionTrigger,
     scene: StateChangeTransitionScene,
     boundaryVisibility: DivVisibilityState,
+    propagateMinConstraints: Boolean,
     onRemoved: () -> Unit,
 ) {
     BindStateChangeSnapshots(transitionState.snapshots)
@@ -102,7 +130,8 @@ private fun StateChangeContentEntry.Content(
     Box(
         Modifier.graphicsLayer {
             alpha = contentAlpha
-        }
+        },
+        propagateMinConstraints = propagateMinConstraints,
     ) {
         RemoveWhenExitFinished(this@Content, onRemoved)
         AnimatedVisibility(
@@ -122,27 +151,26 @@ private fun StateChangeContentEntry.Content(
                     exitScope = this@exitContent,
                     scene = scene,
                     boundaryVisibility = boundaryVisibility,
+                    trigger = trigger,
                 )
                 if (this@Content.contentActive) {
                     Box(
                         modifier = transitionModifier.applyIf(transitionState.boundsMatching?.isFinished == false) {
                             onGloballyPositioned { transitionState.finishBoundsMatching() }
                         },
-                        contentAlignment = state.observedContentAlignment(),
+                        contentAlignment = state.contentAlignment(),
+                        propagateMinConstraints = propagateMinConstraints,
                     ) {
-                        WithStatePath(parentPath, divId, state) {
-                            val transitionContext = LocalStateChangeTransitionContext.current
-                            CompositionLocalProvider(
-                                LocalStateChangeTransitionContext provides transitionContext.copy(
-                                    scope = transitionScope,
-                                    contentActive = true,
-                                    overlayCaptured = false,
-                                    snapshotParent = null,
-                                )
-                            ) {
-                                state.div?.let { DivBlockView(it) }
-                            }
-                        }
+                        val transitionContext = LocalStateChangeTransitionContext.current
+                        CompositionLocalProvider(
+                            LocalStateChangeTransitionContext provides transitionContext.copy(
+                                scope = transitionScope,
+                                contentActive = true,
+                                overlayCaptured = false,
+                                snapshotParent = null,
+                            ),
+                            content = state.content,
+                        )
                     }
                 } else {
                     StateChangeSnapshots(transitionScope)
@@ -158,9 +186,10 @@ private fun StateChangeContentEntry.rememberTransitionScope(
     exitScope: AnimatedVisibilityScope,
     scene: StateChangeTransitionScene,
     boundaryVisibility: DivVisibilityState,
+    trigger: DivTransitionTrigger,
 ): StateChangeTransitionScope = remember(
     enterScope, exitScope, enteringIds, exitingIds, commonIds,
-    transitionState, scene, boundaryVisibility,
+    transitionState, scene, boundaryVisibility, trigger,
 ) {
     StateChangeTransitionScope(
         enterScope = enterScope,
@@ -171,6 +200,7 @@ private fun StateChangeContentEntry.rememberTransitionScope(
         transitionState = transitionState,
         scene = scene,
         boundaryVisibility = boundaryVisibility,
+        trigger = trigger,
     )
 }
 
@@ -192,7 +222,7 @@ internal fun BoxScope.RetainedStateInteractionBarrier() {
 @Composable
 private fun UpdateStateChangeEntries(
     entries: MutableList<StateChangeContentEntry>,
-    activeState: DivState.State,
+    activeState: StateChangeSceneState,
     boundaryVisibility: DivVisibilityState,
     scene: StateChangeTransitionScene,
 ) {
@@ -202,7 +232,7 @@ private fun UpdateStateChangeEntries(
     boundaryVisibility.invalidation
     val previous = entries
         .lastOrNull { it.contentActive }
-        ?.takeIf { it.state.stateId != activeState.stateId }
+        ?.takeIf { it.state.key != activeState.key }
         ?.transitionState
     val previousIds = previous?.renderedIds
     val bounds = if (scene.lookaheadScope != null && previous != null) {
@@ -243,13 +273,13 @@ private fun RemoveWhenExitFinished(
 }
 
 internal fun MutableList<StateChangeContentEntry>.updateActiveState(
-    activeState: DivState.State,
+    activeState: StateChangeSceneState,
     renderedPreviousIds: Set<String>? = null,
     initialBounds: Map<String, StateChangeBoundsStart>? = null,
     stateTransitionIds: (Div?) -> Set<String>,
 ) {
     val previousEntry = lastOrNull { it.contentActive }
-    if (previousEntry?.state?.stateId == activeState.stateId) {
+    if (previousEntry?.state?.key == activeState.key) {
         previousEntry.state = activeState
     } else {
         val previousIds = renderedPreviousIds
@@ -262,7 +292,7 @@ internal fun MutableList<StateChangeContentEntry>.updateActiveState(
         }
         previousEntry?.beginExit(previousIds, commonIds, initialBounds?.keys)
 
-        removeAll { !it.contentActive && it.state.stateId == activeState.stateId }
+        removeAll { !it.contentActive && it.state.key == activeState.key }
         val boundsMatching = initialBounds?.let { sources ->
             StateChangeBoundsMatching(sources) { matched ->
                 filterNot { it.contentActive }.forEach { it.confirmBoundsMatches(matched) }
@@ -314,7 +344,7 @@ private fun StateChangeContentEntry.matchTargetIds(targetIds: Set<String>, runti
 }
 
 internal class StateChangeContentEntry(
-    state: DivState.State,
+    state: StateChangeSceneState,
     initiallyVisible: Boolean,
     boundsMatching: StateChangeBoundsMatching? = null,
 ) {
