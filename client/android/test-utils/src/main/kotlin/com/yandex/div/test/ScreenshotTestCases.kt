@@ -159,15 +159,16 @@ val composeIgnoredInteractiveScreenshotCases = setOf(
     // Visibility actions ignore visibility: invisible, so showing the text again logs no event.
     "div-text/visibility.json",
 
+    // scope_id is not supported for custom, focus_element and set_cursor_position actions.
     "div-action/custom-action.json",
     "div-action/scope-id/focus-element.json",
     "div-action/scope-id/set-cursor-position.json",
+
+    // The gesture extension is not supported.
     "div-extension/gesture.json",
-    "div-gallery/state-change-action-synchronization.json",
-    "div-gallery/state-change-variable-synchronization.json",
-    "div-gallery/state-preservation-with-variables.json",
+
+    // Items of a scrollable gallery with a wrap_content cross size ignore their own alignment_vertical.
     "div-gallery/wrap-content-height-after-scroll.json",
-    "div-state/multiple-root-state-switching.json",
 
     // A tap on an element without actions does not clear the input focus.
     "div-input/capture-focus-on-action.json",
@@ -177,12 +178,4 @@ val composeIgnoredInteractiveScreenshotCases = setOf(
 
     // Visibility actions of a visible element do not trigger when is_enabled becomes true.
     "scroll-to/visibility-enabled-after-scroll.json",
-
-    // set_state with a path through an inactive state also switches that state.
-    "div-gallery/gallery-bottom-multiline.json",
-    "div-gallery/gallery-bottom-multiline-selected-action.json",
-    "div-gallery/gallery-top-multiline.json",
-
-    // set_state inside a tooltip does not support a relative path: "Invalid set_state path".
-    "div-tooltip/tooltip-with-states.json",
 )

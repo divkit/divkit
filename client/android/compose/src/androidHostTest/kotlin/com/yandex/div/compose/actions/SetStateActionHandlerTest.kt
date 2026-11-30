@@ -3,6 +3,7 @@ package com.yandex.div.compose.actions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.state.DivStateStorage
+import com.yandex.div.compose.tooltips.TooltipStateStorage
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.data.Variable
@@ -38,6 +39,8 @@ class SetStateActionHandlerTest {
             setStateActionHandler = SetStateActionHandler(
                 reporter = reporter,
                 stateStorage = stateStorage,
+                tooltipStateStorage = TooltipStateStorage(),
+                viewContextStorage = mock(),
                 data = data(text(text = "Root")),
             )
         )
@@ -110,12 +113,12 @@ class SetStateActionHandlerTest {
     }
 
     @Test
-    fun `error on malformed path - even number of segments`() {
+    fun `error on path without root state id when no shown tooltip has the state`() {
         reporter.failOnError = false
 
-        handle(action(typed = setStateAction("0/menu")))
+        handle(action(typed = setStateAction("menu/main")))
 
-        assertEquals("Invalid set_state path: 0/menu", reporter.lastError)
+        assertEquals("State 'menu/main' is not found in shown tooltips", reporter.lastError)
         assertNull(stateStorage.getActiveState(rootPath, "menu"))
     }
 
@@ -127,6 +130,15 @@ class SetStateActionHandlerTest {
 
         assertEquals("Empty state id in set_state path: 0/menu/", reporter.lastError)
         assertNull(stateStorage.getActiveState(rootPath, "menu"))
+    }
+
+    @Test
+    fun `error on path without root state id and with empty state id`() {
+        reporter.failOnError = false
+
+        handle(action(typed = setStateAction("menu/")))
+
+        assertEquals("Empty state id in set_state path: menu/", reporter.lastError)
     }
 
     @Test

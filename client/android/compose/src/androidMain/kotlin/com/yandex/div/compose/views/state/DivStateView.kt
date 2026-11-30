@@ -14,6 +14,7 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.state.findState
+import com.yandex.div.compose.state.pathId
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.utils.isWrapContent
 import com.yandex.div.compose.utils.reportError
@@ -207,7 +208,7 @@ private fun ResolveDivState(
     content: @Composable (DivStatePath, String, DivState.State) -> Unit,
 ) {
     val parentPath = LocalDivStatePath.current
-    val divId = divState.id
+    val divId = divState.pathId
     if (divId == null) {
         reportError("DivState id is missing at path '$parentPath'")
     }
@@ -255,7 +256,7 @@ private fun DivState.rememberActiveState(
 ): DivState.State? {
     val component = LocalComponent.current
     val stateStorage = component.stateStorage
-    val divId = id
+    val divId = pathId
     val variableState = stateIdVariable?.let { mutableStateFromStringVariable(it) }
     val storedStateId = divId?.let { stateStorage.getActiveState(parentPath, it) }
 

@@ -15,5 +15,15 @@ internal fun Div.children(): List<Div> = when (this) {
     is Div.Text, is Div.Video -> emptyList()
 }
 
+/** Whether the children of this element are built by its `item_builder` instead of being its `items`. */
+internal fun Div.hasItemBuilder(): Boolean = when (this) {
+    is Div.Container -> value.itemBuilder != null
+    is Div.Gallery -> value.itemBuilder != null
+    is Div.Pager -> value.itemBuilder != null
+    is Div.Custom, is Div.GifImage, is Div.Grid, is Div.Image, is Div.Indicator,
+    is Div.Input, is Div.Select, is Div.Separator, is Div.Slider, is Div.State,
+    is Div.Switch, is Div.Tabs, is Div.Text, is Div.Video -> false
+}
+
 /** Whether this element or one of its descendants has [id]; the items of an `item_builder` are not in the tree. */
 internal fun Div.hasElement(id: String): Boolean = value().id == id || children().any { it.hasElement(id) }

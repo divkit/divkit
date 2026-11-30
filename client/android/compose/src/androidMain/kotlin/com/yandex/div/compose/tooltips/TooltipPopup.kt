@@ -22,6 +22,7 @@ import com.yandex.div.compose.di.WithLocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
+import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.observedPxValue
 import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.compose.views.DivBlockView
@@ -184,7 +185,7 @@ private fun TooltipPopupContent(
             exit = exitTransition,
         ) {
             TooltipLifecycleEffect(tooltip.id, onShown, onDismissed)
-            anchorEntry.TooltipDiv(tooltip.div)
+            anchorEntry.TooltipDiv(tooltip.div, tooltipStateNamespace(tooltip.id))
         }
         return
     }
@@ -209,6 +210,7 @@ private fun TooltipPopupContent(
         ) {
             anchorEntry.TooltipDiv(
                 data = substrate,
+                stateNamespace = tooltipSubstrateStateNamespace(tooltip.id),
                 layoutParams = DivBlockLayoutParams(blockTapPropagation = handlesSubstrateTaps),
             )
         }
@@ -220,7 +222,11 @@ private fun TooltipPopupContent(
             exit = exitTransition,
         ) {
             TooltipLifecycleEffect(tooltip.id, onShown, onDismissed)
-            anchorEntry.TooltipDiv(tooltip.div, DivBlockLayoutParams(blockTapPropagation = true))
+            anchorEntry.TooltipDiv(
+                data = tooltip.div,
+                stateNamespace = tooltipStateNamespace(tooltip.id),
+                layoutParams = DivBlockLayoutParams(blockTapPropagation = true),
+            )
         }
     }
 }
@@ -228,10 +234,14 @@ private fun TooltipPopupContent(
 @Composable
 private fun TooltipAnchorEntry.TooltipDiv(
     data: Div,
+    stateNamespace: String,
     layoutParams: DivBlockLayoutParams = DivBlockLayoutParams.Default,
 ) {
+    val statePath = LocalDivStatePath.current.withNamespace(stateNamespace)
     WithLocalComponent(localComponent) {
-        DivBlockView(data = data, layoutParams = layoutParams)
+        CompositionLocalProvider(LocalDivStatePath provides statePath) {
+            DivBlockView(data = data, layoutParams = layoutParams)
+        }
     }
 }
 

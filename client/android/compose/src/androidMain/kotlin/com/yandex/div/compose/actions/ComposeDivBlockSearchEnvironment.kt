@@ -5,9 +5,13 @@ import com.yandex.div.compose.context.DivLocalComponentStorage
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.declaresLocalScope
 import com.yandex.div.compose.state.DivStateStorage
+import com.yandex.div.compose.state.pathId
 import com.yandex.div.compose.state.resolveActiveState
 import com.yandex.div.compose.tooltips.TooltipStateStorage
+import com.yandex.div.compose.tooltips.tooltipStateNamespace
+import com.yandex.div.compose.tooltips.tooltipSubstrateStateNamespace
 import com.yandex.div.compose.utils.children
+import com.yandex.div.compose.utils.hasItemBuilder
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.internal.core.DivBlock
 import com.yandex.div.internal.core.DivBlockSearchEnvironment
@@ -53,19 +57,19 @@ internal class ComposeDivBlockSearchEnvironment(
         block: DivBlock,
         component: DivLocalComponent,
         blocks: MutableList<DivBlock>,
-        tooltipAnchorStateCount: Int = 0,
+        tooltip: TooltipTree? = null,
     ) {
         blocks.add(block)
         val div = block.div
         visitShownTooltips(block, component, blocks)
         if (div is Div.State) {
-            visitActiveState(div, block.path, component, blocks, tooltipAnchorStateCount)
+            visitActiveState(div, block.path, component, blocks, tooltip)
         } else if (div.hasItemBuilder()) {
-            visitBuiltItems(div, block.path, component, blocks, tooltipAnchorStateCount)
+            visitBuiltItems(div, block.path, component, blocks, tooltip)
         } else {
             div.children().forEachIndexed { index, child ->
                 val childPath = block.path.appendDiv(child.pathSegment(index))
-                visitChild(child, childPath, component, blocks, tooltipAnchorStateCount)
+                visitChild(child, childPath, component, blocks, tooltip)
             }
         }
     }
@@ -85,9 +89,11 @@ internal class ComposeDivBlockSearchEnvironment(
             }
             val path = block.path.appendDiv("tooltip:${tooltip.id}")
             val anchorStateCount = block.path.getStates().size
-            visitChild(tooltip.div, path.appendDiv("content"), component, blocks, anchorStateCount)
+            val content = TooltipTree(tooltipStateNamespace(tooltip.id), anchorStateCount)
+            visitChild(tooltip.div, path.appendDiv("content"), component, blocks, content)
             tooltip.substrateDiv?.let {
-                visitChild(it, path.appendDiv("substrate"), component, blocks, anchorStateCount)
+                val substrate = TooltipTree(tooltipSubstrateStateNamespace(tooltip.id), anchorStateCount)
+                visitChild(it, path.appendDiv("substrate"), component, blocks, substrate)
             }
         }
     }
@@ -97,7 +103,7 @@ internal class ComposeDivBlockSearchEnvironment(
         path: DivStatePath,
         component: DivLocalComponent,
         blocks: MutableList<DivBlock>,
-        tooltipAnchorStateCount: Int,
+        tooltip: TooltipTree?,
     ) {
         collectionItems.getItems(div.value(), component).forEachIndexed { index, item ->
             val segment = item.div.pathSegment(index)
@@ -106,7 +112,7 @@ internal class ComposeDivBlockSearchEnvironment(
                 path = path.appendDiv(segment),
                 parent = item.component,
                 blocks = blocks,
-                tooltipAnchorStateCount = tooltipAnchorStateCount,
+                tooltip = tooltip,
             )
         }
     }
@@ -116,26 +122,27 @@ internal class ComposeDivBlockSearchEnvironment(
         path: DivStatePath,
         component: DivLocalComponent,
         blocks: MutableList<DivBlock>,
-        tooltipAnchorStateCount: Int,
+        tooltip: TooltipTree?,
     ) {
         val state = div.value
-        // Popup content has the card's root state path in composition. Scope lookup
-        // also keeps the anchor's path so that nearby targets in repeated items are preferred.
-        val pathInComposition = if (tooltipAnchorStateCount == 0) {
+        // Popup content starts at the root state path in composition, in the namespace of its
+        // tree. Scope lookup also keeps the anchor's path so that nearby targets in repeated
+        // items are preferred.
+        val pathInComposition = if (tooltip == null) {
             path
         } else {
             DivStatePath(
                 topLevelStateId = path.topLevelStateId,
-                states = path.getStates().drop(tooltipAnchorStateCount),
-            )
+                states = path.getStates().drop(tooltip.anchorStateCount),
+            ).withNamespace(tooltip.stateNamespace)
         }
         val selectedState =
             state.resolveActiveState(component.expressionResolver, stateStorage, pathInComposition)
                 ?: return
         val child = selectedState.div ?: return
-        val childPath = path.append(state.id.orEmpty(), selectedState.stateId, selectedState.stateId)
+        val childPath = path.append(state.pathId.orEmpty(), selectedState.stateId, selectedState.stateId)
         activePaths.add(childPath)
-        visitChild(child, childPath, component, blocks, tooltipAnchorStateCount)
+        visitChild(child, childPath, component, blocks, tooltip)
     }
 
     private fun visitChild(
@@ -143,10 +150,10 @@ internal class ComposeDivBlockSearchEnvironment(
         path: DivStatePath,
         parent: DivLocalComponent,
         blocks: MutableList<DivBlock>,
-        tooltipAnchorStateCount: Int,
+        tooltip: TooltipTree?,
     ) {
         val block = createBlock(div, parent, path) ?: return
-        visit(block, components.getValue(block), blocks, tooltipAnchorStateCount)
+        visit(block, components.getValue(block), blocks, tooltip)
     }
 
     private fun createBlock(
@@ -167,13 +174,10 @@ internal class ComposeDivBlockSearchEnvironment(
     }
 }
 
-private fun Div.pathSegment(index: Int): String = "${value().id.orEmpty()}#$index"
+/**
+ * The content or the substrate of a shown tooltip that is being visited, with the namespace of its
+ * states and the number of states on its anchor's path.
+ */
+private class TooltipTree(val stateNamespace: String, val anchorStateCount: Int)
 
-private fun Div.hasItemBuilder(): Boolean = when (this) {
-    is Div.Container -> value.itemBuilder != null
-    is Div.Gallery -> value.itemBuilder != null
-    is Div.Pager -> value.itemBuilder != null
-    is Div.Custom, is Div.GifImage, is Div.Grid, is Div.Image, is Div.Indicator,
-    is Div.Input, is Div.Select, is Div.Separator, is Div.Slider, is Div.State,
-    is Div.Switch, is Div.Tabs, is Div.Text, is Div.Video -> false
-}
+private fun Div.pathSegment(index: Int): String = "${value().id.orEmpty()}#$index"

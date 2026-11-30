@@ -1,6 +1,7 @@
 package com.yandex.div.compose.state
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.compose.tooltips.tooltipStateNamespace
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.state
@@ -51,6 +52,28 @@ class DivStateStorageTest {
         storage.setActiveState(DivStatePath.parse("0/menu/main"))
 
         assertEquals("main", storage.getActiveState(rootPath, "menu"))
+    }
+
+    @Test
+    fun `setActiveState switches only the last state of a nested path`() {
+        storage.setActiveState(DivStatePath.parse("0/menu/main/details/expanded"))
+
+        assertNull(storage.getActiveState(rootPath, "menu"))
+        assertEquals(
+            "expanded",
+            storage.getActiveState(rootPath.append("menu", "main", "main"), "details"),
+        )
+    }
+
+    @Test
+    fun `tooltips with a slash in their ids keep their states apart`() {
+        val path = DivStatePath.parse("0/child/open").withNamespace(tooltipStateNamespace("a/0/menu"))
+
+        storage.setActiveState(path, target = null)
+
+        val otherTooltipPath = DivStatePath.parse("0/menu/0").withNamespace(tooltipStateNamespace("a"))
+        assertNull(storage.getActiveState(otherTooltipPath, "child"))
+        assertEquals("open", storage.getActiveState(path.parentState(), "child"))
     }
 
     @Test

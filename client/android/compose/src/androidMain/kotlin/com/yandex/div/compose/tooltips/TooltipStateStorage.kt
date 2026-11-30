@@ -103,3 +103,15 @@ internal data class TooltipAnchorEntry(
     val localComponent: DivLocalComponent,
     val bounds: MutableState<Rect?> = mutableStateOf(null),
 )
+
+/**
+ * The state path namespace of the content of the tooltip [id]: its states are stored apart from
+ * the states of the card and of the substrate of the tooltip, which may have the same ids.
+ */
+internal fun tooltipStateNamespace(id: String): String = stateNamespace("tooltip", id)
+
+/** The state path namespace of the substrate of the tooltip [id]. */
+internal fun tooltipSubstrateStateNamespace(id: String): String = stateNamespace("tooltip_substrate", id)
+
+/** The length keeps an id with `/` from running into the state path that follows the namespace. */
+private fun stateNamespace(kind: String, id: String): String = "$kind#${id.length}#$id"

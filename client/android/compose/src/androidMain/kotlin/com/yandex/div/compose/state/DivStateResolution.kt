@@ -24,7 +24,7 @@ internal fun DivState.resolveActiveStateId(
     stateStorage: DivStateStorage,
     parentPath: DivStatePath,
 ): String? {
-    return id?.let { stateStorage.getActiveState(parentPath, it) }
+    return pathId?.let { stateStorage.getActiveState(parentPath, it) }
         ?: stateIdVariable?.let(resolver::getVariable)?.takeIf { it.isStringVariable }?.getValue()?.toString()
         ?: stateStorage.renderedStates[this, resolver]
         ?: defaultStateId?.evaluate(resolver)
@@ -34,3 +34,8 @@ internal fun DivState.findState(stateId: String?): DivState.State? {
     return stateId?.let { id -> states.find { it.stateId == id } }
         ?: states.firstOrNull()
 }
+
+/**
+ * The id that addresses the element in state paths. The deprecated `div_id` has priority over `id`.
+ */
+internal val DivState.pathId: String? get() = divId ?: id
