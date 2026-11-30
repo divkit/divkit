@@ -33,6 +33,10 @@ internal class DivPagerAdapter(
     }
 
     override fun onBeforeItemsChange() {
+        // Item positions and page sizes can change together with the contents. Reusing an
+        // offset calculated for the previous list leaves a recycled page translated on the
+        // wrong axis or at the wrong position until the next page transform.
+        pageTranslations.clear()
         beforeItemsChangeListeners.toList().forEach { it() }
     }
 

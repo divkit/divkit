@@ -122,6 +122,16 @@ class DivPagerAdapterTest {
     }
 
     @Test
+    fun `page translations are cleared before items change`() {
+        val translations = SparseArray<Float>().apply { put(0, 42f) }
+        val adapter = adapter(listOf(item("first"), item("second")), translations)
+
+        adapter.setItems(listOf(item("replacement")))
+
+        assertEquals(0, translations.size())
+    }
+
+    @Test
     fun `disposed before items change subscription receives no events`() {
         val adapter = adapter(listOf(item("first")))
         var events = 0
@@ -427,10 +437,13 @@ class DivPagerAdapterTest {
         }
     }
 
-    private fun adapter(items: List<DivBlock>) = DivPagerAdapter(
+    private fun adapter(
+        items: List<DivBlock>,
+        pageTranslations: SparseArray<Float> = SparseArray(),
+    ) = DivPagerAdapter(
         items = items,
         itemBinding = DefaultCollectionItemBinding(createHolder = { mock() }),
-        pageTranslations = SparseArray(),
+        pageTranslations = pageTranslations,
         pagerView = pagerView,
         hideImagesWithoutUrl = false,
     ).apply {
