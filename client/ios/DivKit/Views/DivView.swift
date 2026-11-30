@@ -425,6 +425,12 @@ extension DivView: TooltipContentSizeProviding {
   }
 }
 
+extension DivView: TooltipContentSizeChanging {
+  public var tooltipContentSizeChanges: Signal<Void> {
+    divKitComponents.tooltipLayoutUpdates.signal
+  }
+}
+
 extension DivView: TooltipContentClosing {
   func openAsTooltip(viewId: DivViewId, registry: DivTooltipViewRegistry) {
     guard tooltipSession == nil else {

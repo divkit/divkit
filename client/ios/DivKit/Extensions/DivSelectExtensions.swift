@@ -17,16 +17,18 @@ extension DivSelect: DivBlockModeling {
   private func makeBaseBlock(context: DivBlockModelingContext) throws -> Block {
     let expressionResolver = context.expressionResolver
 
-    let font = context.font(resolveFontParams(expressionResolver))
+    let fontParams = resolveFontParams(expressionResolver)
+    let scale = context.fontScaleFactor(fontParams)
+    let font = context.font(fontParams)
     var typo = Typo(font: font)
 
-    let kern = CGFloat(resolveLetterSpacing(expressionResolver))
+    let kern = CGFloat(resolveLetterSpacing(expressionResolver)) * scale
     if !kern.isApproximatelyEqualTo(0) {
       typo = typo.kerned(kern)
     }
 
     if let lineHeight = resolveLineHeight(expressionResolver) {
-      typo = typo.with(height: CGFloat(lineHeight))
+      typo = typo.with(height: CGFloat(lineHeight) * scale)
     }
 
     let resolvedHintColor: Color = resolveHintColor(expressionResolver)

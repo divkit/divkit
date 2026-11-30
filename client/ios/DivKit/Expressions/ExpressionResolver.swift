@@ -5,6 +5,8 @@ import VGSL
 public typealias ExpressionErrorTracker = (ExpressionError) -> Void
 
 public final class ExpressionResolver {
+  let textScale: DivTextScale
+
   private let customFunctionsStorageProvider: (String) -> DivFunctionsStorage?
   private let functionsProvider: FunctionsProvider
   private let variableValueProvider: (String) -> Any?
@@ -48,11 +50,13 @@ public final class ExpressionResolver {
   }
 
   init(
+    textScale: DivTextScale = .disabled,
     functionsProvider: FunctionsProvider,
     customFunctionsStorageProvider: @escaping (String) -> DivFunctionsStorage?,
     variableValueProvider: @escaping (String) -> Any?,
     errorTracker: @escaping ExpressionErrorTracker
   ) {
+    self.textScale = textScale
     self.functionsProvider = functionsProvider
     self.customFunctionsStorageProvider = customFunctionsStorageProvider
     self.variableValueProvider = variableValueProvider
@@ -66,6 +70,7 @@ public final class ExpressionResolver {
     persistentValuesStorage: DivPersistentValuesStorage,
     reporter: DivReporter
   ) {
+    self.textScale = .disabled
     self.functionsProvider = FunctionsProvider(
       persistentValuesStorage: persistentValuesStorage,
       cardId: path.cardId
@@ -340,6 +345,7 @@ public final class ExpressionResolver {
 extension ExpressionResolver {
   func modifying(variableValueProvider: @escaping (String) -> Any?) -> ExpressionResolver {
     ExpressionResolver(
+      textScale: textScale,
       functionsProvider: functionsProvider,
       customFunctionsStorageProvider: customFunctionsStorageProvider,
       variableValueProvider: {

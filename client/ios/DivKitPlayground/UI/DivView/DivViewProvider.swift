@@ -12,6 +12,7 @@ final class DivViewProvider {
     divKitComponents.themeManager
   }
 
+  @MainActor
   init(
     layoutDirection: UIUserInterfaceLayoutDirection = .system,
     colorScheme: ColorScheme

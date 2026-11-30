@@ -19,26 +19,17 @@ extension DivShapeDrawable {
     case let .divRoundedRectangleShape(roundedRectangle):
       switch widthTrait {
       case .fixed:
-        let width = CGFloat(
-          roundedRectangle.itemWidth.resolveValue(expressionResolver) ?? 0
-        )
-        separatorBlock = SeparatorBlock(size: width)
+        separatorBlock = SeparatorBlock(size: resolveWidth(context))
       case .resizable:
         separatorBlock = SeparatorBlock()
       }
-      height = CGFloat(
-        roundedRectangle.itemHeight.resolveValue(expressionResolver) ?? 0
-      )
-      cornerRadius = CGFloat(
-        roundedRectangle.cornerRadius.resolveValue(expressionResolver) ?? 0
-      )
+      height = roundedRectangle.itemHeight.resolveScaledValue(expressionResolver)
+      cornerRadius = roundedRectangle.cornerRadius.resolveScaledValue(expressionResolver)
       backgroundColor = roundedRectangle.resolveBackgroundColor(expressionResolver)
       shapeStroke = roundedRectangle.stroke
 
     case let .divCircleShape(circle):
-      cornerRadius = CGFloat(
-        circle.radius.resolveValue(expressionResolver) ?? 0
-      )
+      cornerRadius = circle.radius.resolveScaledValue(expressionResolver)
       let sideSize = cornerRadius * 2
       separatorBlock = SeparatorBlock(size: sideSize)
       height = sideSize
@@ -49,7 +40,7 @@ extension DivShapeDrawable {
     let border: BlockBorder? = if let stroke = shapeStroke ?? stroke {
       BlockBorder(
         color: stroke.resolveColor(expressionResolver) ?? .black,
-        width: stroke.resolveWidth(expressionResolver)
+        width: stroke.resolveScaledWidth(expressionResolver)
       )
     } else {
       nil
@@ -67,20 +58,17 @@ extension DivShapeDrawable {
   func resolveWidth(_ context: DivBlockModelingContext) -> CGFloat {
     switch shape {
     case let .divRoundedRectangleShape(rectangle):
-      CGFloat(rectangle.itemWidth.resolveValue(context.expressionResolver) ?? 0)
+      rectangle.itemWidth.resolveScaledValue(context.expressionResolver)
     case let .divCircleShape(circle):
-      CGFloat(circle.radius.resolveValue(context.expressionResolver) ?? 0) * 2
+      circle.radius.resolveScaledValue(context.expressionResolver) * 2
     }
   }
 
   func resolveHeight(_ context: DivBlockModelingContext) -> CGFloat {
     switch shape {
     case let .divRoundedRectangleShape(rectangle):
-      let expressionResolver = context.expressionResolver
-      let strokeWidth = stroke?.resolveWidth(expressionResolver) ?? 0
-      return CGFloat(
-        Double(rectangle.itemHeight.resolveValue(expressionResolver) ?? 0) + strokeWidth
-      )
+      let strokeWidth = stroke?.resolveScaledWidth(context.expressionResolver) ?? 0
+      return rectangle.itemHeight.resolveScaledValue(context.expressionResolver) + strokeWidth
     case .divCircleShape:
       return resolveWidth(context)
     }

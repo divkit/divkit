@@ -20,7 +20,9 @@ public final class TooltipContainerView: UIView, UIActionEventPerforming {
 
   private var state = State.notAppeared
   private var lastNonZeroBounds: CGRect?
-  private var onVisibleBoundsChanged: Action?
+  private var lastVisibleTooltipBounds: CGRect = .zero
+  private var contentSizeObservation: Disposable?
+  private var anchorLayoutView: TooltipAnchorLayoutView?
 
   private var highlighted: (view: BlockView, snapshot: UIView)?
   private var highlightObserver: AncestorFrameObserver?
@@ -63,10 +65,6 @@ public final class TooltipContainerView: UIView, UIActionEventPerforming {
     self.onCloseAction = onCloseAction
     self.getViewById = getViewById
     let tooltipView = tooltip.view
-    let tooltipBounds = tooltipView.bounds
-    onVisibleBoundsChanged = { [weak tooltipView] in
-      tooltipView?.onVisibleBoundsChanged(from: .zero, to: tooltipBounds)
-    }
 
     super.init(frame: .zero)
 
@@ -90,6 +88,12 @@ public final class TooltipContainerView: UIView, UIActionEventPerforming {
     }
 
     addSubview(tooltipView)
+
+    if let content = tooltipView as? TooltipContentSizeChanging {
+      contentSizeObservation = content.tooltipContentSizeChanges.addObserver { [weak self] in
+        self?.scheduleTooltipRemeasure()
+      }
+    }
 
     if let backgroundElement {
       accessibilityElements = [tooltipView, backgroundElement]
@@ -143,8 +147,12 @@ public final class TooltipContainerView: UIView, UIActionEventPerforming {
 
     backgroundElement?.accessibilityFrameInContainerSpace = bounds
 
-    onVisibleBoundsChanged?()
-    onVisibleBoundsChanged = nil
+    guard acceptsInteraction else { return }
+    let tooltipView = tooltip.view
+    if lastVisibleTooltipBounds != tooltipView.bounds {
+      tooltipView.onVisibleBoundsChanged(from: lastVisibleTooltipBounds, to: tooltipView.bounds)
+      lastVisibleTooltipBounds = tooltipView.bounds
+    }
   }
 
   public func perform(uiActionEvent event: LayoutKit.UIActionEvent, from _: AnyObject) {
@@ -170,6 +178,37 @@ public final class TooltipContainerView: UIView, UIActionEventPerforming {
     case .closing, .closed:
       break
     }
+  }
+
+  private func scheduleTooltipRemeasure() {
+    guard acceptsInteraction else { return }
+    guard let anchor = tooltip.anchor, let window = anchor.window, !window.isHidden else {
+      remeasureTooltipIfNeeded()
+      return
+    }
+    guard anchorLayoutView == nil else { return }
+
+    // UIKit lays out this child after positioning its anchor, even if only an ancestor moved.
+    let view = TooltipAnchorLayoutView()
+    view.isUserInteractionEnabled = false
+    view.accessibilityElementsHidden = true
+    anchorLayoutView = view
+    anchor.addSubview(view)
+    view.onLayout = { [weak self] in
+      self?.anchorLayoutView = nil
+      self?.remeasureTooltipIfNeeded()
+    }
+    view.setNeedsLayout()
+  }
+
+  func remeasureTooltipIfNeeded() {
+    guard contentSizeObservation != nil, acceptsInteraction else { return }
+    let currentFrame = tooltip.view.frame
+    guard let frame = tooltip.updatedFrame?(currentFrame.origin), frame != currentFrame else {
+      return
+    }
+    tooltip.view.frame = frame
+    setNeedsLayout()
   }
 
   func animateAppear() {
@@ -228,6 +267,10 @@ public final class TooltipContainerView: UIView, UIActionEventPerforming {
       nil
     }
     state = .closing
+    contentSizeObservation = nil
+    anchorLayoutView?.onLayout = nil
+    anchorLayoutView?.removeFromSuperview()
+    anchorLayoutView = nil
     highlightObserver = nil
     tooltip.view.onVisibleBoundsChanged(from: tooltip.view.bounds, to: .zero)
     tooltip.view.layoutIfNeeded()
@@ -342,6 +385,29 @@ extension DefaultTooltipManager.Tooltip {
   func notifyContentDidClose() {
     (view as? TooltipContentClosing)?.tooltipDidClose()
     (substrateView as? TooltipContentClosing)?.tooltipDidClose()
+  }
+}
+
+private final class TooltipAnchorLayoutView: UIView {
+  var onLayout: (() -> Void)?
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    finish()
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    if window == nil {
+      finish()
+    }
+  }
+
+  private func finish() {
+    guard let onLayout else { return }
+    self.onLayout = nil
+    removeFromSuperview()
+    onLayout()
   }
 }
 

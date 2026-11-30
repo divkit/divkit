@@ -52,16 +52,18 @@ extension DivInput: DivBlockModeling {
   ) throws -> Block {
     let expressionResolver = context.expressionResolver
 
-    let font = context.font(resolveFontParams(expressionResolver))
+    let fontParams = resolveFontParams(expressionResolver)
+    let scale = context.fontScaleFactor(fontParams)
+    let font = context.font(fontParams)
     var typo = Typo(font: font)
 
-    let kern = CGFloat(resolveLetterSpacing(expressionResolver))
+    let kern = CGFloat(resolveLetterSpacing(expressionResolver)) * scale
     if !kern.isApproximatelyEqualTo(0) {
       typo = typo.kerned(kern)
     }
 
     if let lineHeightInt = resolveLineHeight(expressionResolver) {
-      let lineHeight = CGFloat(lineHeightInt)
+      let lineHeight = CGFloat(lineHeightInt) * scale
       typo = typo.with(height: lineHeight)
       if lineHeight > font.defaultLineHeight() {
         typo = typo.with(baseline: (lineHeight - font.defaultLineHeight()) / 2)

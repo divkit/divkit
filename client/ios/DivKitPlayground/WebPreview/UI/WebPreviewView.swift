@@ -45,6 +45,7 @@ private final class WebPreviewModel {
     socket.responsePublisher
   }
 
+  @MainActor
   init() {
     let payloadFactory = UIStatePayloadFactory(
       deviceInfo: DeviceInfo()

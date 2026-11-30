@@ -25,12 +25,7 @@ extension DivSlider: DivBlockModeling {
           context: context,
           value: firstThumbValue.value
         ),
-        textOffset: thumbTextStyle.flatMap {
-          CGPoint(
-            x: $0.offset?.x.resolveValue(expressionResolver) ?? 0,
-            y: $0.offset?.y.resolveValue(expressionResolver) ?? 0
-          )
-        } ?? .zero
+        textOffset: thumbTextStyle?.offset?.resolve(expressionResolver) ?? .zero
       ),
       value: firstThumbValue,
       size: CGSize(
@@ -227,31 +222,30 @@ private func makeRoundedRectangle(
   case let .divShapeDrawable(drawable):
     let color = drawable.resolveColor(resolver) ?? .clear
     let fallbackBorder = drawable.stroke
+
+    func borderWidth(_ border: DivStroke?) -> CGFloat {
+      (border ?? fallbackBorder)?.resolveScaledWidth(resolver) ?? .zero
+    }
+
     switch drawable.shape {
     case let .divRoundedRectangleShape(shape):
       let border = shape.stroke
-      let borderWidth = border?.resolveWidth(resolver)
-        ?? fallbackBorder?.resolveWidth(resolver)
-        ?? .zero
       let borderColor = border?.resolveColor(resolver)
         ?? fallbackBorder?.resolveColor(resolver)
         ?? .clear
       return MarksConfigurationModel.RoundedRectangle(
         size: CGSize(
-          width: shape.itemWidth.resolveValue(resolver) ?? 0,
-          height: shape.itemHeight.resolveValue(resolver) ?? 0
+          width: shape.itemWidth.resolveScaledValue(resolver),
+          height: shape.itemHeight.resolveScaledValue(resolver)
         ),
-        cornerRadius: CGFloat(shape.cornerRadius.resolveValue(resolver) ?? 0),
+        cornerRadius: shape.cornerRadius.resolveScaledValue(resolver),
         color: color,
-        borderWidth: borderWidth,
+        borderWidth: borderWidth(border),
         borderColor: borderColor
       )
     case let .divCircleShape(shape):
-      let cornerRadius = CGFloat(shape.radius.resolveValue(resolver) ?? 0)
+      let cornerRadius = shape.radius.resolveScaledValue(resolver)
       let border = shape.stroke
-      let borderWidth = border?.resolveWidth(resolver)
-        ?? fallbackBorder?.resolveWidth(resolver)
-        ?? .zero
       let borderColor = border?.resolveColor(resolver)
         ?? fallbackBorder?.resolveColor(resolver)
         ?? .clear
@@ -259,7 +253,7 @@ private func makeRoundedRectangle(
         size: CGSize(squareDimension: cornerRadius * 2),
         cornerRadius: cornerRadius,
         color: color,
-        borderWidth: borderWidth,
+        borderWidth: borderWidth(border),
         borderColor: borderColor
       )
     }
@@ -276,7 +270,7 @@ extension DivSlider.TextStyle {
       family: "",
       weight: resolveFontWeightValue(expressionResolver)
         ?? resolveFontWeight(expressionResolver)?.toInt(),
-      size: resolveFontSize(expressionResolver),
+      size: CGFloat(resolveFontSize(expressionResolver)),
       unit: resolveFontSizeUnit(expressionResolver),
       featureSettings: nil,
       variationSettings: resolveFontVariationSettings(expressionResolver)?

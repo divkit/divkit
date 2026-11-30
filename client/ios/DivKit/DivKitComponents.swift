@@ -47,12 +47,15 @@ public final class DivKitComponents {
     functionsStorage: functionsStorage
   )
 
+  @MainActor let tooltipLayoutUpdates = SignalPipe<Void>()
+
   private let animatorController = DivAnimatorController()
   private let disposePool = AutodisposePool()
   private let idToPath = IdToPath()
   private let functionsStorage: DivFunctionsStorage
   private let lastVisibleBoundsCache = DivLastVisibleBoundsCache()
   private let layoutProviderHandler: DivLayoutProviderHandler
+  private let textScaleProvider: DivTextScaleProvider?
   private let timerStorage: DivTimerStorage
   private let updateAggregator: RunLoopCardUpdateAggregator
   private let updateCard: DivActionHandler.UpdateCardAction
@@ -91,6 +94,8 @@ public final class DivKitComponents {
   /// states.
   ///   - submitter: An optional ``DivSubmitter`` object responsible for submitting data from
   /// container.
+  ///   - textScaleProvider: A custom scale for dimensions in `sp`, or `.system` or
+  /// `.fixed(_:changes:)` on iOS. Defaults to disabled.
   ///   - tooltipManager: An optional `TooltipManager` object that manages the processing and
   /// display of tooltips.
   ///   - playerFactory: An optional `PlayerFactory` object responsible for creating custom video
@@ -115,6 +120,7 @@ public final class DivKitComponents {
     resourcesPreloader: DivDataResourcesPreloader? = nil,
     stateManagement: DivStateManagement = DefaultDivStateManagement(),
     submitter: DivSubmitter? = nil,
+    textScaleProvider: DivTextScaleProvider? = nil,
     tooltipManager: TooltipManager? = nil,
     playerFactory: PlayerFactory? = nil,
     urlHandler: DivUrlHandler = DivUrlHandlerDelegate { _ in },
@@ -132,6 +138,7 @@ public final class DivKitComponents {
     let reporter = reporter ?? DefaultDivReporter()
     self.reporter = reporter
     self.stateManagement = stateManagement
+    self.textScaleProvider = textScaleProvider
     self.urlHandler = urlHandler
     self.variablesStorage = variablesStorage
     self.resourcesPreloader = resourcesPreloader
@@ -224,6 +231,18 @@ public final class DivKitComponents {
       }
     }
     #endif
+
+    if let textScaleProvider {
+      onMainThread { [weak self] in
+        guard let self else { return }
+        textScaleProvider.addObserver { [weak self] in
+          guard let self else { return }
+          resetFontCache()
+          forceUpdate()
+          tooltipLayoutUpdates.send()
+        }.dispose(in: disposePool)
+      }
+    }
   }
 
   public func reset() {
@@ -420,6 +439,7 @@ public final class DivKitComponents {
         .withCache(cachedImageHolders),
       divCustomBlockFactory: divCustomBlockFactory,
       fontProvider: fontProvider,
+      textScale: DivTextScale(provider: textScaleProvider),
       flagsInfo: flagsInfo,
       extensionHandlers: extensionHandlers.dictionary,
       functionsStorage: functionsStorage,

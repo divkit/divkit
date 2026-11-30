@@ -13,21 +13,21 @@ extension DivSize {
       let weight = LayoutTrait.Weight(
         rawValue: CGFloat(size.resolveWeight(expressionResolver) ?? 1)
       )!
-      let minSize = size.minSize?.resolveValue(expressionResolver)
-      let maxSize = size.maxSize?.resolveValue(expressionResolver)
+      let minSize = size.minSize?.resolveScaledValue(expressionResolver)
+      let maxSize = size.maxSize?.resolveScaledValue(expressionResolver)
       return .weighted(
         weight,
-        minSize: minSize.flatMap { CGFloat($0) } ?? 0,
-        maxSize: maxSize.flatMap { CGFloat($0) } ?? .infinity
+        minSize: minSize ?? 0,
+        maxSize: maxSize ?? .infinity
       )
     case let .divWrapContentSize(wrapContent):
       let constrained = wrapContent.resolveConstrained(expressionResolver) ?? false
-      let minSize = wrapContent.minSize?.resolveValue(expressionResolver)
-      let maxSize = wrapContent.maxSize?.resolveValue(expressionResolver)
+      let minSize = wrapContent.minSize?.resolveScaledValue(expressionResolver)
+      let maxSize = wrapContent.maxSize?.resolveScaledValue(expressionResolver)
       return .intrinsic(
         constrained: constrained,
-        minSize: minSize.flatMap { CGFloat($0) } ?? 0,
-        maxSize: maxSize.flatMap { CGFloat($0) } ?? .infinity
+        minSize: minSize ?? 0,
+        maxSize: maxSize ?? .infinity
       )
     }
   }
@@ -53,13 +53,25 @@ extension DivSize {
 }
 
 extension DivFixedSize {
-  func resolveScaledValue(
-    _ expressionResolver: ExpressionResolver,
-    defaultValue: Int = 0
-  ) -> CGFloat {
-    let unit = resolveUnit(expressionResolver)
-    let value = resolveValue(expressionResolver) ?? defaultValue
-    return unit.makeScaledValue(value)
+  func resolveScaledValue(_ resolver: ExpressionResolver, defaultValue: Int = 0) -> CGFloat {
+    let value = resolveValue(resolver) ?? defaultValue
+    return resolver.scaledValue(value, unit: resolveUnit(resolver))
+  }
+}
+
+extension DivSizeUnitValue {
+  func resolveScaledValue(_ resolver: ExpressionResolver) -> CGFloat? {
+    resolveValue(resolver).map {
+      resolver.scaledValue($0, unit: resolveUnit(resolver))
+    }
+  }
+}
+
+extension DivDimension {
+  func resolveScaledValue(_ resolver: ExpressionResolver) -> CGFloat? {
+    resolveValue(resolver).map {
+      resolver.scaledValue($0, unit: resolveUnit(resolver))
+    }
   }
 }
 

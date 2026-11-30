@@ -33,7 +33,7 @@ extension DivPager: DivBlockModeling, DivGalleryProtocol {
       context: context,
       direction: resolveOrientation(expressionResolver).direction,
       alignment: alignment,
-      spacing: CGFloat(itemSpacing.resolveValue(expressionResolver) ?? 0),
+      spacing: itemSpacing.resolveScaledValue(expressionResolver),
       crossSpacing: 0,
       defaultCrossAlignment: crossAlignment,
       scrollMode: .autoPaging(
@@ -119,8 +119,8 @@ extension DivPagerLayoutMode {
         )
       )
     case let .divNeighbourPageSize(neighbourPageSize):
-      let size = neighbourPageSize.neighbourPageWidth.resolveValue(expressionResolver) ?? 0
-      return .neighbourPageSize(CGFloat(size))
+      let size = neighbourPageSize.neighbourPageWidth.resolveScaledValue(expressionResolver)
+      return .neighbourPageSize(size)
     case .divPageContentSize:
       return .pageContentSize
     }

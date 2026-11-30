@@ -101,6 +101,13 @@ public protocol TooltipContentSizeProviding {
   ) -> CGSize?
 }
 
+/// Notifies the tooltip container when the content may need to be measured again.
+@MainActor
+public protocol TooltipContentSizeChanging {
+  /// Sends on the main thread when the tooltip content size may have changed.
+  var tooltipContentSizeChanges: Signal<Void> { get }
+}
+
 /// Notifies content created by a tooltip view factory that it has been closed or discarded
 /// without being shown.
 public protocol TooltipContentClosing {

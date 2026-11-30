@@ -126,15 +126,15 @@ extension DivRadialGradient {
       return Gradient.Radial(
         points: points,
         end: resolveRadius(expressionResolver),
-        centerX: resolveCenterX(expressionResolver),
-        centerY: resolveCenterY(expressionResolver)
+        centerX: centerX.resolve(expressionResolver),
+        centerY: centerY.resolve(expressionResolver)
       )
     } else if let colors = resolveColors(expressionResolver) {
       return Gradient.Radial(
         colors: colors,
         end: resolveRadius(expressionResolver),
-        centerX: resolveCenterX(expressionResolver),
-        centerY: resolveCenterY(expressionResolver)
+        centerX: centerX.resolve(expressionResolver),
+        centerY: centerY.resolve(expressionResolver)
       )
     } else {
       context.addError(
@@ -144,10 +144,13 @@ extension DivRadialGradient {
     }
   }
 
-  func resolveRadius(_ resolver: ExpressionResolver) -> Gradient.Radial.Radius {
+  private func resolveRadius(_ resolver: ExpressionResolver) -> Gradient.Radial.Radius {
     switch radius {
     case let .divFixedSize(size):
-      .absolute(size.resolveValue(resolver) ?? 0)
+      .absolute(size.resolveUnit(resolver).gradientLength(
+        size.resolveValue(resolver) ?? 0,
+        resolver: resolver
+      ))
     case let .divRadialGradientRelativeRadius(radius):
       switch radius.resolveValue(resolver) ?? .farthestCorner {
       case .farthestCorner:
@@ -161,22 +164,27 @@ extension DivRadialGradient {
       }
     }
   }
+}
 
-  func resolveCenterX(_ resolver: ExpressionResolver) -> Gradient.Radial.CenterPoint {
-    switch centerX {
-    case let .divRadialGradientRelativeCenter(x):
-      .relative(x.resolveValue(resolver) ?? 0)
-    case let .divRadialGradientFixedCenter(x):
-      .absolute(x.resolveValue(resolver) ?? 0)
+extension DivRadialGradientCenter {
+  fileprivate func resolve(_ resolver: ExpressionResolver) -> Gradient.Radial.CenterPoint {
+    switch self {
+    case let .divRadialGradientRelativeCenter(center):
+      .relative(center.resolveValue(resolver) ?? 0)
+    case let .divRadialGradientFixedCenter(center):
+      .absolute(center.resolveUnit(resolver).gradientLength(
+        center.resolveValue(resolver) ?? 0,
+        resolver: resolver
+      ))
     }
   }
+}
 
-  func resolveCenterY(_ resolver: ExpressionResolver) -> Gradient.Radial.CenterPoint {
-    switch centerY {
-    case let .divRadialGradientRelativeCenter(y):
-      .relative(y.resolveValue(resolver) ?? 0)
-    case let .divRadialGradientFixedCenter(y):
-      .absolute(y.resolveValue(resolver) ?? 0)
-    }
+extension DivSizeUnit {
+  fileprivate func gradientLength(_ value: Int, resolver: ExpressionResolver) -> Int {
+    let scaled = resolver.scaledValue(value, unit: self)
+    guard scaled != CGFloat(value) else { return value }
+    // VGSL stores absolute radial gradient coordinates as whole points.
+    return Int(exactly: scaled.rounded()) ?? (scaled < 0 ? .min : .max)
   }
 }

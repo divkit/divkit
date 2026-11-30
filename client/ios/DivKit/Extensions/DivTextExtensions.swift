@@ -98,6 +98,7 @@ extension DivText: DivBlockModeling {
     isFocused: Bool
   ) -> BaseTextStyle {
     let expressionResolver = context.expressionResolver
+    let scale = context.fontScaleFactor(fontParams)
     var typo = Typo(font: context.font(fontParams))
 
     let alignment = resolveTextAlignmentHorizontal(expressionResolver)
@@ -106,7 +107,7 @@ extension DivText: DivBlockModeling {
       typo = typo.with(alignment: alignment)
     }
 
-    let kern = CGFloat(resolveLetterSpacing(expressionResolver))
+    let kern = CGFloat(resolveLetterSpacing(expressionResolver)) * scale
     if !kern.isApproximatelyEqualTo(0) {
       typo = typo.kerned(kern)
     }
@@ -123,7 +124,7 @@ extension DivText: DivBlockModeling {
     }
 
     if let lineHeight = resolveLineHeight(expressionResolver) {
-      typo = typo.with(height: CGFloat(lineHeight))
+      typo = typo.with(height: CGFloat(lineHeight) * scale)
     }
 
     typo = applyDecorations(to: typo, resolver: expressionResolver)
@@ -369,23 +370,33 @@ extension DivText: DivBlockModeling {
     let resolver = context.expressionResolver
     let variationSettings = range.resolveFontVariationSettings(resolver)?
       .mapValues { $0 as? NSNumber }.filteringNilValues()
+    let rangeFontSize = range.resolveFontSize(resolver).map { CGFloat($0) }
+    let rangeUnit = range.resolveFontSizeUnit(resolver)
     let resolvedFont = FontParams(
       family: range.resolveFontFamily(resolver) ?? fontParams.family,
       weight: range.resolveFontWeightValue(resolver)
         ?? range.resolveFontWeight(resolver)?.toInt()
         ?? fontParams.weight,
-      size: range.resolveFontSize(resolver) ?? fontParams.size,
-      unit: range.resolveFontSizeUnit(resolver),
+      size: rangeFontSize ?? fontParams.size,
+      unit: rangeFontSize == nil ? fontParams.unit : rangeUnit,
       featureSettings: range.resolveFontFeatureSettings(resolver) ?? fontParams.featureSettings,
       variationSettings: variationSettings ?? fontParams.variationSettings
     )
-    let baselineOffset = range.resolveBaselineOffset(resolver)
+    let baselineOffset = resolver.scaledTextMetric(
+      range.resolveBaselineOffset(resolver),
+      unit: rangeUnit,
+      font: resolvedFont
+    )
     return [
       resolvedFont == fontParams ? nil : Typo(font: context.font(resolvedFont)),
       mask?.isEnabled == true ? Typo(color: .black.withAlphaComponent(0))
         : color.map { Typo(color: $0) },
-      range.resolveLineHeight(resolver).map { Typo(height: CGFloat($0)) },
-      range.resolveLetterSpacing(resolver).map { Typo(kern: CGFloat($0)) },
+      range.resolveLineHeight(resolver).map {
+        Typo(height: resolver.scaledTextMetric(Double($0), unit: rangeUnit, font: resolvedFont))
+      },
+      range.resolveLetterSpacing(resolver).map {
+        Typo(kern: resolver.scaledTextMetric($0, unit: resolvedFont.unit, font: resolvedFont))
+      },
       range.resolveStrike(resolver).map { Typo(strikethrough: $0.underlineStyle) },
       range.resolveUnderline(resolver).map { Typo(underline: $0.underlineStyle) },
       Typo(baselineOffset: baselineOffset.isApproximatelyEqualTo(0) ? nil : baselineOffset),
@@ -505,8 +516,8 @@ extension DivText.Image {
 
     return TextBlock.InlineImage(
       size: CGSize(
-        width: CGFloat(width.resolveValue(expressionResolver) ?? 0),
-        height: CGFloat(height.resolveValue(expressionResolver) ?? 0)
+        width: width.resolveScaledValue(expressionResolver),
+        height: height.resolveScaledValue(expressionResolver)
       ),
       holder: context.imageHolderFactory.make(resolveUrl(expressionResolver)),
       location: location,
@@ -535,11 +546,11 @@ extension DivText.Range {
   ) -> BorderAttribute? {
     guard let border else { return nil }
     let color = border.stroke?.resolveColor(resolver)
-    let width = border.stroke?.resolveWidth(resolver)
+    let width = border.stroke?.resolveScaledWidth(resolver)
     let cornerRadius = border.resolveCornerRadius(resolver)
     return BorderAttribute(
       color: color?.cgColor,
-      width: width.flatMap(CGFloat.init),
+      width: width,
       cornerRadius:
       cornerRadius.flatMap(CGFloat.init),
       range: range
@@ -611,7 +622,7 @@ extension DivText.Range {
       }
       let isAnimated = particles.resolveIsAnimated(resolver)
       let density = particles.resolveDensity(resolver)
-      let particleSize = CGFloat(particles.particleSize.resolveValue(resolver) ?? 1)
+      let particleSize = particles.particleSize.resolveScaledValue(resolver, defaultValue: 1)
 
       return TextMask(
         color: color.cgColor,

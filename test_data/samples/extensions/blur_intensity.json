@@ -91,8 +91,10 @@
                     "value": 100
                   },
                   "height": {
-                    "type": "fixed",
-                    "value": 24
+                    "type": "wrap_content",
+                    "min_size": {
+                      "value": 24
+                    }
                   },
                   "margins": {
                     "top": 12,
@@ -130,8 +132,10 @@
                     "type": "match_parent"
                   },
                   "height": {
-                    "type": "fixed",
-                    "value": 82
+                    "type": "wrap_content",
+                    "min_size": {
+                      "value": 82
+                    }
                   },
                   "margins": {
                     "right": 12,

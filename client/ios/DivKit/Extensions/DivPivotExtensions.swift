@@ -7,7 +7,10 @@ extension DivPivot {
     case let .divPivotPercentage(value):
       .relative(value: value.resolveValue(expressionResolver) ?? 50)
     case let .divPivotFixed(value):
-      .absolute(value: value.resolveValue(expressionResolver).flatMap(CGFloat.init) ?? 0)
+      .absolute(value: expressionResolver.scaledValue(
+        value.resolveValue(expressionResolver) ?? 0,
+        unit: value.resolveUnit(expressionResolver)
+      ))
     }
   }
 }

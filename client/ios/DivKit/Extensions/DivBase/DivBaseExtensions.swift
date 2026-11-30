@@ -346,8 +346,7 @@ extension DivBorder {
     return BlockBorder(
       style: stroke.resolveStyle(expressionResolver),
       color: stroke.resolveColor(expressionResolver) ?? .black,
-      width: stroke.resolveUnit(expressionResolver)
-        .makeScaledValue(stroke.resolveWidth(expressionResolver))
+      width: stroke.resolveScaledWidth(expressionResolver)
     )
   }
 
@@ -391,6 +390,10 @@ extension DivBorder {
 }
 
 extension DivStroke {
+  func resolveScaledWidth(_ resolver: ExpressionResolver) -> CGFloat {
+    resolver.scaledValue(resolveWidth(resolver), unit: resolveUnit(resolver))
+  }
+
   fileprivate func resolveStyle(_: ExpressionResolver) -> BlockBorder.Style {
     switch style {
     case .divStrokeStyleDashed: BlockBorder.Style.dashed

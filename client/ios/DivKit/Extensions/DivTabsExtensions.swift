@@ -132,8 +132,11 @@ extension DivTabs.TabTitleStyle {
     expressionResolver: ExpressionResolver
   ) -> Typo {
     let fontFamily = resolveFontFamily(expressionResolver) ?? ""
-    let size = resolveFontSizeUnit(expressionResolver)
-      .makeScaledValue(resolveFontSize(expressionResolver))
+    let unit = resolveFontSizeUnit(expressionResolver)
+    let baseFontSize = CGFloat(resolveFontSize(expressionResolver))
+    let size = expressionResolver.scaledValue(baseFontSize, unit: unit)
+    let scale = expressionResolver.textScaleFactor(for: baseFontSize, unit: unit)
+    let lineHeight = resolveLineHeight(expressionResolver).map { CGFloat($0) * scale }
 
     let font = if let fontWeightValue {
       fontProvider.font(family: fontFamily, weight: fontWeightValue, size: size)
@@ -141,8 +144,8 @@ extension DivTabs.TabTitleStyle {
       fontProvider.font(family: fontFamily, weight: fontWeight, size: size)
     }
     return Typo(font: font.withVariationSettings(axisTagToValue: fontVariationSettings))
-      .with(height: resolveLineHeight(expressionResolver))
-      .kerned(CGFloat(resolveLetterSpacing(expressionResolver)))
+      .with(height: lineHeight)
+      .kerned(CGFloat(resolveLetterSpacing(expressionResolver)) * scale)
       .allowHeightOverrun
   }
 
@@ -202,9 +205,9 @@ extension DivTabs.TabTitleStyle {
 }
 
 extension Typo {
-  fileprivate func with(height: Int?) -> Typo {
+  fileprivate func with(height: CGFloat?) -> Typo {
     if let height {
-      with(height: CGFloat(height))
+      with(height: height)
     } else {
       self
     }

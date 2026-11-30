@@ -28,10 +28,8 @@ extension DivIndicator: DivBlockModeling {
     )
 
     let pageSize = CGSize(
-      width: inactiveRect?.size
-        .width ?? CGFloat(rectangle.itemWidth.resolveValue(expressionResolver) ?? 0),
-      height: inactiveRect?.size
-        .height ?? CGFloat(rectangle.itemHeight.resolveValue(expressionResolver) ?? 0)
+      width: inactiveRect?.size.width ?? rectangle.itemWidth.resolveScaledValue(expressionResolver),
+      height: inactiveRect?.size.height ?? rectangle.itemHeight.resolveScaledValue(expressionResolver)
     )
 
     let hightightedScaleX: CGFloat
@@ -63,7 +61,7 @@ extension DivIndicator: DivBlockModeling {
       )
     }
     let state = context.blockStateStorage.states.pagerViewState(for: pagerPath) ?? .default
-    let spaceBetweenCenters = CGFloat(spaceBetweenCenters.resolveValue(expressionResolver) ?? 0)
+    let spaceBetweenCenters = spaceBetweenCenters.resolveScaledValue(expressionResolver)
 
     let configuration = PageIndicatorConfiguration(
       highlightedColor: activeRect?.backgroundColor ?? resolveActiveItemColor(expressionResolver),
@@ -83,7 +81,7 @@ extension DivIndicator: DivBlockModeling {
       pageSize: pageSize,
       highlightedPageCornerRadius: activeRect?.cornerRadius,
       pageCornerRadius: inactiveRect?.cornerRadius
-        ?? CGFloat(rectangle.cornerRadius.resolveValue(expressionResolver) ?? 0),
+        ?? rectangle.cornerRadius.resolveScaledValue(expressionResolver),
       animation: resolveAnimation(expressionResolver).asBlockAnimation,
       itemPlacement: itemsPlacement?.resolve(expressionResolver)
         ?? .fixed(spaceBetweenCenters: spaceBetweenCenters)
@@ -109,12 +107,12 @@ extension DivIndicator: DivBlockModeling {
     }
     return PageIndicatorConfiguration.RoundedRectangleIndicator(
       size: CGSize(
-        width: shape.itemWidth.resolveValue(resolver) ?? 0,
-        height: shape.itemHeight.resolveValue(resolver) ?? 0
+        width: shape.itemWidth.resolveScaledValue(resolver),
+        height: shape.itemHeight.resolveScaledValue(resolver)
       ),
-      cornerRadius: CGFloat(shape.cornerRadius.resolveValue(resolver) ?? 0),
+      cornerRadius: shape.cornerRadius.resolveScaledValue(resolver),
       backgroundColor: shape.resolveBackgroundColor(resolver) ?? .clear,
-      borderWidth: CGFloat(shape.stroke?.resolveWidth(resolver) ?? 0),
+      borderWidth: shape.stroke?.resolveScaledWidth(resolver) ?? 0,
       borderColor: shape.stroke?.resolveColor(resolver) ?? .clear
     )
   }
@@ -151,13 +149,11 @@ extension DivIndicatorItemPlacement {
     switch self {
     case let .divDefaultIndicatorItemPlacement(placement):
       .fixed(
-        spaceBetweenCenters: CGFloat(
-          placement.spaceBetweenCenters.resolveValue(expressionResolver) ?? 0
-        )
+        spaceBetweenCenters: placement.spaceBetweenCenters.resolveScaledValue(expressionResolver)
       )
     case let .divStretchIndicatorItemPlacement(placement):
       .stretch(
-        spacing: CGFloat(placement.itemSpacing.resolveValue(expressionResolver) ?? 0),
+        spacing: placement.itemSpacing.resolveScaledValue(expressionResolver),
         maxVisibleItems: placement.resolveMaxVisibleItems(expressionResolver)
       )
     }

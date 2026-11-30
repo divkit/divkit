@@ -4,7 +4,7 @@ import VGSL
 public struct FontParams: Hashable {
   let family: String
   let weight: Int?
-  let size: Int
+  var size: CGFloat
   let unit: DivSizeUnit
   let featureSettings: String?
   let variationSettings: [String: NSNumber]?
@@ -26,7 +26,7 @@ extension FontParamsProvider {
       family: resolveFontFamily(expressionResolver) ?? "",
       weight: resolveFontWeightValue(expressionResolver)
         ?? resolveFontWeight(expressionResolver)?.toInt(),
-      size: resolveFontSize(expressionResolver),
+      size: CGFloat(resolveFontSize(expressionResolver)),
       unit: resolveFontSizeUnit(expressionResolver),
       featureSettings: resolveFontFeatureSettings(expressionResolver),
       variationSettings: resolveFontVariationSettings(expressionResolver)?
@@ -45,26 +45,30 @@ extension FontParamsProvider {
 
 extension DivBlockModelingContext {
   public func font(_ params: FontParams) -> Font {
-    if flagsInfo.fontCacheEnabled {
-      fontCache.withLock { fontCache in
-        if let cached = fontCache[params] {
-          return cached
-        }
-        let font = makeFont(
-          provider: self.fontProvider,
-          params: params,
-          variationFontWeightOverrideEnabled: flagsInfo.variationFontWeightOverrideEnabled
-        )
-        fontCache[params] = font
-        return font
-      }
-    } else {
-      makeFont(
-        provider: self.fontProvider,
-        params: params,
-        variationFontWeightOverrideEnabled: flagsInfo.variationFontWeightOverrideEnabled
-      )
+    let resolvedParams = modified(params) {
+      $0.size = expressionResolver.scaledValue(params.size, unit: params.unit)
     }
+    if flagsInfo.fontCacheEnabled, let cached = fontCache.withLock({ $0[resolvedParams] }) {
+      return cached
+    }
+
+    let font = makeFont(
+      provider: fontProvider,
+      params: resolvedParams,
+      variationFontWeightOverrideEnabled: flagsInfo.variationFontWeightOverrideEnabled
+    )
+    if flagsInfo.fontCacheEnabled {
+      fontCache.withLock { cache in
+        if cache[resolvedParams] == nil {
+          cache[resolvedParams] = font
+        }
+      }
+    }
+    return font
+  }
+
+  func fontScaleFactor(_ params: FontParams) -> CGFloat {
+    expressionResolver.textScaleFactor(for: params.size, unit: params.unit)
   }
 }
 
@@ -76,7 +80,7 @@ private func makeFont(
   var font = provider.font(
     family: params.family,
     weight: params.weight ?? DivFontWeight.regular.toInt(),
-    size: params.unit.makeScaledValue(params.size)
+    size: params.size
   )
   var variationSettings = params.variationSettings ?? [:]
   if let weight = params.weight, variationSettings["wght"] == nil,
@@ -93,4 +97,8 @@ private func makeFont(
   return font
 }
 
-private var fontCache = AllocatedUnfairLock<[FontParams: Font]>(uncheckedState: [:])
+private let fontCache = AllocatedUnfairLock<[FontParams: Font]>(uncheckedState: [:])
+
+func resetFontCache() {
+  fontCache.withLock { $0.removeAll() }
+}

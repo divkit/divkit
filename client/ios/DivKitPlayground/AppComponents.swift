@@ -15,6 +15,7 @@ enum AppComponents {
     )
   }
 
+  @MainActor
   static func makeDivKitComponents(
     layoutDirection: UserInterfaceLayoutDirection = .system,
     reporter: DivReporter = PlaygroundReporter(),
@@ -75,6 +76,7 @@ enum AppComponents {
       patchProvider: PlaygroundPatchProvider(requestPerformer: requestPerformer),
       reporter: reporter,
       resourcesPreloader: DivDataResourcesPreloader(resourceRequester: cachedRequester),
+      textScaleProvider: .system,
       playerFactory: PlaygroundPlayerFactory(itemsProvider: cachedRequester),
       urlHandler: urlHandler,
       variablesStorage: variablesStorage

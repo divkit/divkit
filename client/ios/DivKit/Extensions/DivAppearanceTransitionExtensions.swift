@@ -83,10 +83,3 @@ fileprivate func getDefaultSlideValue(_ edge: DivSlideTransition.Edge) -> Double
     TransitioningAnimation.defaultTrailingSlideDistance
   }
 }
-
-extension DivDimension {
-  fileprivate func resolveScaledValue(_ expressionResolver: ExpressionResolver) -> Double? {
-    guard let value = resolveValue(expressionResolver) else { return nil }
-    return resolveUnit(expressionResolver).makeScaledValue(value)
-  }
-}

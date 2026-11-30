@@ -90,6 +90,7 @@ public struct DivBlockModelingContext {
       imageHolderFactory: imageHolderFactory,
       divCustomBlockFactory: nil,
       fontProvider: nil,
+      textScale: .disabled,
       flagsInfo: flagsInfo,
       extensionHandlers: extensionHandlers.dictionary,
       functionsStorage: nil,
@@ -121,6 +122,7 @@ public struct DivBlockModelingContext {
     imageHolderFactory: DivImageHolderFactory,
     divCustomBlockFactory: DivCustomBlockFactory?,
     fontProvider: DivFontProvider?,
+    textScale: DivTextScale,
     flagsInfo: DivFlagsInfo,
     extensionHandlers: [String: DivExtensionHandler],
     functionsStorage: DivFunctionsStorage?,
@@ -176,12 +178,11 @@ public struct DivBlockModelingContext {
     self.idToPath = idToPath ?? IdToPath()
     self.animatorController = animatorController
     expressionResolver = makeExpressionResolver(
+      textScale: textScale,
       functionsProvider: functionsProvider,
-      viewId: viewId,
-      path: path,
+      scope: ExpressionScope(viewId: viewId, path: path, localValues: [:]),
       variablesStorage: variablesStorage,
       functionsStorage: functionsStorage,
-      localValues: nil,
       variableTracker: variableTracker,
       errorsStorage: errorsStorage
     )
@@ -306,12 +307,11 @@ public struct DivBlockModelingContext {
 
     context.errorsStorage = errorsStorage ?? self.errorsStorage
     context.expressionResolver = makeExpressionResolver(
+      textScale: expressionResolver.textScale,
       functionsProvider: functionsProvider,
-      viewId: viewId,
-      path: context.path,
+      scope: ExpressionScope(viewId: viewId, path: context.path, localValues: context.localValues),
       variablesStorage: variablesStorage,
       functionsStorage: functionsStorage,
-      localValues: context.localValues,
       variableTracker: variableTracker,
       errorsStorage: context.errorsStorage
     )
@@ -346,31 +346,37 @@ struct PrototypeParams {
   let value: DivDictionary
 }
 
+private struct ExpressionScope {
+  let viewId: DivViewId
+  let path: UIElementPath
+  let localValues: [String: AnyHashable]
+}
+
 private func makeExpressionResolver(
+  textScale: DivTextScale,
   functionsProvider: FunctionsProvider,
-  viewId: DivViewId,
-  path: UIElementPath,
+  scope: ExpressionScope,
   variablesStorage: DivVariablesStorage,
   functionsStorage: DivFunctionsStorage?,
-  localValues: [String: AnyHashable]?,
   variableTracker: DivVariableTracker?,
   errorsStorage: DivErrorsStorage
 ) -> ExpressionResolver {
   ExpressionResolver(
+    textScale: textScale,
     functionsProvider: functionsProvider,
     customFunctionsStorageProvider: {
-      functionsStorage?.getStorage(path: path, contains: $0)
+      functionsStorage?.getStorage(path: scope.path, contains: $0)
     },
     variableValueProvider: {
-      if let value = localValues?[$0] {
+      if let value = scope.localValues[$0] {
         return value
       }
       let variableName = DivVariableName(rawValue: $0)
-      variableTracker?.onVariableUsed(id: viewId, variable: variableName)
-      return variablesStorage.getVariableValue(path: path, name: variableName)
+      variableTracker?.onVariableUsed(id: scope.viewId, variable: variableName)
+      return variablesStorage.getVariableValue(path: scope.path, name: variableName)
     },
     errorTracker: { error in
-      errorsStorage.add(DivExpressionError(error, path: path))
+      errorsStorage.add(DivExpressionError(error, path: scope.path))
     }
   )
 }

@@ -68,6 +68,13 @@ extension TooltipActionPerformer {
 /// - `tooltipAnchorViewRemoved(anchorView:)`: Notifies the manager when a tooltip anchor view is
 /// removed from the view hieararchy.
 ///
+/// If your manager presents a factory-created view that conforms to ``TooltipContentSizeChanging``,
+/// subscribe to its ``TooltipContentSizeChanging/tooltipContentSizeChanges`` while it is shown.
+/// When the signal fires, wait for UIKit to lay out the anchor, then measure the content again with
+/// ``TooltipContentSizeProviding/tooltipContentSize(constrainedBy:useLegacyWidth:)``. Use the new
+/// size and the anchor's current bounds in the presentation container's coordinate space to update
+/// the tooltip's frame. Dispose of the subscription when the tooltip closes.
+///
 /// An implementation must call ``TooltipContentClosing/tooltipDidClose()`` for content created by
 /// a ``BlockTooltip/ViewSource/factory(key:_:)`` when the tooltip closes or when the created view
 /// is discarded without being shown.
@@ -108,6 +115,9 @@ public class DefaultTooltipManager: TooltipManager {
     public let view: VisibleBoundsTrackingView
     public let substrateView: VisibleBoundsTrackingView?
     public let bringToTopId: String?
+
+    weak var anchor: UIView?
+    var updatedFrame: ((_ currentOrigin: CGPoint) -> CGRect?)?
   }
 
   /// Show state per tooltip identity. Invariant: at most one show is in progress per identity.
@@ -567,6 +577,7 @@ public class DefaultTooltipManager: TooltipManager {
       return discard(next)
     }
 
+    view.remeasureTooltipIfNeeded()
     presenter.present(view, for: tooltip)
     view.animateAppear()
     UIAccessibility.postDelayed(notification: .screenChanged, argument: view)
@@ -611,6 +622,13 @@ extension TooltipAnchorView {
 
     let tooltipView: VisibleBoundsTrackingView
     let contentSize: CGSize
+    var updatedFrame: ((CGPoint) -> CGRect?)?
+    let frameForSize = { [weak containerView] (anchor: TooltipAnchorView, size: CGSize) in
+      let target = anchor.window != nil ?
+        anchor.convert(anchor.bounds, to: containerView) :
+        anchor.frame
+      return tooltip.calculateFrame(size: size, targeting: target, constrainedBy: constraint)
+    }
 
     switch tooltip.viewSource {
     case let .block(block):
@@ -620,24 +638,14 @@ extension TooltipAnchorView {
         useLegacyWidth: tooltip.useLegacyWidth
       )
     case let .factory(_, factory):
-      let view = await factory()
-      guard let sizeProvider = view as? TooltipContentSizeProviding else {
-        (view as? TooltipContentClosing)?.tooltipDidClose()
-        onError?(
-          "Tooltip view does not implement TooltipContentSizeProviding (tooltip id: '\(tooltip.id)')"
-        )
-        return nil
-      }
-      guard let size = sizeProvider.tooltipContentSize(
-        constrainedBy: constraint.size,
-        useLegacyWidth: tooltip.useLegacyWidth
-      ) else {
-        (view as? TooltipContentClosing)?.tooltipDidClose()
-        onError?("Tooltip content size is not available (tooltip id: '\(tooltip.id)')")
-        return nil
-      }
-      tooltipView = view
-      contentSize = size
+      guard let content = await makeFactoryTooltipContent(
+        factory: factory,
+        tooltip: tooltip,
+        constraint: constraint,
+        frameForSize: frameForSize,
+        onError: onError
+      ) else { return nil }
+      (tooltipView, contentSize, updatedFrame) = content
     }
 
     // Empty content is a common way to suppress a tooltip, so it is skipped silently: without
@@ -648,15 +656,7 @@ extension TooltipAnchorView {
       return nil
     }
 
-    let targetRect = window != nil ?
-      convert(bounds, to: containerView) :
-      frame
-
-    tooltipView.frame = tooltip.calculateFrame(
-      size: contentSize,
-      targeting: targetRect,
-      constrainedBy: constraint
-    )
+    tooltipView.frame = frameForSize(self, contentSize)
 
     let substrateView = await tooltip.substrateViewFactory?()
 
@@ -664,8 +664,47 @@ extension TooltipAnchorView {
       params: tooltip.params,
       view: tooltipView,
       substrateView: substrateView,
-      bringToTopId: tooltip.bringToTopId
+      bringToTopId: tooltip.bringToTopId,
+      anchor: self,
+      updatedFrame: updatedFrame
     )
+  }
+
+  @MainActor
+  private func makeFactoryTooltipContent(
+    factory: TooltipViewFactory,
+    tooltip: BlockTooltip,
+    constraint: CGRect,
+    frameForSize: @escaping (TooltipAnchorView, CGSize) -> CGRect,
+    onError: ((String) -> Void)?
+  ) async -> (view: VisibleBoundsTrackingView, size: CGSize, updatedFrame: (CGPoint) -> CGRect?)? {
+    let view = await factory()
+    guard let sizeProvider = view as? TooltipContentSizeProviding else {
+      (view as? TooltipContentClosing)?.tooltipDidClose()
+      onError?(
+        "Tooltip view does not implement TooltipContentSizeProviding (tooltip id: '\(tooltip.id)')"
+      )
+      return nil
+    }
+    let measure = {
+      sizeProvider.tooltipContentSize(
+        constrainedBy: constraint.size,
+        useLegacyWidth: tooltip.useLegacyWidth
+      )
+    }
+    guard let size = measure() else {
+      (view as? TooltipContentClosing)?.tooltipDidClose()
+      onError?("Tooltip content size is not available (tooltip id: '\(tooltip.id)')")
+      return nil
+    }
+    let updatedFrame = { [weak self] (currentOrigin: CGPoint) -> CGRect? in
+      guard let size = measure() else { return nil }
+      guard let self, window != nil else {
+        return CGRect(origin: currentOrigin, size: size)
+      }
+      return frameForSize(self, size)
+    }
+    return (view, size, updatedFrame)
   }
 }
 

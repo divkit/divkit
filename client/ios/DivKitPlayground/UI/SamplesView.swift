@@ -34,6 +34,7 @@ struct SampleView: View {
   }
 }
 
+@MainActor
 final class SamplesModel {
   private(set) var items: [SampleModel]!
 

@@ -12,12 +12,16 @@ extension DivEdgeInsets {
   func resolve(_ context: DivBlockModelingContext) -> EdgeInsets {
     let expressionResolver = context.expressionResolver
     let unit = resolveUnit(expressionResolver)
-    let top = unit.makeScaledValue(resolveTop(expressionResolver))
-    let bottom = unit.makeScaledValue(resolveBottom(expressionResolver))
-    var left = unit.makeScaledValue(resolveLeft(expressionResolver))
-    var right = unit.makeScaledValue(resolveRight(expressionResolver))
-    let start = resolveStart(expressionResolver).flatMap(unit.makeScaledValue)
-    let end = resolveEnd(expressionResolver).flatMap(unit.makeScaledValue)
+    func scaled(_ value: Int) -> CGFloat {
+      expressionResolver.scaledValue(value, unit: unit)
+    }
+
+    let top = scaled(resolveTop(expressionResolver))
+    let bottom = scaled(resolveBottom(expressionResolver))
+    var left = scaled(resolveLeft(expressionResolver))
+    var right = scaled(resolveRight(expressionResolver))
+    let start = resolveStart(expressionResolver).map(scaled)
+    let end = resolveEnd(expressionResolver).map(scaled)
 
     if start != nil || end != nil {
       switch context.layoutDirection {
