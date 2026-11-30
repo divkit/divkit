@@ -26,7 +26,7 @@ import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.utils.toHorizontalAlignment
 import com.yandex.div.compose.utils.toVerticalAlignment
 import com.yandex.div.compose.views.DivBlockLayoutParams
-import com.yandex.div.compose.views.modifiers.image.imageAspectRatio
+import com.yandex.div.compose.views.image.imageAspectRatio
 import com.yandex.div2.Div
 import com.yandex.div2.DivSize
 import com.yandex.div2.DivSizeUnitValue

@@ -1,6 +1,5 @@
-package com.yandex.div.compose.views.modifiers.image
+package com.yandex.div.compose.views.image
 
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -19,9 +18,11 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.times
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.invalidateMeasurement
 import androidx.compose.ui.platform.InspectorInfo
@@ -30,39 +31,24 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
-import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivImage
-import com.yandex.div2.DivSize
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val ASPECT_RATIO_EPSILON = 0.0000001f
 
-@Composable
-internal fun Modifier.imageContent(
-    data: DivBase,
-    imagePainter: Painter?,
-    previewPainter: Painter?,
-    contentScale: ContentScale,
-    hasPlaceholder: Boolean,
-    alignment: Alignment,
-    colorFilter: ColorFilter?,
-): Modifier = then(
+internal fun Modifier.imageContent(model: DivImageModel): Modifier = then(
     ImageContentElement(
-        imagePainter = imagePainter,
-        previewPainter = previewPainter,
-        hasPlaceholder = hasPlaceholder,
-        contentScale = contentScale,
-        alignment = alignment,
-        colorFilter = colorFilter,
-        scaleToDensity = contentScale is FixedScale ||
-            data.width is DivSize.WrapContent && data.height is DivSize.WrapContent,
-        adjustViewBounds = data is DivImage,
-        wrapsWidth = data.width is DivSize.WrapContent,
-        wrapsHeight = data.height is DivSize.WrapContent,
-        reporter = LocalComponent.current.reporter,
+        imagePainter = model.imagePainter,
+        previewPainter = model.previewPainter,
+        hasPlaceholder = model.placeholderColor != null,
+        contentScale = model.contentScale,
+        alignment = model.alignment,
+        colorFilter = model.colorFilter,
+        scaleToDensity = model.contentScale is FixedScale || model.wrapsWidth && model.wrapsHeight,
+        adjustViewBounds = model.adjustViewBounds,
+        wrapsWidth = model.wrapsWidth,
+        wrapsHeight = model.wrapsHeight,
     )
 )
 
@@ -77,14 +63,16 @@ private data class ImageContentElement(
     val adjustViewBounds: Boolean,
     val wrapsWidth: Boolean,
     val wrapsHeight: Boolean,
-    val reporter: DivReporter,
 ) : ModifierNodeElement<ImageContentNode>() {
+
     override fun create() = ImageContentNode(this)
 
     override fun update(node: ImageContentNode) {
         val previous = node.params
         node.params = this
-        if (hasDifferentSizeProperties(previous)) node.invalidateMeasurement()
+        if (hasDifferentSizeProperties(previous)) {
+            node.invalidateMeasurement()
+        }
         node.invalidateDraw()
     }
 
@@ -105,7 +93,10 @@ private data class ImageContentElement(
 
 private class ImageContentNode(
     var params: ImageContentElement,
-) : Modifier.Node(), LayoutModifierNode, DrawModifierNode {
+) : Modifier.Node(),
+    CompositionLocalConsumerModifierNode,
+    DrawModifierNode,
+    LayoutModifierNode {
     private var reportedSize: IntSize? = null
 
     // Drawing-only changes (alignment, scaling and tint) do not affect the resolved layout size.
@@ -152,7 +143,10 @@ private class ImageContentNode(
         }
     }
 
-    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+    override fun MeasureScope.measure(
+        measurable: Measurable,
+        constraints: Constraints
+    ): MeasureResult {
         val childConstraints = if (constraints.hasFixedWidth && constraints.hasFixedHeight) {
             constraints
         } else {
@@ -163,9 +157,12 @@ private class ImageContentNode(
                 minHeight = size.height,
                 maxHeight = size.height,
             )
-            if (fixedConstraints.maxWidth != size.width || fixedConstraints.maxHeight != size.height) {
+            if (fixedConstraints.maxWidth != size.width ||
+                fixedConstraints.maxHeight != size.height
+            ) {
                 if (reportedSize != size) {
-                    params.reporter.reportWarning("Image intrinsic size exceeds Compose layout limits: $size")
+                    val reporter = currentValueOf(LocalComponent).reporter
+                    reporter.reportWarning("Image intrinsic size exceeds Compose layout limits: $size")
                     reportedSize = size
                 }
             } else {
@@ -179,17 +176,25 @@ private class ImageContentNode(
         }
     }
 
-    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) =
-        intrinsicWidth(height)
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurable: IntrinsicMeasurable,
+        height: Int
+    ) = intrinsicWidth(height)
 
-    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) =
-        intrinsicWidth(height)
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurable: IntrinsicMeasurable,
+        height: Int
+    ) = intrinsicWidth(height)
 
-    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) =
-        intrinsicHeight(width)
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurable: IntrinsicMeasurable,
+        width: Int
+    ) = intrinsicHeight(width)
 
-    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) =
-        intrinsicHeight(width)
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurable: IntrinsicMeasurable,
+        width: Int
+    ) = intrinsicHeight(width)
 
     private fun Density.intrinsicWidth(height: Int): Int = resolveSize(
         Constraints.fitPrioritizingHeight(
@@ -215,8 +220,12 @@ private class ImageContentNode(
         // ImageView treats a ColorDrawable placeholder as 1x1 px for adjustViewBounds.
         val intrinsicSize = painterSize ?: if (params.hasPlaceholder) Size(1f, 1f) else Size.Zero
         val scale = if (painterSize != null && params.scaleToDensity) density else 1f
-        val intrinsicWidth = (intrinsicSize.width * scale).roundToInt().coerceIn(0, MAX_LAYOUT_SIZE)
-        val intrinsicHeight = (intrinsicSize.height * scale).roundToInt().coerceIn(0, MAX_LAYOUT_SIZE)
+        val intrinsicWidth = (intrinsicSize.width * scale)
+            .roundToInt()
+            .coerceIn(0, MAX_LAYOUT_SIZE)
+        val intrinsicHeight = (intrinsicSize.height * scale)
+            .roundToInt()
+            .coerceIn(0, MAX_LAYOUT_SIZE)
         val width = constraints.constrainWidth(intrinsicWidth)
         val height = constraints.constrainHeight(intrinsicHeight)
         if (!params.adjustViewBounds || intrinsicWidth == 0 || intrinsicHeight == 0) {

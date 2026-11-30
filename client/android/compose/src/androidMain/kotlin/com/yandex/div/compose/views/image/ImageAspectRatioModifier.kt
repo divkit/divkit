@@ -1,4 +1,4 @@
-package com.yandex.div.compose.views.modifiers.image
+package com.yandex.div.compose.views.image
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment

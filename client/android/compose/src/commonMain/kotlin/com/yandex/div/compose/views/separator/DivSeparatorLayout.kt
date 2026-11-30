@@ -1,4 +1,4 @@
-package com.yandex.div.compose.views
+package com.yandex.div.compose.views.separator
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -9,26 +9,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun DivSeparatorLayout(
     modifier: Modifier,
-    color: Color,
-    vertical: Boolean,
+    model: DivSeparatorModel,
 ) {
     Box(modifier = modifier) {
-        val lineSize = if (vertical) {
-            Modifier.width(1.dp).fillMaxHeight()
-        } else {
+        val lineSize = if (model.isHorizontal) {
             Modifier.fillMaxWidth().height(1.dp)
+        } else {
+            Modifier.width(1.dp).fillMaxHeight()
         }
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
                 .then(lineSize)
-                .background(color)
+                .background(model.color)
         )
     }
 }

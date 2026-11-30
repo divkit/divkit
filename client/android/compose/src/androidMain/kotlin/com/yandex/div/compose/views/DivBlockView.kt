@@ -25,6 +25,7 @@ import com.yandex.div.compose.views.modifiers.apply
 import com.yandex.div.compose.views.modifiers.applyPaddings
 import com.yandex.div.compose.views.modifiers.rememberFocusState
 import com.yandex.div.compose.views.pager.DivPagerView
+import com.yandex.div.compose.views.separator.DivSeparatorView
 import com.yandex.div.compose.views.slider.DivSliderView
 import com.yandex.div.compose.views.state.DivStateView
 import com.yandex.div.compose.views.tabs.DivTabsView

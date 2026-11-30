@@ -1,8 +1,5 @@
 package com.yandex.div.compose.views.image
 
-import android.net.Uri
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -10,53 +7,100 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
-import coil3.transform.Transformation
 import com.yandex.div.compose.di.LocalComponent
+import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.expressions.observedValue
+import com.yandex.div.compose.images.ImagePreview
 import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.isValidImageUri
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
-import com.yandex.div.compose.views.modifiers.image.imageContent
-import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.DivBase
 import com.yandex.div2.DivImage
+import com.yandex.div2.DivSize
 
+/**
+ * Observes the loading state of the image described by [params].
+ *
+ * Reads of the image state storage, the preview and the painter states happen here, so the
+ * caller's recomposition scope is the one invalidated by loading progress. The preview is
+ * observed until the image has loaded.
+ */
 @Composable
-internal fun DivImageContent(
-    modifier: Modifier,
+internal fun observedImageModel(
     data: DivBase,
-    imageUrl: Uri?,
-    contentScale: ContentScale,
-    alignment: Alignment,
-    placeholderColor: Color,
-    transformations: List<Transformation> = emptyList(),
-    colorFilter: ColorFilter? = null,
-    highPriorityPreviewShow: Expression<Boolean>? = null,
-    preview: @Composable () -> Any?
-) {
+    params: DivImageParams,
+): DivImageModel {
     val component = LocalComponent.current
-    val imageStateListener = rememberImageStateListener(data)
     val imageStateStorage = component.imageStateStorage
-    val imageRequestParams = if (imageUrl?.isValidImageUri() == true) {
+    val imageRequestParams = if (params.imageUrl?.isValidImageUri() == true) {
         ImageRequestParams(
-            data = imageUrl,
-            transformations = transformations
+            data = params.imageUrl,
+            transformations = params.transformations
         )
     } else {
         null
     }
     val successfulRequestRef = remember { SuccessfulImageRequestReference() }
     val imageRequest = imageRequestParams?.let { rememberImageRequest(it) }
-    val imagePainter = imageRequest?.let { request ->
+    val imagePainter = rememberLoadedImagePainter(data, imageRequest, successfulRequestRef)
+    // Intentionally snapshot without subscribing: future successes invalidate through storage,
+    // while this covers an already-successful painter retained for the same request.
+    @Suppress("StateFlowValueCalledInComposition")
+    val isPainterLoaded = imagePainter?.state?.value is AsyncImagePainter.State.Success &&
+            successfulRequestRef.value === imageRequest
+    val isStoredImageLoaded = imageStateStorage.isLoaded(data)
+    val isCurrentRequestStoredLoaded = imageRequest != null &&
+            imageStateStorage.isLoaded(data, imageRequest)
+    val isImageLoaded = isPainterLoaded || isCurrentRequestStoredLoaded
+
+    val previewPainter = rememberPreviewPainter(
+        params = params,
+        isImageLoaded = isImageLoaded,
+        isStoredImageLoaded = isStoredImageLoaded,
+    )
+    val previewState = previewPainter?.state?.collectAsState()?.value
+    val isPreviewLoaded = previewState is AsyncImagePainter.State.Success
+    val hasPlaceholder = !isImageLoaded && !isPreviewLoaded
+    if (imageRequest != null && imagePainter != null) {
+        DisposableEffect(imageStateStorage, imageRequest, imagePainter) {
+            if (isPainterLoaded && successfulRequestRef.value === imageRequest) {
+                imageStateStorage.markLoaded(data, imageRequest)
+            }
+            onDispose {
+                imageStateStorage.reset(data, imageRequest)
+            }
+        }
+    }
+    return DivImageModel(
+        imagePainter = imagePainter,
+        previewPainter = previewPainter,
+        contentScale = params.contentScale,
+        alignment = params.alignment,
+        placeholderColor = if (hasPlaceholder) {
+            params.placeholderColor.observedColorValue()
+        } else {
+            null
+        },
+        colorFilter = params.colorFilter,
+        adjustViewBounds = data is DivImage,
+        wrapsWidth = data.width is DivSize.WrapContent,
+        wrapsHeight = data.height is DivSize.WrapContent,
+    )
+}
+
+@Composable
+private fun rememberLoadedImagePainter(
+    data: DivBase,
+    imageRequest: ImageRequest?,
+    successfulRequestRef: SuccessfulImageRequestReference,
+): AsyncImagePainter? {
+    val imageStateStorage = LocalComponent.current.imageStateStorage
+    val imageStateListener = rememberImageStateListener(data)
+    return imageRequest?.let { request ->
         val onState: (AsyncImagePainter.State) -> Unit = remember(
             imageStateStorage,
             data,
@@ -76,31 +120,33 @@ internal fun DivImageContent(
             onState = onState,
         )
     }
-    // Intentionally snapshot without subscribing: future successes invalidate through storage,
-    // while this covers an already-successful painter retained for the same request.
-    @Suppress("StateFlowValueCalledInComposition")
-    val isPainterLoaded = imagePainter?.state?.value is AsyncImagePainter.State.Success &&
-        successfulRequestRef.value === imageRequest
-    val isStoredImageLoaded = imageStateStorage.isLoaded(data)
-    val isCurrentRequestStoredLoaded = imageRequest != null &&
-        imageStateStorage.isLoaded(data, imageRequest)
-    val isImageLoaded = isPainterLoaded || isCurrentRequestStoredLoaded
+}
 
+@Composable
+private fun rememberPreviewPainter(
+    params: DivImageParams,
+    isImageLoaded: Boolean,
+    isStoredImageLoaded: Boolean,
+): AsyncImagePainter? {
+    val component = LocalComponent.current
     // Match DivImageBinder.applyImage: a replacement preview is not high priority if the previous
     // image was loaded. Capture that state before DisposableEffect resets it on a URL change.
+    // Keyed on the URL alone: other params must not reset the priority of the current image.
+    val imageUrl = params.imageUrl
     val canShowHighPriorityPreview = remember(imageUrl) { mutableStateOf(!isStoredImageLoaded) }
-    val previewModel = if (isImageLoaded) null else preview()
+    val previewModel = if (isImageLoaded) null else params.observedPreview()
     val previewRequest = if (previewModel == null) {
         null
     } else {
         // Keep this preview's priority when SideEffect enables high priority for later previews.
         val useHighPriority = remember(imageUrl, previewModel) { canShowHighPriorityPreview.value }
-        val synchronous = previewModel is ByteArray && useHighPriority &&
-            highPriorityPreviewShow.observedValue(false)
+        val synchronous = previewModel is ByteArray &&
+                useHighPriority &&
+                params.highPriorityPreview.observedValue(false)
         rememberImageRequest(
             ImageRequestParams(
                 data = previewModel,
-                transformations = transformations,
+                transformations = params.transformations,
                 synchronous = synchronous
             )
         )
@@ -113,7 +159,7 @@ internal fun DivImageContent(
         }
     }
 
-    val previewPainter = if (!isImageLoaded && previewRequest != null) {
+    return if (!isImageLoaded && previewRequest != null) {
         rememberAsyncImagePainter(
             model = previewRequest,
             imageLoader = component.imageLoader,
@@ -122,35 +168,17 @@ internal fun DivImageContent(
     } else {
         null
     }
-    val previewState = previewPainter?.state?.collectAsState()?.value
-    val isPreviewLoaded = previewState is AsyncImagePainter.State.Success
-    val hasPlaceholder = !isImageLoaded && !isPreviewLoaded
-    val backgroundModifier = if (hasPlaceholder) {
-        modifier.background(placeholderColor)
-    } else {
-        modifier
-    }
+}
 
-    Box(
-        modifier = backgroundModifier.imageContent(
-            data = data,
-            imagePainter = imagePainter,
-            previewPainter = previewPainter,
-            contentScale = contentScale,
-            hasPlaceholder = hasPlaceholder,
-            alignment = alignment,
-            colorFilter = colorFilter,
-        )
+@Composable
+private fun DivImageParams.observedPreview(): Any? {
+    val decoded = preview?.observedValue(
+        transform = LocalComponent.current.imagePreviewDecoder::decodePreview
     )
-    if (imagePainter != null) {
-        DisposableEffect(imageStateStorage, imageRequest, imagePainter) {
-            if (isPainterLoaded && successfulRequestRef.value === imageRequest) {
-                imageStateStorage.markLoaded(data, imageRequest)
-            }
-            onDispose {
-                imageStateStorage.reset(data, imageRequest)
-            }
-        }
+    return when (decoded) {
+        is ImagePreview.Url -> decoded.uri
+        is ImagePreview.Base64 -> decoded.bytes
+        null -> previewUrl?.observedValue()
     }
 }
 

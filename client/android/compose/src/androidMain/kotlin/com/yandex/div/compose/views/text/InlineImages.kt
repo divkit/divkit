@@ -43,9 +43,9 @@ import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.isValidImageUri
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
+import com.yandex.div.compose.utils.createColorFilter
 import com.yandex.div.compose.utils.toDp
 import com.yandex.div.compose.utils.toTextUnit
-import com.yandex.div.compose.views.image.toColorFilter
 import com.yandex.div2.DivFixedSize
 import com.yandex.div2.DivText
 import com.yandex.div2.DivTextAlignmentVertical
@@ -175,7 +175,7 @@ internal fun DivText.observeInlineImages(
             baselineOffset = baselineOffset?.dp ?: 0.dp,
             descentPlaceholderHeight = descentPlaceholderHeight,
             colorFilter = tintColor?.let {
-                toColorFilter(it, image.tintMode.observedValue(component = component))
+                createColorFilter(it, image.tintMode.observedValue(component = component))
             },
             accessibilityDescription = accessibilityDescription,
             accessibilityRole = accessibilityRole,

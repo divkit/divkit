@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>CognitiveComplexMethod:CoilImagePreloader.kt:CoilImagePreloader$override suspend fun preloadImages: PreloadResult</ID>
-    <ID>CognitiveComplexMethod:DivImageContent.kt:@Composable internal fun DivImageContent</ID>
     <ID>CognitiveComplexMethod:GridTracks.kt:@Composable private fun List&lt;Cell&gt;.observeItemBaseSizes: FloatArray</ID>
     <ID>CognitiveComplexMethod:GridTracks.kt:@Composable private fun List&lt;Cell&gt;.rememberSpannedTracks: AxisTracks</ID>
     <ID>CognitiveComplexMethod:GridTracks.kt:@OptIn(ExperimentalGridApi::class) @Composable private fun List&lt;Cell&gt;.axisTracks: AxisTracks</ID>
@@ -23,7 +22,6 @@
     <ID>ComplexCondition:DivTextView.kt:gradientBrush == null &amp;&amp; ranges.isEmpty() &amp;&amp; actions.isNullOrEmpty() &amp;&amp; inlineImages.isEmpty()</ID>
     <ID>ComplexCondition:GridTracks.kt:ConfiguredAxisTracks$isWrapContent || availableSize == Constraints.Infinity || !canResolveConstrainedWeights || weights.none { it &gt; 0f }</ID>
     <ID>LongMethod:DivActions.kt:@Composable internal fun Div.observedActions: DivActions?</ID>
-    <ID>LongMethod:DivImageContent.kt:@Composable internal fun DivImageContent</ID>
     <ID>LongMethod:DivTabsView.kt:@Composable internal fun DivTabsView</ID>
     <ID>LongMethod:GridTracks.kt:@OptIn(ExperimentalGridApi::class) @Composable private fun List&lt;Cell&gt;.axisTracks: AxisTracks</ID>
     <ID>LongMethod:IndicatorDrawing.kt:internal fun DrawScope.drawIndicators</ID>
