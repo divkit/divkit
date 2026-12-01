@@ -7164,6 +7164,7 @@
   "client/android/settings.gradle":"divkit/public/client/android/settings.gradle",
   "client/android/storage/build.gradle.kts":"divkit/public/client/android/storage/build.gradle.kts",
   "client/android/storage/detekt-baseline.xml":"divkit/public/client/android/storage/detekt-baseline.xml",
+  "client/android/storage/src/androidMain/kotlin/com/yandex/div/storage/AndroidStoredValuesRepository.kt":"divkit/public/client/android/storage/src/androidMain/kotlin/com/yandex/div/storage/AndroidStoredValuesRepository.kt",
   "client/android/storage/src/androidMain/kotlin/com/yandex/div/storage/database/AndroidSQLiteDatabaseOpenHelper.kt":"divkit/public/client/android/storage/src/androidMain/kotlin/com/yandex/div/storage/database/AndroidSQLiteDatabaseOpenHelper.kt",
   "client/android/storage/src/commonMain/kotlin/com/yandex/div/storage/ActionOnError.kt":"divkit/public/client/android/storage/src/commonMain/kotlin/com/yandex/div/storage/ActionOnError.kt",
   "client/android/storage/src/commonMain/kotlin/com/yandex/div/storage/BaseDivDatabaseStorage.kt":"divkit/public/client/android/storage/src/commonMain/kotlin/com/yandex/div/storage/BaseDivDatabaseStorage.kt",

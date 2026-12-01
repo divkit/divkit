@@ -53,7 +53,7 @@ kotlin {
 
             implementation(project(":coil-core"))
             implementation(project(":div-core"))
-            implementation(project(":div-storage"))
+            implementation(project(":storage"))
 
             implementation(libs.androidx.compose.material3)
             implementation(libs.androidx.core)

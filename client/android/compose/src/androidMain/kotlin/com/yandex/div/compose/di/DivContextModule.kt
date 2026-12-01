@@ -17,19 +17,16 @@ import com.yandex.div.compose.patch.DivPatchDownloader
 import com.yandex.div.compose.preload.CoilImagePreloader
 import com.yandex.div.compose.preload.ImagePreloader
 import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div.storage.DivStorageComponent
-import com.yandex.div.storage.StoredValuesRepository
-import com.yandex.div.storage.storedvalues.StoredValuesRepositoryImpl
 import com.yandex.div2.DivExtension
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 @BindingContainer
 internal interface DivContextModule {
@@ -77,24 +74,6 @@ internal interface DivContextModule {
             defaultPatchDownloader: Lazy<DefaultPatchDownloader>,
         ): DivPatchDownloader {
             return configuration.patchDownloader ?: defaultPatchDownloader.value
-        }
-
-        @DivContextScope
-        @Provides
-        fun provideStorageComponent(context: Context): DivStorageComponent {
-            return DivStorageComponent.create(
-                context = context
-            )
-        }
-
-        @DivContextScope
-        @Provides
-        fun provideStoredValuesRepository(
-            storageComponent: DivStorageComponent
-        ): StoredValuesRepository {
-            return StoredValuesRepositoryImpl(
-                rawJsonRepository = storageComponent.rawJsonRepository
-            )
         }
 
         @DivContextScope

@@ -16,6 +16,8 @@ import com.yandex.div.compose.views.slider.AndroidSliderTextPainterFactory
 import com.yandex.div.compose.views.slider.SliderTextPainterFactory
 import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.render.common.animation.SystemAnimationConfiguration
+import com.yandex.div.storage.StoredValuesRepository
+import com.yandex.div.storage.createAndroidStoredValuesRepository
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Named
@@ -50,6 +52,22 @@ internal interface DivContextPlatformModule {
     companion object {
         @DivContextScope
         @Provides
+        fun provideAnimationConfiguration(
+            context: Context,
+            animationsEnabledProvider: DivAnimationsEnabledProvider,
+        ): AnimationConfiguration = AnimationConfiguration(
+            systemAnimationsEnabled = SystemAnimationConfiguration(context)::isEnabled,
+            provider = object : AnimationConfiguration.Provider {
+                override val animationsEnabled get() = animationsEnabledProvider.animationsEnabled
+
+                override fun isAnimationsEnabled(): Boolean {
+                    return animationsEnabledProvider.isAnimationsEnabled()
+                }
+            },
+        )
+
+        @DivContextScope
+        @Provides
         fun provideAssetManager(context: Context): AssetManager = context.assets
 
         @DivContextScope
@@ -65,16 +83,8 @@ internal interface DivContextPlatformModule {
 
         @DivContextScope
         @Provides
-        fun provideAnimationConfiguration(
-            context: Context,
-            animationsEnabledProvider: DivAnimationsEnabledProvider,
-        ): AnimationConfiguration = AnimationConfiguration(
-            systemAnimationsEnabled = SystemAnimationConfiguration(context)::isEnabled,
-            provider = object : AnimationConfiguration.Provider {
-                override val animationsEnabled get() = animationsEnabledProvider.animationsEnabled
-
-                override fun isAnimationsEnabled(): Boolean = animationsEnabledProvider.isAnimationsEnabled()
-            },
-        )
+        fun provideStoredValuesRepository(context: Context): StoredValuesRepository {
+            return createAndroidStoredValuesRepository(context)
+        }
     }
 }
