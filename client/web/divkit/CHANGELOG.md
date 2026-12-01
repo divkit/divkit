@@ -1,3 +1,10 @@
+## 33.15.0 (December 7, 2026)
+
+* Added an optional loader for animation files of the Lottie extension.
+* Expressions inside elements with local variables now update when a directly referenced global variable is added after rendering.
+* `variable_triggers` of elements no longer run in the server render, as `variable_triggers` of the card already did: they run in the browser after hydration. This fixes the server render stopping the Node.js process with `requestAnimationFrame is not defined` when a trigger started an animator, trigger actions running twice (on the server and again in the browser, for example writing to `store`), and a variable set by a trigger reaching only part of the server markup. A failed action of `variable_triggers` is now reported to `onError` instead of becoming an unhandled promise rejection.
+
+
 ## 33.14.0 (November 30, 2026)
 
 * Fixed losing the first digit when replacing a masked phone number.
