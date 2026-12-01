@@ -86,9 +86,15 @@ public class DivConfiguration private constructor(
     )
 
     /**
-     * Configures a [DivConfiguration] using the same defaults as its constructor.
+     * Configures a [DivConfiguration] using defaults or settings from an existing configuration.
+     * Dependency instances are reused. Assignments replace the builder's inherited values,
+     * including entire maps.
+     *
+     *     val configuration = DivConfiguration.Builder(hostConfiguration).apply {
+     *         reporter = MyReporter()
+     *     }.build()
      */
-    public class Builder {
+    public class Builder() {
         public var actionHandler: DivExternalActionHandler = defaultActionHandler
         public var animationsEnabledProvider: DivAnimationsEnabledProvider =
             DivAnimationsEnabledProvider.DEFAULT
@@ -109,6 +115,27 @@ public class DivConfiguration private constructor(
 
         @Deprecated("Use networkClient to customize network requests")
         public var patchDownloader: DivPatchDownloader? = null
+
+        /**
+         * Starts with all settings from [configuration], including nullable settings.
+         */
+        public constructor(configuration: DivConfiguration) : this() {
+            actionHandler = configuration.actionHandler
+            animationsEnabledProvider = configuration.animationsEnabledProvider
+            customViewFactories = configuration.customViewFactories
+            extensionHandlers = configuration.extensionHandlers
+            fontSourceProvider = configuration.fontSourceProvider
+            histogramConfiguration = configuration.histogramConfiguration
+            imageLoaderConfiguration = configuration.imageLoaderConfiguration
+            patchDownloader = configuration.patchDownloader
+            playerFactory = configuration.playerFactory
+            networkClient = configuration.networkClient
+            reporter = configuration.reporter
+            componentObserver = configuration.componentObserver
+            variableController = configuration.variableController
+            videoPreloader = configuration.videoPreloader
+            wildcardExtensionHandlers = configuration.wildcardExtensionHandlers
+        }
 
         public fun build(): DivConfiguration = DivConfiguration(
             actionHandler = actionHandler,
@@ -135,6 +162,20 @@ public class DivConfiguration private constructor(
  */
 public fun divConfiguration(block: DivConfiguration.Builder.() -> Unit): DivConfiguration =
     DivConfiguration.Builder().apply(block).build()
+
+/**
+ * Creates a [DivConfiguration] with all settings from [configuration] and overrides from [block].
+ * Dependency instances are reused. Assignments replace the builder's inherited values,
+ * including entire maps.
+ *
+ *     val configuration = divConfiguration(configuration = hostConfiguration) {
+ *         reporter = MyReporter()
+ *     }
+ */
+public fun divConfiguration(
+    configuration: DivConfiguration,
+    block: DivConfiguration.Builder.() -> Unit,
+): DivConfiguration = DivConfiguration.Builder(configuration).apply(block).build()
 
 private val defaultActionHandler = object : DivExternalActionHandler {}
 
