@@ -12,8 +12,7 @@ public interface ImageLoaderConfiguration {
 
     /**
      * Registers additional Coil components on [builder].
-     * Built-in DivKit components are already added, except the network fetcher: it is added
-     * afterwards, so a fetcher registered here takes precedence over it.
+     * Built-in DivKit components are already added.
      */
     public fun applyComponents(builder: ComponentRegistry.Builder): Unit = Unit
 
