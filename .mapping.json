@@ -16523,6 +16523,7 @@
   "test_data/interactive_snapshot_test_data/div-text/text_range_without_bound.json":"divkit/public/test_data/interactive_snapshot_test_data/div-text/text_range_without_bound.json",
   "test_data/interactive_snapshot_test_data/div-text/truncate-policy.json":"divkit/public/test_data/interactive_snapshot_test_data/div-text/truncate-policy.json",
   "test_data/interactive_snapshot_test_data/div-text/visibility.json":"divkit/public/test_data/interactive_snapshot_test_data/div-text/visibility.json",
+  "test_data/interactive_snapshot_test_data/div-timer/countdown-timer.json":"divkit/public/test_data/interactive_snapshot_test_data/div-timer/countdown-timer.json",
   "test_data/interactive_snapshot_test_data/div-timer/timer-end-actions-tick-actions.json":"divkit/public/test_data/interactive_snapshot_test_data/div-timer/timer-end-actions-tick-actions.json",
   "test_data/interactive_snapshot_test_data/div-tooltip/tooltip-positions.json":"divkit/public/test_data/interactive_snapshot_test_data/div-tooltip/tooltip-positions.json",
   "test_data/interactive_snapshot_test_data/div-tooltip/tooltip-with-bring-to-top-view.json":"divkit/public/test_data/interactive_snapshot_test_data/div-tooltip/tooltip-with-bring-to-top-view.json",

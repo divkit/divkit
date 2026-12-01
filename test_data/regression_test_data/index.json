@@ -3187,7 +3187,12 @@
         "The timer calls tick_actions and changes the variable with the set interval.",
         "After the duration expires, the timer stops and calls end_actions."
       ],
-      "file": "timers/common-timer.json"
+      "file": "timers/common-timer.json",
+      "automation_blocker": {
+        "android": "The timer value between ticks stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time.",
+        "ios": "The timer value between ticks stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time.",
+        "web": "The timer value between ticks stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time."
+      }
     },
     {
       "title": "Common timer with typed action",
@@ -3205,7 +3210,12 @@
         "The timer calls tick_actions and changes the variable with the set interval.",
         "After the duration expires, the timer stops and calls end_actions."
       ],
-      "file": "timers/typed-common-timer.json"
+      "file": "timers/typed-common-timer.json",
+      "automation_blocker": {
+        "android": "The timer value between ticks stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time.",
+        "ios": "The timer value between ticks stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time.",
+        "web": "The timer value between ticks stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time."
+      }
     },
     {
       "title": "Endless timer",
@@ -3217,11 +3227,21 @@
         "The timer calls tick_actions and changes the variable with the set interval.",
         "The timer is endless and can be stopped only by an action."
       ],
-      "file": "timers/endless-timer.json"
+      "file": "timers/endless-timer.json",
+      "automation_blocker": {
+        "android": "How the timer value grows after Start, Resume and Reset and holds after Pause and Stop stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time.",
+        "ios": "How the timer value grows after Start, Resume and Reset and holds after Pause and Stop stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time.",
+        "web": "How the timer value grows after Start, Resume and Reset and holds after Pause and Stop stays manual: verify_text compares with a fixed text, and the timer sets the value to the real elapsed time."
+      }
     },
     {
       "title": "Countdown timer",
       "case_id": 98,
+      "automated": [
+        "android",
+        "ios",
+        "web"
+      ],
       "tags": [
         "Timers"
       ],
