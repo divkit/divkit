@@ -15,6 +15,8 @@ import androidx.compose.ui.node.TraversableNode.Companion.TraverseDescendantsAct
 import androidx.compose.ui.node.findNearestAncestor
 import androidx.compose.ui.node.traverseDescendants
 import androidx.compose.ui.platform.InspectorInfo
+import com.yandex.div.compose.visibility.HiddenSubtreeTraverseKey
+import com.yandex.div.compose.visibility.invalidateVisibilityTracking
 import com.yandex.div2.DivVisibility
 
 internal val LocalDivVisibilityModifier = modifierLocalOf { true }
@@ -34,7 +36,7 @@ internal class DivVisibilityState {
         private set
 
     fun currentVisibility(): Boolean? = observer?.takeIf { it.isAttached }?.let {
-        it.findNearestAncestor(HiddenVisibilityElement) == null
+        it.findNearestAncestor(HiddenSubtreeTraverseKey) == null
     }
 
     fun attach(observer: Modifier.Node) {
@@ -105,7 +107,7 @@ private class FocusVisibilityNode : Modifier.Node(),
     override val traverseKey = FocusVisibilityElement
 
     override fun applyFocusProperties(focusProperties: FocusProperties) {
-        if (findNearestAncestor(HiddenVisibilityElement) != null) focusProperties.canFocus = false
+        if (findNearestAncestor(HiddenSubtreeTraverseKey) != null) focusProperties.canFocus = false
     }
 }
 
@@ -120,7 +122,7 @@ private data object HiddenVisibilityElement : ModifierNodeElement<HiddenVisibili
 }
 
 private class HiddenVisibilityNode : Modifier.Node(), TraversableNode {
-    override val traverseKey = HiddenVisibilityElement
+    override val traverseKey = HiddenSubtreeTraverseKey
 
     override fun onAttach() {
         invalidateVisibilityObservers()
@@ -142,5 +144,6 @@ private class HiddenVisibilityNode : Modifier.Node(), TraversableNode {
             (it as DivVisibilityObserverNode).invalidate()
             TraverseDescendantsAction.ContinueTraversal
         }
+        invalidateVisibilityTracking()
     }
 }

@@ -156,9 +156,6 @@ val composeIgnoredInteractiveScreenshotCases = setOf(
     // Long tap on a child without longtap_actions does not reach the parent, DIVKIT-10433
     "div-action/button-actions.json",
 
-    // Visibility actions ignore visibility: invisible, so showing the text again logs no event.
-    "div-text/visibility.json",
-
     // scope_id is not supported for custom, focus_element and set_cursor_position actions.
     "div-action/custom-action.json",
     "div-action/scope-id/focus-element.json",
@@ -175,7 +172,4 @@ val composeIgnoredInteractiveScreenshotCases = setOf(
 
     // A paging gallery flung into its end padding does not snap back to the last item.
     "div-gallery/items-position.json",
-
-    // Visibility actions of a visible element do not trigger when is_enabled becomes true.
-    "scroll-to/visibility-enabled-after-scroll.json",
 )

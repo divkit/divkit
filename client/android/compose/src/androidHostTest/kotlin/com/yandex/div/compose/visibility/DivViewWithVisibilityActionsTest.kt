@@ -11,6 +11,7 @@ import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.compose.setContent
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.data.Variable
+import com.yandex.div.test.data.booleanExpression
 import com.yandex.div.test.data.constant
 import com.yandex.div.test.data.container
 import com.yandex.div.test.data.data
@@ -43,11 +44,12 @@ class DivViewWithVisibilityActionsTest {
     }
 
     private val counter = Variable.IntegerVariable("counter", 0)
+    private val enabled = Variable.BooleanVariable("enabled", true)
     private val visibility = Variable.StringVariable("visibility", "visible")
     private val viewHeight = Variable.IntegerVariable("view_height", 0)
 
     private val variableController = DivVariableController().apply {
-        declare(counter, visibility, viewHeight)
+        declare(counter, enabled, visibility, viewHeight)
     }
 
     private val configuration = divConfiguration {
@@ -500,6 +502,134 @@ class DivViewWithVisibilityActionsTest {
         assertEquals(1L, counter.getValue())
     }
 
+    @Test
+    fun `visibility action of an element in an invisible container is triggered when the container is shown`() {
+        visibility.set("invisible")
+        setContent(
+            container(
+                visibility = visibilityExpression("@{visibility}"),
+                items = listOf(
+                    text(
+                        id = "counter",
+                        text = expression("counter = @{counter}"),
+                        visibilityActions = listOf(
+                            visibilityAction(delayMs = 500, typed = incrementCounterAction())
+                        )
+                    )
+                )
+            )
+        )
+
+        advanceTimeBy(500)
+
+        assertEquals(0L, counter.getValue())
+
+        setContainerVisibility("visible")
+        advanceTimeBy(500)
+
+        assertEquals(1L, counter.getValue())
+    }
+
+    @Test
+    fun `disappear action of an element is triggered when its container becomes invisible`() {
+        setContent(
+            container(
+                visibility = visibilityExpression("@{visibility}"),
+                items = listOf(
+                    text(
+                        id = "counter",
+                        text = expression("counter = @{counter}"),
+                        disappearActions = listOf(
+                            disappearAction(delayMs = 500, typed = incrementCounterAction())
+                        )
+                    )
+                )
+            )
+        )
+
+        advanceTimeBy(500)
+        setContainerVisibility("invisible")
+
+        assertEquals(0L, counter.getValue())
+
+        advanceTimeBy(500)
+
+        assertEquals(1L, counter.getValue())
+    }
+
+    @Test
+    fun `visibility action that becomes enabled is triggered when another one of a visible element is disabled`() {
+        setContent(
+            text(
+                id = "counter",
+                text = expression("counter = @{counter}"),
+                visibilityActions = listOf(
+                    visibilityAction(delayMs = 500, typed = incrementCounterAction())
+                        .copy(isEnabled = booleanExpression("@{enabled}")),
+                    visibilityAction(delayMs = 500, typed = incrementCounterAction(by = 10))
+                        .copy(isEnabled = booleanExpression("@{!enabled}"))
+                )
+            )
+        )
+
+        advanceTimeBy(500)
+
+        assertEquals(1L, counter.getValue())
+
+        setEnabled(false)
+        advanceTimeBy(500)
+
+        assertEquals(11L, counter.getValue())
+    }
+
+    @Test
+    fun `disabling disappear action of a visible element does not spend its limit`() {
+        setContent(textWithSwitchableDisappearAction())
+
+        advanceTimeBy(500)
+        setEnabled(false)
+        advanceTimeBy(500)
+
+        assertEquals(0L, counter.getValue())
+
+        setEnabled(true)
+        hideCounter()
+        advanceTimeBy(500)
+
+        assertEquals(1L, counter.getValue())
+    }
+
+    @Test
+    fun `disappear action disabled before its delay ends does not spend its limit`() {
+        setContent(textWithSwitchableDisappearAction())
+
+        advanceTimeBy(500)
+        hideCounter()
+        setEnabled(false)
+        advanceTimeBy(500)
+
+        assertEquals(0L, counter.getValue())
+
+        setEnabled(true)
+        showCounter()
+        hideCounter()
+        advanceTimeBy(500)
+
+        assertEquals(1L, counter.getValue())
+    }
+
+    private fun textWithSwitchableDisappearAction(): Div {
+        return text(
+            id = "counter",
+            text = expression("counter = @{counter}"),
+            visibility = visibilityExpression("@{visibility}"),
+            disappearActions = listOf(
+                disappearAction(delayMs = 500, typed = incrementCounterAction())
+                    .copy(isEnabled = booleanExpression("@{enabled}"))
+            )
+        )
+    }
+
     private fun setContent(
         content: Div,
         variables: List<DivVariable>? = null
@@ -525,6 +655,21 @@ class DivViewWithVisibilityActionsTest {
         }
     }
 
+    // An invisible container keeps its items laid out, so the counter stays in the tree.
+    private fun setContainerVisibility(value: String) {
+        withAutoAdvance {
+            visibility.set(value)
+            rule.onNodeWithTag("counter").assertExists()
+        }
+    }
+
+    private fun setEnabled(value: Boolean) {
+        withAutoAdvance {
+            enabled.set(value)
+            rule.waitForIdle()
+        }
+    }
+
     private fun updateHeight(height: Int) {
         withAutoAdvance {
             viewHeight.set(height.toLong())
@@ -547,6 +692,6 @@ class DivViewWithVisibilityActionsTest {
     }
 }
 
-private fun incrementCounterAction(): DivActionTyped {
-    return setVariableAction("counter", typedValue(intExpression("@{counter + 1}")))
+private fun incrementCounterAction(by: Int = 1): DivActionTyped {
+    return setVariableAction("counter", typedValue(intExpression("@{counter + $by}")))
 }

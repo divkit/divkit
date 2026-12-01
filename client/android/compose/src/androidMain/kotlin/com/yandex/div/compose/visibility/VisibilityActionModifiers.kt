@@ -31,24 +31,18 @@ private fun Modifier.visibilityActions(actions: List<DivVisibilityAction>): Modi
     val actionHandlingContext = component.actionHandlingContext
     val visibilityActionTracker = component.visibilityActionTracker
     var modifier = this
-    actions
-        .filter {
-            visibilityActionTracker.shouldRegisterVisibilityCallback(
+    actions.forEach { action ->
+        modifier = modifier.onDivVisibilityChanged(
+            minFractionVisible = action.visibilityPercentage.observedValue() / 100f,
+            isEnabled = visibilityActionTracker.isTracked(context = actionHandlingContext, action = action),
+        ) {
+            visibilityActionTracker.onVisibilityChanged(
                 context = actionHandlingContext,
-                action = it,
+                action = action,
+                isVisible = it
             )
         }
-        .forEach { action ->
-            modifier = modifier.onDivVisibilityChanged(
-                minFractionVisible = action.visibilityPercentage.observedValue() / 100f
-            ) {
-                visibilityActionTracker.onVisibilityChanged(
-                    context = actionHandlingContext,
-                    action = action,
-                    isVisible = it
-                )
-            }
-        }
+    }
     return modifier
 }
 
@@ -62,33 +56,32 @@ private fun Modifier.disappearActions(actions: List<DivDisappearAction>): Modifi
     val actionHandlingContext = component.actionHandlingContext
     val visibilityActionTracker = component.visibilityActionTracker
     var modifier = this
-    actions
-        .filter {
-            visibilityActionTracker.shouldRegisterVisibilityCallback(
+    actions.forEach { action ->
+        modifier = modifier.onDivVisibilityChanged(
+            minFractionVisible = action.visibilityPercentage.observedValue() / 100f,
+            isEnabled = visibilityActionTracker.isTracked(context = actionHandlingContext, action = action),
+        ) {
+            visibilityActionTracker.onVisibilityChanged(
                 context = actionHandlingContext,
-                action = it,
+                action = action,
+                isVisible = it
             )
         }
-        .forEach { action ->
-            modifier = modifier.onDivVisibilityChanged(
-                minFractionVisible = action.visibilityPercentage.observedValue() / 100f
-            ) {
-                visibilityActionTracker.onVisibilityChanged(
-                    context = actionHandlingContext,
-                    action = action,
-                    isVisible = it
-                )
-            }
-        }
+    }
     return modifier
 }
 
+/**
+ * An action that is disabled or has reached its limit is not tracked, and a disabled one starts over
+ * when it becomes enabled. Its modifier stays in the chain, so that the modifiers of the other actions
+ * keep their nodes.
+ */
 @Composable
-private fun VisibilityActionTracker.shouldRegisterVisibilityCallback(
+private fun VisibilityActionTracker.isTracked(
     context: DivActionHandlingContext,
     action: DivSightAction
 ): Boolean {
-    return !isLimitReached(
+    return action.isEnabled.observedValue() && !isLimitReached(
         context = context,
         action = action,
         limit = action.logLimit.observedIntValue()

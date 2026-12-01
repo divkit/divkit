@@ -53,11 +53,17 @@ internal class VisibilityActionTracker(
         isVisible: Boolean
     ) {
         val trackedAction = TrackedAction(context, action)
-        if (isVisible) {
-            eligibleDisappearActions.add(trackedAction)
-            cancelAction(trackedAction)
-        } else {
-            scheduleAction(trackedAction)
+        when {
+            isVisible -> {
+                eligibleDisappearActions.add(trackedAction)
+                cancelAction(trackedAction)
+            }
+            // The element of a disabled action is not tracked anymore, it has not disappeared.
+            !trackedAction.isEnabled() -> {
+                eligibleDisappearActions.remove(trackedAction)
+                cancelAction(trackedAction)
+            }
+            else -> scheduleAction(trackedAction)
         }
     }
 
@@ -70,6 +76,8 @@ internal class VisibilityActionTracker(
 
     private fun triggerIfNeeded(trackedAction: TrackedAction) {
         val (context, action) = trackedAction
+        // The action handler skips a disabled action, so it must not spend the limit.
+        if (!trackedAction.isEnabled()) return
         val limit = action.logLimit.evaluate(context.expressionResolver).toInt()
         if (limit == 0) {
             actionHandler.handle(context, action)
@@ -111,7 +119,9 @@ internal class VisibilityActionTracker(
 /**
  * A sight action together with the scope of the element that declares it.
  */
-private data class TrackedAction(val context: DivActionHandlingContext, val action: DivSightAction)
+private data class TrackedAction(val context: DivActionHandlingContext, val action: DivSightAction) {
+    fun isEnabled(): Boolean = action.isEnabled.evaluate(context.expressionResolver)
+}
 
 @Composable
 @Suppress("ComposableNaming")
