@@ -14,6 +14,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":core"))
+            api(project(":div-evaluable"))
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

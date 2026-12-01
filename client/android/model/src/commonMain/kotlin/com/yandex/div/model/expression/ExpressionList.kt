@@ -1,23 +1,26 @@
 package com.yandex.div.model.expression
 
-import kotlin.jvm.JvmField
+/**
+ * Represents an ordered list of values. Each item can be a constant or a value
+ * computed from an [Expression].
+ *
+ * With the `:runtime` module, call `evaluate(resolver)` to get a `List<T>` in item order.
+ * All items use the context supplied by the same `ExpressionResolver`.
+ * Use `observe(resolver, callback)` to receive updated lists, or
+ * `observeAndGet(resolver, callback)` to also receive the current list when available.
+ * Close the returned subscription when updates are no longer needed.
+ *
+ * @param T The type of each evaluated item.
+ */
+public abstract class ExpressionList<T : Any> internal constructor()
 
 /**
- * A container for collection of [Expression]s.
- *
- * Models only hold expression lists. The `:runtime` module evaluates them the same way as [Expression].
+ * Returns unevaluated items without creating an execution context.
  */
-public interface ExpressionList<T : Any>
-
-public class ConstantExpressionList<T : Any>(
-    @JvmField public val values: List<T>,
-) : ExpressionList<T> {
-
-    override fun hashCode(): Int {
-        return values.hashCode() * 16
-    }
-
-    override fun equals(other: Any?): Boolean {
-        return other is ConstantExpressionList<*> && values == other.values
-    }
+public fun <T : Any> ExpressionList<T>.getRawExpressions(): List<Expression<T>> = when (this) {
+    is ConstantExpressionList -> values.map { Expression.constant(it) }
+    is MutableExpressionList -> expressions
+    else -> throw IllegalArgumentException(
+        "Unsupported expression list implementation: ${this::class.simpleName}"
+    )
 }

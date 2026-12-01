@@ -1,23 +1,22 @@
 package com.yandex.div.model.expression
 
-import kotlin.jvm.JvmField
 import kotlin.jvm.JvmStatic
 
 /**
- * Expression represents a string with special placeholders that may reference to
- * variables or operations above set of variables. For example:
- * "Profile: @{name} (@{team})"
- * can be evaluated into "Profile: John (Design)".
+ * Represents a single typed value. It can hold a [constant] value or expression text
+ * that refers to variables or calls functions. For example, `Profile: @{name} (@{team})`
+ * can evaluate to `Profile: John (Design)`.
  *
- * Models only hold expressions. The `:runtime` module evaluates them with `evaluate`, `observe`
- * and `observeAndGet` extensions over `ExpressionResolver` from `com.yandex.div.runtime.expression`.
+ * With the `:runtime` module, call `evaluate(resolver)` to get the value in the context
+ * supplied by an `ExpressionResolver`. Use `observe(resolver, callback)` to receive
+ * subsequent updates, or `observeAndGet(resolver, callback)` to also receive the current
+ * value when available. Close the returned subscription when updates are no longer needed.
+ *
+ * @param T The type of the evaluated value.
  */
-public abstract class Expression<T : Any> {
+public abstract class Expression<T : Any> internal constructor() {
 
-    /**
-     * Value of expression is mutable so we cannot use it in equals/hashcode
-     * instead we'll use its raw value.
-     */
+    /** The underlying constant or expression text used for equality and hashing. */
     public abstract val rawValue: Any
 
     override fun equals(other: Any?): Boolean {
@@ -37,12 +36,4 @@ public abstract class Expression<T : Any> {
         @JvmStatic
         public fun <T : Any> constant(value: T): Expression<T> = ConstantExpression(value)
     }
-}
-
-public class ConstantExpression<T : Any>(
-    @JvmField public val value: T
-) : Expression<T>() {
-
-    override val rawValue: Any
-        get() = value
 }
