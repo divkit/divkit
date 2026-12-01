@@ -3,13 +3,11 @@ package com.yandex.div.compose.di
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
 import com.yandex.div.compose.expressions.ExpressionCache
-import com.yandex.div.compose.network.NetworkRestorationController
 import com.yandex.div.compose.triggers.DivTriggerStorage
 import com.yandex.div.compose.triggers.onComposition
 import com.yandex.div.compose.variables.DivVariableAdapter
@@ -32,8 +30,6 @@ internal interface DivLocalComponent : DivViewDependencies {
     val expressionCache: ExpressionCache
     val expressionResolver: DivComposeExpressionResolver
     val functionProvider: FunctionProviderDecorator
-    val networkRestorationController: NetworkRestorationController
-    val reporter: DivReporter
     val triggerStorage: DivTriggerStorage
     val variableAdapter: DivVariableAdapter
     val variableProvider: VariableAndConstantProvider

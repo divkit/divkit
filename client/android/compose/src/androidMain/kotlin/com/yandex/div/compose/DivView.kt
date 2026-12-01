@@ -35,7 +35,9 @@ public fun DivView(
     val component = viewContext.component
     component.histogramReporter.measure(prepareDuration) { drawModifier ->
         val localComponent = viewContext.rootLocalComponent
-        val boundModifier = drawModifier.then(modifier).bindRootFocus(component.focusBindingStorage)
+        val boundModifier = drawModifier
+            .then(modifier)
+            .bindRootFocus(component.focusBindingStorage)
         viewContext.onComposition()
 
         CompositionLocalProvider(

@@ -5,6 +5,7 @@ import com.yandex.div.core.annotations.InternalApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlin.time.TimeSource
 
 /**
@@ -24,17 +25,17 @@ public class DivDebugConfiguration(
     public val coroutineScope: CoroutineScope? = null,
 
     /**
-     * Overrides the default [kotlinx.coroutines.Dispatchers.IO].
+     * Overrides the default [Dispatchers.IO].
      */
     public val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 
     /**
-     * Listens for all [AsyncImagePainter]s in [com.yandex.div.compose.DivView] state changes.
+     * Listens for [AsyncImagePainter] state changes while rendering a card.
      */
     public val imagePainterStateListener: ((AsyncImagePainter.State) -> Unit)? = null,
 
     /**
-     * [TimeSource] that is used for time tracking in [com.yandex.div.compose.DivView] components.
+     * [TimeSource] used by card components to track time.
      *
      * Provide custom value (e.g. TestCoroutineScheduler.timeSource) to mock the time source in
      * tests.

@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.graphics.Brush
-import com.yandex.div.compose.LocalDivContext
+import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.gradient.observeLinearGradient
 import com.yandex.div.compose.utils.gradient.observeRadialGradient
@@ -28,11 +28,13 @@ internal fun DivTextGradient.observedValue(): Brush? {
 
 @Composable
 private fun DivAnimatedTextGradient.observedValue(): Brush? {
-    val animationsEnabled = LocalDivContext.current.component
-        .animationConfiguration
-        .isEnabledAsState()
+    val animationsEnabled = LocalComponent.current.animationConfiguration.isEnabledAsState()
     val duration = duration.observedValue()
-    val animationPhase = rememberAnimatedTextGradientPhase(this, duration, animationsEnabled && duration > 0L)
+    val animationPhase = rememberAnimatedTextGradientPhase(
+        animationKey = this,
+        durationMillis = duration,
+        animationsEnabled = animationsEnabled && duration > 0L,
+    )
     return when (val gradient = gradient) {
         is DivStaticTextGradient.Linear -> gradient.value.observeLinearGradient(animationPhase)
         is DivStaticTextGradient.Radial -> gradient.value.observeRadialGradient(animationPhase)

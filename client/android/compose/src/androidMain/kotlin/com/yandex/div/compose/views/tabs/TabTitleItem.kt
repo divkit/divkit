@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import coil3.compose.rememberAsyncImagePainter
-import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
@@ -62,7 +61,7 @@ internal fun TabTitleItem(
 
 @Composable
 private fun TabTitleDelimiter(delimiter: DivTabs.TabTitleDelimiter) {
-    val component = LocalDivContext.current.component
+    val component = LocalComponent.current
     val painter = rememberAsyncImagePainter(
         model = rememberImageRequest(
             ImageRequestParams(data = delimiter.imageUrl.observedValue())

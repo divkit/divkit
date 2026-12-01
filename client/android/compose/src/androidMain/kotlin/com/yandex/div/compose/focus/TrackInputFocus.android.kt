@@ -1,10 +1,11 @@
 package com.yandex.div.compose.focus
 
 import androidx.compose.ui.Modifier
-import com.yandex.div.compose.LocalDivContext
+import androidx.compose.ui.node.currentValueOf
+import com.yandex.div.compose.di.LocalComponent
 
 private val inputFocusModifier = Modifier.trackInputFocus { node ->
-    LocalDivContext.currentValueOf(node).component.inputFocus
+    node.currentValueOf(LocalComponent).inputFocus
 }
 
 internal fun Modifier.trackInputFocus(): Modifier = then(inputFocusModifier)

@@ -124,14 +124,10 @@ class DivPreloaderTest {
 
     private val preloader = DivPreloader(
         imagePreloader = imagePreloader,
-        customPreloader = CustomResourcePreloader(mapOf("test" to customFactory)),
+        customPreloader = CustomResourcePreloader(divContext.component.customViewFactories),
         extensionPreloader = ExtensionPreloader(
             animationConfiguration = divContext.component.animationConfiguration,
-            extensionHandlers = mapOf(
-                "lottie" to extensionHandler,
-                "other" to extensionHandler,
-                "tag" to extensionHandler,
-            ),
+            extensionHandlers = divContext.component.extensionHandlers,
             reporter = TestReporter(),
             wildcardExtensions = divContext.component.wildcardExtensions,
         ),

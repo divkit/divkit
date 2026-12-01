@@ -19,7 +19,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 internal class ImageRequestFactory(
     private val context: PlatformContext,
     private val imageRequestListener: ImageRequestListener,
-    @Named(Names.MAX_DISPLAY_SIZE)
+    @param:Named(Names.MAX_DISPLAY_SIZE)
     private val maxDisplaySize: Int,
 ) {
     fun build(params: ImageRequestParams): ImageRequest {

@@ -16,7 +16,7 @@ import com.yandex.div.compose.video.VideoPlayerStorage
 import com.yandex.div.compose.visibility.VisibilityActionTracker
 import com.yandex.div.compose.visibility.VisibilityTransitionStorage
 
-internal interface DivViewDependencies : DivContextDependencies {
+internal interface DivViewDependencies : DivContextDependencies, DivContextPlatformDependencies {
 
     val actionHandler: DivActionHandler
     val animatorStorage: AnimatorStorage

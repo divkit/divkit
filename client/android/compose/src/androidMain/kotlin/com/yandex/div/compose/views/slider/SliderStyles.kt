@@ -1,11 +1,10 @@
 package com.yandex.div.compose.views.slider
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.yandex.div.compose.LocalDivContext
+import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedIntValue
@@ -162,5 +161,5 @@ private fun DivSlider.TextStyle.rememberTextPainter(): SliderTextPainter {
         offsetY = offset?.y?.observedPxValue() ?: 0f,
         color = textColor.observedValue()
     )
-    return LocalDivContext.current.component.sliderTextPainterFactory.rememberPainter(style)
+    return LocalComponent.current.sliderTextPainterFactory.rememberPainter(style)
 }

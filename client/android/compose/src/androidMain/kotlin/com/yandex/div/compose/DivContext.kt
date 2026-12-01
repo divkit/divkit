@@ -28,8 +28,8 @@ import dev.zacsweers.metro.createGraphFactory
  *    val configuration = divConfiguration {}
  *    val divContext = DivContext(activity, configuration)
  */
-public class DivContext private constructor(
-    internal val component: DivContextComponent
+public actual class DivContext private actual constructor(
+    internal actual val component: DivContextComponent
 ) : ContextWrapper(component.baseContext) {
 
     /**

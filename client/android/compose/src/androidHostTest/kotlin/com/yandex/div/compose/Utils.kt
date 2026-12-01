@@ -1,16 +1,11 @@
 package com.yandex.div.compose
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
 import com.yandex.div.compose.expressions.ExpressionCache
 import com.yandex.div.compose.images.transformations.TransformationFactory
-import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.compose.network.NetworkRestorationController
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
@@ -21,7 +16,6 @@ import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.internal.expressions.FunctionProviderDecorator
 import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivData
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
@@ -70,36 +64,6 @@ internal fun mockLocalComponent(
         networkRestorationController?.let {
             on { this.networkRestorationController } doReturn it
         }
-    }
-}
-
-fun ComposeContentTestRule.setContentWithDivContext(
-    configuration: DivConfiguration,
-    debugConfiguration: DivDebugConfiguration = DivDebugConfiguration.Default,
-    content: @Composable () -> Unit
-) {
-    setContent {
-        val divContext = DivContext(
-            baseContext = LocalContext.current,
-            configuration = configuration,
-            debugConfiguration = debugConfiguration
-        )
-        CompositionLocalProvider(LocalDivContext provides divContext) {
-            content()
-        }
-    }
-}
-
-fun ComposeContentTestRule.setContent(
-    configuration: DivConfiguration,
-    debugConfiguration: DivDebugConfiguration = DivDebugConfiguration.Default,
-    data: DivData
-) {
-    setContentWithDivContext(
-        configuration = configuration,
-        debugConfiguration = debugConfiguration
-    ) {
-        DivView(data = data)
     }
 }
 

@@ -35,6 +35,7 @@ kotlin {
             implementation(project(":div-evaluable"))
             implementation(project(":render-common"))
             implementation(libs.compose.foundation)
+            implementation(libs.coil.compose.core)
             implementation(libs.coil.core)
             implementation(libs.coil.network.core)
             implementation(libs.kotlinx.coroutines.core)

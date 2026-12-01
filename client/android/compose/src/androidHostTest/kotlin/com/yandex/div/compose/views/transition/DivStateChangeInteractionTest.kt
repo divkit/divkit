@@ -19,10 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.custom.DivCustomViewFactory
-import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.compose.mockLocalComponent
-import com.yandex.div.compose.setContent
 import com.yandex.div.compose.setContentWithDivContext
 import com.yandex.div.compose.views.state.RetainedStateInteractionBarrier
 import com.yandex.div.compose.views.text.DivTextView
@@ -31,10 +28,8 @@ import com.yandex.div.data.Variable
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.constant
 import com.yandex.div.test.data.custom
-import com.yandex.div.test.data.data
 import com.yandex.div.test.data.fixed
 import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.state
 import com.yandex.div.test.data.switch
 import com.yandex.div.test.data.text
 import com.yandex.div.test.data.textRange
@@ -173,10 +168,6 @@ class DivStateChangeInteractionTest : StateChangeTransitionTestBase() {
     fun `retained text range link does not block active pointer input`() {
         val outgoingClicked = Variable.BooleanVariable(OUTGOING_CLICKED_VARIABLE, false)
         val variableController = DivVariableController().apply { declare(outgoingClicked) }
-        val component = mockLocalComponent(
-            reporter = reporter,
-            variableController = variableController,
-        )
         val textData = (text(
             text = constant(OUTGOING),
             ranges = listOf(
@@ -201,7 +192,6 @@ class DivStateChangeInteractionTest : StateChangeTransitionTestBase() {
         }
         composeRule.setContentWithDivContext(configuration) {
             CompositionLocalProvider(
-                LocalComponent provides component,
                 LocalStateChangeTransitionContext provides StateChangeTransitionContext(
                     contentActive = false,
                 ),
@@ -235,13 +225,11 @@ class DivStateChangeInteractionTest : StateChangeTransitionTestBase() {
             selectable = true,
         ) as Div.Text).value
         var parentLongClicked = false
-        val component = mockLocalComponent(reporter = reporter)
         val configuration = divConfiguration {
             reporter = this@DivStateChangeInteractionTest.reporter
         }
         composeRule.setContentWithDivContext(configuration) {
             CompositionLocalProvider(
-                LocalComponent provides component,
                 LocalStateChangeTransitionContext provides StateChangeTransitionContext(
                     contentActive = false,
                 ),
