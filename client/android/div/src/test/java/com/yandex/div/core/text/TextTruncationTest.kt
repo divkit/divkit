@@ -1,12 +1,15 @@
 package com.yandex.div.core.text
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.render.common.text.TextTruncation
+import org.junit.Test
+import org.junit.runner.RunWith
 import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.junit.Test
 
+@RunWith(AndroidJUnit4::class)
 @OptIn(InternalApi::class)
 class TextTruncationTest {
 

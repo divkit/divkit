@@ -17,7 +17,6 @@ kotlin {
         }
         androidMain.dependencies {
             api(libs.androidx.core)
-            compileOnly(libs.androidx.annotation)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

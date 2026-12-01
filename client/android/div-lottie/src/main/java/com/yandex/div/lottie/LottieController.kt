@@ -282,7 +282,7 @@ internal class LottieController(
                     useHardwareLayer = false
                 } else if (composition != null && composition.maskAndMatteCount > 4) {
                     useHardwareLayer = false
-                } else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.N || Build.VERSION.SDK_INT == Build.VERSION_CODES.N_MR1) {
+                } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
                     useHardwareLayer = false
                 }
                 layerType = if (useHardwareLayer) LAYER_TYPE_HARDWARE else LAYER_TYPE_SOFTWARE
