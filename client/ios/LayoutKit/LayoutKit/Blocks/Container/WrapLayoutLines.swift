@@ -8,7 +8,12 @@ struct WrapLayoutLines {
     let between: CGSize?
   }
 
-  typealias ChildParameters = (child: ContainerBlock.Child, childSize: CGSize, lineOffset: CGFloat)
+  struct ChildParameters {
+    let child: ContainerBlock.Child
+    let childSize: CGSize
+    let lineOffset: CGFloat
+    let affectsCrossSize: Bool
+  }
 
   enum Line {
     case content([ChildParameters])
@@ -19,6 +24,15 @@ struct WrapLayoutLines {
       switch self {
       case let .content(children):
         children
+      case let .separator(child):
+        [child]
+      }
+    }
+
+    var childrenForCrossSize: [ChildParameters] {
+      switch self {
+      case let .content(children):
+        children.filter(\.affectsCrossSize)
       case let .separator(child):
         [child]
       }
@@ -154,7 +168,12 @@ struct WrapLayoutLines {
     } else {
       addStartSeparator()
     }
-    currentLineItems.append((child: child, childSize: size, lineOffset: offset))
+    currentLineItems.append(ChildParameters(
+      child: child,
+      childSize: size,
+      lineOffset: offset,
+      affectsCrossSize: true
+    ))
     offset += size[keyPath: keyPath]
     separatorAdded = false
   }
@@ -178,12 +197,12 @@ struct WrapLayoutLines {
     var reversedLine = [ChildParameters]()
     var offset: CGFloat = 0
     for childParameter in items.reversed() {
-      reversedLine
-        .append((
-          child: childParameter.child,
-          childSize: childParameter.childSize,
-          lineOffset: offset
-        ))
+      reversedLine.append(ChildParameters(
+        child: childParameter.child,
+        childSize: childParameter.childSize,
+        lineOffset: offset,
+        affectsCrossSize: childParameter.affectsCrossSize
+      ))
       offset += childParameter.childSize[keyPath: keyPath]
     }
     return reversedLine
@@ -224,7 +243,12 @@ struct WrapLayoutLines {
   }
 
   private mutating func addLineSeparator(_ child: ContainerBlock.Child, size: CGSize) {
-    lines.append(.separator((child: child, childSize: size, lineOffset: 0)))
+    lines.append(.separator(ChildParameters(
+      child: child,
+      childSize: size,
+      lineOffset: 0,
+      affectsCrossSize: true
+    )))
   }
 
   private mutating func addStartSeparator() {
@@ -251,7 +275,12 @@ struct WrapLayoutLines {
   private mutating func addSeparator(_ separator: ContainerBlock.Child, size: CGSize) {
     guard !separatorAdded else { return }
     separatorAdded = true
-    currentLineItems.append((child: separator, childSize: size, lineOffset: offset))
+    currentLineItems.append(ChildParameters(
+      child: separator,
+      childSize: size,
+      lineOffset: offset,
+      affectsCrossSize: false
+    ))
     offset += size[keyPath: keyPath]
   }
 }

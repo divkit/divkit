@@ -29,6 +29,7 @@ struct ContainerBlockLayout {
   private(set) var childrenWithSeparators: [ContainerBlock.Child] = []
   private(set) var blockFrames: [CGRect] = []
   private(set) var ascent: CGFloat?
+  private var logicalContentCrossSize: CGFloat?
 
   let gaps: [CGFloat]
   let blockLayoutDirection: UserInterfaceLayoutDirection
@@ -64,10 +65,19 @@ struct ContainerBlockLayout {
   var rightInset: CGFloat { layoutDirection == .horizontal ? gaps.last! : 0 }
 
   var contentSize: CGSize {
-    CGSize(
+    var contentSize = CGSize(
       width: blockFrames.map(\.maxX).max() ?? 0,
       height: blockFrames.map(\.maxY).max() ?? 0
     )
+    if let logicalContentCrossSize {
+      switch layoutDirection {
+      case .horizontal:
+        contentSize.height = logicalContentCrossSize
+      case .vertical:
+        contentSize.width = logicalContentCrossSize
+      }
+    }
+    return contentSize
   }
 
   private var sizeInDirection: CGFloat {
@@ -106,7 +116,12 @@ struct ContainerBlockLayout {
       axialAlignment: axialAlignment
     )
     self.needCompressConstrainedBlocks = needCompressConstrainedBlocks
-    (self.childrenWithSeparators, self.blockFrames, self.ascent) = calculateBlockFrames(
+    (
+      self.childrenWithSeparators,
+      self.blockFrames,
+      self.ascent,
+      self.logicalContentCrossSize
+    ) = calculateBlockFrames(
       children: children,
       separator: separator,
       lineSeparator: lineSeparator
@@ -117,14 +132,15 @@ struct ContainerBlockLayout {
     children: [ContainerBlock.Child],
     separator: ContainerBlock.Separator? = nil,
     lineSeparator: ContainerBlock.Separator? = nil
-  ) -> ([ContainerBlock.Child], [CGRect], CGFloat?) {
+  ) -> ([ContainerBlock.Child], [CGRect], CGFloat?, CGFloat?) {
     switch layoutMode {
     case .noWrap:
-      calculateNoWrapLayoutFrames(
+      let result = calculateNoWrapLayoutFrames(
         children: children
       )
+      return (result.0, result.1, result.2, nil)
     case .wrap:
-      calculateWrapLayoutFrames(
+      return calculateWrapLayoutFrames(
         children: children,
         separator: separator,
         lineSeparator: lineSeparator
@@ -229,7 +245,7 @@ struct ContainerBlockLayout {
     children: [ContainerBlock.Child],
     separator: ContainerBlock.Separator?,
     lineSeparator: ContainerBlock.Separator?
-  ) -> ([ContainerBlock.Child], [CGRect], CGFloat?) {
+  ) -> ([ContainerBlock.Child], [CGRect], CGFloat?, CGFloat) {
     var frames = [CGRect]()
     var containerAscent: CGFloat?
     let buildingDirectionKeyPath = layoutDirection.buildingDirectionKeyPath
@@ -244,9 +260,11 @@ struct ContainerBlockLayout {
       layoutDirection: layoutDirection
     )
 
-    let contentCrossSize = wrapLayoutLines.lines.map {
-      getLineHeight(items: $0.children, lineAscent: getLineAscent(items: $0.children))
-    }.reduce(0, +)
+    var contentCrossSize: CGFloat = 0
+    for line in wrapLayoutLines.lines {
+      let children = line.childrenForCrossSize
+      contentCrossSize += getLineHeight(items: children, lineAscent: getLineAscent(items: children))
+    }
 
     var currentLineOffset = crossAlignment.offset(
       forAvailableSpace: size[keyPath: transferDirectionKeyPath],
@@ -264,12 +282,13 @@ struct ContainerBlockLayout {
     )
 
     for line in wrapLayoutLines.lines {
-      let lineAscent = getLineAscent(items: line.children)
+      let childrenForCrossSize = line.childrenForCrossSize
+      let lineAscent = getLineAscent(items: childrenForCrossSize)
       if containerAscent == nil {
         containerAscent = lineAscent
       }
 
-      let lineHeight = getLineHeight(items: line.children, lineAscent: lineAscent)
+      let lineHeight = getLineHeight(items: childrenForCrossSize, lineAscent: lineAscent)
 
       let contentLength = line.children.map(\.childSize).map(to: buildingDirectionKeyPath)
         .reduce(0, +)
@@ -313,7 +332,12 @@ struct ContainerBlockLayout {
       )
       currentLineOffset += lineHeight
     }
-    return (wrapLayoutLines.childrenWithSeparators, frames, containerAscent)
+    return (
+      wrapLayoutLines.childrenWithSeparators,
+      frames,
+      containerAscent,
+      wrapLayoutLines.lines.isEmpty ? 0 : currentLineOffset
+    )
   }
 
   private func calculateHorizontalNoWrapLayoutFrames(

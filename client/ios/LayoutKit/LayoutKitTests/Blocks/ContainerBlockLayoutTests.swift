@@ -833,6 +833,30 @@ final class ContainerBlockLayoutTests: XCTestCase {
     XCTAssertEqual(layout.contentSize.height, blockSize.height * 2)
   }
 
+  func test_HorizontalWrapContainer_SeparatorDoesNotAffectLineHeight() {
+    let item = ContainerBlock.Child(
+      content: BlockTestsModels.block(withSize: CGSize(width: 60, height: 10))
+    )
+    let separator = ContainerBlock.Child(
+      content: BlockTestsModels.block(withSize: CGSize(width: 12, height: 30)),
+      crossAlignment: .center
+    )
+    let layout = ContainerBlockLayout(
+      children: [item, item],
+      separator: ContainerBlock.Separator(between: separator),
+      gaps: [0, 0, 0],
+      layoutDirection: .horizontal,
+      layoutMode: .wrap,
+      axialAlignment: .leading,
+      crossAlignment: .leading,
+      size: CGSize(width: 132, height: 10)
+    )
+
+    XCTAssertEqual(layout.contentSize.height, 10)
+    XCTAssertEqual(layout.blockFrames.map(\.minY), [0, -10, 0])
+    XCTAssertEqual(layout.blockFrames.map(\.height), [10, 30, 10])
+  }
+
   func test_VerticalWrapContainer_OneLine() {
     let block = BlockTestsModels.block(withSize: blockSize)
     let layout = ContainerBlockLayout(

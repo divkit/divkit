@@ -336,7 +336,7 @@ public final class ContainerBlock: BlockWithLayout {
         needCompressConstrainedBlocks: false,
         crossAxisIsIndefinite: true
       )
-      result = layout.blockFrames.map(\.maxY).max() ?? 0
+      result = layout.contentSize.height
     case .vertical:
       let childrenHeights = children.map(\.content).intrinsicHeights(forWidth: width)
       result = (childrenHeights + gaps).reduce(0, +)
@@ -387,7 +387,7 @@ public final class ContainerBlock: BlockWithLayout {
       size: CGSize(width: .zero, height: height),
       crossAxisIsIndefinite: true
     )
-    result = layout.blockFrames.map(\.maxX).max() ?? 0
+    result = layout.contentSize.width
     cached.nonResizableSize = (width: result, height: height)
     return result
   }
