@@ -1,3 +1,39 @@
+## 33.15.0
+
+### Android Client
+* A fling in a `div-gallery` with `scroll_mode: paging` in the Compose renderer snaps to the next item in its direction instead of the last completely visible one.
+* Added support for creating Compose configurations from an existing `DivConfiguration`.
+* Cards whose `transition_animation_selector` allows data changes animate replaced data and root state switches in the Compose renderer.
+* Elements with a matching ID can animate their position and size when a div-state switches states in the Compose renderer.
+* Fixed `div-pager` with `layout_mode: wrap_content` not showing the edge of the next page when the pager is first scrolled into view inside `div-gallery` in the Android View renderer.
+* Fixed a one-frame collapse of `div-state` to zero size when switching states with `transition_in`, `transition_out` or `transition_change` in the Compose renderer.
+* Fixed a one-frame jump of the outgoing `div-state` content to the alignment of the incoming state when switching states with transitions in the Compose renderer.
+* Fixed visible jumps in `div-pager` when its items are updated in the Android View renderer.
+* In the Android View renderer, the last page of `div-pager` with `layout_mode: wrap_content` now stays aligned to the end instead of becoming centered after the pager is scrolled off screen inside a `div-gallery` and back.
+* Items of a non-scrolling `div-gallery` in the Compose renderer follow their own `alignment_vertical` or `alignment_horizontal`.
+* Scroll actions without `duration` use the default Compose scroll animation in `div-gallery`.
+* Updated Coil to 3.5.0-beta01 for Skiko compatibility in the Compose renderer on iOS.
+* `default_item` of a `div-gallery` in the Compose renderer is applied once and no longer moves the gallery on later changes.
+* `div-state` in the Compose renderer is addressed in state paths by `div_id` when it is set.
+* `set_state` in the Compose renderer switches only the last state of its path; the states before it only address the element and are no longer switched.
+* `set_state` with a path without the root state id switches a state in a shown tooltip in the Compose renderer. A state in a tooltip no longer shares its selection with a state of the card that has the same id.
+
+### iOS Client
+* Added opt-in Dynamic Type scaling for iOS text and layout dimensions in `sp`. The built-in scale uses the same nondecreasing curve for text and layout, with linear interpolation between system text style sizes. Pass `textScaleProvider: .system`, `.fixed(category)`, or a custom provider to `DivKitComponents`. On macOS, scaling is disabled unless a custom provider is supplied.
+* Fixed evaluation of nested expressions inside string literals (e.g. `@{'Value: @{variable}'}`) when the nested value contains a backslash, a single quote or `@{`, or when the surrounding literal contains escape sequences.
+* Fixed item separators increasing line size in wrap containers on iOS.
+* Layout properties that treated `px` as points now use physical pixels.
+* Text ranges without a `font_size` inherit the parent font size and unit. Their `line_height` and `baseline_offset` use the range's own `font_size_unit` (default `sp`), and `letter_spacing` follows the effective font size.
+* `div-gif-image` now uses `preview` instead of `preview_url` when both are set, and no longer keeps a stale `preview_url` preview after `preview_url` changes.
+* `div-image` and `div-gif-image` show `placeholder_color` until a URL preview loads, and a preview that loads after the main image no longer replaces it.
+* `div-image`, `div-gif-image` and `div-video` now load a URL from `preview` through `DivImageHolderFactory`, like `image_url`. Before, it was downloaded with a blocking request on the image-processing queue, and on the main thread for `div-image` with `high_priority_preview_show`.
+
+### Web Client
+* Added an optional loader for animation files of the Lottie extension.
+* Expressions inside elements with local variables now update when a directly referenced global variable is added after rendering.
+* `variable_triggers` of elements no longer run in the server render, as `variable_triggers` of the card already did: they run in the browser after hydration. This fixes the server render stopping the Node.js process with `requestAnimationFrame is not defined` when a trigger started an animator, trigger actions running twice (on the server and again in the browser, for example writing to `store`), and a variable set by a trigger reaching only part of the server markup. A failed action of `variable_triggers` is now reported to `onError` instead of becoming an unhandled promise rejection.
+
+
 ## 33.14.0
 
 ### Android Client
