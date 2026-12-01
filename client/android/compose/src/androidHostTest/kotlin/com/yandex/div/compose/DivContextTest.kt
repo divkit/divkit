@@ -98,6 +98,19 @@ class DivContextTest {
     }
 
     @Test
+    fun `visibility transition storage is shared within one view scope`() {
+        val card = data(text(text = "Card"))
+        val viewContext = context.getViewContext(card)
+        val storage = viewContext.component.visibilityTransitionStorage
+
+        assertSame(storage, viewContext.rootLocalComponent.visibilityTransitionStorage)
+
+        context.clearViewContext(card)
+
+        assertNotSame(storage, context.getViewContext(card).component.visibilityTransitionStorage)
+    }
+
+    @Test
     fun `local scopes have independent expression resolvers`() {
         val viewContext = context.getViewContext(data(text(text = "Card")))
         val first = viewContext.getLocalComponent(

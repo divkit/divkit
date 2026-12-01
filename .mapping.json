@@ -1356,6 +1356,7 @@
   "client/android/compose/src/commonMain/kotlin/com/yandex/div/compose/views/text/TextPlaceholders.kt":"divkit/public/client/android/compose/src/commonMain/kotlin/com/yandex/div/compose/views/text/TextPlaceholders.kt",
   "client/android/compose/src/commonMain/kotlin/com/yandex/div/compose/visibility/VisibilityHost.kt":"divkit/public/client/android/compose/src/commonMain/kotlin/com/yandex/div/compose/visibility/VisibilityHost.kt",
   "client/android/compose/src/commonMain/kotlin/com/yandex/div/compose/visibility/VisibilityTrackingNode.kt":"divkit/public/client/android/compose/src/commonMain/kotlin/com/yandex/div/compose/visibility/VisibilityTrackingNode.kt",
+  "client/android/compose/src/commonMain/kotlin/com/yandex/div/compose/visibility/VisibilityTransitionRegistry.kt":"divkit/public/client/android/compose/src/commonMain/kotlin/com/yandex/div/compose/visibility/VisibilityTransitionRegistry.kt",
   "client/android/compose/src/commonTest/kotlin/com/yandex/div/compose/TestReporter.kt":"divkit/public/client/android/compose/src/commonTest/kotlin/com/yandex/div/compose/TestReporter.kt",
   "client/android/compose/src/commonTest/kotlin/com/yandex/div/compose/actions/ClearFocusActionHandlerTest.kt":"divkit/public/client/android/compose/src/commonTest/kotlin/com/yandex/div/compose/actions/ClearFocusActionHandlerTest.kt",
   "client/android/compose/src/commonTest/kotlin/com/yandex/div/compose/focus/InputFocusClearTest.kt":"divkit/public/client/android/compose/src/commonTest/kotlin/com/yandex/div/compose/focus/InputFocusClearTest.kt",

@@ -4,6 +4,8 @@ import com.yandex.div.test.data.text
 import com.yandex.div2.DivVisibility
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 
 class VisibilityTransitionStorageTest {
     private val storage = VisibilityTransitionStorage()
@@ -21,12 +23,16 @@ class VisibilityTransitionStorageTest {
     fun `patched element keeps visibility after obsolete aliases are released`() {
         val original = text(id = "item", text = "original").value()
         val updated = text(id = "item", text = "updated").value()
-        storage.get(original, DivVisibility.VISIBLE).renderedVisibility = DivVisibility.INVISIBLE
+        val state = storage.get(original, DivVisibility.VISIBLE)
+        state.renderedVisibility = DivVisibility.INVISIBLE
         storage.alias(original, updated)
 
         storage.retain(setOf(updated))
 
-        assertEquals(DivVisibility.INVISIBLE, storage.get(updated, DivVisibility.VISIBLE).renderedVisibility)
+        val retained = storage.get(updated, DivVisibility.VISIBLE)
+        assertSame(state, retained)
+        assertEquals(DivVisibility.INVISIBLE, retained.renderedVisibility)
+        assertNotSame(state, storage.get(original, DivVisibility.VISIBLE))
     }
 
     @Test
