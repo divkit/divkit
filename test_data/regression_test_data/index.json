@@ -4115,6 +4115,9 @@
     {
       "title": "Patch gallery",
       "case_id": 120,
+      "automated": [
+        "android"
+      ],
       "tags": [
         "patch"
       ],
@@ -4311,6 +4314,9 @@
         "ios",
         "web"
       ],
+      "automated": [
+        "android"
+      ],
       "tags": [
         "patch"
       ],
@@ -4331,6 +4337,9 @@
         "ios",
         "web"
       ],
+      "automated": [
+        "android"
+      ],
       "tags": [
         "patch"
       ],
@@ -4349,6 +4358,10 @@
       "platforms": [
         "android",
         "ios",
+        "web"
+      ],
+      "automated": [
+        "android",
         "web"
       ],
       "tags": [
