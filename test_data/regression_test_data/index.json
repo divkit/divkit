@@ -3014,6 +3014,18 @@
     {
       "title": "Tabs item actions",
       "case_id": 89,
+      "automated": [
+        "android",
+        "web"
+      ],
+      "steps": [
+        "Check scrolling with the buttons in the first row",
+        "Check scrolling with the buttons in the second row"
+      ],
+      "expected_results": [
+        "The '<' and '>' buttons scroll the tabs by one page. The '<<' and '>>' buttons scroll to the first and last page respectively",
+        "The '<' and '>' buttons scroll two pages at a time. The '<<' and '>>' buttons scroll to the first and last page respectively"
+      ],
       "file": "tabs-item-actions.json"
     },
     {
@@ -4057,6 +4069,10 @@
       "title": "Patch container typed action",
       "case_id": 191,
       "platforms": [
+        "android",
+        "web"
+      ],
+      "automated": [
         "android",
         "web"
       ],
