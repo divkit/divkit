@@ -14,11 +14,6 @@ android {
 
         vectorDrawables.useSupportLibrary = true
     }
-
-    lint {
-        // Can be removed after AGP 9.2+ upgrade
-        disable.add("WrongConstant")
-    }
 }
 
 tasks.register('sourceJar', Jar) {

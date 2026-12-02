@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
     alias(libs.plugins.android.library)
     id("divkit.convention.abi-validation")
@@ -12,6 +10,10 @@ android {
     namespace = "com.yandex.divkit.svg"
 }
 
+kotlin {
+    explicitApi()
+}
+
 dependencies {
     implementation(project(":div-core"))
     implementation(project(":div-network-okhttp"))
@@ -21,10 +23,4 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.okhttp)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    compilerOptions {
-        freeCompilerArgs.add("-Xexplicit-api=strict")
-    }
 }

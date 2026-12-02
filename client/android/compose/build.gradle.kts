@@ -19,10 +19,6 @@ kotlin {
     android {
         namespace = "com.yandex.div.compose"
         androidResources.enable = true
-        lint {
-            // Keep the workaround from div-common.gradle until AGP 9.2+.
-            disable.add("WrongConstant")
-        }
         withHostTest {
             isIncludeAndroidResources = true
         }

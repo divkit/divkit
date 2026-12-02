@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.apiGenerator)
@@ -43,11 +41,5 @@ schemas {
     create("sharedData") {
         schemas.set(file("../../../shared_data"))
         config.set(file("div2-shared-data-generator-config.json"))
-    }
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    compilerOptions {
-        freeCompilerArgs.add("-opt-in=kotlin.RequiresOptIn")
     }
 }

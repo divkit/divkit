@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
     alias(libs.plugins.android.library)
     id("divkit.convention.abi-validation")
@@ -12,13 +10,11 @@ android {
     namespace = "com.yandex.div.markdown"
 }
 
+kotlin {
+    explicitApi()
+}
+
 dependencies {
     implementation(project(":div"))
     implementation(libs.markwon)
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    compilerOptions {
-        freeCompilerArgs.add("-Xexplicit-api=strict")
-    }
 }
