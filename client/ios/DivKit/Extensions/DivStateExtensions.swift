@@ -8,18 +8,24 @@ extension DivState: DivBlockModeling {
   public func makeBlock(context parentContext: DivBlockModelingContext) throws -> Block {
     let stateId = parentContext.overridenId ?? divId ?? id ?? ""
     let context = modifiedContextParentPath(parentContext)
-    return try addSwipeHandling(
-      to: applyBaseProperties(
-        to: { try makeBaseBlock(context: context, id: stateId) },
-        context: context,
-        actionsHolder: self,
-        clipToBounds: resolveClipToBounds(context.expressionResolver)
-      ),
-      context: context
+    var swipeOutActions: [DivAction] = []
+    let block = try applyBaseProperties(
+      to: {
+        let result = try makeBaseBlock(context: context, id: stateId)
+        swipeOutActions = result.swipeOutActions
+        return result.block
+      },
+      context: context,
+      actionsHolder: self,
+      clipToBounds: resolveClipToBounds(context.expressionResolver)
     )
+    return addSwipeHandling(to: block, swipeOutActions: swipeOutActions, context: context)
   }
 
-  private func makeBaseBlock(context: DivBlockModelingContext, id: String) throws -> Block {
+  private func makeBaseBlock(
+    context: DivBlockModelingContext,
+    id: String
+  ) throws -> (block: Block, swipeOutActions: [DivAction]) {
     if id == "" {
       context.addWarning(message: "DivState has no id")
     }
@@ -114,27 +120,30 @@ extension DivState: DivBlockModeling {
       )
     }
 
-    return LayeredBlock(
+    let block = LayeredBlock(
       widthTrait: resolveContentWidthTrait(context),
       heightTrait: resolveContentHeightTrait(context),
       children: [child]
     ).addingStateBlock(
       ids: stateManager.getVisibleIds(statePath: activeStatePath)
     )
+    return (block: block, swipeOutActions: activeState.swipeOutActions ?? [])
   }
 
   private func addSwipeHandling(
     to child: Block,
+    swipeOutActions: [DivAction],
     context: DivBlockModelingContext
   ) -> Block {
-    let swipeOutActions = states.compactMap(\.swipeOutActions).flatMap { $0 }
     guard !swipeOutActions.isEmpty else { return child }
 
     return SwipeContainerBlock(
       child: child,
       state: .default,
       path: context.path,
-      swipeOutActions: swipeOutActions.uiActions(context: context)
+      swipeOutActionProviders: swipeOutActions.map { action in
+        Variable { action.uiAction(context: context) }
+      }
     )
   }
 

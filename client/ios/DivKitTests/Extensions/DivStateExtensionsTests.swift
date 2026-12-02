@@ -1,6 +1,7 @@
 @testable import DivKit
 import DivKitTestsSupport
 @testable import LayoutKit
+import UIKit
 import XCTest
 
 final class DivStateExtensionsTests: XCTestCase {
@@ -80,6 +81,268 @@ final class DivStateExtensionsTests: XCTestCase {
     )
 
     XCTAssertEqual(result, 0)
+  }
+
+  func test_swipeActionsFollowActiveState() throws {
+    let context = DivBlockModelingContext().modifying(cardLogId: "card_log")
+    let div = divState(
+      divId: nil,
+      id: "mystate",
+      defaultStateId: .value("second"),
+      states: [
+        makeSwipeState("first", actions: [divAction(logId: "first_swipe")]),
+        makeSwipeState("second", actions: [
+          divAction(logId: "second_swipe_1"),
+          divAction(logId: "second_swipe_2"),
+        ]),
+      ]
+    )
+
+    let initialBlock = try div.value.makeBlock(context: context)
+    let initialSwipe = try XCTUnwrap(findSwipeContainerBlock(in: initialBlock))
+    XCTAssertEqual(initialSwipe.swipeOutActions.map(\.path), [
+      UIElementPath("card_log") + "second_swipe_1",
+      UIElementPath("card_log") + "second_swipe_2",
+    ])
+
+    context.stateManager.setStateWithHistory(path: "mystate", stateID: "first")
+
+    let changedBlock = try div.value.makeBlock(context: context)
+    let changedSwipe = try XCTUnwrap(findSwipeContainerBlock(in: changedBlock))
+    XCTAssertEqual(changedSwipe.swipeOutActions.map(\.path), [
+      UIElementPath("card_log") + "first_swipe",
+    ])
+  }
+
+  func test_swipeIsDisabledWhenActiveStateHasNoActions() throws {
+    let noActions: [(name: String, actions: [DivAction]?)] = [("missing", nil), ("empty", [])]
+    for (name, actions) in noActions {
+      let context = DivBlockModelingContext()
+      let div = divState(
+        divId: nil,
+        id: "mystate",
+        states: [
+          makeSwipeState("enabled", actions: [divAction(logId: "swipe")]),
+          makeSwipeState("disabled", actions: actions),
+        ]
+      )
+
+      let initialBlock = try div.value.makeBlock(context: context)
+      XCTAssertNotNil(findSwipeContainerBlock(in: initialBlock), name)
+
+      context.stateManager.setStateWithHistory(path: "mystate", stateID: "disabled")
+
+      let disabledBlock = try div.value.makeBlock(context: context)
+      XCTAssertNil(findSwipeContainerBlock(in: disabledBlock), name)
+
+      context.stateManager.setStateWithHistory(path: "mystate", stateID: "enabled")
+
+      let restoredBlock = try div.value.makeBlock(context: context)
+      XCTAssertNotNil(findSwipeContainerBlock(in: restoredBlock), name)
+    }
+  }
+
+  @MainActor
+  func test_swipeActionUsesEnabledVariableAtGestureTime() throws {
+    let context = DivBlockModelingContext()
+    let variablesStorage = context.variablesStorage
+    variablesStorage.set(
+      cardId: context.cardId,
+      variables: ["enabled": .bool(false)],
+      triggerUpdate: false
+    )
+    let expectedURL = URL(string: "https://example.com/swipe")!
+    let div = divState(
+      divId: nil,
+      id: "mystate",
+      states: [
+        makeSwipeState("first", actions: [
+          DivAction(
+            isEnabled: expression("@{enabled}"),
+            logId: .value("swipe"),
+            url: .value(expectedURL)
+          ),
+        ]),
+      ]
+    )
+    let block = try div.value.makeBlock(context: context)
+    let swipe = try XCTUnwrap(findSwipeContainerBlock(in: block))
+    var handledURLs: [URL] = []
+    let handler = DivActionHandler(
+      urlHandler: DivUrlHandlerDelegate { url, _ in handledURLs.append(url) },
+      variablesStorage: variablesStorage
+    )
+    let cases: [(name: String, isEnabled: Bool, expectedURLs: [URL])] = [
+      ("initially disabled", false, []),
+      ("enabled after configuration", true, [expectedURL]),
+      ("disabled again", false, []),
+    ]
+
+    for testCase in cases {
+      let (performer, scrollView) = try makeSwipeView(for: swipe, caseName: testCase.name)
+      handledURLs.removeAll()
+      variablesStorage.set(
+        cardId: context.cardId,
+        variables: ["enabled": .bool(testCase.isEnabled)],
+        triggerUpdate: false
+      )
+      scrollView.setContentOffset(.zero, animated: false)
+      let delegate = try XCTUnwrap(scrollView.delegate, testCase.name)
+      delegate.scrollViewDidEndDecelerating?(scrollView)
+
+      XCTAssertFalse(scrollView.isScrollEnabled, testCase.name)
+      for event in performer.receivedEvents {
+        try handler.handle(
+          params: XCTUnwrap(event.payload.divActionParams, testCase.name),
+          sender: nil
+        )
+      }
+      XCTAssertEqual(handledURLs, testCase.expectedURLs, testCase.name)
+    }
+  }
+
+  @MainActor
+  func test_swipeMenuUsesEnabledVariablesAtGestureTime() throws {
+    let context = DivBlockModelingContext()
+    let variablesStorage = context.variablesStorage
+    variablesStorage.set(
+      cardId: context.cardId,
+      variables: ["enabled": .bool(false), "item_enabled": .bool(false)],
+      triggerUpdate: false
+    )
+    let div = divState(
+      divId: nil,
+      id: "mystate",
+      states: [
+        makeSwipeState("first", actions: [
+          DivAction(
+            isEnabled: expression("@{enabled}"),
+            logId: .value("menu"),
+            menuItems: [
+              DivAction.MenuItem(action: divAction(logId: "always"), text: .value("Always")),
+              DivAction.MenuItem(
+                action: DivAction(
+                  isEnabled: expression("@{item_enabled}"),
+                  logId: .value("conditional")
+                ),
+                text: .value("Conditional")
+              ),
+            ]
+          ),
+        ]),
+      ]
+    )
+    let block = try div.value.makeBlock(context: context)
+    let swipe = try XCTUnwrap(findSwipeContainerBlock(in: block))
+    let cases: [(name: String, enabled: Bool, itemEnabled: Bool, expectedItems: [String]?)] = [
+      ("initially disabled", false, false, nil),
+      ("menu enabled after configuration", true, false, ["Always"]),
+      ("item enabled after configuration", true, true, ["Always", "Conditional"]),
+      ("menu disabled again", false, true, nil),
+    ]
+
+    for testCase in cases {
+      let (performer, scrollView) = try makeSwipeView(for: swipe, caseName: testCase.name)
+      variablesStorage.set(
+        cardId: context.cardId,
+        variables: [
+          "enabled": .bool(testCase.enabled),
+          "item_enabled": .bool(testCase.itemEnabled),
+        ],
+        triggerUpdate: false
+      )
+      scrollView.setContentOffset(.zero, animated: false)
+      let delegate = try XCTUnwrap(scrollView.delegate, testCase.name)
+      delegate.scrollViewDidEndDecelerating?(scrollView)
+
+      XCTAssertFalse(scrollView.isScrollEnabled, testCase.name)
+      guard let expectedItems = testCase.expectedItems else {
+        XCTAssertTrue(performer.receivedEvents.isEmpty, testCase.name)
+        continue
+      }
+      XCTAssertEqual(performer.receivedEvents.count, 1, testCase.name)
+      let event = try XCTUnwrap(performer.receivedEvents.first, testCase.name)
+      guard case let .menu(menu) = event.payload else {
+        XCTFail("Expected menu: \(testCase.name)")
+        continue
+      }
+      XCTAssertEqual(menu.items.map(\.text), expectedItems, testCase.name)
+    }
+  }
+
+  @MainActor
+  func test_swipeActionsEvaluateEnabledAfterPreviousAction() throws {
+    let cases: [(name: String, initial: Bool, updated: Bool, detachView: Bool, expectedMenus: Int)
+    ] =
+      [
+        ("enable next action", false, true, false, 1),
+        ("disable next action", true, false, false, 0),
+        ("continue after view is removed", true, true, true, 1),
+      ]
+
+    for testCase in cases {
+      let context = DivBlockModelingContext()
+      let variablesStorage = context.variablesStorage
+      variablesStorage.set(
+        cardId: context.cardId,
+        variables: ["enabled": .bool(testCase.initial)],
+        triggerUpdate: false
+      )
+      let div = divState(
+        divId: nil,
+        id: "mystate",
+        states: [
+          makeSwipeState("first", actions: [
+            DivAction(
+              logId: .value("set_enabled"),
+              typed: .divActionSetVariable(DivActionSetVariable(
+                value: .booleanValue(BooleanValue(value: .value(testCase.updated))),
+                variableName: .value("enabled")
+              ))
+            ),
+            DivAction(
+              isEnabled: expression("@{enabled}"),
+              logId: .value("menu"),
+              menuItems: [
+                DivAction.MenuItem(action: divAction(logId: "item"), text: .value("Item")),
+              ]
+            ),
+          ]),
+        ]
+      )
+      let block = try div.value.makeBlock(context: context)
+      let swipe = try XCTUnwrap(findSwipeContainerBlock(in: block), testCase.name)
+      let handler = DivActionHandler(variablesStorage: variablesStorage)
+      let (performer, scrollView) = try makeSwipeView(for: swipe, caseName: testCase.name)
+      performer.onPerform = { event in
+        if case let .divAction(params) = event.payload {
+          handler.handle(params: params, sender: event.originalSender)
+          if testCase.detachView {
+            scrollView.superview?.removeFromSuperview()
+          }
+        }
+      }
+      scrollView.setContentOffset(.zero, animated: false)
+      let delegate = try XCTUnwrap(scrollView.delegate, testCase.name)
+      delegate.scrollViewDidEndDecelerating?(scrollView)
+
+      let enabled: Bool? = variablesStorage.getVariableValue(
+        cardId: context.cardId,
+        name: "enabled"
+      )
+      XCTAssertEqual(enabled, testCase.updated, testCase.name)
+      let menuEvents = performer.receivedEvents.filter {
+        if case .menu = $0.payload { return true }
+        return false
+      }
+      XCTAssertEqual(menuEvents.count, testCase.expectedMenus, testCase.name)
+      XCTAssertEqual(performer.receivedEvents.count, 1 + testCase.expectedMenus, testCase.name)
+      let expectedCallbacks = testCase.expectedMenus == 0
+        ? ["analytics:set_enabled", "action:set_enabled"]
+        : ["analytics:set_enabled", "action:set_enabled", "analytics:menu", "action:menu"]
+      XCTAssertEqual(performer.receivedCallbacks, expectedCallbacks, testCase.name)
+      XCTAssertFalse(scrollView.isScrollEnabled, testCase.name)
+    }
   }
 
   func test_Path_withDivId() throws {
@@ -254,6 +517,50 @@ final class DivStateExtensionsTests: XCTestCase {
 
     XCTAssertEqual(expectedItems, context.stateManager.items)
   }
+}
+
+@MainActor
+private func makeSwipeView(
+  for block: SwipeContainerBlock,
+  caseName: String
+) throws -> (UIActionEventPerformerMock, UIScrollView) {
+  let performer = UIActionEventPerformerMock()
+  let view = SwipeContainerBlock.makeBlockView()
+  performer.addSubview(view)
+  block.configureBlockView(
+    view,
+    observer: nil,
+    overscrollDelegate: nil,
+    renderingDelegate: nil
+  )
+  view.frame = CGRect(x: 0, y: 0, width: 100, height: 100)
+  view.layoutIfNeeded()
+  let scrollView = try XCTUnwrap(view.subviews.first as? UIScrollView, caseName)
+  scrollView.layoutIfNeeded()
+  return (performer, scrollView)
+}
+
+private func makeSwipeState(_ stateId: String, actions: [DivAction]?) -> DivState.State {
+  DivState.State(
+    animationIn: nil,
+    animationOut: nil,
+    div: divText(text: stateId),
+    stateId: stateId,
+    swipeOutActions: actions
+  )
+}
+
+private func findSwipeContainerBlock(in block: Block) -> SwipeContainerBlock? {
+  if let swipe = block as? SwipeContainerBlock {
+    return swipe
+  }
+  if let wrapper = block as? WrapperBlock {
+    return findSwipeContainerBlock(in: wrapper.child)
+  }
+  if let layered = block as? LayeredBlock {
+    return layered.children.lazy.compactMap { findSwipeContainerBlock(in: $0.content) }.first
+  }
+  return nil
 }
 
 private func defaultStates(

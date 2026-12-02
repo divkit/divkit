@@ -23,7 +23,7 @@ extension SwipeContainerBlock {
         child: child,
         state: state,
         path: path,
-        swipeOutActions: swipeOutActions
+        swipeOutActions: swipeActions
       ),
       observer: observer,
       overscrollDelegate: overscrollDelegate,
@@ -32,12 +32,23 @@ extension SwipeContainerBlock {
   }
 }
 
+extension SwipeContainerBlock.SwipeOutActions {
+  fileprivate func perform(sendingFrom sender: UIResponder) {
+    switch self {
+    case let .actions(actions):
+      actions.perform(sendingFrom: sender)
+    case let .deferred(provider):
+      provider.actions.perform(sendingFrom: sender)
+    }
+  }
+}
+
 private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingContainer {
   struct Model {
     let child: Block
     let state: SwipeContainerBlock.State
     let path: UIElementPath
-    let swipeOutActions: [UserInterfaceAction]
+    let swipeOutActions: SwipeContainerBlock.SwipeOutActions
   }
 
   private let swipeContainerView = SwipeContainerView()

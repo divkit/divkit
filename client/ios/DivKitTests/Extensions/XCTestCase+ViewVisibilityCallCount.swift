@@ -24,13 +24,22 @@ extension XCTestCase {
   }
 }
 
-final class UIActionEventPerformerMock: UIView, UIActionEventPerforming {
+final class UIActionEventPerformerMock: UIView, UIActionEventPerforming,
+  AnalyticsTouchEventHandling {
   var callCount: Int = 0
   var receivedEvents: [UIActionEvent] = []
+  var onPerform: ((UIActionEvent) -> Void)?
+  var receivedCallbacks: [String] = []
 
   func perform(uiActionEvent: UIActionEvent, from _: AnyObject) {
     callCount += 1
     receivedEvents.append(uiActionEvent)
+    receivedCallbacks.append("action:\(uiActionEvent.uiAction.path.leaf)")
+    onPerform?(uiActionEvent)
+  }
+
+  func handle(touchEvent: AnalyticsTouchEvent, from _: AnyObject) {
+    receivedCallbacks.append("analytics:\(touchEvent.path.leaf)")
   }
 }
 
