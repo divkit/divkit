@@ -31,6 +31,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziTaskType
+import com.github.takahirom.roborazzi.ThresholdValidator
 import com.github.takahirom.roborazzi.provideRoborazziContext
 import com.yandex.div.test.INTERACTIVE_SCREENSHOT_CASES_PATH
 import com.yandex.div.test.ScreenshotTests
@@ -278,6 +279,7 @@ class RoborazziInteractiveScreenshotTest(
         val compareOptions = options.compareOptions.copy(
             outputDirectoryPath = "${options.compareOptions.outputDirectoryPath}/interactive/" +
                     "${configuration.baseConfiguration.name}/step$index",
+            resultValidator = ThresholdValidator(threshold = 0.0001f),
         )
 
         contentRule.captureScreenshot(

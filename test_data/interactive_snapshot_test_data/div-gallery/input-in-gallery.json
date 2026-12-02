@@ -172,6 +172,16 @@
       "text": ""
     },
     {
+      "type": "div_action",
+      "description": "Unfocus the input: Compose draws its caret, the first snapshot has none",
+      "action": {
+        "log_id": "clear focus",
+        "typed": {
+          "type": "clear_focus"
+        }
+      }
+    },
+    {
       "type": "verify_snapshot",
       "name": "initial"
     }

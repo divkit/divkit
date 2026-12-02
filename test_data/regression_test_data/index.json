@@ -731,6 +731,9 @@
         "android",
         "web"
       ],
+      "automated": [
+        "android"
+      ],
       "tags": [
         "DivPager"
       ],
@@ -5007,6 +5010,10 @@
         "android",
         "web"
       ],
+      "automated": [
+        "android",
+        "web"
+      ],
       "steps": [
         "Swipe pages in both directions"
       ],
@@ -5025,6 +5032,10 @@
         "DivIndicator"
       ],
       "platforms": [
+        "android",
+        "web"
+      ],
+      "automated": [
         "android",
         "web"
       ],
