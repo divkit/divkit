@@ -4916,6 +4916,10 @@
         "android",
         "web"
       ],
+      "automated": [
+        "android",
+        "web"
+      ],
       "tags": [
         "Vector"
       ],
