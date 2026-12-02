@@ -93,43 +93,16 @@ val viewDeviceIgnoredScreenshotCases = listOf(
     "interactive_snapshot_test_data/scroll-to/nested-gallery-both-axes.json",
 )
 
-// Run only tests that are not supported by RoborazziScreenshotTest.
+/**
+ * Static Compose cases that RoborazziScreenshotTest cannot render, so DivComposeScreenshotTest runs them on a device.
+ *
+ * RoborazziScreenshotTest skips these cases as well as [composeIgnoredScreenshotCases].
+ */
 val composeDeviceScreenshotCases = setOf(
     // Image blur uses RenderScript, which is not supported in Robolectric.
-    "snapshot_test_data/div-background/blur.json",
-    "snapshot_test_data/div-image/blur-with-big-radius.json",
-    "snapshot_test_data/div-image/blur.json",
-    "snapshot_test_data/div-text/blur-background.json",
-    "snapshot_test_data/image-formats/animated-webp/animated_webp_background_blur.json",
-    "snapshot_test_data/image-formats/animated-webp/animated_webp_image_blur.json",
-    "snapshot_test_data/image-formats/animated-webp/animated_webp_preview_blur.json",
-    "snapshot_test_data/image-formats/gif/gif_background_blur.json",
-    "snapshot_test_data/image-formats/gif/gif_image_blur.json",
-    "snapshot_test_data/image-formats/gif/gif_preview_blur.json",
-    "snapshot_test_data/image-formats/png/png_background_blur.json",
-    "snapshot_test_data/image-formats/png/png_image_blur.json",
-    "snapshot_test_data/image-formats/png/png_preview_blur.json",
-    "snapshot_test_data/image-formats/webp/webp_background_blur.json",
-    "snapshot_test_data/image-formats/webp/webp_image_blur.json",
-    "snapshot_test_data/image-formats/webp/webp_preview_blur.json",
-)
-
-val composeRoborazziIgnoredScreenshotCases = setOf(
-    // size_provider extension not supported
-    "div-container/size_provider.json",
-    "div-container/size_provider_recursive.json",
-
-    // markdown extension not supported
-    "div-text/markdown-extension.json",
-
-    // test div-customs required
-    "div-size/match-parent/overlap/height/platform-wrap-content-container-height.json",
-    "div-size/match-parent/overlap/custom-with-fixed-size.json",
-
-    // image blur uses render script which is not supported in Robolectric
     "div-background/blur.json",
-    "div-image/blur.json",
     "div-image/blur-with-big-radius.json",
+    "div-image/blur.json",
     "div-text/blur-background.json",
     "image-formats/animated-webp/animated_webp_background_blur.json",
     "image-formats/animated-webp/animated_webp_image_blur.json",
@@ -146,6 +119,22 @@ val composeRoborazziIgnoredScreenshotCases = setOf(
     "image-formats/webp/webp_background_blur.json",
     "image-formats/webp/webp_image_blur.json",
     "image-formats/webp/webp_preview_blur.json",
+)
+
+/**
+ * Static Compose cases that no runner renders.
+ */
+val composeIgnoredScreenshotCases = setOf(
+    // size_provider extension not supported
+    "div-container/size_provider.json",
+    "div-container/size_provider_recursive.json",
+
+    // markdown extension not supported
+    "div-text/markdown-extension.json",
+
+    // test div-customs required
+    "div-size/match-parent/overlap/height/platform-wrap-content-container-height.json",
+    "div-size/match-parent/overlap/custom-with-fixed-size.json",
 )
 
 val composeIgnoredInteractiveScreenshotCases = setOf(

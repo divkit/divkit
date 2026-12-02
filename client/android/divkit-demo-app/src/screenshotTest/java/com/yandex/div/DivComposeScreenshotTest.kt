@@ -46,7 +46,7 @@ class DivComposeScreenshotTest(casePath: String, escapedCase: String) {
         fun cases(): List<Array<String>> {
             val enumerator = AssetEnumerator()
             return enumerator.enumerate(TEST_CASES_PATH)
-                .filter { composeDeviceScreenshotCases.contains(it) }
+                .filter { it.removePrefix("$TEST_CASES_PATH/") in composeDeviceScreenshotCases }
                 .let(enumerator::requireSelectedCase)
                 .withEscapedParameter(prefix = "$TEST_CASES_PATH/")
         }

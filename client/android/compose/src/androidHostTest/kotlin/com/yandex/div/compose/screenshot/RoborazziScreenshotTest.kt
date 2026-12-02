@@ -2,7 +2,8 @@ package com.yandex.div.compose.screenshot
 
 import com.yandex.div.test.SNAPSHOT_TEST_CASES_PATH
 import com.yandex.div.test.ScreenshotTests
-import com.yandex.div.test.composeRoborazziIgnoredScreenshotCases
+import com.yandex.div.test.composeDeviceScreenshotCases
+import com.yandex.div.test.composeIgnoredScreenshotCases
 import com.yandex.div.test.crossplatform.ParsingResult
 import com.yandex.div.test.crossplatform.ParsingUtils
 import org.junit.Rule
@@ -57,7 +58,7 @@ class RoborazziScreenshotTest(
         private val cases =
             ParsingUtils.parseFiles(SNAPSHOT_TEST_CASES_PATH) { file, json ->
                 val fileName = file.getRelativeFileName(SNAPSHOT_TEST_CASES_PATH)
-                if (fileName in composeRoborazziIgnoredScreenshotCases) {
+                if (fileName in composeDeviceScreenshotCases || fileName in composeIgnoredScreenshotCases) {
                     return@parseFiles emptyList()
                 }
                 val configuration = ScreenshotTestConfiguration(
