@@ -126,12 +126,15 @@ extension ImageBaseBlock {
     return intrinsicContentHeight(forWidth: width)
   }
 
-  func updateStateIfNeeded(observer: ElementStateObserver?) {
+  func updateStateIfNeeded(
+    observer: ElementStateObserver?,
+    using displayedHolder: ImageHolder? = nil
+  ) {
     guard let observer, let path else { return }
     let updatedState = ImageBaseBlockState(
       widthTrait: widthTrait,
       height: height,
-      imageHolder: imageHolder
+      imageHolder: displayedHolder ?? imageHolder
     )
     guard updatedState != state else { return }
     observer.elementStateChanged(updatedState, forPath: path)

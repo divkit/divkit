@@ -21,13 +21,18 @@ extension VideoBlock {
   ) {
     let videoView = view as! VideoBlockView
     videoView.playerFactory = playerFactory
-    videoView.configure(with: model)
+    videoView.configure(with: model, state: state)
     videoView.state = state
     videoView.observer = observer
   }
 }
 
 private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
+  private struct PlaybackState {
+    var eventGeneration = UUID()
+    var hasStartedPlayback = false
+  }
+
   private struct PendingSeek {
     let generation: UUID
     let origin: Int
@@ -51,11 +56,10 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
       guard oldValue != state else {
         return
       }
-      playbackGeneration.withLock { $0 = UUID() }
+      playback.withLock { $0.eventGeneration = UUID() }
       switch state.state {
       case .playing:
         player?.play()
-        preview.currentValue?.isHidden = true
       case .paused:
         pendingSeek = nil
         player?.pause()
@@ -68,10 +72,14 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
   var effectiveBackgroundColor: UIColor?
 
   private var model: VideoBlockViewModel = .zero
+  // Keep the holder that started the request when a new model supplies an equal holder.
+  private var previewSource: ImageHolder?
+  private var previewRequest: (id: UUID, cancellable: Cancellable?)?
+  private var hasStartedPlayback: Bool { playback.withLock { $0.hasStartedPlayback } }
   private var playerSignal: Disposable?
   private var previousTime: Int = 0
   private var pendingSeek: PendingSeek?
-  private let playbackGeneration = AllocatedUnfairLock(initialState: UUID())
+  private let playback = AllocatedUnfairLock(initialState: PlaybackState())
 
   private lazy var player: Player? = {
     let player = playerFactory?.makePlayer(
@@ -81,13 +89,21 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
 
     playerSignal = player?.signal.addObserver { [weak self] event in
       guard let self else { return }
-      let generation = self.playbackGeneration.withLock { $0 }
+      let generation = self.playback.withLock {
+        if case .play = event {
+          $0.hasStartedPlayback = true
+        }
+        return $0.eventGeneration
+      }
 
       let action = {
         switch event {
         case .play, .pause:
-          // A newer playback command or video source supersedes queued player events.
-          guard self.playbackGeneration.withLock({ $0 == generation }) else {
+          if case .play = event, self.hasStartedPlayback {
+            self.hidePreviewForPlayback()
+          }
+          // Actions belong to the block that received the player event.
+          guard self.playback.withLock({ $0.eventGeneration == generation }) else {
             return
           }
         default:
@@ -124,7 +140,6 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
             forPath: self.model.path
           )
           self.model.resumeActions.perform(sendingFrom: self)
-          self.preview.currentValue?.isHidden = true
         case let .durationUpdate(duration):
           self.model.duration?.value = duration
         }
@@ -177,6 +192,7 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
   }
 
   deinit {
+    previewRequest?.cancellable?.cancel()
     player?.pause()
   }
 
@@ -190,10 +206,18 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
     layoutReporter?.didLayoutSubviews()
   }
 
-  func configure(with model: VideoBlockViewModel) {
+  func configure(with model: VideoBlockViewModel, state: VideoBlockViewState) {
     let oldValue = self.model
-    if model.path != oldValue.path || !model.hasEqualVideoData(to: oldValue) {
-      playbackGeneration.withLock { $0 = UUID() }
+    let pathChanged = model.path != oldValue.path
+    let videoDataChanged = !model.hasEqualVideoData(to: oldValue)
+    let shouldResetPreview = videoDataChanged || (pathChanged && state.state == .paused)
+    if pathChanged || videoDataChanged {
+      playback.withLock {
+        $0.eventGeneration = UUID()
+        if shouldResetPreview {
+          $0.hasStartedPlayback = false
+        }
+      }
     }
     self.model = model
 
@@ -204,7 +228,7 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
       }
     }
 
-    if !model.hasEqualVideoData(to: oldValue) {
+    if videoDataChanged {
       pendingSeek = nil
       player?.set(
         data: model.videoData,
@@ -214,14 +238,14 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
       player?.configure(model.playbackConfig.settings)
     }
 
-    if let preview = model.preview {
-      if !compare(preview, oldValue.preview) {
-        preview.requestImageWithCompletion { [weak self] image in
-          self?.updatePreview(image)
-        }
+    if !compare(previewSource, model.preview) {
+      requestPreview(from: model.preview)
+    } else if shouldResetPreview, !hasStartedPlayback {
+      if preview.currentValue?.image != nil {
+        preview.currentValue?.isHidden = false
+      } else if previewRequest == nil {
+        requestPreview(from: previewSource)
       }
-    } else {
-      self.preview.currentValue?.image = nil
     }
 
     if let elapsedTime = model.elapsedTime?.value,
@@ -247,11 +271,44 @@ private final class VideoBlockView: BlockView, VisibleBoundsTrackingContainer {
     }
   }
 
-  private func updatePreview(_ image: Image?) {
-    guard let image else { return }
-    preview.value.image = image
-    preview.value.contentMode = model.scale.previewContentMode
-    preview.value.frame = adjustPreviewFrame()
+  private func hidePreviewForPlayback() {
+    preview.currentValue?.isHidden = true
+    cancelPreviewRequest()
+  }
+
+  private func cancelPreviewRequest() {
+    let request = previewRequest
+    previewRequest = nil
+    request?.cancellable?.cancel()
+  }
+
+  private func requestPreview(from source: ImageHolder?) {
+    cancelPreviewRequest()
+    previewSource = source
+    preview.currentValue?.isHidden = true
+    preview.currentValue?.image = nil
+    guard let source, !hasStartedPlayback else { return }
+
+    let requestID = UUID()
+    previewRequest = (requestID, nil)
+    let cancellable = source.requestImageWithCompletion { [weak self] image in
+      guard let self, self.previewRequest?.id == requestID else { return }
+      if self.hasStartedPlayback {
+        self.hidePreviewForPlayback()
+        return
+      }
+      guard let image else { return }
+      let view = self.preview.value
+      view.image = image
+      view.contentMode = self.model.scale.previewContentMode
+      view.frame = self.adjustPreviewFrame()
+      view.isHidden = false
+    }
+    if previewRequest?.id == requestID {
+      previewRequest?.cancellable = cancellable
+    } else {
+      cancellable?.cancel()
+    }
   }
 
   private func adjustPreviewFrame() -> CGRect {

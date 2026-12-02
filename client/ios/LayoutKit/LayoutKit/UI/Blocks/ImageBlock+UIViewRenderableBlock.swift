@@ -28,12 +28,10 @@ extension ImageBlock {
     contentView.filter = filter
     contentView.isUserInteractionEnabled = false
     remoteImageViewContainer.contentView = contentView
-    updateStateIfNeeded(observer: observer)
-    if compare(remoteImageViewContainer.imageHolder, imageHolder) == false {
-      remoteImageViewContainer.setImageHolder(imageHolder) { [weak self, weak observer] in
-        self?.updateStateIfNeeded(observer: observer)
-      }
+    let updateSize: (ImageHolder) -> Void = { [weak self, weak observer] holder in
+      self?.updateStateIfNeeded(observer: observer, using: holder)
     }
+    remoteImageViewContainer.bind(imageHolder, updateSize: updateSize)
     remoteImageViewContainer.isUserInteractionEnabled = false
     remoteImageViewContainer.applyAccessibilityFromScratch(accessibilityElement)
   }
@@ -62,6 +60,50 @@ extension ImageBlock {
       }
     }
     return (blur: hasBlur, tint: hasTint)
+  }
+}
+
+// Equal holders may share a request across several block configurations.
+@MainActor
+private final class ImageSizeBinding {
+  let holder: ImageHolder
+  var updateSize: (ImageHolder) -> Void
+
+  init(holder: ImageHolder, updateSize: @escaping (ImageHolder) -> Void) {
+    self.holder = holder
+    self.updateSize = updateSize
+  }
+}
+
+private extension RemoteImageViewContainer {
+  private static var sizeBindingKey: UInt8 = 0
+
+  var sizeBinding: ImageSizeBinding? {
+    get { objc_getAssociatedObject(self, &Self.sizeBindingKey) as? ImageSizeBinding }
+    set {
+      objc_setAssociatedObject(
+        self, &Self.sizeBindingKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC
+      )
+    }
+  }
+
+  func bind(_ holder: ImageHolder, updateSize: @escaping (ImageHolder) -> Void) {
+    if let binding = sizeBinding, imageHolder === binding.holder, compare(binding.holder, holder) {
+      binding.updateSize = updateSize
+      updateSize(binding.holder)
+      return
+    }
+
+    let binding = ImageSizeBinding(holder: holder, updateSize: updateSize)
+    sizeBinding = binding
+    updateSize(holder)
+    guard sizeBinding === binding else { return }
+    setImageHolder(holder) { [weak self, weak binding] in
+      guard let self, let binding, sizeBinding === binding, imageHolder === binding.holder else {
+        return
+      }
+      binding.updateSize(binding.holder)
+    }
   }
 }
 

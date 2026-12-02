@@ -42,8 +42,8 @@ final class AsyncDataImageHolder: ImageHolder {
       decoder: imageDecoder
     ) { [weak self] image in
       guard let self else { return }
-      completion(image)
       self.image = image
+      completion(image)
     }
 
     return nil
@@ -53,7 +53,16 @@ final class AsyncDataImageHolder: ImageHolder {
     with placeholder: ImagePlaceholder?,
     remoteImageURL url: URL?
   ) -> (any ImageHolder)? {
-    (self.placeholder === placeholder && url == nil) ? self : nil
+    guard url == nil else { return nil }
+    if self.placeholder === placeholder {
+      return self
+    }
+    guard self.placeholder == nil,
+          case let .imageData(data)? = placeholder,
+          data == imageData else {
+      return nil
+    }
+    return self
   }
 
   func equals(_ other: any ImageHolder) -> Bool {
