@@ -710,6 +710,11 @@
         "android",
         "web"
       ],
+      "automated": [
+        "android",
+        "ios",
+        "web"
+      ],
       "tags": [
         "DivPager",
         "DivIndicator"
@@ -2505,6 +2510,10 @@
     {
       "title": "Variables in DivIndicator",
       "case_id": 69,
+      "automated": [
+        "android",
+        "web"
+      ],
       "tags": [
         "DivIndicator"
       ],
