@@ -202,7 +202,12 @@ PrimaryExpression
     / '(' _ expr:Expression _ ')' { return expr; }
 
 String "string"
-    = "'" str:StringContents "'" { return str; }
+    = "'" str:StringContents "'" {
+        if (str.type === 'TemplateLiteral') {
+            str.quoted = true;
+        }
+        return str;
+    }
 
 StringContents
     = list:StringChar* { return buildString(list); }

@@ -212,7 +212,7 @@ function evalTry(ctx: EvalContext, expr: TryExpression): EvalValue {
 function evalTemplateLiteral(ctx: EvalContext, expr: TemplateLiteral): EvalValue {
     let result = '';
 
-    if (expr.quasis.length === 2 && expr.quasis[0].value === '' && expr.quasis[1].value === '') {
+    if (!expr.quoted && expr.quasis.length === 2 && expr.quasis[0].value === '' && expr.quasis[1].value === '') {
         return evalAny(ctx, expr.expressions[0]);
     }
 

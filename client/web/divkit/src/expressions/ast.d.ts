@@ -41,6 +41,7 @@ export interface TemplateLiteral {
     type: 'TemplateLiteral';
     quasis: StringLiteral[];
     expressions: Node[];
+    quoted?: true;
 }
 
 export interface NumberLiteral {
