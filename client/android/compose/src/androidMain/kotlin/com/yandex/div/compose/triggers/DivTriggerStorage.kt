@@ -30,24 +30,18 @@ internal class DivTriggerStorage(
         private val expressionResolver: ExpressionResolver,
         private val handleActions: (actions: List<DivAction>) -> Unit
     ) {
-        private val mode = trigger.mode.evaluate(expressionResolver)
-
+        private var mode = trigger.mode.evaluate(expressionResolver)
         private var lastCondition: Boolean = false
         private var conditionSubscription: AutoCloseable? = null
 
         private fun onConditionChanged(condition: Boolean) {
+            val wasSatisfied = lastCondition
+            lastCondition = condition
+            if (!condition) return
+            mode = trigger.mode.evaluate(expressionResolver)
             when (mode) {
-                Mode.ON_CONDITION -> {
-                    if (!lastCondition && condition) {
-                        handleActions(trigger.actions)
-                    }
-                    lastCondition = condition
-                }
-
-                Mode.ON_VARIABLE ->
-                    if (condition) {
-                        handleActions(trigger.actions)
-                    }
+                Mode.ON_CONDITION -> if (!wasSatisfied) handleActions(trigger.actions)
+                Mode.ON_VARIABLE -> handleActions(trigger.actions)
             }
         }
 

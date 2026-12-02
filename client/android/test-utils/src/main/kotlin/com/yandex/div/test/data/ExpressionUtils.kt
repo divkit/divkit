@@ -17,6 +17,7 @@ import com.yandex.div2.DivAlignmentHorizontal
 import com.yandex.div2.DivAlignmentVertical
 import com.yandex.div2.DivPager
 import com.yandex.div2.DivTransitionSelector
+import com.yandex.div2.DivTrigger
 import com.yandex.div2.DivVisibility
 import org.json.JSONArray
 import org.json.JSONObject
@@ -167,5 +168,21 @@ fun transitionSelectorExpression(expression: String): Expression<DivTransitionSe
         validator = { true },
         logger = throwingErrorLogger,
         typeHelper = TypeHelper.from(default = DivTransitionSelector.NONE) { it is DivTransitionSelector },
+    )
+}
+
+fun triggerModeExpression(
+    expression: String,
+    failOnError: Boolean = true
+): Expression<DivTrigger.Mode> {
+    return Expression.MutableExpression(
+        expressionKey = "test",
+        rawExpression = expression,
+        converter = DivTrigger.Mode::fromString,
+        validator = { true },
+        logger = { if (failOnError) fail(it.message) },
+        typeHelper = TypeHelper.from(default = DivTrigger.Mode.ON_CONDITION) {
+            it is DivTrigger.Mode
+        },
     )
 }

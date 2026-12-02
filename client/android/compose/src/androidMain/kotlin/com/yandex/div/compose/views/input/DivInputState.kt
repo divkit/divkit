@@ -20,9 +20,9 @@ internal fun DivInput.rememberInputState(config: InputConfig): DivInputState {
     val rawTextVariable = mask?.value()?.rawTextVariable
     val source = mutableStateFromVariable(rawTextVariable ?: textVariable, defaultValue = "")
     val formatted = if (rawTextVariable == null) null else mutableStateFromVariable(textVariable, defaultValue = "")
-    val state = remember(source, formatted) { DivInputState(source, formatted, config) }
+    val state = remember { DivInputState(source, formatted, config) }
     val sourceText = source.value
-    SideEffect { state.syncSource(sourceText, config) }
+    SideEffect { state.syncSource(source, sourceText, formatted, config) }
     LaunchedEffect(state) { state.sync() }
     return state
 }
@@ -32,8 +32,8 @@ internal fun DivInput.rememberInputState(config: InputConfig): DivInputState {
  * input, whose `text_variable` then receives the [formatted] text.
  */
 internal class DivInputState(
-    private val source: MutableState<String>,
-    private val formatted: MutableState<String>?,
+    private var source: MutableState<String>,
+    private var formatted: MutableState<String>?,
     private var config: InputConfig,
 ) : FocusBindingStorage.InputText {
     private var lastSyncedSource = source.value
@@ -70,7 +70,7 @@ internal class DivInputState(
     }
 
     /** Shows the current value of the variable at once, instead of after the next composition. */
-    private fun showSource() = syncSource(source.value, config)
+    private fun showSource() = syncSource(source, source.value, formatted, config)
 
     /** The text the field shows: the formatted text of a masked input, formatted by [config]. */
     fun shownText(config: InputConfig = this.config): String {
@@ -94,13 +94,23 @@ internal class DivInputState(
     }
 
     /**
-     * Shows the [text] of the variable when it was changed outside the field, or shows it through a
-     * changed mask: the variable is kept as written. A value the filters reject is kept until a filter
-     * change accepts it.
+     * Shows the [text] of the [source] variable when it was changed outside the field, or shows it
+     * through a changed mask: the variable is kept as written. A value the filters reject is kept until
+     * a filter change accepts it. Newly bound variables keep the field and its selection: a [source]
+     * declared again with the shown value changes nothing, and a [formatted] variable receives the
+     * shown text.
      */
-    fun syncSource(text: String, config: InputConfig) {
+    fun syncSource(
+        source: MutableState<String>,
+        text: String,
+        formatted: MutableState<String>?,
+        config: InputConfig,
+    ) {
         val maskChanged = config.mask !== this.config.mask
+        val formattedChanged = formatted !== this.formatted
+        this.source = source
         this.config = config
+        this.formatted = formatted
         if (source.value != text) return
         val sourceChanged = text != lastSyncedSource || maskChanged
         if (sourceChanged || hasPendingSource && config.accepts(text)) {
@@ -108,8 +118,9 @@ internal class DivInputState(
             hasPendingSource = !config.accepts(text)
             if (!hasPendingSource) show(config.storedText(text))
         }
-        // The collector below does not run for an unchanged text, which a new mask formats differently.
-        if (maskChanged) writeFormatted(field.text.toString())
+        // The collector below does not run for an unchanged text, which a new mask formats differently
+        // and a newly bound variable has not received yet.
+        if (maskChanged || formattedChanged) writeFormatted(field.text.toString())
     }
 
     private fun show(text: String) {
@@ -138,10 +149,11 @@ internal class DivInputState(
         hasPendingSource = false
         source.value = value
         // An observer of the variable may have replaced the written value at once.
-        if (source.value != value) syncSource(source.value, config)
+        if (source.value != value) syncSource(source, source.value, formatted, config)
     }
 
     private fun writeFormatted(text: String) {
+        val formatted = formatted
         val mask = config.mask
         if (formatted == null || mask == null) return
         val formattedText = mask.format(text)

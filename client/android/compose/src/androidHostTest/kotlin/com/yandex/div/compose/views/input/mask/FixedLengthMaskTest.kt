@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -47,8 +48,9 @@ class FixedLengthMaskTest {
     private val rawVar = Variable.StringVariable("fixed_raw", "")
     private val displayVar = Variable.StringVariable("fixed_display", "")
     private val variableController = DivVariableController().apply { declare(rawVar, displayVar) }
+    private val reporter = TestReporter()
     private val configuration = divConfiguration {
-        reporter = TestReporter()
+        reporter = this@FixedLengthMaskTest.reporter
         variableController = this@FixedLengthMaskTest.variableController
     }
     private val field get() = rule.onNode(hasSetTextAction())
@@ -201,6 +203,43 @@ class FixedLengthMaskTest {
 
         field.assertTextEquals("(123) 456-7890")
         field.assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(3)))
+        assertEquals("1234567890", rawVar.getValue())
+    }
+
+    @Test
+    fun `declaring text variable keeps text and selection`() {
+        reporter.failOnError = false
+        setContent(digitsMask(), textVariable = "late_display")
+        field.performTextInput("1234567890")
+        field.performTextInputSelection(TextRange(2, 4), relativeToOriginalText = false)
+
+        val lateDisplay = Variable.StringVariable("late_display", "")
+        variableController.declare(lateDisplay)
+        rule.waitForIdle()
+
+        field.assertTextEquals("(123) 456-7890")
+        field.assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(2, 4)))
+        assertEquals("(123) 456-7890", lateDisplay.getValue())
+    }
+
+    @Test
+    fun `declaring raw text variable again keeps text and selection`() {
+        setContent(digitsMask())
+        field.performTextInput("1234567890")
+        field.performTextInputSelection(TextRange(2, 4), relativeToOriginalText = false)
+
+        variableController.removeAll("fixed_raw")
+        val declaredAgain = Variable.StringVariable("fixed_raw", "1234567890")
+        variableController.declare(declaredAgain)
+        rule.waitForIdle()
+
+        field.assertTextEquals("(123) 456-7890")
+        field.assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(2, 4)))
+
+        field.performTextReplacement("0987654321")
+        rule.waitForIdle()
+
+        assertEquals("0987654321", declaredAgain.getValue())
         assertEquals("1234567890", rawVar.getValue())
     }
 
@@ -396,6 +435,7 @@ class FixedLengthMaskTest {
         hintText: Expression<String>? = null,
         keyboardType: Expression<DivInput.KeyboardType> = constant(DivInput.KeyboardType.MULTI_LINE_TEXT),
         maxLength: Expression<Long>? = null,
+        textVariable: String = "fixed_display",
         validators: List<DivInputValidator>? = null,
     ) {
         rule.setContent(
@@ -406,7 +446,7 @@ class FixedLengthMaskTest {
                     keyboardType = keyboardType,
                     mask = mask,
                     maxLength = maxLength,
-                    textVariable = "fixed_display",
+                    textVariable = textVariable,
                     validators = validators,
                 )
             ),

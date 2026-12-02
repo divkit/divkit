@@ -1,15 +1,18 @@
 package com.yandex.div.compose.variables
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.data.Variable
+import com.yandex.div.internal.variables.DeclarationObserver
 import com.yandex.div.json.missingVariable
 import com.yandex.div2.DivEvaluableType
 
@@ -98,25 +101,25 @@ private fun <T : Any> rememberVariableMutableState(
     val localComponent = LocalComponent.current
     val variableProvider = localComponent.variableProvider
     val reporter = localComponent.reporter
-    val variable = remember(variableName, variableProvider) {
-        val variable = variableProvider.getVariable(variableName)
-        if (variable == null) {
-            reporter.reportError(missingVariable(variableName))
-            null
-        } else {
-            val error = validate(variable)
-            if (error != null) {
-                reporter.reportError(error)
-                null
-            } else {
-                variable
-            }
+    var declarationCount by remember(variableName, variableProvider) { mutableIntStateOf(0) }
+    val declaredVariable = remember(variableName, variableProvider, declarationCount) {
+        variableProvider.getVariable(variableName).also {
+            if (it == null) reporter.reportError(missingVariable(variableName))
         }
     }
 
-    if (variable == null) {
-        return null
-    }
+    ObserveDeclaration(variableName, variableProvider, declaredVariable) { declarationCount++ }
+    if (declaredVariable == null) return null
+
+    val variable = remember(declaredVariable) {
+        val error = validate(declaredVariable)
+        if (error != null) {
+            reporter.reportError(error)
+            null
+        } else {
+            declaredVariable
+        }
+    } ?: return null
 
     return remember(variable) {
         DivVariableMutableState(
@@ -130,6 +133,31 @@ private fun <T : Any> rememberVariableMutableState(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun ObserveDeclaration(
+    variableName: String,
+    variableProvider: VariableAndConstantProvider,
+    declaredVariable: Variable?,
+    onDeclared: () -> Unit,
+) {
+    DisposableEffect(variableName, variableProvider) {
+        val variableSource = variableProvider.controller.variableSource
+        val observer = object : DeclarationObserver {
+            override fun onDeclared(variable: Variable) {
+                if (variable.name == variableName) onDeclared()
+            }
+
+            override fun onUndeclared(variable: Variable) = Unit
+        }
+        variableSource.observeDeclaration(observer)
+        // The variable may have been declared after the lookup and before the observer.
+        if (variableProvider.getVariable(variableName) !== declaredVariable) onDeclared()
+        onDispose {
+            variableSource.removeDeclarationObserver(observer)
+        }
     }
 }
 

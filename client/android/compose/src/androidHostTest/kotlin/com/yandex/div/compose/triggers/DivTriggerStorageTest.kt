@@ -1,6 +1,7 @@
 package com.yandex.div.compose.triggers
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.actions.DivActionHandler
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
@@ -9,6 +10,7 @@ import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.data.Variable
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.trigger
+import com.yandex.div.test.data.triggerModeExpression
 import com.yandex.div2.DivTrigger.Mode
 import org.junit.runner.RunWith
 import org.mockito.kotlin.clearInvocations
@@ -23,12 +25,14 @@ class DivTriggerStorageTest {
 
     private val actionHandler = mock<DivActionHandler>()
     private val actionHandlingContext = mock<DivActionHandlingContext>()
+    private val reporter = TestReporter()
     private val variableController = DivVariableController()
 
     private val triggerStorage = DivTriggerStorage(
         actionHandler = actionHandler,
         actionHandlingContext = actionHandlingContext,
         expressionResolver = createExpressionResolver(
+            reporter = reporter,
             variableController = variableController
         )
     )
@@ -225,6 +229,72 @@ class DivTriggerStorageTest {
 
         triggerStorage.startObserving()
         triggerStorage.add(trigger(action = action, condition = "@{true}"))
+
+        verifyTriggered()
+    }
+
+    @Test
+    fun `triggered when variable changes after mode switches to on_variable`() {
+        triggerStorage.startObserving()
+        val mode = Variable.StringVariable("mode", "on_condition")
+        val value = Variable.IntegerVariable("value", 1)
+        variableController.declare(mode, value)
+        triggerStorage.add(
+            trigger(
+                action = action,
+                condition = "@{value > 0}",
+                mode = triggerModeExpression("@{mode}"),
+            )
+        )
+        verifyTriggered()
+
+        mode.set("on_variable")
+        verifyNoMoreInteractions(actionHandler)
+        value.set(2)
+
+        verifyTriggered()
+    }
+
+    @Test
+    fun `not triggered when variable changes after mode switches to on_condition`() {
+        triggerStorage.startObserving()
+        val mode = Variable.StringVariable("mode", "on_variable")
+        val value = Variable.IntegerVariable("value", 1)
+        variableController.declare(mode, value)
+        triggerStorage.add(
+            trigger(
+                action = action,
+                condition = "@{value > 0}",
+                mode = triggerModeExpression("@{mode}"),
+            )
+        )
+        verifyTriggered()
+
+        mode.set("on_condition")
+        value.set(2)
+
+        verifyNoMoreInteractions(actionHandler)
+    }
+
+    @Test
+    fun `keeps on_variable mode after mode variable is removed`() {
+        reporter.failOnError = false
+        triggerStorage.startObserving()
+        val mode = Variable.StringVariable("mode", "on_variable")
+        val value = Variable.IntegerVariable("value", 0)
+        variableController.declare(mode, value)
+        triggerStorage.add(
+            trigger(
+                action = action,
+                condition = "@{value > 0}",
+                mode = triggerModeExpression("@{mode}", failOnError = false),
+            )
+        )
+
+        variableController.removeAll("mode")
+        value.set(1)
+        verifyTriggered()
+        value.set(2)
 
         verifyTriggered()
     }

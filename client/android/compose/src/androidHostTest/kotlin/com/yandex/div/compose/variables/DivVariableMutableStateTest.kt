@@ -68,6 +68,67 @@ class DivVariableMutableStateTest {
     }
 
     @Test
+    fun `string state follows variable declared later`() {
+        reporter.failOnError = false
+        var state: MutableState<String>? = null
+        setContent {
+            state = mutableStateFromStringVariable("input")
+        }
+
+        variableController.declare(Variable.StringVariable("input", "declared"))
+        composeRule.waitForIdle()
+
+        assertEquals("declared", state?.value)
+    }
+
+    @Test
+    fun `string state reports missing variable once when it is declared later`() {
+        reporter.failOnError = false
+        setContent {
+            mutableStateFromStringVariable("input")
+        }
+
+        variableController.declare(Variable.StringVariable("input", "declared"))
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("Variable 'input' is missing."), reporter.errors)
+    }
+
+    @Test
+    fun `string state follows variable declared during its first composition`() {
+        reporter.failOnError = false
+        var state: MutableState<String>? = null
+        setContent {
+            state = mutableStateFromStringVariable("input")
+            if (variableController.get("input") == null) {
+                variableController.declare(Variable.StringVariable("input", "declared"))
+            }
+        }
+
+        assertEquals("declared", state?.value)
+    }
+
+    @Test
+    fun `string state follows variable declared again after removal`() {
+        reporter.failOnError = false
+        var state: MutableState<String>? = null
+        setContent {
+            state = mutableStateFromStringVariable("input")
+        }
+        variableController.declare(Variable.StringVariable("input", "first"))
+        composeRule.waitForIdle()
+
+        variableController.removeAll("input")
+        val declaredAgain = Variable.StringVariable("input", "second")
+        variableController.declare(declaredAgain)
+        composeRule.waitForIdle()
+
+        assertEquals("second", state?.value)
+        state?.value = "written"
+        assertEquals("written", declaredAgain.getValue())
+    }
+
+    @Test
     fun `string state is null for non-string variable`() {
         reporter.failOnError = false
         variableController.declare(Variable.IntegerVariable("count", 42))
