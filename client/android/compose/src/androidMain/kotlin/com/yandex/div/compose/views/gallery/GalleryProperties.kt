@@ -34,7 +34,7 @@ internal fun DivGallery.observeProperties(): GalleryProperties {
     val mode = scrollMode.observedValue()
     return GalleryProperties(
         isHorizontal = orientation.observedValue() == DivGallery.Orientation.HORIZONTAL,
-        columnCount = columnCount.observedIntValue(1),
+        columnCount = columnCount.observedIntValue(),
         itemSpacing = spacing,
         crossSpacing = crossSpacing?.observedValue()?.toDp() ?: spacing,
         crossAlignment = when (crossContentAlignment.observedValue()) {

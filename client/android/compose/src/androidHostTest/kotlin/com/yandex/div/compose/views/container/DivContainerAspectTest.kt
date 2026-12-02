@@ -353,7 +353,7 @@ class DivContainerAspectTest {
         rule.onNodeWithTag("inner").assertHeightIsEqualTo(25.dp)
     }
 
-    private fun galleryInAspectContainer(defaultItem: Long = 0, columnCount: Long? = null): Div =
+    private fun galleryInAspectContainer(defaultItem: Long = 0, columnCount: Int = 1): Div =
         container(
             width = wrapContent(),
             orientation = DivContainer.Orientation.HORIZONTAL,
@@ -364,7 +364,7 @@ class DivContainerAspectTest {
                     width = fixed(200),
                     height = matchParent(),
                     orientation = constant(DivGallery.Orientation.VERTICAL),
-                    columnCount = columnCount?.let { constant(it) },
+                    columnCount = columnCount,
                     defaultItem = constant(defaultItem),
                     items = List(10) { container(id = "item$it", width = fixed(200), height = fixed(60)) },
                 ),

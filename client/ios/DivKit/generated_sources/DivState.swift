@@ -50,7 +50,7 @@ public final class DivState: DivBase, Sendable {
   public let border: DivBorder?
   public let captureFocusOnAction: Expression<Bool> // default value: true
   public let clipToBounds: Expression<Bool> // default value: true
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let defaultStateId: Expression<String>?
   public let disappearActions: [DivDisappearAction]?
   public let divId: String?
@@ -69,7 +69,7 @@ public final class DivState: DivBase, Sendable {
   public let pressEndActions: [DivAction]?
   public let pressStartActions: [DivAction]?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let selectedActions: [DivAction]?
   public let stateIdVariable: String?
   public let states: [State] // at least 1 elements
@@ -108,8 +108,8 @@ public final class DivState: DivBase, Sendable {
     resolver.resolveNumeric(clipToBounds) ?? true
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveDefaultStateId(_ resolver: ExpressionResolver) -> String? {
@@ -120,8 +120,8 @@ public final class DivState: DivBase, Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveTransitionAnimationSelector(_ resolver: ExpressionResolver) -> DivTransitionSelector {
@@ -264,7 +264,7 @@ public final class DivState: DivBase, Sendable {
     self.border = border
     self.captureFocusOnAction = captureFocusOnAction ?? .value(true)
     self.clipToBounds = clipToBounds ?? .value(true)
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.defaultStateId = defaultStateId
     self.disappearActions = disappearActions
     self.divId = divId
@@ -283,7 +283,7 @@ public final class DivState: DivBase, Sendable {
     self.pressEndActions = pressEndActions
     self.pressStartActions = pressStartActions
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.selectedActions = selectedActions
     self.stateIdVariable = stateIdVariable
     self.states = states
@@ -446,7 +446,7 @@ extension DivState: Serializable {
     result["border"] = border?.toDictionary()
     result["capture_focus_on_action"] = captureFocusOnAction.toValidSerializationValue()
     result["clip_to_bounds"] = clipToBounds.toValidSerializationValue()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["default_state_id"] = defaultStateId?.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
     result["div_id"] = divId
@@ -465,7 +465,7 @@ extension DivState: Serializable {
     result["press_end_actions"] = pressEndActions?.map { $0.toDictionary() }
     result["press_start_actions"] = pressStartActions?.map { $0.toDictionary() }
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["state_id_variable"] = stateIdVariable
     result["states"] = states.map { $0.toDictionary() }

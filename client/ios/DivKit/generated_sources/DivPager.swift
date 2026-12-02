@@ -26,7 +26,7 @@ public final class DivPager: DivBase, Sendable {
   public let animators: [DivAnimator]?
   public let background: [DivBackground]?
   public let border: DivBorder?
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let crossAxisAlignment: Expression<ItemAlignment> // default value: start
   public let defaultItem: Expression<Int> // constraint: number >= 0; default value: 0
   public let disappearActions: [DivDisappearAction]?
@@ -49,7 +49,7 @@ public final class DivPager: DivBase, Sendable {
   public let pageTransformation: DivPageTransformation?
   public let restrictParentScroll: Expression<Bool> // default value: false
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let scrollAxisAlignment: Expression<ItemAlignment> // default value: center
   public let selectedActions: [DivAction]?
   public let tooltips: [DivTooltip]?
@@ -78,8 +78,8 @@ public final class DivPager: DivBase, Sendable {
     resolver.resolveNumeric(alpha) ?? 1.0
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveCrossAxisAlignment(_ resolver: ExpressionResolver) -> ItemAlignment {
@@ -110,8 +110,8 @@ public final class DivPager: DivBase, Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveScrollAxisAlignment(_ resolver: ExpressionResolver) -> ItemAlignment {
@@ -243,7 +243,7 @@ public final class DivPager: DivBase, Sendable {
     self.animators = animators
     self.background = background
     self.border = border
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.crossAxisAlignment = crossAxisAlignment ?? .value(.start)
     self.defaultItem = defaultItem ?? .value(0)
     self.disappearActions = disappearActions
@@ -266,7 +266,7 @@ public final class DivPager: DivBase, Sendable {
     self.pageTransformation = pageTransformation
     self.restrictParentScroll = restrictParentScroll ?? .value(false)
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.scrollAxisAlignment = scrollAxisAlignment ?? .value(.center)
     self.selectedActions = selectedActions
     self.tooltips = tooltips
@@ -415,7 +415,7 @@ extension DivPager: Serializable {
     result["animators"] = animators?.map { $0.toDictionary() }
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["cross_axis_alignment"] = crossAxisAlignment.toValidSerializationValue()
     result["default_item"] = defaultItem.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
@@ -438,7 +438,7 @@ extension DivPager: Serializable {
     result["page_transformation"] = pageTransformation?.toDictionary()
     result["restrict_parent_scroll"] = restrictParentScroll.toValidSerializationValue()
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["scroll_axis_alignment"] = scrollAxisAlignment.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["tooltips"] = tooltips?.map { $0.toDictionary() }

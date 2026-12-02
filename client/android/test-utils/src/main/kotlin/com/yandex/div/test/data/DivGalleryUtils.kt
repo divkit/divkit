@@ -11,7 +11,7 @@ import com.yandex.div2.DivSize
 
 fun gallery(
     accessibility: DivAccessibility? = null,
-    columnCount: Expression<Long>? = null,
+    columnCount: Int = 1,
     crossSpacing: Expression<Long>? = null,
     defaultItem: Expression<Long> = constant(0L),
     extensions: List<DivExtension>? = null,
@@ -29,7 +29,7 @@ fun gallery(
     return Div.Gallery(
         value = DivGallery(
             accessibility = accessibility,
-            columnCount = columnCount,
+            columnCount = constant(columnCount.toLong()),
             crossSpacing = crossSpacing,
             defaultItem = defaultItem,
             extensions = extensions,

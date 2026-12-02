@@ -111,7 +111,7 @@ internal fun ExpressionSubscriber.observeTransform(
         return
     }
 
-    addSubscription(transform.rotation?.observe(resolver, callback))
+    addSubscription(transform.rotation.observe(resolver, callback))
     observePivot(transform.pivotX, resolver, callback)
     observePivot(transform.pivotY, resolver, callback)
 }

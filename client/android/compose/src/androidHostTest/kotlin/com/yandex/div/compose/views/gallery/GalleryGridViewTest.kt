@@ -79,7 +79,7 @@ class GalleryGridViewTest {
             configuration = configuration,
             data = data(
                 gallery(
-                    columnCount = constant(2L),
+                    columnCount = 2,
                     height = fixed(100),
                     items = listOf(
                         text(
@@ -114,7 +114,7 @@ class GalleryGridViewTest {
                         text(height = matchParent(), text = "stretched"),
                         text(height = fixed(100), text = "sizing"),
                         gallery(
-                            columnCount = constant(2L),
+                            columnCount = 2,
                             items = listOf(text(text = "item")),
                         ),
                     ),
@@ -152,7 +152,7 @@ class GalleryGridViewTest {
             configuration = configuration,
             data = data(
                 gallery(
-                    columnCount = constant(2L),
+                    columnCount = 2,
                     height = wrapContent(),
                     items = listOf(
                         gallery(
@@ -187,7 +187,7 @@ class GalleryGridViewTest {
             configuration = configuration,
             data = data(
                 gallery(
-                    columnCount = constant(2L),
+                    columnCount = 2,
                     height = wrapContent(),
                     id = "emptyGallery",
                     itemSpacing = constant(16L),
@@ -231,7 +231,7 @@ class GalleryGridViewTest {
     @Test
     fun `vertical wrap content gallery reserves all configured lanes`() {
         setGalleryContent(
-            columnCount = 3L,
+            columnCount = 3,
             crossSpacing = 8L,
             height = fixed(200),
             itemSizes = listOf(40L to 50L, 40L to 50L),
@@ -246,7 +246,7 @@ class GalleryGridViewTest {
     @Test
     fun `horizontal wrap content gallery reserves all configured lanes`() {
         setGalleryContent(
-            columnCount = 3L,
+            columnCount = 3,
             crossSpacing = 8L,
             height = wrapContent(),
             itemSizes = listOf(50L to 40L, 50L to 40L),
@@ -357,7 +357,7 @@ class GalleryGridViewTest {
             configuration = configuration,
             data = data(
                 gallery(
-                    columnCount = constant(2L),
+                    columnCount = 2,
                     height = if (isHorizontal) wrapContent() else fixed(300),
                     id = "gallery",
                     items = listOf(
@@ -387,7 +387,7 @@ class GalleryGridViewTest {
     }
 
     private fun setGalleryContent(
-        columnCount: Long = 2L,
+        columnCount: Int = 2,
         crossSpacing: Long? = null,
         defaultItem: Long = 0L,
         height: DivSize,
@@ -399,7 +399,7 @@ class GalleryGridViewTest {
     ) {
         val galleryData = data(
             gallery(
-                columnCount = constant(columnCount),
+                columnCount = columnCount,
                 crossSpacing = crossSpacing?.let(::constant),
                 defaultItem = constant(defaultItem),
                 height = height,

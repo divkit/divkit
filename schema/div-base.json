@@ -66,10 +66,12 @@
     },
     "row_span": {
       "$ref": "common.json#/non_negative_integer",
+      "default_value": "1",
       "$description": "translations.json#/div_base_row_span"
     },
     "column_span": {
       "$ref": "common.json#/non_negative_integer",
+      "default_value": "1",
       "$description": "translations.json#/div_base_column_span"
     },
     "visibility_action": {

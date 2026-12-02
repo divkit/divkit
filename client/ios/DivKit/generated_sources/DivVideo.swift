@@ -16,7 +16,7 @@ public final class DivVideo: DivBase, @unchecked Sendable {
   public let background: [DivBackground]?
   public let border: DivBorder?
   public let bufferingActions: [DivAction]?
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let disappearActions: [DivDisappearAction]?
   public let elapsedTimeVariable: String?
   public let endActions: [DivAction]?
@@ -38,7 +38,7 @@ public final class DivVideo: DivBase, @unchecked Sendable {
   public let repeatable: Expression<Bool> // default value: false
   public let resumeActions: [DivAction]?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let scale: Expression<DivVideoScale> // default value: fit
   public let selectedActions: [DivAction]?
   public let tooltips: [DivTooltip]?
@@ -72,8 +72,8 @@ public final class DivVideo: DivBase, @unchecked Sendable {
     resolver.resolveNumeric(autostart) ?? false
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveMuted(_ resolver: ExpressionResolver) -> Bool {
@@ -104,8 +104,8 @@ public final class DivVideo: DivBase, @unchecked Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveScale(_ resolver: ExpressionResolver) -> DivVideoScale {
@@ -246,7 +246,7 @@ public final class DivVideo: DivBase, @unchecked Sendable {
     self.background = background
     self.border = border
     self.bufferingActions = bufferingActions
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.disappearActions = disappearActions
     self.elapsedTimeVariable = elapsedTimeVariable
     self.endActions = endActions
@@ -268,7 +268,7 @@ public final class DivVideo: DivBase, @unchecked Sendable {
     self.repeatable = repeatable ?? .value(false)
     self.resumeActions = resumeActions
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.scale = scale ?? .value(.fit)
     self.selectedActions = selectedActions
     self.tooltips = tooltips
@@ -424,7 +424,7 @@ extension DivVideo: Serializable {
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
     result["buffering_actions"] = bufferingActions?.map { $0.toDictionary() }
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
     result["elapsed_time_variable"] = elapsedTimeVariable
     result["end_actions"] = endActions?.map { $0.toDictionary() }
@@ -446,7 +446,7 @@ extension DivVideo: Serializable {
     result["repeatable"] = repeatable.toValidSerializationValue()
     result["resume_actions"] = resumeActions?.map { $0.toDictionary() }
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["scale"] = scale.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["tooltips"] = tooltips?.map { $0.toDictionary() }

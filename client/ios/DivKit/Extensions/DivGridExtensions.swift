@@ -81,8 +81,8 @@ extension DivBase {
     let expressionResolver = context.expressionResolver
     return .init(
       span: GridBlock.Span(
-        rows: resolveRowSpan(expressionResolver) ?? 1,
-        columns: resolveColumnSpan(expressionResolver) ?? 1
+        rows: resolveRowSpan(expressionResolver),
+        columns: resolveColumnSpan(expressionResolver)
       ),
       weight: .init(
         column: width.resolveWeight(expressionResolver),

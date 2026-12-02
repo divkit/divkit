@@ -12,7 +12,7 @@ public protocol DivBase: DivBlockModeling {
   var animators: [DivAnimator]? { get }
   var background: [DivBackground]? { get }
   var border: DivBorder? { get }
-  var columnSpan: Expression<Int>? { get } // constraint: number >= 0
+  var columnSpan: Expression<Int> { get } // constraint: number >= 0; default value: 1
   var disappearActions: [DivDisappearAction]? { get }
   var extensions: [DivExtension]? { get }
   var focus: DivFocus? { get }
@@ -23,7 +23,7 @@ public protocol DivBase: DivBlockModeling {
   var margins: DivEdgeInsets? { get }
   var paddings: DivEdgeInsets? { get }
   var reuseId: Expression<String>? { get }
-  var rowSpan: Expression<Int>? { get } // constraint: number >= 0
+  var rowSpan: Expression<Int> { get } // constraint: number >= 0; default value: 1
   var selectedActions: [DivAction]? { get }
   var tooltips: [DivTooltip]? { get }
   var transform: DivTransform? { get }
@@ -41,8 +41,8 @@ public protocol DivBase: DivBlockModeling {
   func resolveAlignmentHorizontal(_ resolver: ExpressionResolver) -> DivAlignmentHorizontal?
   func resolveAlignmentVertical(_ resolver: ExpressionResolver) -> DivAlignmentVertical?
   func resolveAlpha(_ resolver: ExpressionResolver) -> Double
-  func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int?
+  func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int
   func resolveReuseId(_ resolver: ExpressionResolver) -> String?
-  func resolveRowSpan(_ resolver: ExpressionResolver) -> Int?
+  func resolveRowSpan(_ resolver: ExpressionResolver) -> Int
   func resolveVisibility(_ resolver: ExpressionResolver) -> DivVisibility
 }

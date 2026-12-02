@@ -168,7 +168,7 @@ class GridChildScopeTest {
 
 private fun cell(
     id: String,
-    columnSpan: Expression<Long>? = null,
+    columnSpan: Expression<Long> = constant(1L),
     margins: DivEdgeInsets? = null,
     variables: List<DivVariable>? = null,
     visibility: String? = null,

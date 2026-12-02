@@ -79,7 +79,7 @@ class GalleryChildScopeTest(private val layout: Layout) {
         },
         HORIZONTAL_GRID(isHorizontal = true) {
             override fun gallery(items: List<Div>) = gallery(
-                columnCount = constant(2L),
+                columnCount = 2,
                 crossSpacing = constant(0L),
                 height = fixed(200),
                 id = "gallery",
@@ -89,7 +89,7 @@ class GalleryChildScopeTest(private val layout: Layout) {
         },
         VERTICAL_GRID(isHorizontal = false) {
             override fun gallery(items: List<Div>) = gallery(
-                columnCount = constant(2L),
+                columnCount = 2,
                 crossSpacing = constant(0L),
                 height = fixed(300),
                 id = "gallery",
@@ -100,7 +100,7 @@ class GalleryChildScopeTest(private val layout: Layout) {
         },
         MEASURED_LANES(isHorizontal = true) {
             override fun gallery(items: List<Div>) = gallery(
-                columnCount = constant(2L),
+                columnCount = 2,
                 crossSpacing = constant(0L),
                 height = wrapContent(),
                 id = "gallery",

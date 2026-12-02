@@ -119,7 +119,7 @@ fun text(
     autoEllipsize: Expression<Boolean>? = null,
     backgrounds: List<DivBackground>? = null,
     captureFocusOnAction: Expression<Boolean> = constant(true),
-    columnSpan: Expression<Long>? = null,
+    columnSpan: Expression<Long> = constant(1L),
     disappearActions: List<DivDisappearAction>? = null,
     doubleTapActions: List<DivAction>? = null,
     ellipsis: DivText.Ellipsis? = null,

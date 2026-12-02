@@ -19,7 +19,7 @@ public final class DivImage: DivBase, Sendable {
   public let background: [DivBackground]?
   public let border: DivBorder?
   public let captureFocusOnAction: Expression<Bool> // default value: true
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let contentAlignmentHorizontal: Expression<DivAlignmentHorizontal> // default value: center
   public let contentAlignmentVertical: Expression<DivAlignmentVertical> // default value: center
   public let disappearActions: [DivDisappearAction]?
@@ -44,7 +44,7 @@ public final class DivImage: DivBase, Sendable {
   public let pressStartActions: [DivAction]?
   public let preview: Expression<String>?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let scale: Expression<DivImageScale> // default value: fill
   public let selectedActions: [DivAction]?
   public let tintColor: Expression<Color>?
@@ -79,8 +79,8 @@ public final class DivImage: DivBase, Sendable {
     resolver.resolveNumeric(captureFocusOnAction) ?? true
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveContentAlignmentHorizontal(_ resolver: ExpressionResolver) -> DivAlignmentHorizontal {
@@ -115,8 +115,8 @@ public final class DivImage: DivBase, Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveScale(_ resolver: ExpressionResolver) -> DivImageScale {
@@ -279,7 +279,7 @@ public final class DivImage: DivBase, Sendable {
     self.background = background
     self.border = border
     self.captureFocusOnAction = captureFocusOnAction ?? .value(true)
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.contentAlignmentHorizontal = contentAlignmentHorizontal ?? .value(.center)
     self.contentAlignmentVertical = contentAlignmentVertical ?? .value(.center)
     self.disappearActions = disappearActions
@@ -304,7 +304,7 @@ public final class DivImage: DivBase, Sendable {
     self.pressStartActions = pressStartActions
     self.preview = preview
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.scale = scale ?? .value(.fill)
     self.selectedActions = selectedActions
     self.tintColor = tintColor
@@ -483,7 +483,7 @@ extension DivImage: Serializable {
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
     result["capture_focus_on_action"] = captureFocusOnAction.toValidSerializationValue()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["content_alignment_horizontal"] = contentAlignmentHorizontal.toValidSerializationValue()
     result["content_alignment_vertical"] = contentAlignmentVertical.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
@@ -508,7 +508,7 @@ extension DivImage: Serializable {
     result["press_start_actions"] = pressStartActions?.map { $0.toDictionary() }
     result["preview"] = preview?.toValidSerializationValue()
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["scale"] = scale.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["tint_color"] = tintColor?.toValidSerializationValue()

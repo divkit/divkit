@@ -230,9 +230,9 @@ class GalleryScrollTest {
         assertDefaultItemCentered()
     }
 
-    private fun setZeroWidthGalleryContent(columnCount: Long, height: DivSize) {
+    private fun setZeroWidthGalleryContent(columnCount: Int, height: DivSize) {
         galleryData = data(gallery(
-            columnCount = constant(columnCount),
+            columnCount = columnCount,
             defaultItem = constant(8L),
             height = height,
             id = "gallery",
@@ -1024,7 +1024,7 @@ class GalleryScrollTest {
             width = fixed(108),
             height = fixed(300),
             orientation = constant(DivGallery.Orientation.VERTICAL),
-            columnCount = constant(2L),
+            columnCount = 2,
             paddings = DivEdgeInsets(bottom = constant(32L)),
             items = listOf(
                 text(id = "item0", text = constant("0"), width = fixed(50), height = fixed(400)),
@@ -1179,7 +1179,7 @@ class GalleryScrollTest {
     private fun setLanesGalleryContent(itemsCount: Int = 12) {
         galleryData = data(gallery(
             id = "gallery",
-            columnCount = constant(2L),
+            columnCount = 2,
             width = fixed(300),
             height = wrapContent(),
             items = List(itemsCount) { index ->
@@ -1284,7 +1284,7 @@ class GalleryScrollTest {
     ))
 
     private fun setGalleryContent(
-        columnCount: Long = 1,
+        columnCount: Int = 1,
         scrollMode: DivGallery.ScrollMode = DivGallery.ScrollMode.DEFAULT,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
         orientation: DivGallery.Orientation = DivGallery.Orientation.HORIZONTAL,
@@ -1297,7 +1297,7 @@ class GalleryScrollTest {
         val isHorizontal = orientation == DivGallery.Orientation.HORIZONTAL
         galleryData = data(
             gallery(
-                columnCount = constant(columnCount),
+                columnCount = columnCount,
                 defaultItem = intExpression("@{default_item}"),
                 height = fixed(if (isHorizontal) 108 else 300),
                 id = "gallery",

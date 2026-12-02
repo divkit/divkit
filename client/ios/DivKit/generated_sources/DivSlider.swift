@@ -139,7 +139,7 @@ public final class DivSlider: DivBase, Sendable {
   public let animators: [DivAnimator]?
   public let background: [DivBackground]?
   public let border: DivBorder?
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let disappearActions: [DivDisappearAction]?
   public let extensions: [DivExtension]?
   public let focus: DivFocus?
@@ -156,7 +156,7 @@ public final class DivSlider: DivBase, Sendable {
   public let pressStartActions: [DivAction]?
   public let ranges: [Range]?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let secondaryValueAccessibility: DivAccessibility?
   public let selectedActions: [DivAction]?
   public let thumbSecondaryStyle: DivDrawable?
@@ -195,8 +195,8 @@ public final class DivSlider: DivBase, Sendable {
     resolver.resolveNumeric(alpha) ?? 1.0
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveIsEnabled(_ resolver: ExpressionResolver) -> Bool {
@@ -215,8 +215,8 @@ public final class DivSlider: DivBase, Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveVisibility(_ resolver: ExpressionResolver) -> DivVisibility {
@@ -349,7 +349,7 @@ public final class DivSlider: DivBase, Sendable {
     self.animators = animators
     self.background = background
     self.border = border
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.disappearActions = disappearActions
     self.extensions = extensions
     self.focus = focus
@@ -366,7 +366,7 @@ public final class DivSlider: DivBase, Sendable {
     self.pressStartActions = pressStartActions
     self.ranges = ranges
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.secondaryValueAccessibility = secondaryValueAccessibility
     self.selectedActions = selectedActions
     self.thumbSecondaryStyle = thumbSecondaryStyle
@@ -533,7 +533,7 @@ extension DivSlider: Serializable {
     result["animators"] = animators?.map { $0.toDictionary() }
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
     result["extensions"] = extensions?.map { $0.toDictionary() }
     result["focus"] = focus?.toDictionary()
@@ -550,7 +550,7 @@ extension DivSlider: Serializable {
     result["press_start_actions"] = pressStartActions?.map { $0.toDictionary() }
     result["ranges"] = ranges?.map { $0.toDictionary() }
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["secondary_value_accessibility"] = secondaryValueAccessibility?.toDictionary()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["thumb_secondary_style"] = thumbSecondaryStyle?.toDictionary()

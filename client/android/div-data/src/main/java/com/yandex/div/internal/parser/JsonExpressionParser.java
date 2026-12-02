@@ -167,7 +167,6 @@ public class JsonExpressionParser {
             @Nullable final Expression<V> defaultValue
     ) {
         return readOptionalExpression(context, jsonObject, key, typeHelper, converter, alwaysValid(), defaultValue);
-
     }
 
     @Nullable

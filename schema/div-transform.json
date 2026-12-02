@@ -4,6 +4,7 @@
   "properties": {
     "rotation": {
       "type": "number",
+      "default_value": "0",
       "$description": "translations.json#/div_transform_rotation"
     },
     "pivot_x": {

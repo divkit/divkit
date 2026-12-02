@@ -39,8 +39,8 @@ public final class DivGallery: DivBase, Sendable {
   public let animators: [DivAnimator]?
   public let background: [DivBackground]?
   public let border: DivBorder?
-  public let columnCount: Expression<Int>? // constraint: number > 0
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnCount: Expression<Int> // constraint: number > 0; default value: 1
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let crossContentAlignment: Expression<ContentAlignment> // default value: start
   public let crossSpacing: Expression<Int>? // constraint: number >= 0
   public let defaultItem: Expression<Int> // constraint: number >= 0; default value: 0
@@ -59,7 +59,7 @@ public final class DivGallery: DivBase, Sendable {
   public let paddings: DivEdgeInsets?
   public let restrictParentScroll: Expression<Bool> // default value: false
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let scrollContentAlignment: Expression<ContentAlignment>?
   public let scrollMode: Expression<ScrollMode> // default value: default
   public let scrollbar: Expression<Scrollbar> // default value: none
@@ -94,12 +94,12 @@ public final class DivGallery: DivBase, Sendable {
     resolver.resolveNumeric(alpha) ?? 1.0
   }
 
-  public func resolveColumnCount(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnCount)
+  public func resolveColumnCount(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnCount) ?? 1
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveCrossContentAlignment(_ resolver: ExpressionResolver) -> ContentAlignment {
@@ -130,8 +130,8 @@ public final class DivGallery: DivBase, Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveScrollContentAlignment(_ resolver: ExpressionResolver) -> ContentAlignment? {
@@ -281,8 +281,8 @@ public final class DivGallery: DivBase, Sendable {
     self.animators = animators
     self.background = background
     self.border = border
-    self.columnCount = columnCount
-    self.columnSpan = columnSpan
+    self.columnCount = columnCount ?? .value(1)
+    self.columnSpan = columnSpan ?? .value(1)
     self.crossContentAlignment = crossContentAlignment ?? .value(.start)
     self.crossSpacing = crossSpacing
     self.defaultItem = defaultItem ?? .value(0)
@@ -301,7 +301,7 @@ public final class DivGallery: DivBase, Sendable {
     self.paddings = paddings
     self.restrictParentScroll = restrictParentScroll ?? .value(false)
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.scrollContentAlignment = scrollContentAlignment
     self.scrollMode = scrollMode ?? .value(.default)
     self.scrollbar = scrollbar ?? .value(.none)
@@ -453,8 +453,8 @@ extension DivGallery: Serializable {
     result["animators"] = animators?.map { $0.toDictionary() }
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
-    result["column_count"] = columnCount?.toValidSerializationValue()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_count"] = columnCount.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["cross_content_alignment"] = crossContentAlignment.toValidSerializationValue()
     result["cross_spacing"] = crossSpacing?.toValidSerializationValue()
     result["default_item"] = defaultItem.toValidSerializationValue()
@@ -473,7 +473,7 @@ extension DivGallery: Serializable {
     result["paddings"] = paddings?.toDictionary()
     result["restrict_parent_scroll"] = restrictParentScroll.toValidSerializationValue()
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["scroll_content_alignment"] = scrollContentAlignment?.toValidSerializationValue()
     result["scroll_mode"] = scrollMode.toValidSerializationValue()
     result["scrollbar"] = scrollbar.toValidSerializationValue()

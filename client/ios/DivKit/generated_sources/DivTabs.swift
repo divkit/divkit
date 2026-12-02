@@ -277,7 +277,7 @@ public final class DivTabs: DivBase, Sendable {
   public let animators: [DivAnimator]?
   public let background: [DivBackground]?
   public let border: DivBorder?
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let disappearActions: [DivDisappearAction]?
   public let dynamicHeight: Expression<Bool> // default value: false
   public let extensions: [DivExtension]?
@@ -292,7 +292,7 @@ public final class DivTabs: DivBase, Sendable {
   public let paddings: DivEdgeInsets?
   public let restrictParentScroll: Expression<Bool> // default value: false
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let selectedActions: [DivAction]?
   public let selectedTab: Expression<Int> // constraint: number >= 0; default value: 0
   public let separatorColor: Expression<Color> // default value: #14000000
@@ -327,8 +327,8 @@ public final class DivTabs: DivBase, Sendable {
     resolver.resolveNumeric(alpha) ?? 1.0
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveDynamicHeight(_ resolver: ExpressionResolver) -> Bool {
@@ -347,8 +347,8 @@ public final class DivTabs: DivBase, Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveSelectedTab(_ resolver: ExpressionResolver) -> Int {
@@ -487,7 +487,7 @@ public final class DivTabs: DivBase, Sendable {
     self.animators = animators
     self.background = background
     self.border = border
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.disappearActions = disappearActions
     self.dynamicHeight = dynamicHeight ?? .value(false)
     self.extensions = extensions
@@ -502,7 +502,7 @@ public final class DivTabs: DivBase, Sendable {
     self.paddings = paddings
     self.restrictParentScroll = restrictParentScroll ?? .value(false)
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.selectedActions = selectedActions
     self.selectedTab = selectedTab ?? .value(0)
     self.separatorColor = separatorColor ?? .value(Color.colorWithARGBHexCode(0x14000000))
@@ -651,7 +651,7 @@ extension DivTabs: Serializable {
     result["animators"] = animators?.map { $0.toDictionary() }
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
     result["dynamic_height"] = dynamicHeight.toValidSerializationValue()
     result["extensions"] = extensions?.map { $0.toDictionary() }
@@ -666,7 +666,7 @@ extension DivTabs: Serializable {
     result["paddings"] = paddings?.toDictionary()
     result["restrict_parent_scroll"] = restrictParentScroll.toValidSerializationValue()
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["selected_tab"] = selectedTab.toValidSerializationValue()
     result["separator_color"] = separatorColor.toValidSerializationValue()

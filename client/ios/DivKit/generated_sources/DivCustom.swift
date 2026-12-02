@@ -13,7 +13,7 @@ public final class DivCustom: DivBase, @unchecked Sendable {
   public let animators: [DivAnimator]?
   public let background: [DivBackground]?
   public let border: DivBorder?
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let customProps: [String: Any]?
   public let customType: String
   public let disappearActions: [DivDisappearAction]?
@@ -27,7 +27,7 @@ public final class DivCustom: DivBase, @unchecked Sendable {
   public let margins: DivEdgeInsets?
   public let paddings: DivEdgeInsets?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let selectedActions: [DivAction]?
   public let tooltips: [DivTooltip]?
   public let transform: DivTransform?
@@ -55,16 +55,16 @@ public final class DivCustom: DivBase, @unchecked Sendable {
     resolver.resolveNumeric(alpha) ?? 1.0
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveReuseId(_ resolver: ExpressionResolver) -> String? {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveVisibility(_ resolver: ExpressionResolver) -> DivVisibility {
@@ -169,7 +169,7 @@ public final class DivCustom: DivBase, @unchecked Sendable {
     self.animators = animators
     self.background = background
     self.border = border
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.customProps = customProps
     self.customType = customType
     self.disappearActions = disappearActions
@@ -183,7 +183,7 @@ public final class DivCustom: DivBase, @unchecked Sendable {
     self.margins = margins
     self.paddings = paddings
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.selectedActions = selectedActions
     self.tooltips = tooltips
     self.transform = transform
@@ -305,7 +305,7 @@ extension DivCustom: Serializable {
     result["animators"] = animators?.map { $0.toDictionary() }
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["custom_props"] = customProps
     result["custom_type"] = customType
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
@@ -319,7 +319,7 @@ extension DivCustom: Serializable {
     result["margins"] = margins?.toDictionary()
     result["paddings"] = paddings?.toDictionary()
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["tooltips"] = tooltips?.map { $0.toDictionary() }
     result["transform"] = transform?.toDictionary()

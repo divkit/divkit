@@ -498,7 +498,7 @@ public final class DivText: DivBase, @unchecked Sendable {
   public let background: [DivBackground]?
   public let border: DivBorder?
   public let captureFocusOnAction: Expression<Bool> // default value: true
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let disappearActions: [DivDisappearAction]?
   public let doubletapActions: [DivAction]?
   public let ellipsis: Ellipsis?
@@ -532,7 +532,7 @@ public final class DivText: DivBase, @unchecked Sendable {
   public let rangeBuilder: RangeBuilder?
   public let ranges: [Range]?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let selectable: Expression<Bool> // default value: false
   public let selectedActions: [DivAction]?
   public let strike: Expression<DivLineStyle> // default value: none
@@ -580,8 +580,8 @@ public final class DivText: DivBase, @unchecked Sendable {
     resolver.resolveNumeric(captureFocusOnAction) ?? true
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveFocusedTextColor(_ resolver: ExpressionResolver) -> Color? {
@@ -636,8 +636,8 @@ public final class DivText: DivBase, @unchecked Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveSelectable(_ resolver: ExpressionResolver) -> Bool {
@@ -876,7 +876,7 @@ public final class DivText: DivBase, @unchecked Sendable {
     self.background = background
     self.border = border
     self.captureFocusOnAction = captureFocusOnAction ?? .value(true)
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.disappearActions = disappearActions
     self.doubletapActions = doubletapActions
     self.ellipsis = ellipsis
@@ -910,7 +910,7 @@ public final class DivText: DivBase, @unchecked Sendable {
     self.rangeBuilder = rangeBuilder
     self.ranges = ranges
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.selectable = selectable ?? .value(false)
     self.selectedActions = selectedActions
     self.strike = strike ?? .value(.none)
@@ -1134,7 +1134,7 @@ extension DivText: Serializable {
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
     result["capture_focus_on_action"] = captureFocusOnAction.toValidSerializationValue()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
     result["doubletap_actions"] = doubletapActions?.map { $0.toDictionary() }
     result["ellipsis"] = ellipsis?.toDictionary()
@@ -1168,7 +1168,7 @@ extension DivText: Serializable {
     result["range_builder"] = rangeBuilder?.toDictionary()
     result["ranges"] = ranges?.map { $0.toDictionary() }
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["selectable"] = selectable.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["strike"] = strike.toValidSerializationValue()

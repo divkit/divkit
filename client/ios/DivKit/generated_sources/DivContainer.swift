@@ -76,7 +76,7 @@ public final class DivContainer: DivBase, Sendable {
   public let border: DivBorder?
   public let captureFocusOnAction: Expression<Bool> // default value: true
   public let clipToBounds: Expression<Bool> // default value: true
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let contentAlignmentHorizontal: Expression<DivContentAlignmentHorizontal> // default value: start
   public let contentAlignmentVertical: Expression<DivContentAlignmentVertical> // default value: top
   public let disappearActions: [DivDisappearAction]?
@@ -102,7 +102,7 @@ public final class DivContainer: DivBase, Sendable {
   public let pressEndActions: [DivAction]?
   public let pressStartActions: [DivAction]?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let selectedActions: [DivAction]?
   public let separator: Separator?
   public let tooltips: [DivTooltip]?
@@ -139,8 +139,8 @@ public final class DivContainer: DivBase, Sendable {
     resolver.resolveNumeric(clipToBounds) ?? true
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveContentAlignmentHorizontal(_ resolver: ExpressionResolver) -> DivContentAlignmentHorizontal {
@@ -171,8 +171,8 @@ public final class DivContainer: DivBase, Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveVisibility(_ resolver: ExpressionResolver) -> DivVisibility {
@@ -327,7 +327,7 @@ public final class DivContainer: DivBase, Sendable {
     self.border = border
     self.captureFocusOnAction = captureFocusOnAction ?? .value(true)
     self.clipToBounds = clipToBounds ?? .value(true)
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.contentAlignmentHorizontal = contentAlignmentHorizontal ?? .value(.start)
     self.contentAlignmentVertical = contentAlignmentVertical ?? .value(.top)
     self.disappearActions = disappearActions
@@ -353,7 +353,7 @@ public final class DivContainer: DivBase, Sendable {
     self.pressEndActions = pressEndActions
     self.pressStartActions = pressStartActions
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.selectedActions = selectedActions
     self.separator = separator
     self.tooltips = tooltips
@@ -529,7 +529,7 @@ extension DivContainer: Serializable {
     result["border"] = border?.toDictionary()
     result["capture_focus_on_action"] = captureFocusOnAction.toValidSerializationValue()
     result["clip_to_bounds"] = clipToBounds.toValidSerializationValue()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["content_alignment_horizontal"] = contentAlignmentHorizontal.toValidSerializationValue()
     result["content_alignment_vertical"] = contentAlignmentVertical.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
@@ -555,7 +555,7 @@ extension DivContainer: Serializable {
     result["press_end_actions"] = pressEndActions?.map { $0.toDictionary() }
     result["press_start_actions"] = pressStartActions?.map { $0.toDictionary() }
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["separator"] = separator?.toDictionary()
     result["tooltips"] = tooltips?.map { $0.toDictionary() }

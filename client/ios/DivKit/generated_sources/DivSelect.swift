@@ -41,7 +41,7 @@ public final class DivSelect: DivBase, @unchecked Sendable {
   public let animators: [DivAnimator]?
   public let background: [DivBackground]?
   public let border: DivBorder?
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let disappearActions: [DivDisappearAction]?
   public let extensions: [DivExtension]?
   public let focus: DivFocus?
@@ -63,7 +63,7 @@ public final class DivSelect: DivBase, @unchecked Sendable {
   public let options: [Option] // at least 1 elements
   public let paddings: DivEdgeInsets?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let selectedActions: [DivAction]?
   public let textColor: Expression<Color> // default value: #FF000000
   public let tooltips: [DivTooltip]?
@@ -93,8 +93,8 @@ public final class DivSelect: DivBase, @unchecked Sendable {
     resolver.resolveNumeric(alpha) ?? 1.0
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveFontFamily(_ resolver: ExpressionResolver) -> String? {
@@ -141,8 +141,8 @@ public final class DivSelect: DivBase, @unchecked Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveTextColor(_ resolver: ExpressionResolver) -> Color {
@@ -283,7 +283,7 @@ public final class DivSelect: DivBase, @unchecked Sendable {
     self.animators = animators
     self.background = background
     self.border = border
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.disappearActions = disappearActions
     self.extensions = extensions
     self.focus = focus
@@ -305,7 +305,7 @@ public final class DivSelect: DivBase, @unchecked Sendable {
     self.options = options
     self.paddings = paddings
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.selectedActions = selectedActions
     self.textColor = textColor ?? .value(Color.colorWithARGBHexCode(0xFF000000))
     self.tooltips = tooltips
@@ -451,7 +451,7 @@ extension DivSelect: Serializable {
     result["animators"] = animators?.map { $0.toDictionary() }
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
     result["extensions"] = extensions?.map { $0.toDictionary() }
     result["focus"] = focus?.toDictionary()
@@ -473,7 +473,7 @@ extension DivSelect: Serializable {
     result["options"] = options.map { $0.toDictionary() }
     result["paddings"] = paddings?.toDictionary()
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["text_color"] = textColor.toValidSerializationValue()
     result["tooltips"] = tooltips?.map { $0.toDictionary() }

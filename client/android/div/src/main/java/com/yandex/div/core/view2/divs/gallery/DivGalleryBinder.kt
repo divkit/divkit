@@ -70,7 +70,7 @@ internal class DivGalleryBinder @Inject constructor(
         div.scrollContentAlignment?.let { addSubscription(it.observe(resolver, reusableObserver)) }
         addSubscription(div.itemSpacing.observe(resolver, reusableObserver))
         addSubscription(div.restrictParentScroll.observe(resolver, reusableObserver))
-        div.columnCount?.let { addSubscription(it.observe(resolver, reusableObserver)) }
+        addSubscription(div.columnCount.observe(resolver, reusableObserver))
 
         setRecycledViewPool(ReleasingViewPool(divView.viewComponent.releaseViewVisitor))
         setScrollingTouchSlop(RecyclerView.TOUCH_SLOP_PAGING)
@@ -111,7 +111,7 @@ internal class DivGalleryBinder @Inject constructor(
         adapter.orientation = orientation
         updateScrollbars(div.scrollbar.evaluate(resolver), orientation = orientation)
 
-        val columnCount = div.columnCount?.evaluate(resolver)?.toIntSafely() ?: 1
+        val columnCount = div.columnCount.evaluate(resolver).toIntSafely().coerceAtLeast(1)
 
         adapter.columnCount = columnCount
         val itemSpacing = div.itemSpacing.evaluate(resolver).dpToPx(metrics)

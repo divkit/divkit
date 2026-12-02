@@ -2,6 +2,7 @@ package com.yandex.div.compose.views.grid
 
 import androidx.compose.runtime.Composable
 import com.yandex.div.compose.di.DivLocalComponent
+import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.DivBase
@@ -36,9 +37,8 @@ internal fun DivBase.toCell(
 }
 
 @Composable
-private fun Expression<Long>?.observedSpan(component: DivLocalComponent): Int {
-    val span = this?.observedValue(component = component)?.toInt() ?: DEFAULT_SPAN
-    return span.coerceAtLeast(DEFAULT_SPAN)
+internal fun Expression<Long>.observedSpan(component: DivLocalComponent = LocalComponent.current): Int {
+    return observedValue(component = component).toInt().coerceAtLeast(1)
 }
 
 private fun IntArray.indexOfMin(): Int {
@@ -46,5 +46,3 @@ private fun IntArray.indexOfMin(): Int {
     for (i in 1 until size) if (this[i] < this[minIndex]) minIndex = i
     return minIndex
 }
-
-internal const val DEFAULT_SPAN = 1

@@ -34,6 +34,7 @@
         },
         "column_count": {
           "$ref": "common.json#/positive_integer",
+          "default_value": "1",
           "$description": "translations.json#/div_gallery_column_count"
         },
         "item_spacing": {

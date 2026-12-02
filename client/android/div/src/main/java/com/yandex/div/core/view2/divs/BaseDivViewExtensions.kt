@@ -134,13 +134,12 @@ internal fun View.applyTransform(
     resolver: ExpressionResolver,
 ) {
     val transform = div.transform
-    transform?.rotation?.evaluate(resolver)?.toFloat()?.let {
-        rotation = it
-    } ?: run {
+    if (transform == null) {
         rotation = 0.0f
         return
     }
 
+    rotation = transform.rotation.evaluate(resolver).toFloat()
     applyTransformPivot(transform, resolver)
 }
 

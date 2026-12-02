@@ -485,7 +485,7 @@ class DivViewWithGalleryItemBuilderTest {
     @Test
     fun `horizontal two-column gallery renders built items in their own scope`() {
         setContent(gallery(
-            columnCount = constant(2L),
+            columnCount = 2,
             height = fixed(200),
             itemBuilder = titledItems(),
             width = fixed(300)
@@ -498,7 +498,7 @@ class DivViewWithGalleryItemBuilderTest {
     @Test
     fun `vertical two-column gallery renders built items in their own scope`() {
         setContent(gallery(
-            columnCount = constant(2L),
+            columnCount = 2,
             height = fixed(300),
             itemBuilder = titledItems(),
             orientation = constant(DivGallery.Orientation.VERTICAL),
@@ -512,7 +512,7 @@ class DivViewWithGalleryItemBuilderTest {
     @Test
     fun `two-column gallery of content height renders built items in their own scope`() {
         setContent(gallery(
-            columnCount = constant(2L),
+            columnCount = 2,
             height = wrapContent(),
             itemBuilder = titledItems(),
             width = fixed(300)

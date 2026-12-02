@@ -125,8 +125,8 @@ internal class DivGridBinder @Inject constructor(
 
         if (childView !is ExpressionSubscriber) return
         val callback = { _: Any -> childView.applyGridLayoutParams(resolver, childDiv) }
-        childView.addSubscription(childDiv.columnSpan?.observe(resolver, callback))
-        childView.addSubscription(childDiv.rowSpan?.observe(resolver, callback))
+        childView.addSubscription(childDiv.columnSpan.observe(resolver, callback))
+        childView.addSubscription(childDiv.rowSpan.observe(resolver, callback))
     }
 
     private fun View.applyGridLayoutParams(resolver: ExpressionResolver, div: DivBase) {
@@ -134,18 +134,18 @@ internal class DivGridBinder @Inject constructor(
         applyRowSpan(resolver, div.rowSpan)
     }
 
-    private fun View.applyColumnSpan(resolver: ExpressionResolver, spanExpr: Expression<Long>?) {
+    private fun View.applyColumnSpan(resolver: ExpressionResolver, spanExpr: Expression<Long>) {
         val params = layoutParams as? DivLayoutParams ?: return
-        val columnSpan = spanExpr?.evaluate(resolver)?.toIntSafely() ?: 1
+        val columnSpan = spanExpr.evaluate(resolver).toIntSafely()
         if (params.columnSpan != columnSpan) {
             params.columnSpan = columnSpan
             requestLayout()
         }
     }
 
-    private fun View.applyRowSpan(resolver: ExpressionResolver, spanExpr: Expression<Long>?) {
+    private fun View.applyRowSpan(resolver: ExpressionResolver, spanExpr: Expression<Long>) {
         val params = layoutParams as? DivLayoutParams ?: return
-        val rowSpan = spanExpr?.evaluate(resolver)?.toIntSafely() ?: 1
+        val rowSpan = spanExpr.evaluate(resolver).toIntSafely()
         if (params.rowSpan != rowSpan) {
             params.rowSpan = rowSpan
             requestLayout()

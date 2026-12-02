@@ -12,7 +12,7 @@ import com.yandex.div2.DivTransform
 
 @Composable
 internal fun Modifier.transform(transform: DivTransform): Modifier {
-    val rotation = transform.rotation.observedFloatValue(0f)
+    val rotation = transform.rotation.observedFloatValue()
     val pivotX = transform.pivotX.observedPivot()
     val pivotY = transform.pivotY.observedPivot()
 

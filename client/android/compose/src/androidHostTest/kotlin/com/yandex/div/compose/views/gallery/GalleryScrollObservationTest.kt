@@ -94,7 +94,7 @@ class GalleryScrollObservationTest {
     fun `grid scroll that stops between rows logs completion without visible items`() {
         gallery = gallery(
             id = "gallery",
-            columnCount = constant(2L),
+            columnCount = 2,
             orientation = constant(DivGallery.Orientation.VERTICAL),
             width = fixed(200),
             height = fixed(100),
@@ -393,7 +393,7 @@ class GalleryScrollObservationTest {
     ) {
         gallery = gallery(
             id = galleryId,
-            columnCount = constant(columns.toLong()),
+            columnCount = columns,
             defaultItem = constant(defaultItem.toLong()),
             orientation = constant(if (vertical) DivGallery.Orientation.VERTICAL else DivGallery.Orientation.HORIZONTAL),
             width = fixed(if (vertical) 100 else 300),

@@ -151,7 +151,7 @@ class GalleryAlignmentTest {
             configuration = configuration,
             data = data(
                 gallery(
-                    columnCount = constant(2L),
+                    columnCount = 2,
                     defaultItem = intExpression("@{default_item}"),
                     height = fixed(108),
                     id = "gallery",
@@ -188,16 +188,16 @@ class GalleryAlignmentTest {
 
     @Test
     fun `list default item remains zero after expression change`() {
-        assertInitialZeroDefaultItemIsNotReactive(columnCount = null, nextDefaultItem = 2)
+        assertInitialZeroDefaultItemIsNotReactive(columnCount = 1, nextDefaultItem = 2)
     }
 
     @Test
     fun `grid default item remains zero after expression change`() {
-        assertInitialZeroDefaultItemIsNotReactive(columnCount = constant(2L), nextDefaultItem = 4)
+        assertInitialZeroDefaultItemIsNotReactive(columnCount = 2, nextDefaultItem = 4)
     }
 
     private fun assertInitialZeroDefaultItemIsNotReactive(
-        columnCount: Expression<Long>?,
+        columnCount: Int,
         nextDefaultItem: Int,
     ) {
         val defaultItem = Variable.IntegerVariable("default_item", 0)

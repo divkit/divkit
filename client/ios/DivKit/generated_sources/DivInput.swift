@@ -64,7 +64,7 @@ public final class DivInput: DivBase, @unchecked Sendable {
   public let autocapitalization: Expression<Autocapitalization> // default value: auto
   public let background: [DivBackground]?
   public let border: DivBorder?
-  public let columnSpan: Expression<Int>? // constraint: number >= 0
+  public let columnSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let disappearActions: [DivDisappearAction]?
   public let enterKeyActions: [DivAction]?
   public let enterKeyType: Expression<EnterKeyType> // default value: default
@@ -95,7 +95,7 @@ public final class DivInput: DivBase, @unchecked Sendable {
   public let nativeInterface: NativeInterface?
   public let paddings: DivEdgeInsets?
   public let reuseId: Expression<String>?
-  public let rowSpan: Expression<Int>? // constraint: number >= 0
+  public let rowSpan: Expression<Int> // constraint: number >= 0; default value: 1
   public let selectAllOnFocus: Expression<Bool> // default value: false
   public let selectedActions: [DivAction]?
   public let textAlignmentHorizontal: Expression<DivAlignmentHorizontal> // default value: start
@@ -137,8 +137,8 @@ public final class DivInput: DivBase, @unchecked Sendable {
     resolver.resolveEnum(autocapitalization) ?? Autocapitalization.auto
   }
 
-  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(columnSpan)
+  public func resolveColumnSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(columnSpan) ?? 1
   }
 
   public func resolveEnterKeyType(_ resolver: ExpressionResolver) -> EnterKeyType {
@@ -209,8 +209,8 @@ public final class DivInput: DivBase, @unchecked Sendable {
     resolver.resolveString(reuseId)
   }
 
-  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int? {
-    resolver.resolveNumeric(rowSpan)
+  public func resolveRowSpan(_ resolver: ExpressionResolver) -> Int {
+    resolver.resolveNumeric(rowSpan) ?? 1
   }
 
   public func resolveSelectAllOnFocus(_ resolver: ExpressionResolver) -> Bool {
@@ -398,7 +398,7 @@ public final class DivInput: DivBase, @unchecked Sendable {
     self.autocapitalization = autocapitalization ?? .value(.auto)
     self.background = background
     self.border = border
-    self.columnSpan = columnSpan
+    self.columnSpan = columnSpan ?? .value(1)
     self.disappearActions = disappearActions
     self.enterKeyActions = enterKeyActions
     self.enterKeyType = enterKeyType ?? .value(.default)
@@ -429,7 +429,7 @@ public final class DivInput: DivBase, @unchecked Sendable {
     self.nativeInterface = nativeInterface
     self.paddings = paddings
     self.reuseId = reuseId
-    self.rowSpan = rowSpan
+    self.rowSpan = rowSpan ?? .value(1)
     self.selectAllOnFocus = selectAllOnFocus ?? .value(false)
     self.selectedActions = selectedActions
     self.textAlignmentHorizontal = textAlignmentHorizontal ?? .value(.start)
@@ -616,7 +616,7 @@ extension DivInput: Serializable {
     result["autocapitalization"] = autocapitalization.toValidSerializationValue()
     result["background"] = background?.map { $0.toDictionary() }
     result["border"] = border?.toDictionary()
-    result["column_span"] = columnSpan?.toValidSerializationValue()
+    result["column_span"] = columnSpan.toValidSerializationValue()
     result["disappear_actions"] = disappearActions?.map { $0.toDictionary() }
     result["enter_key_actions"] = enterKeyActions?.map { $0.toDictionary() }
     result["enter_key_type"] = enterKeyType.toValidSerializationValue()
@@ -647,7 +647,7 @@ extension DivInput: Serializable {
     result["native_interface"] = nativeInterface?.toDictionary()
     result["paddings"] = paddings?.toDictionary()
     result["reuse_id"] = reuseId?.toValidSerializationValue()
-    result["row_span"] = rowSpan?.toValidSerializationValue()
+    result["row_span"] = rowSpan.toValidSerializationValue()
     result["select_all_on_focus"] = selectAllOnFocus.toValidSerializationValue()
     result["selected_actions"] = selectedActions?.map { $0.toDictionary() }
     result["text_alignment_horizontal"] = textAlignmentHorizontal.toValidSerializationValue()

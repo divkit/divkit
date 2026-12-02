@@ -35,9 +35,35 @@ class GridTracksTest {
     val rule = createComposeRule()
 
     private val variableController = DivVariableController()
+
     private val configuration = divConfiguration {
         reporter = TestReporter()
         variableController = this@GridTracksTest.variableController
+    }
+
+    @Test
+    fun `zero column and row spans occupy one cell`() {
+        val item = separator(
+            id = "item",
+            columnSpan = 0,
+            rowSpan = 0,
+            width = matchParent(),
+            height = matchParent(),
+        )
+        setContent(
+            grid(
+                columnCount = constant(2L),
+                width = fixed(20),
+                height = fixed(20),
+                items = listOf(
+                    item,
+                    separator(width = fixed(10), height = fixed(10)),
+                    separator(width = fixed(10), height = fixed(10)),
+                ),
+            )
+        )
+
+        assertNodeSize("item", width = 10, height = 10)
     }
 
     @Test

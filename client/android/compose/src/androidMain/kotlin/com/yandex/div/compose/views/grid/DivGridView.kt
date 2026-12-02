@@ -38,9 +38,8 @@ import com.yandex.div2.DivGrid
 @Composable
 internal fun DivGridView(modifier: Modifier, data: DivGrid) {
     val collection = data.observeStaticItems(data.items).observeVisible()
-    val columnCount = data.columnCount.observedIntValue().coerceAtLeast(DEFAULT_COLUMN_COUNT)
     val (columnTracks, rowTracks) = collection.computeTracks(
-        columnCount = columnCount,
+        columnCount = data.columnCount.observedIntValue().coerceAtLeast(1),
         widthWrapContent = data.width.isWrapContent,
         heightWrapContent = data.height.isWrapContent,
     )
@@ -61,8 +60,8 @@ internal fun DivGridView(modifier: Modifier, data: DivGrid) {
             WithDivKey(item) {
                 WithLocalComponent(collection.components?.get(item)) {
                     val divBase = item.value()
-                    val columnSpan = divBase.columnSpan.observedIntValue(DEFAULT_SPAN)
-                    val rowSpan = divBase.rowSpan.observedIntValue(DEFAULT_SPAN)
+                    val columnSpan = divBase.columnSpan.observedSpan()
+                    val rowSpan = divBase.rowSpan.observedSpan()
                     DivBlockView(
                         data = item,
                         modifier = Modifier
@@ -113,5 +112,3 @@ private object UnboundedIntrinsicHeight : LayoutModifier {
     override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int): Int =
         measurable.minIntrinsicHeight(Constraints.Infinity)
 }
-
-private const val DEFAULT_COLUMN_COUNT = 1
