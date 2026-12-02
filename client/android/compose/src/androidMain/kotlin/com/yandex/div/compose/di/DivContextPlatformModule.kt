@@ -1,7 +1,9 @@
 package com.yandex.div.compose.di
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.AssetManager
+import androidx.lifecycle.LifecycleOwner
 import com.yandex.div.compose.animation.AnimationConfiguration
 import com.yandex.div.compose.font.AndroidFontFamilyFactory
 import com.yandex.div.compose.font.AndroidLineMetricsMeasurer
@@ -76,6 +78,12 @@ internal interface DivContextPlatformModule {
 
         @DivContextScope
         @Provides
+        fun provideLifecycleOwner(context: Context): LifecycleOwner? {
+            return context.getLifecycleOwner()
+        }
+
+        @DivContextScope
+        @Provides
         @Named(Names.MAX_DISPLAY_SIZE)
         fun provideMaxDisplaySize(context: Context): Int {
             return context.resources.displayMetrics.let { max(it.widthPixels, it.heightPixels) }
@@ -86,5 +94,13 @@ internal interface DivContextPlatformModule {
         fun provideStoredValuesRepository(context: Context): StoredValuesRepository {
             return createAndroidStoredValuesRepository(context)
         }
+    }
+}
+
+private fun Context.getLifecycleOwner(): LifecycleOwner? {
+    return when (this) {
+        is LifecycleOwner -> this
+        is ContextWrapper -> baseContext.getLifecycleOwner()
+        else -> null
     }
 }

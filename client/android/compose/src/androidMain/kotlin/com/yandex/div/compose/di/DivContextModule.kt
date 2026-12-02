@@ -1,7 +1,5 @@
 package com.yandex.div.compose.di
 
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import coil3.ImageLoader
@@ -47,11 +45,11 @@ internal interface DivContextModule {
         @Provides
         @Named(Names.MAIN_COROUTINE_SCOPE)
         fun provideMainCoroutineScope(
-            context: Context,
-            debugConfiguration: DivDebugConfiguration
+            debugConfiguration: DivDebugConfiguration,
+            lifecycleOwner: LifecycleOwner?,
         ): CoroutineScope {
             return debugConfiguration.coroutineScope
-                ?: context.getLifecycleOwner()?.lifecycleScope
+                ?: lifecycleOwner?.lifecycleScope
                 ?: CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         }
 
@@ -84,13 +82,5 @@ internal interface DivContextModule {
             return configuration.wildcardExtensionHandlers
                 .map { (id, handler) -> DivExtension(id = id) to handler }
         }
-    }
-}
-
-private fun Context.getLifecycleOwner(): LifecycleOwner? {
-    return when (this) {
-        is LifecycleOwner -> this
-        is ContextWrapper -> baseContext.getLifecycleOwner()
-        else -> null
     }
 }
