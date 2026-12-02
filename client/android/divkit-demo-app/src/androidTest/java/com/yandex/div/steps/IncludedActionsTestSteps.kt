@@ -15,6 +15,7 @@ class IncludedActionsTestSteps: DivTestAssetSteps() {
 
     private val expandButton = onView(withText("EXPAND"))
     private val commentsButton = onView(withText("SHOW COMMENTS"))
+    private val hideCommentsButton = onView(withText("HIDE COMMENTS"))
 
     fun ActivityTestRule<*>.buildContainer(): Unit = step("Build container") {
         testAsset = "regression_test_data/visibility_actions/article.json"
@@ -27,5 +28,9 @@ class IncludedActionsTestSteps: DivTestAssetSteps() {
 
     fun showComments() = step("Click on button with text \"SHOW COMMENTS\"") {
         commentsButton.perform(click())
+    }
+
+    fun hideComments() = step("Click on button with text \"HIDE COMMENTS\"") {
+        hideCommentsButton.perform(click())
     }
 }

@@ -12,7 +12,11 @@ import com.yandex.div.steps.visibilityActions
 import com.yandex.divkit.demo.DummyActivity
 import com.yandex.divkit.demo.div.DemoDiv2Logger
 import com.yandex.divkit.demo.div.divContext
+import com.yandex.divkit.regression.utils.AssetReader
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Ignore
 import org.junit.Rule
@@ -247,9 +251,65 @@ class VisibilityActionsTest {
                     checkViewShownLogged("article_card", "text2")
                     checkViewShownLogged("article_card", "comment_state")
                     checkViewShownLogged("article_card", "comment_01")
+                    checkViewShownLogged("article_card", "comment_02")
+                    checkViewShownLogged("article_card", "comment_03")
+                    checkViewShownLogged("article_card", "comment_04")
                 }
             }
         }
+    }
+
+    @Test
+    fun commentsButtonLabelsSwitchAndFixturesOmitAnimations() {
+        val states = commentsButtonStates("regression_test_data/visibility_actions/article.json")
+
+        repeat(states.length()) { index ->
+            val state = states.getJSONObject(index)
+            val div = state.getJSONObject("div")
+            assertFalse(state.has("animation_in"))
+            assertFalse(state.has("animation_out"))
+            assertFalse(div.has("transition_in"))
+            assertFalse(div.has("transition_out"))
+        }
+
+        val animationsStates = commentsButtonStates("regression_test_data/animations/article.json")
+        repeat(animationsStates.length()) { index ->
+            val state = animationsStates.getJSONObject(index)
+            assertFalse(state.has("animation_in"))
+            assertFalse(state.has("animation_out"))
+        }
+
+        includedActions {
+            activityRule.buildContainer()
+
+            expand()
+            showComments()
+            visibilityActions { assert { checkViewShownWithText("HIDE COMMENTS") } }
+            hideComments()
+            visibilityActions { assert { checkViewShownWithText("SHOW COMMENTS") } }
+        }
+    }
+
+    private fun commentsButtonStates(asset: String): JSONArray {
+        val card = AssetReader(activityRule.activity).readJson(asset)
+        return requireNotNull(findObjectById(card, "comments_button")).getJSONArray("states")
+    }
+
+    private fun findObjectById(value: Any, id: String): JSONObject? = when (value) {
+        is JSONObject -> {
+            if (value.optString("id") == id) {
+                value
+            } else {
+                value.keys().asSequence()
+                    .mapNotNull { key -> findObjectById(value.get(key), id) }
+                    .firstOrNull()
+            }
+        }
+        is JSONArray -> (0 until value.length())
+            .asSequence()
+            .mapNotNull { index -> findObjectById(value.get(index), id) }
+            .firstOrNull()
+        else -> null
     }
 
     private companion object {

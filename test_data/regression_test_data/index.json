@@ -2288,11 +2288,15 @@
       ],
       "steps": [
         "Click EXPAND",
-        "Check logs"
+        "Click SHOW COMMENTS",
+        "Check logs",
+        "Click HIDE COMMENTS"
       ],
       "expected_results": [
         "Elements are expanded",
-        "Visibility actions logged, example logViewShown(cardId = ..., id = separator) logViewShown(cardId = ..., id = text) logViewShown(cardId = ..., id = text2) logViewShown(cardId = ..., id = comment_state) logViewShown(cardId = ..., id = comment_01) logViewShown(cardId = ..., id = comment_02) logViewShown(cardId = ..., id = comment_03) logViewShown(cardId = ..., id = comment_04)"
+        "Button text changes immediately to HIDE COMMENTS without any animation delay",
+        "Visibility actions logged, example logViewShown(cardId = ..., id = separator) logViewShown(cardId = ..., id = text) logViewShown(cardId = ..., id = text2) logViewShown(cardId = ..., id = comment_state) logViewShown(cardId = ..., id = comment_01) logViewShown(cardId = ..., id = comment_02) logViewShown(cardId = ..., id = comment_03) logViewShown(cardId = ..., id = comment_04)",
+        "Button text changes immediately to SHOW COMMENTS without any animation delay"
       ],
       "file": "visibility_actions/article.json"
     },

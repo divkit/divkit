@@ -497,16 +497,6 @@
                         "states": [
                           {
                             "state_id": "text_show_comments",
-                            "animation_in": {
-                              "name": "fade",
-                              "start_delay": 200,
-                              "duration": 0
-                            },
-                            "animation_out": {
-                              "name": "fade",
-                              "start_delay": 200,
-                              "duration": 0
-                            },
                             "div": {
                               "type": "borderless_button",
                               "text": "SHOW COMMENTS",
@@ -524,16 +514,6 @@
                           },
                           {
                             "state_id": "text_hide_comments",
-                            "animation_in": {
-                              "name": "fade",
-                              "start_delay": 200,
-                              "duration": 0
-                            },
-                            "animation_out": {
-                              "name": "fade",
-                              "start_delay": 200,
-                              "duration": 0
-                            },
                             "div": {
                               "type": "borderless_button",
                               "text": "HIDE COMMENTS",
