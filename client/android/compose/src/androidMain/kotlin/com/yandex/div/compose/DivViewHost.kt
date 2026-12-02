@@ -4,6 +4,7 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.platform.ComposeView
@@ -51,6 +52,7 @@ public class DivViewHost(
 
     private val callbacks = mutableSetOf<VisibilityHost.Callback>()
     private val contentUnboundCallbacks = mutableSetOf<() -> Unit>()
+    private var contentBinding = DivViewHostContentBinding()
 
     private val visibilityHost = object : VisibilityHost {
         override fun getVisibleRectInWindow(): Rect? {
@@ -136,6 +138,7 @@ public class DivViewHost(
      * synchronously. This method does not dispose the composition or remove its content.
      */
     public fun unbind() {
+        contentBinding.isUnbound = true
         cancelPreload()
         val callbacksSnapshot = callbacks.toList()
         val contentUnboundCallbacksSnapshot = contentUnboundCallbacks.toList()
@@ -156,8 +159,15 @@ public class DivViewHost(
     }
 
     private fun setHostContent(content: @Composable () -> Unit) {
+        if (contentBinding.isUnbound) {
+            contentBinding = DivViewHostContentBinding()
+        }
+        val binding = contentBinding
         composeView.setContent {
-            CompositionLocalProvider(LocalVisibilityHost provides visibilityHost) {
+            CompositionLocalProvider(
+                LocalVisibilityHost provides visibilityHost,
+                LocalDivViewHostContentBinding provides binding,
+            ) {
                 content()
             }
         }
@@ -187,3 +197,9 @@ public class DivViewHost(
         layoutListener = null
     }
 }
+
+internal class DivViewHostContentBinding {
+    var isUnbound = false
+}
+
+internal val LocalDivViewHostContentBinding = staticCompositionLocalOf<DivViewHostContentBinding?> { null }

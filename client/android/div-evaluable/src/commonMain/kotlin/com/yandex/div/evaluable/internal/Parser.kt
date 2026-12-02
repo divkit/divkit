@@ -223,8 +223,9 @@ internal object Parser {
 
     private data class ParsingState(private val tokens: List<Token>, val rawExpr: String) {
         var index: Int = 0
-        fun currentToken() = tokens[index]
-        fun next() = tokens[forward()]
+        fun currentToken() = tokens.getOrNull(index)
+            ?: throw EvaluableException("Unexpected end of expression")
+        fun next() = currentToken().also { forward() }
         fun forward() = index++
         fun isNotAtEnd() = !isAtEnd()
         fun isAtEnd() = index >= tokens.size

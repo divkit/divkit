@@ -41,6 +41,11 @@ public class DivDebugConfiguration(
      * tests.
      */
     public val timeSource: TimeSource = TimeSource.Monotonic,
+
+    /**
+     * Overrides the dispatcher for loading and preparing asynchronous DivKit cards.
+     */
+    public val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     public companion object {
         public val Default: DivDebugConfiguration = DivDebugConfiguration()

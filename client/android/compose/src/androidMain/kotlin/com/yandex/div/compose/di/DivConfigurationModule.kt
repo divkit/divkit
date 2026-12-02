@@ -78,5 +78,9 @@ internal class DivConfigurationModule(
     val ioDispatcher: CoroutineDispatcher = debugConfiguration.ioDispatcher
 
     @get:Provides
+    @get:Named(Names.DEFAULT_DISPATCHER)
+    val defaultDispatcher: CoroutineDispatcher = debugConfiguration.defaultDispatcher
+
+    @get:Provides
     val timeSource: TimeSource = debugConfiguration.timeSource
 }
