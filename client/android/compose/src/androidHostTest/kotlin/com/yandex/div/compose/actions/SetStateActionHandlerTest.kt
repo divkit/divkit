@@ -2,7 +2,8 @@ package com.yandex.div.compose.actions
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
-import com.yandex.div.compose.state.DivStateStorage
+import com.yandex.div.compose.createStateStorage
+import com.yandex.div.compose.state.PermanentStateStorage
 import com.yandex.div.compose.tooltips.TooltipStateStorage
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.state.DivStatePath
@@ -23,7 +24,9 @@ import kotlin.test.assertNull
 @RunWith(AndroidJUnit4::class)
 class SetStateActionHandlerTest {
     private val actionHandlerEnvironment = ActionHandlerEnvironment()
-    private val stateStorage = DivStateStorage(data = mock(), viewContextStorage = mock())
+    private val permanentStateStorage = PermanentStateStorage()
+    private val cardData = data(text(text = "Root"))
+    private val stateStorage = newStateStorage()
 
     private val reporter: TestReporter
         get() = actionHandlerEnvironment.reporter
@@ -41,7 +44,7 @@ class SetStateActionHandlerTest {
                 stateStorage = stateStorage,
                 tooltipStateStorage = TooltipStateStorage(),
                 viewContextStorage = mock(),
-                data = data(text(text = "Root")),
+                data = cardData,
             )
         )
     }
@@ -90,6 +93,34 @@ class SetStateActionHandlerTest {
         handle(action(url = "div-action://set_state?state_id=0/menu/main&temporary=false"))
 
         assertEquals("main", stateStorage.getActiveState(rootPath, "menu"))
+    }
+
+    @Test
+    fun `typed action with temporary=false sets permanent state`() {
+        handle(action(typed = setStateAction("0/menu/main", temporary = false)))
+
+        assertEquals("main", permanentState(divId = "menu"))
+    }
+
+    @Test
+    fun `typed action does not set permanent state by default`() {
+        handle(action(typed = setStateAction("0/menu/main")))
+
+        assertNull(permanentState(divId = "menu"))
+    }
+
+    @Test
+    fun `div-action with temporary=false sets permanent state`() {
+        handle(action(url = "div-action://set_state?state_id=0/menu/main&temporary=false"))
+
+        assertEquals("main", permanentState(divId = "menu"))
+    }
+
+    @Test
+    fun `div-action does not set permanent state by default`() {
+        handle(action(url = "div-action://set_state?state_id=0/menu/main"))
+
+        assertNull(permanentState(divId = "menu"))
     }
 
     @Test
@@ -151,4 +182,11 @@ class SetStateActionHandlerTest {
     }
 
     private fun handle(action: DivAction) = actionHandlerEnvironment.handle(action)
+
+    private fun permanentState(divId: String): String? = newStateStorage().getPermanentState(rootPath, divId)
+
+    private fun newStateStorage() = createStateStorage(
+        data = cardData,
+        permanentStateStorage = permanentStateStorage,
+    )
 }

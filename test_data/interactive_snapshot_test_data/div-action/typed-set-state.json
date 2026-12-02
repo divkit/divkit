@@ -1,5 +1,5 @@
 {
-  "description": "Typed action set_state switches one state to another and back",
+  "description": "Typed and URL set_state actions with the temporary parameter switch one state to another and back",
   "platforms": [
     "android",
     "ios",
@@ -19,6 +19,7 @@
                 "state_id": "first",
                 "div": {
                   "type": "text",
+                  "id": "state_text",
                   "text": "first state"
                 }
               },
@@ -26,6 +27,7 @@
                 "state_id": "second",
                 "div": {
                   "type": "text",
+                  "id": "state_text",
                   "text": "second state"
                 }
               }
@@ -67,6 +69,112 @@
     {
       "type": "verify_snapshot",
       "name": "step0"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "typed": {
+          "type": "set_state",
+          "state_id": "0/sample/second",
+          "temporary": false
+        },
+        "log_id": "set_second_state_permanently"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "state_text"
+      },
+      "text": "second state"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "typed": {
+          "type": "set_state",
+          "state_id": "0/sample/first",
+          "temporary": false
+        },
+        "log_id": "return_first_state_permanently"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "state_text"
+      },
+      "text": "first state"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "typed": {
+          "type": "set_state",
+          "state_id": "0/sample/second",
+          "temporary": true
+        },
+        "log_id": "set_second_state_temporarily"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "state_text"
+      },
+      "text": "second state"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "typed": {
+          "type": "set_state",
+          "state_id": "0/sample/first",
+          "temporary": true
+        },
+        "log_id": "return_first_state_temporarily"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "state_text"
+      },
+      "text": "first state"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "url": "div-action://set_state?state_id=0/sample/second&temporary=true",
+        "log_id": "set_second_state_by_url"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "state_text"
+      },
+      "text": "second state"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "url": "div-action://set_state?state_id=0/sample/first&temporary=true",
+        "log_id": "return_first_state_by_url"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "state_text"
+      },
+      "text": "first state"
     }
   ]
 }

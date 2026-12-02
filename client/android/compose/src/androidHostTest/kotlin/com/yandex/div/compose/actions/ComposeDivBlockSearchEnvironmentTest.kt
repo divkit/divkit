@@ -3,9 +3,9 @@ package com.yandex.div.compose.actions
 import com.yandex.div.compose.collection.CollectionItem
 import com.yandex.div.compose.collection.CollectionItemScopeStorage
 import com.yandex.div.compose.context.DivLocalComponentStorage
+import com.yandex.div.compose.createStateStorage
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
-import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.data.Variable
 import com.yandex.div.internal.core.DivBlockLocator
 import com.yandex.div.test.data.constant
@@ -32,7 +32,7 @@ class ComposeDivBlockSearchEnvironmentTest {
     }
     private val localComponents = DivLocalComponentStorage()
     private val collectionItems = mock<CollectionItemScopeStorage>()
-    private val stateStorage = DivStateStorage(data = mock(), viewContextStorage = mock())
+    private val stateStorage = createStateStorage()
 
     @Test
     fun `active state paths distinguish repeated collection items by their tree position`() {

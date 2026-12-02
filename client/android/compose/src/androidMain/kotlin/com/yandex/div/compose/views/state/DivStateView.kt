@@ -14,6 +14,8 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.state.findState
+import com.yandex.div.compose.state.getPermanentStateId
+import com.yandex.div.compose.state.initialVariableStateId
 import com.yandex.div.compose.state.pathId
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.utils.isWrapContent
@@ -259,16 +261,20 @@ private fun DivState.rememberActiveState(
     val divId = pathId
     val variableState = stateIdVariable?.let { mutableStateFromStringVariable(it) }
     val storedStateId = divId?.let { stateStorage.getActiveState(parentPath, it) }
+    val expressionResolver = component.expressionResolver
+    val permanentStateId = getPermanentStateId(stateStorage, parentPath)?.takeIf {
+        variableState == null || variableState.value == initialVariableStateId(expressionResolver)
+    }
 
     if (divId != null && variableState != null) {
         DisposableEffect(parentPath, divId, variableState) {
-            stateStorage.bindStateIdVariable(parentPath, divId) { variableState.value = it }
+            stateStorage.bindStateIdVariable(parentPath, divId, permanentStateId) { variableState.value = it }
             onDispose { stateStorage.unbindStateIdVariable(parentPath, divId) }
         }
     }
 
-    val expressionResolver = component.expressionResolver
     val activeStateId = storedStateId
+        ?: permanentStateId
         ?: variableState?.value
         ?: remember(defaultStateId, expressionResolver) {
             defaultStateId?.evaluate(expressionResolver)

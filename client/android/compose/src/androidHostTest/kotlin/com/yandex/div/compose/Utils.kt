@@ -8,6 +8,7 @@ import com.yandex.div.compose.expressions.ExpressionCache
 import com.yandex.div.compose.images.transformations.TransformationFactory
 import com.yandex.div.compose.network.NetworkRestorationController
 import com.yandex.div.compose.state.DivStateStorage
+import com.yandex.div.compose.state.PermanentStateStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.compose.visibility.VisibilityActionTracker
@@ -16,6 +17,7 @@ import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.internal.expressions.FunctionProviderDecorator
 import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div2.DivData
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
@@ -33,6 +35,17 @@ internal fun createExpressionResolver(
     )
 }
 
+internal fun createStateStorage(
+    data: DivData = mock(),
+    permanentStateStorage: PermanentStateStorage = PermanentStateStorage(),
+    rootStates: List<DivData.State> = emptyList(),
+): DivStateStorage = DivStateStorage(
+    data = data,
+    permanentStateStorage = permanentStateStorage,
+    rootStates = mutableStateOf(rootStates),
+    viewContextStorage = mock(),
+)
+
 internal fun rootVariableProvider(
     variableController: DivVariableController = DivVariableController(),
 ): ScopedVariableProvider = ScopedVariableProvider(variableController, parent = null)
@@ -40,7 +53,7 @@ internal fun rootVariableProvider(
 internal fun mockLocalComponent(
     reporter: DivReporter = TestReporter(),
     networkRestorationController: NetworkRestorationController? = null,
-    stateStorage: DivStateStorage = DivStateStorage(data = mock(), viewContextStorage = mock()),
+    stateStorage: DivStateStorage = createStateStorage(),
     transformationFactory: TransformationFactory = mock(),
     variableController: DivVariableController = DivVariableController(),
     visibilityActionTracker: VisibilityActionTracker = mock(),

@@ -14,11 +14,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
+import com.yandex.div.compose.createStateStorage
+import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.mockLocalComponent
 import com.yandex.div.compose.setContent
-import com.yandex.div.compose.state.DivStateStorage
+import com.yandex.div.compose.state.PermanentStateStorage
 import com.yandex.div.compose.state.WithRootStatePath
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.state.DivStatePath
@@ -47,7 +49,6 @@ import com.yandex.div2.DivFadeTransition
 import com.yandex.div2.DivState
 import org.junit.Rule
 import org.junit.runner.RunWith
-import org.mockito.kotlin.mock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -59,7 +60,9 @@ class DivStateViewTest {
     val composeRule = createComposeRule()
 
     private val reporter = TestReporter()
-    private val storage = DivStateStorage(data = mock(), viewContextStorage = mock())
+    private val permanentStateStorage = PermanentStateStorage()
+    private val cardData = data(text(text = "Card"))
+    private val storage = newStateStorage()
     private val variableController = DivVariableController()
 
     private val localComponent = mockLocalComponent(
@@ -313,6 +316,144 @@ class DivStateViewTest {
     }
 
     @Test
+    fun `permanent state has priority over defaultStateId`() {
+        val divState = state(
+            id = "menu",
+            defaultStateId = constant("first"),
+            states = listOf(
+                state(stateId = "first"),
+                state(stateId = "second"),
+            )
+        )
+
+        var result by mutableStateOf<DivState.State?>(null)
+        setContent(localComponentWithPermanentState("0/menu/second")) {
+            WithDivState(divState.value) { result = it }
+        }
+
+        assertEquals("second", result?.stateId)
+    }
+
+    @Test
+    fun `permanent state is restored to stateIdVariable`() {
+        val stateVar = Variable.StringVariable("current_state", "first")
+        variableController.declare(stateVar)
+
+        val divState = state(
+            id = "menu",
+            stateIdVariable = "current_state",
+            states = listOf(
+                state(stateId = "first"),
+                state(stateId = "second"),
+            )
+        )
+
+        val results = mutableListOf<String?>()
+        setContent(localComponentWithPermanentState("0/menu/second")) {
+            WithDivState(divState.value) { results += it?.stateId }
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("second"), results.distinct())
+        assertEquals("second", stateVar.getValue())
+    }
+
+    @Test
+    fun `stateIdVariable is not overridden after it took over the permanent state`() {
+        val stateVar = Variable.StringVariable("current_state", "first")
+        variableController.declare(stateVar)
+
+        val divState = state(
+            id = "menu",
+            stateIdVariable = "current_state",
+            states = listOf(
+                state(stateId = "first"),
+                state(stateId = "second"),
+            )
+        )
+
+        var result by mutableStateOf<DivState.State?>(null)
+        setContent(localComponentWithPermanentState("0/menu/second")) {
+            WithDivState(divState.value) { result = it }
+        }
+        composeRule.waitForIdle()
+
+        stateVar.set("first")
+        composeRule.waitForIdle()
+
+        assertEquals("first", result?.stateId)
+    }
+
+    @Test
+    fun `permanent state is not restored to stateIdVariable that has been changed`() {
+        val stateVar = Variable.StringVariable("current_state", "first")
+        variableController.declare(stateVar)
+        stateVar.set("third")
+
+        val divState = state(
+            id = "menu",
+            stateIdVariable = "current_state",
+            states = listOf(
+                state(stateId = "first"),
+                state(stateId = "second"),
+                state(stateId = "third"),
+            )
+        )
+
+        val results = mutableListOf<String?>()
+        setContent(localComponentWithPermanentState("0/menu/second")) {
+            WithDivState(divState.value) { results += it?.stateId }
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("third"), results.distinct())
+        assertEquals("third", stateVar.getValue())
+    }
+
+    @Test
+    fun `stateIdVariable keeps its value when permanent state is not declared`() {
+        val stateVar = Variable.StringVariable("current_state", "second")
+        variableController.declare(stateVar)
+
+        val divState = state(
+            id = "menu",
+            stateIdVariable = "current_state",
+            states = listOf(
+                state(stateId = "first"),
+                state(stateId = "second"),
+            )
+        )
+
+        var result by mutableStateOf<DivState.State?>(null)
+        setContent(localComponentWithPermanentState("0/menu/removed")) {
+            WithDivState(divState.value) { result = it }
+        }
+        composeRule.waitForIdle()
+
+        assertEquals("second", result?.stateId)
+        assertEquals("second", stateVar.getValue())
+    }
+
+    @Test
+    fun `fallback to defaultStateId when permanent state is not declared`() {
+        val divState = state(
+            id = "menu",
+            defaultStateId = constant("second"),
+            states = listOf(
+                state(stateId = "first"),
+                state(stateId = "second"),
+            )
+        )
+
+        var result by mutableStateOf<DivState.State?>(null)
+        setContent(localComponentWithPermanentState("0/menu/removed")) {
+            WithDivState(divState.value) { result = it }
+        }
+
+        assertEquals("second", result?.stateId)
+    }
+
+    @Test
     fun `setActiveState triggers recomposition`() {
         val divState = state(
             id = "menu",
@@ -386,7 +527,24 @@ class DivStateViewTest {
         action = action(scopeId = "target", typed = setVariableAction("counter", typedValue("after"))),
     )
 
-    private fun setContent(content: @Composable () -> Unit) {
+    private fun localComponentWithPermanentState(path: String): DivLocalComponent {
+        newStateStorage().setActiveState(DivStatePath.parse(path), temporary = false)
+        return mockLocalComponent(
+            reporter = reporter,
+            stateStorage = newStateStorage(),
+            variableController = variableController,
+        )
+    }
+
+    private fun newStateStorage() = createStateStorage(
+        data = cardData,
+        permanentStateStorage = permanentStateStorage,
+    )
+
+    private fun setContent(
+        localComponent: DivLocalComponent = this.localComponent,
+        content: @Composable () -> Unit,
+    ) {
         composeRule.setContent {
             CompositionLocalProvider(LocalComponent provides localComponent) {
                 WithRootStatePath(rootStateId = 0L) {

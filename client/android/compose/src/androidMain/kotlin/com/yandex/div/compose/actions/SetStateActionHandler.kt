@@ -25,17 +25,21 @@ internal class SetStateActionHandler(
 ) {
 
     fun handle(context: DivActionHandlingContext, action: DivActionSetState) {
-        setState(path = action.stateId.evaluate(context.expressionResolver))
+        val resolver = context.expressionResolver
+        setState(
+            path = action.stateId.evaluate(resolver),
+            temporary = action.temporary.evaluate(resolver),
+        )
     }
 
     fun handle(action: DivUntypedAction.SetState) {
-        setState(path = action.id)
+        setState(path = action.id, temporary = action.isTemporary)
     }
 
-    private fun setState(path: String) {
+    private fun setState(path: String, temporary: Boolean) {
         // A path without the root state id addresses a state in a shown tooltip.
         if (path.split('/').size % 2 == 0) {
-            setTooltipState(path)
+            setTooltipState(path, temporary)
             return
         }
         val statePath = parse(path) ?: return
@@ -46,10 +50,10 @@ internal class SetStateActionHandler(
         if (!statePath.isRootPath() && statePath.hasEmptyStateId(path)) {
             return
         }
-        stateStorage.setActiveState(statePath)
+        stateStorage.setActiveState(statePath, temporary)
     }
 
-    private fun setTooltipState(relativePath: String) {
+    private fun setTooltipState(relativePath: String, temporary: Boolean) {
         val rootStateId = stateStorage.getActiveRootState(data.states)?.stateId ?: return
         val statePath = parse("$rootStateId/$relativePath") ?: return
         if (statePath.hasEmptyStateId(relativePath)) {
@@ -59,7 +63,7 @@ internal class SetStateActionHandler(
         when (targets.size) {
             0 -> reporter.reportError("State '$relativePath' is not found in shown tooltips")
             1 -> targets.single().let { (tooltipPath, target) ->
-                stateStorage.setActiveState(tooltipPath, target)
+                stateStorage.setActiveState(tooltipPath, target, temporary)
             }
             else -> reporter.reportError("State '$relativePath' is ambiguous in shown tooltips")
         }
