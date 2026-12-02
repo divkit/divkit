@@ -1,6 +1,5 @@
 import com.yandex.div.gradle.FileExtensions
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -61,7 +60,6 @@ allprojects {
             apiVersion = KotlinVersion.KOTLIN_2_2
             languageVersion = KotlinVersion.KOTLIN_2_2
 
-            jvmTarget = JvmTarget.fromTarget(libs.versions.jvm.toolchain.get())
             jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
 
             optIn.addAll(
@@ -106,6 +104,16 @@ def fileLengthExcludedModules = [
 ]
 
 subprojects {
+    ['com.android.application', 'com.android.library', 'com.android.test'].each { id ->
+        plugins.withId(id) {
+            def javaTarget = JavaVersion.toVersion(libs.versions.jvm.target.get())
+            android.compileOptions {
+                sourceCompatibility = javaTarget
+                targetCompatibility = javaTarget
+            }
+        }
+    }
+
     tasks.withType(Test).configureEach {
         outputs.doNotCacheIf('Test results must be produced by the current run') { true }
     }

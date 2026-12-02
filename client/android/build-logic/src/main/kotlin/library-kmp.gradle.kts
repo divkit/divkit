@@ -1,6 +1,9 @@
 package divkit.convention
 
 import org.gradle.accessors.dm.LibrariesForLibs
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.targets.jvm.KotlinJvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     id("com.android.kotlin.multiplatform.library")
@@ -9,9 +12,6 @@ plugins {
 }
 
 val libs = the<LibrariesForLibs>()
-val jvmToolchainVersion = libs.versions.jvm.toolchain.map(String::toInt)
-val androidCompileSdk = libs.versions.android.compileSdk.map(String::toInt)
-val androidMinSdk = libs.versions.android.minSdk.map(String::toInt)
 
 // TODO(gulevsky): remove withGroovyBuilder once com.yandex.div.gradle.Version class becomes available
 val divkitVersion = rootProject.extra["divkitVersion"] as Any
@@ -20,13 +20,13 @@ version = divkitVersion.withGroovyBuilder {
 }
 
 kotlin {
-    jvmToolchain(jvmToolchainVersion.get())
+    jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
 
     explicitApi()
 
     android {
-        compileSdk = androidCompileSdk.get()
-        minSdk = androidMinSdk.get()
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
     }
 
     compilerOptions {
@@ -36,6 +36,19 @@ kotlin {
             "com.yandex.div.data.DivModelInternalApi",
         )
     }
+
+    targets.withType<KotlinJvmTarget>().configureEach {
+        compilerOptions.freeCompilerArgs.add("-Xjdk-release=${libs.versions.jvm.target.get()}")
+        compilations.configureEach {
+            compileJavaTaskProvider?.configure {
+                options.release.set(libs.versions.jvm.target.get().toInt())
+            }
+        }
+    }
+}
+
+tasks.withType<KotlinJvmCompile>().configureEach {
+    compilerOptions.jvmTarget = JvmTarget.fromTarget(libs.versions.jvm.target.get())
 }
 
 dependencies {
