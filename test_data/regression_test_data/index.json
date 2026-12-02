@@ -886,6 +886,11 @@
       "tags": [
         "Slider"
       ],
+      "automated": [
+        "android",
+        "ios",
+        "web"
+      ],
       "steps": [
         "1. Drag the thumb to the left and right on the slider with one thumb",
         "2. Drag the thumb to the left and right on the slider with ticks, with a scale from 0 to 10",
@@ -898,8 +903,8 @@
       ],
       "expected_results": [
         "1. When the thumb is moved, the slider color changes from gray to yellow",
-        "2. When the thumb is moved, the slider color changes from gray to yellow. The slider displays 10 tick marks",
-        "3. When the thumb is moved, the slider color changes from gray to yellow. The slider displays 3 tick marks",
+        "2. When the thumb is moved, the slider color changes from gray to yellow. The slider displays 11 tick marks",
+        "3. When the thumb is moved, the slider color changes from gray to yellow. The slider displays 4 tick marks",
         "4. When the thumbs are moved, the slider color changes from gray to yellow. The slider with ticks displays tick marks. The second thumb can be moved independently, allowing a selected range to be set",
         "5. When the thumb is moved, the slider color changes from gray to yellow",
         "6. The \"Secondary thumb\" toggle is enabled. A second thumb appears on the slider. Both thumbs can be moved left and right independently, allowing a range to be selected",
@@ -917,6 +922,10 @@
       ],
       "tags": [
         "Slider"
+      ],
+      "automated": [
+        "android",
+        "web"
       ],
       "steps": [
         "Tap the \"Disable\" button and try to change slider value",
@@ -2601,16 +2610,22 @@
     {
       "title": "Variable triggers (modes)",
       "case_id": 72,
+      "automated": [
+        "android",
+        "ios",
+        "web"
+      ],
       "tags": [
         "Triggers"
       ],
       "steps": [
         "'Thumb value' show current thumb position",
-        "'First selected positive position' show first selected positive thumb value",
-        "'Last selected positive position' show last selected positive value or move with thumb, if value > 0"
+        "'First selected positive number' show first selected positive thumb value",
+        "'Last selected positive number' show last selected positive value or move with thumb, if value > 0"
       ],
       "expected_results": [
-        "The layout corresponds to switching buttons"
+        "'First selected positive number' shows the thumb value when it becomes positive and does not change while the value stays positive",
+        "'Last selected positive number' follows the thumb while its value is positive and keeps the last positive value otherwise"
       ],
       "file": "variables/div_variable_trigger_modes.json"
     },
