@@ -2,7 +2,6 @@ package com.yandex.div.gradle
 
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.builder.core.BuilderConstants
-import com.google.protobuf.TextFormat
 import com.google.testing.platform.proto.api.core.TestResultProto.TestResult
 import com.google.testing.platform.proto.api.core.TestStatusProto.TestStatus
 import com.google.testing.platform.proto.api.core.TestSuiteResultProto.TestSuiteResult
@@ -31,7 +30,10 @@ abstract class ValidateTestResultsTask : DefaultTask() {
     abstract val reportDir: DirectoryProperty
 
     private val logFile by lazy {
-        reportDir.file(LOG_FILENAME).get().asFile.apply { delete() }
+        reportDir.file(LOG_FILENAME).get().asFile.apply {
+            parentFile.mkdirs()
+            writeText("")
+        }
     }
 
     init {
@@ -40,76 +42,46 @@ abstract class ValidateTestResultsTask : DefaultTask() {
 
     @TaskAction
     fun perform() {
-        val testSuiteResults = parseTestSuiteResults()
+        val reports = testResultsDir.files.filter { it.name == TEST_SUITE_RESULT_FILENAME }
+        if (reports.isEmpty()) throw GradleException("No instrumentation test report found.")
 
-        validateTestResults(testSuiteResults.flatMap { it.testResultList })
-        validateTestSuitResults(testSuiteResults)
-
-        log("I", "Test validation passed.")
-    }
-
-    private fun parseTestSuiteResults(): List<TestSuiteResult> {
-        return testResultsDir.asFileTree
-            .asSequence()
-            .filter { it.name == TEST_SUITE_RESULT_FILENAME }
-            .map {
-                TestSuiteResult.newBuilder()
-                    .apply { TextFormat.merge(it.readText(), this) }
-                    .build()
+        var total = 0
+        var skipped = 0
+        for (report in reports) {
+            val suite = report.inputStream().use { TestSuiteResult.parseFrom(it) }
+            val exitCode = report.resolveSibling(EXIT_CODE_FILENAME).readText().trim()
+            val results = suite.testResultList
+            for (result in results) {
+                val status = result.effectiveStatus
+                val name = result.testCase.run { "$testClass $testMethod" }
+                when (status) {
+                    TestStatus.PASSED -> log("I", "$name - $status")
+                    TestStatus.SKIPPED, TestStatus.IGNORED -> {
+                        log("W", "$name - $status")
+                        skipped++
+                    }
+                    else -> log("E", "$name - $status: ${result.error.errorMessage}")
+                }
             }
-            .toList()
-    }
-
-    private fun validateTestResults(testResults: List<TestResult>) {
-        if (testResults.isEmpty()) {
-            throw GradleException("No tests were run.")
+            total += results.size
+            validateSuite(suite, exitCode)
         }
 
-        val grouped = testResults.groupBy { it.testStatus }
-
-        val passed = grouped.filterKeys { it == TestStatus.PASSED }.values.flatten()
-        val ignored = grouped.filterKeys { it in listOf(TestStatus.IGNORED, TestStatus.SKIPPED) }.values.flatten()
-        val other =
-            grouped.filterKeys { it !in listOf(TestStatus.PASSED, TestStatus.IGNORED, TestStatus.SKIPPED) }
-                .values.flatten()
-
-        logTestResults(passed = passed, ignored = ignored, failed = other)
-
-        if (other.isNotEmpty()) {
-            throw GradleException(
-                "There were failing screenshot tests."
-            )
-        }
+        if (total == 0) throw GradleException("No tests were run.")
+        log("I", "Tests: $total; skipped: $skipped")
     }
 
-    private fun logTestResults(
-        passed: List<TestResult>,
-        ignored: List<TestResult>,
-        failed: List<TestResult>
-    ) {
-        passed.forEach { log("I", it.toReportString()) }
-        ignored.forEach { log("W", it.toReportString()) }
-        failed.forEach { log("E", it.toReportString()) }
-    }
+    private fun validateSuite(suite: TestSuiteResult, exitCode: String) {
+        val issues = suite.issueList.map { it.message } + suite.platformError.errorsList.map { it.toString() }
+        if (issues.isNotEmpty()) throw GradleException(issues.joinToString("\n"))
 
-    private fun validateTestSuitResults(testSuiteResults: List<TestSuiteResult>) {
-        val issueMessages = testSuiteResults.flatMap { it.issueList }.map { it.message }
-
-        if (issueMessages.isNotEmpty()) {
-            issueMessages.forEach { log("E", it) }
-
-            throw GradleException("There were issues:\n${issueMessages.joinToString(separator = "\n")}")
-        }
-
-        if (testSuiteResults.any {
-                it.testStatus !in listOf(
-                    TestStatus.PASSED,
-                    TestStatus.IGNORED,
-                    TestStatus.SKIPPED
-                )
-            }
+        val results = suite.testResultList
+        // AGP 9.4 marks the suite FAILED even when @Ignore is the only non-passing result.
+        val failedOnIgnore = suite.testStatus == TestStatus.FAILED && results.any { it.isJUnitIgnored }
+        if (exitCode != "0" || results.any { it.effectiveStatus !in successfulStatuses } ||
+            (suite.testStatus !in successfulStatuses && !failedOnIgnore)
         ) {
-            throw GradleException("Something is wrong with test suits, check $TEST_SUITE_RESULT_FILENAME and logs for more info.")
+            throw GradleException("Instrumentation tests failed. See $LOG_FILENAME for individual results.")
         }
     }
 
@@ -122,19 +94,28 @@ abstract class ValidateTestResultsTask : DefaultTask() {
     companion object {
         private const val TAG = "ValidateTestResultsTask"
 
-        private const val TEST_SUITE_RESULT_FILENAME = "test-result.textproto"
+        private const val TEST_SUITE_RESULT_FILENAME = "test-result.pb"
+        private const val EXIT_CODE_FILENAME = "test-result-exit-code.txt"
         private const val LOG_FILENAME = "test-results-validation.log"
+        private val successfulStatuses = setOf(TestStatus.PASSED, TestStatus.SKIPPED, TestStatus.IGNORED)
 
-        private fun TestResult.toReportString(): String {
-            val name = testCase.run { "$testClass $testMethod" }
-            return "$name - $testStatus"
-        }
+        private val TestResult.isJUnitIgnored: Boolean
+            get() = testStatus == TestStatus.ABORTED &&
+                error.errorType == "org.opentest4j.TestAbortedException" && error.errorMessage == "Test ignored"
+
+        private val TestResult.effectiveStatus: TestStatus
+            get() = if (isJUnitIgnored) TestStatus.IGNORED else testStatus
 
         fun register(project: Project): TaskProvider<ValidateTestResultsTask> = project.tasks.register(
             "validateTestResults",
             ValidateTestResultsTask::class.java
         ) {
-            testResultsDir.from(project.androidTestResultsDir)
+            // The variant report already merges all devices. Exclude the per-device copies.
+            testResultsDir.from(project.androidTestResultsDir.asFileTree.matching {
+                for (file in listOf(TEST_SUITE_RESULT_FILENAME, EXIT_CODE_FILENAME)) {
+                    include("connected/*/$file", "connected/*/flavors/*/$file")
+                }
+            })
             reportDir.set(project.layout.buildDirectory.dir("reports"))
         }
 

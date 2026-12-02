@@ -1,9 +1,9 @@
 [versions]
-agp = "9.1.1"
+agp = "9.4.1"
 allure = "2.4.0"
 allure-commandline = "2.46.1"
 allure-plugin = "4.3.1"
-android-lint = "32.1.1"  # agp + "23.0.0"
+android-lint = "32.4.1"  # agp + "23.0.0"
 android-compileSdk = "37"
 android-minSdk = "24"
 android-targetSdk = "37"

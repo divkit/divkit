@@ -7,12 +7,11 @@ import com.yandex.div.core.state.DivPathUtils.getId
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.internal.core.DivBlock
+import com.yandex.div.internal.util.UiThreadHandler.Companion.executeOnMainThreadBlocking
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.Div
 import com.yandex.div2.DivBase
 import com.yandex.div2.DivState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 /**
@@ -43,17 +42,23 @@ class DivCustomContainerChildFactory @Inject internal constructor() {
         divStatePath: DivStatePath,
         divView: Div2View,
         expressionResolver: ExpressionResolver
-    ) = divView.div2Component.div2Builder.createView(div, expressionResolver, divStatePath, divView)
+    ): View = createUnboundView(div, divStatePath, divView, expressionResolver)
 
     @AnyThread
     fun createUnboundChildView(
         div: Div,
         divStatePath: DivStatePath,
         divView: Div2View
-    ): View {
-        return runBlocking(Dispatchers.Main) {
-            createUnboundChildView(div, divStatePath, divView, divView.expressionResolver)
-        }
+    ): View = createUnboundView(div, divStatePath, divView, null)
+
+    private fun createUnboundView(
+        div: Div,
+        divStatePath: DivStatePath,
+        divView: Div2View,
+        expressionResolver: ExpressionResolver?
+    ): View = executeOnMainThreadBlocking {
+        val resolver = expressionResolver ?: divView.expressionResolver
+        divView.div2Component.div2Builder.createView(div, resolver, divStatePath, divView)
     }
 
     /**

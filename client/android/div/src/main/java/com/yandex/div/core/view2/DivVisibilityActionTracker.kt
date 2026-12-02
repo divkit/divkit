@@ -97,6 +97,8 @@ internal class DivVisibilityActionTracker @Inject constructor(
     ) {
         if (appearActions.isEmpty() && disappearActions.isEmpty()) return
 
+        // runMainThreadAction checks the current thread and queues off-main calls.
+        @Suppress("ThreadConstraint")
         scope.runMainThreadAction(BindingTaskType.DATA) {
             trackVisibilityActionsOnMain(scope, resolver, view, div, appearActions, disappearActions)
         }
