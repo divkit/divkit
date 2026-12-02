@@ -204,11 +204,11 @@ class Div2Context @MainThread private constructor(
         const val RESET_BITMAP_EFFECT_CACHE = 1 shl 4
         const val RESET_VIEW_STATES = 1 shl 5
 
-        internal const val RESET_ALL = RESET_EXPRESSION_RUNTIMES and
-            RESET_ERROR_COLLECTORS and
-            RESET_SELECTED_STATES and
-            RESET_VISIBILITY_COUNTERS and
-            RESET_BITMAP_EFFECT_CACHE and
+        internal const val RESET_ALL = RESET_EXPRESSION_RUNTIMES or
+            RESET_ERROR_COLLECTORS or
+            RESET_SELECTED_STATES or
+            RESET_VISIBILITY_COUNTERS or
+            RESET_BITMAP_EFFECT_CACHE or
             RESET_VIEW_STATES
     }
 
