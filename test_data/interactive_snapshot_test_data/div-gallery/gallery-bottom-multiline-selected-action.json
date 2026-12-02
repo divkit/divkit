@@ -1,5 +1,5 @@
 {
-  "description": "Gallery bottom multiline selected actions",
+  "description": "#26 Gallery bottom multiline selected actions: expand and collapse text",
   "platforms": [
     "android",
     "ios"
@@ -104,7 +104,8 @@
                               "type": "fixed",
                               "value": 2
                             }
-                          }
+                          },
+                          "id": "gallery_bottom_multiline_selected_actions_indicator"
                         },
                         {
                           "type": "pager",
@@ -419,7 +420,8 @@
                                                 ]
                                               }
                                             ]
-                                          }
+                                          },
+                                          "id": "gallery_bottom_multiline_selected_actions_description_2_short"
                                         }
                                       },
                                       {
@@ -500,7 +502,8 @@
                                                 ]
                                               }
                                             ]
-                                          }
+                                          },
+                                          "id": "gallery_bottom_multiline_selected_actions_description_3_short"
                                         }
                                       },
                                       {
@@ -658,6 +661,74 @@
     {
       "type": "verify_snapshot",
       "name": "gallery_bottom_multiline_selected_actions_initial"
+    },
+    {
+      "type": "scroll_to",
+      "container": {
+        "type": "div_id",
+        "id": "gallery"
+      },
+      "destination": {
+        "type": "div_id",
+        "id": "gallery_bottom_multiline_selected_actions_item_1"
+      },
+      "scroll_direction": "right"
+    },
+    {
+      "type": "verify_snapshot",
+      "target": {
+        "type": "div_id",
+        "id": "gallery_bottom_multiline_selected_actions_description_1_short"
+      },
+      "name": "gallery_bottom_multiline_selected_actions_item_1_collapsed"
+    },
+    {
+      "type": "scroll_to",
+      "container": {
+        "type": "div_id",
+        "id": "gallery"
+      },
+      "destination": {
+        "type": "div_id",
+        "id": "gallery_bottom_multiline_selected_actions_item_3"
+      },
+      "scroll_direction": "right"
+    },
+    {
+      "type": "verify_snapshot",
+      "target": {
+        "type": "div_id",
+        "id": "gallery_bottom_multiline_selected_actions_description_3_short"
+      },
+      "name": "gallery_bottom_multiline_selected_actions_item_3_collapsed"
+    },
+    {
+      "type": "scroll_to",
+      "container": {
+        "type": "div_id",
+        "id": "gallery"
+      },
+      "destination": {
+        "type": "div_id",
+        "id": "gallery_bottom_multiline_selected_actions_item_2"
+      },
+      "scroll_direction": "left"
+    },
+    {
+      "type": "verify_snapshot",
+      "target": {
+        "type": "div_id",
+        "id": "gallery_bottom_multiline_selected_actions_description_2_short"
+      },
+      "name": "gallery_bottom_multiline_selected_actions_item_2_collapsed"
+    },
+    {
+      "type": "verify_snapshot",
+      "target": {
+        "type": "div_id",
+        "id": "gallery_bottom_multiline_selected_actions_indicator"
+      },
+      "name": "gallery_bottom_multiline_selected_actions_indicator_page_2"
     }
   ]
 }

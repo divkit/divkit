@@ -488,6 +488,7 @@
         "ios"
       ],
       "automated": [
+        "android",
         "ios"
       ],
       "tags": [
@@ -519,6 +520,7 @@
         "ios"
       ],
       "automated": [
+        "android",
         "ios"
       ],
       "tags": [
@@ -570,6 +572,7 @@
         "web"
       ],
       "automated": [
+        "android",
         "ios"
       ],
       "tags": [

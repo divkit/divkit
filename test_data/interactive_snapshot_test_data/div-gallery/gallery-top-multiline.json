@@ -1,5 +1,5 @@
 {
-  "description": "Gallery top multiline",
+  "description": "#28 Gallery top multiline: expand and collapse text above slides",
   "platforms": [
     "android",
     "ios"
@@ -104,7 +104,8 @@
                               "type": "fixed",
                               "value": 2
                             }
-                          }
+                          },
+                          "id": "gallery_top_multiline_indicator"
                         },
                         {
                           "id": "description",
@@ -322,7 +323,8 @@
                                                 ]
                                               }
                                             ]
-                                          }
+                                          },
+                                          "id": "gallery_top_multiline_description_2_short"
                                         }
                                       },
                                       {
@@ -403,7 +405,8 @@
                                                 ]
                                               }
                                             ]
-                                          }
+                                          },
+                                          "id": "gallery_top_multiline_description_3_short"
                                         }
                                       },
                                       {
@@ -458,8 +461,6 @@
                                 {
                                   "log_id": "006",
                                   "log_limit": 0,
-                                  "visibility_duration": 0,
-                                  "visibility_percentage": 100,
                                   "url": "div-action://set_state?state_id=0/body/card/description/0"
                                 }
                               ],
@@ -472,8 +473,6 @@
                                 {
                                   "log_id": "106",
                                   "log_limit": 0,
-                                  "visibility_duration": 0,
-                                  "visibility_percentage": 100,
                                   "url": "div-action://set_state?state_id=0/body/card/description/1"
                                 }
                               ],
@@ -486,8 +485,6 @@
                                 {
                                   "log_id": "206",
                                   "log_limit": 0,
-                                  "visibility_duration": 0,
-                                  "visibility_percentage": 100,
                                   "url": "div-action://set_state?state_id=0/body/card/description/2"
                                 }
                               ],
@@ -500,8 +497,6 @@
                                 {
                                   "log_id": "306",
                                   "log_limit": 0,
-                                  "visibility_duration": 0,
-                                  "visibility_percentage": 100,
                                   "url": "div-action://set_state?state_id=0/body/card/description/3"
                                 }
                               ],
@@ -550,6 +545,11 @@
       "scroll_direction": "right"
     },
     {
+      "type": "wait",
+      "description": "Wait for the visibility action of the slide to switch the text",
+      "duration_ms": 1500
+    },
+    {
       "type": "tap",
       "target": {
         "type": "div_id",
@@ -579,6 +579,11 @@
         "id": "gallery_top_multiline_item_2"
       },
       "scroll_direction": "right"
+    },
+    {
+      "type": "wait",
+      "description": "Wait for the visibility action of the slide to switch the text",
+      "duration_ms": 1500
     },
     {
       "type": "verify_snapshot",
@@ -613,6 +618,11 @@
       "direction": "left"
     },
     {
+      "type": "wait",
+      "description": "Wait for a visibility action that would switch the text if the gallery moved",
+      "duration_ms": 1500
+    },
+    {
       "type": "verify_text",
       "target": {
         "type": "div_id",
@@ -633,6 +643,11 @@
       "scroll_direction": "left"
     },
     {
+      "type": "wait",
+      "description": "Wait for the visibility action of the slide to switch the text",
+      "duration_ms": 1500
+    },
+    {
       "type": "tap",
       "target": {
         "type": "div_id",
@@ -642,6 +657,89 @@
     {
       "type": "verify_snapshot",
       "name": "gallery_top_multiline_initial"
+    },
+    {
+      "type": "scroll_to",
+      "container": {
+        "type": "div_id",
+        "id": "gallery"
+      },
+      "destination": {
+        "type": "div_id",
+        "id": "gallery_top_multiline_item_1"
+      },
+      "scroll_direction": "right"
+    },
+    {
+      "type": "wait",
+      "description": "Wait for the visibility action of the slide to switch the text",
+      "duration_ms": 1500
+    },
+    {
+      "type": "verify_snapshot",
+      "target": {
+        "type": "div_id",
+        "id": "gallery_top_multiline_description_1_short"
+      },
+      "name": "gallery_top_multiline_item_1_collapsed"
+    },
+    {
+      "type": "scroll_to",
+      "container": {
+        "type": "div_id",
+        "id": "gallery"
+      },
+      "destination": {
+        "type": "div_id",
+        "id": "gallery_top_multiline_item_3"
+      },
+      "scroll_direction": "right"
+    },
+    {
+      "type": "wait",
+      "description": "Wait for the visibility action of the slide to switch the text",
+      "duration_ms": 1500
+    },
+    {
+      "type": "verify_snapshot",
+      "target": {
+        "type": "div_id",
+        "id": "gallery_top_multiline_description_3_short"
+      },
+      "name": "gallery_top_multiline_item_3_collapsed"
+    },
+    {
+      "type": "scroll_to",
+      "container": {
+        "type": "div_id",
+        "id": "gallery"
+      },
+      "destination": {
+        "type": "div_id",
+        "id": "gallery_top_multiline_item_2"
+      },
+      "scroll_direction": "left"
+    },
+    {
+      "type": "wait",
+      "description": "Wait for the visibility action of the slide to switch the text",
+      "duration_ms": 1500
+    },
+    {
+      "type": "verify_snapshot",
+      "target": {
+        "type": "div_id",
+        "id": "gallery_top_multiline_description_2_short"
+      },
+      "name": "gallery_top_multiline_item_2_collapsed"
+    },
+    {
+      "type": "verify_snapshot",
+      "target": {
+        "type": "div_id",
+        "id": "gallery_top_multiline_indicator"
+      },
+      "name": "gallery_top_multiline_indicator_page_2"
     }
   ]
 }
