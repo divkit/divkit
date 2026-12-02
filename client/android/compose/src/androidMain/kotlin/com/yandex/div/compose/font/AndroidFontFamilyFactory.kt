@@ -1,9 +1,6 @@
 package com.yandex.div.compose.font
 
 import android.content.res.AssetManager
-import android.graphics.Typeface
-import android.os.Build
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -19,7 +16,6 @@ internal class AndroidFontFamilyFactory(
     private val reporter: DivReporter,
 ) : FontFamilyFactory {
 
-    @OptIn(ExperimentalTextApi::class)
     override fun create(
         source: DivFontSource,
         weight: FontWeight,
@@ -42,21 +38,6 @@ internal class AndroidFontFamilyFactory(
 
             is DivFontSource.Asset ->
                 FontFamily(Font(source.path, assets, weight, variationSettings = settings))
-
-            is DivFontSource.Typeface -> {
-                if (variations != null) {
-                    reporter.reportWarning(
-                        "font_variation_settings cannot be applied to a Typeface. " +
-                                "Use DivFontSource.Resource or DivFontSource.Asset for variable fonts."
-                    )
-                }
-                FontFamily(source.typeface.withWeight(weight))
-            }
         }
     }
-}
-
-private fun Typeface.withWeight(weight: FontWeight): Typeface {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return this
-    return Typeface.create(this, weight.weight, isItalic)
 }
