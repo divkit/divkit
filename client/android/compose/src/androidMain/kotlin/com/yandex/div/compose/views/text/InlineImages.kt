@@ -4,37 +4,24 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.yandex.div.compose.collection.observeBuilderDataElements
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
@@ -51,26 +38,6 @@ import com.yandex.div2.DivText
 import com.yandex.div2.DivTextAlignmentVertical
 
 private const val INLINE_IMAGE_ID_PREFIX = "inline-image-"
-private const val WORD_JOINER = '\u2060'
-
-@Immutable
-internal data class InlineImageData(
-    val id: String,
-    val position: Int,
-    val url: Uri,
-    val width: TextUnit,
-    val height: TextUnit,
-    val contentWidth: Dp,
-    val contentHeight: Dp,
-    val contentAlignment: Alignment,
-    val verticalAlignment: PlaceholderVerticalAlign,
-    val alignsToLine: Boolean = false,
-    val baselineOffset: Dp,
-    val descentPlaceholderHeight: TextUnit?,
-    val colorFilter: ColorFilter?,
-    val accessibilityDescription: String?,
-    val accessibilityRole: Role?,
-)
 
 /**
  * The inline images placed in [text]: the ones [imageBuilder] builds, or the static [images] otherwise.
@@ -84,20 +51,9 @@ internal fun DivText.observeInlineImages(
     textStyle: TextStyle,
     images: List<DivText.Image>? = this.images,
     imageBuilder: DivText.ImageBuilder? = this.imageBuilder,
-): List<InlineImageData> {
+): List<InlineImageData<Uri>> {
     val sourceImages = observeSourceImages(images, imageBuilder) ?: return emptyList()
-    val positionedImages = sourceImages.mapIndexedNotNull { index, (image, component) ->
-        val start = image.start.observedValue(component = component)
-        if (start > text.length) {
-            return@mapIndexedNotNull null
-        }
-
-        val position = when (image.indexingDirection.observedValue(component = component)) {
-            DivText.Image.IndexingDirection.NORMAL -> start.toInt()
-            DivText.Image.IndexingDirection.REVERSED -> text.length - start.toInt()
-        }
-        PositionedImage(image, component, index, position)
-    }
+    val positionedImages = sourceImages.observePositionedImages(text.length)
     if (positionedImages.isEmpty()) {
         return emptyList()
     }
@@ -128,58 +84,46 @@ internal fun DivText.observeInlineImages(
         val accessibilityDescription =
             image.accessibility?.description?.observedValue(component = component)
         val accessibilityRole = image.accessibility?.type.toRole()
-        val baselineOffsetTextUnit = baselineOffset?.toTextUnit()
-        val isLineHeightConstrained = lineHeight?.let { it < height.textUnit } == true
-        val alignsToLine = isLineHeightConstrained && verticalAlignment != PlaceholderVerticalAlign.AboveBaseline
-        val placeholderHeight = when {
-            baselineOffsetTextUnit != null && lineHeight == null && lineMetrics != null ->
-                maxTextUnit(
-                    lineMetrics.ascent,
-                    addTextUnits(height.textUnit, baselineOffsetTextUnit),
-                )
-            !isLineHeightConstrained -> height.textUnit
-            alignsToLine -> 0.sp
-            else -> fontSize ?: height.textUnit
-        }
-        val placeholderVerticalAlignment = if (baselineOffsetTextUnit != null || isLineHeightConstrained) {
-            PlaceholderVerticalAlign.AboveBaseline
-        } else {
-            verticalAlignment
-        }
-        val descentPlaceholderHeight = if (baselineOffsetTextUnit != null &&
-            lineHeight == null && lineMetrics != null
-        ) {
-            val requiredDescent = maxTextUnit(
-                lineMetrics.descent,
-                negateTextUnit(baselineOffsetTextUnit),
-            )
-            if (requiredDescent.value > lineMetrics.descent.value) {
-                addTextUnits(lineMetrics.ascent, requiredDescent)
-            } else {
-                null
-            }
-        } else {
-            null
-        }
+        val placeholders = inlineImagePlaceholders(
+            height = height.textUnit,
+            verticalAlignment = verticalAlignment,
+            lineHeight = lineHeight,
+            fontSize = fontSize,
+            baselineOffset = baselineOffset?.toTextUnit(),
+            lineMetrics = lineMetrics,
+        )
         InlineImageData(
             id = "$INLINE_IMAGE_ID_PREFIX${positionedImage.sourceIndex}",
             position = positionedImage.position,
             url = url,
             width = width.textUnit,
-            height = placeholderHeight,
+            placeholders = placeholders,
             contentWidth = width.dp,
             contentHeight = height.dp,
             contentAlignment = alignment.toContentAlignment(),
-            verticalAlignment = placeholderVerticalAlignment,
-            alignsToLine = alignsToLine,
             baselineOffset = baselineOffset?.dp ?: 0.dp,
-            descentPlaceholderHeight = descentPlaceholderHeight,
             colorFilter = tintColor?.let {
                 createColorFilter(it, image.tintMode.observedValue(component = component))
             },
             accessibilityDescription = accessibilityDescription,
             accessibilityRole = accessibilityRole,
         )
+    }
+}
+
+@Composable
+private fun List<ScopedImage>.observePositionedImages(textLength: Int): List<PositionedImage> {
+    return mapIndexedNotNull { index, (image, component) ->
+        val start = image.start.observedValue(component = component)
+        if (start > textLength) {
+            return@mapIndexedNotNull null
+        }
+
+        val position = when (image.indexingDirection.observedValue(component = component)) {
+            DivText.Image.IndexingDirection.NORMAL -> start.toInt()
+            DivText.Image.IndexingDirection.REVERSED -> textLength - start.toInt()
+        }
+        PositionedImage(image, component, index, position)
     }
 }
 
@@ -226,100 +170,11 @@ private fun DivText.ImageBuilder.observeSelectedImage(
 }
 
 @Composable
-internal fun rememberInlineContent(images: List<InlineImageData>): Map<String, InlineTextContent> {
-    return remember(images) {
-        buildMap {
-            images.forEach { image ->
-                put(
-                    image.id,
-                    InlineTextContent(
-                        placeholder = Placeholder(
-                            width = image.width,
-                            height = image.height,
-                            placeholderVerticalAlign = image.verticalAlignment,
-                        ),
-                        children = { InlineImage(image) },
-                    )
-                )
-                image.descentPlaceholderHeight?.let { height ->
-                    put(
-                        image.descentPlaceholderId,
-                        InlineTextContent(
-                            placeholder = Placeholder(
-                                width = 0.sp,
-                                height = height,
-                                placeholderVerticalAlign = PlaceholderVerticalAlign.Top,
-                            ),
-                            children = {},
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
-
-private val LocalLineBounds = compositionLocalOf<IntRange?> { null }
-
-internal fun Map<String, InlineTextContent>.alignedToLines(
-    text: AnnotatedString,
-    lines: List<TextLineBounds>,
-): Map<String, InlineTextContent> {
-    val aligned = text.getStringAnnotations(0, text.length).mapNotNull { annotation ->
-        val content = this[annotation.item] ?: return@mapNotNull null
-        val line = lines.find { annotation.start < it.end } ?: return@mapNotNull null
-        annotation.item to InlineTextContent(content.placeholder) { alternateText ->
-            CompositionLocalProvider(LocalLineBounds provides line.top..line.bottom) {
-                content.children(alternateText)
-            }
-        }
-    }
-    return if (aligned.isEmpty()) this else this + aligned
-}
-
-internal fun AnnotatedString.Builder.appendTextWithInlineImages(
-    text: String,
-    images: List<InlineImageData>,
-): OriginalTextOffsets {
-    val beforeInlineContent = IntArray(text.length + 1)
-    val afterInlineContent = IntArray(text.length + 1)
-    var imageIndex = 0
-
-    for (textIndex in 0..text.length) {
-        beforeInlineContent[textIndex] = length
-        while (imageIndex < images.size && images[imageIndex].position == textIndex) {
-            val previousPosition = images.getOrNull(imageIndex - 1)?.position
-            if (previousPosition?.plus(1) != textIndex &&
-                textIndex > 0 && !text[textIndex - 1].isWhitespace()
-            ) {
-                append(WORD_JOINER)
-            }
-            appendInlineContent(images[imageIndex].id, WORD_JOINER.toString())
-            if (images[imageIndex].descentPlaceholderHeight != null) {
-                appendInlineContent(images[imageIndex].descentPlaceholderId, WORD_JOINER.toString())
-            }
-            imageIndex++
-        }
-        afterInlineContent[textIndex] = length
-        if (textIndex < text.length) {
-            append(text[textIndex])
-        }
-    }
-
-    return OriginalTextOffsets(beforeInlineContent, afterInlineContent)
-}
-
-internal class OriginalTextOffsets(
-    private val beforeInlineContent: IntArray,
-    private val afterInlineContent: IntArray,
-) {
-    fun rangeStart(offset: Int): Int = afterInlineContent[offset]
-
-    fun rangeEnd(offset: Int): Int = beforeInlineContent[offset]
-}
+internal fun rememberInlineContent(images: List<InlineImageData<Uri>>): Map<String, InlineTextContent> =
+    rememberInlineContent(images) { InlineImage(it) }
 
 @Composable
-private fun InlineImage(image: InlineImageData) {
+private fun InlineImage(image: InlineImageData<Uri>) {
     if (!image.url.isValidImageUri()) {
         Box(modifier = Modifier.fillMaxSize().inlineImageAccessibility(image))
         return
@@ -333,14 +188,11 @@ private fun InlineImage(image: InlineImageData) {
             )
         )
     )
-    val lineBounds = LocalLineBounds.current?.takeIf { image.alignsToLine }
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
             modifier = Modifier
                 .align(image.contentAlignment)
-                .alignedTo(image, lineBounds)
-                .requiredSize(image.contentWidth, image.contentHeight)
-                .offset(y = -image.baselineOffset)
+                .layoutInlineImage(image)
                 .inlineImageAccessibility(image),
             painter = painter,
             contentDescription = null,
@@ -350,16 +202,7 @@ private fun InlineImage(image: InlineImageData) {
     }
 }
 
-private fun Modifier.alignedTo(image: InlineImageData, lineBounds: IntRange?): Modifier {
-    if (lineBounds == null) return wrapContentSize(image.contentAlignment, unbounded = true)
-    return wrapContentSize(Alignment.TopStart, unbounded = true).offset {
-        val size = IntSize(0, image.contentHeight.roundToPx())
-        val space = IntSize(0, lineBounds.last - lineBounds.first)
-        IntOffset(0, lineBounds.first + image.contentAlignment.align(size, space, LayoutDirection.Ltr).y)
-    }
-}
-
-private fun Modifier.inlineImageAccessibility(image: InlineImageData): Modifier {
+private fun Modifier.inlineImageAccessibility(image: InlineImageData<Uri>): Modifier {
     val description = image.accessibilityDescription ?: return this
     return semantics(mergeDescendants = true) {
         contentDescription = description
@@ -381,18 +224,6 @@ private fun DivFixedSize.observedImageSize(component: DivLocalComponent): Observ
 @ReadOnlyComposable
 private fun Float.toTextUnit(): TextUnit {
     return with(LocalDensity.current) { dp.toSp() }
-}
-
-private fun addTextUnits(first: TextUnit, second: TextUnit): TextUnit {
-    return (first.value + second.value).sp
-}
-
-private fun maxTextUnit(first: TextUnit, second: TextUnit): TextUnit {
-    return maxOf(first.value, second.value).sp
-}
-
-private fun negateTextUnit(value: TextUnit): TextUnit {
-    return (-value.value).sp
 }
 
 private fun DivTextAlignmentVertical.toContentAlignment(): Alignment {
@@ -421,9 +252,6 @@ private data class PositionedImage(
     val sourceIndex: Int,
     val position: Int,
 )
-
-private val InlineImageData.descentPlaceholderId: String
-    get() = "$id-descent"
 
 private fun DivTextAlignmentVertical.toPlaceholderVerticalAlign(): PlaceholderVerticalAlign {
     return when (this) {

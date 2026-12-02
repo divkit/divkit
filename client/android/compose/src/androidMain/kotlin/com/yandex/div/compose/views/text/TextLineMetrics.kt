@@ -23,8 +23,6 @@ private const val PARAGRAPH_BREAK = ' '
 
 internal class TextShift(val start: Int, val end: Int, val shiftPx: Int, val font: LineMetrics)
 
-internal class TextLineBounds(val end: Int, val top: Int, val bottom: Int)
-
 internal class LineMetricsText(val text: AnnotatedText, val lines: List<TextLineBounds>)
 
 internal fun AnnotatedString.withParagraphsAtLineFeeds(): AnnotatedString {
