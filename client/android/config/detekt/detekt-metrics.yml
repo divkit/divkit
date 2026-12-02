@@ -44,10 +44,6 @@ complexity:
   NestedBlockDepth:
     active: true
     allowedDepth: 4
-  NestedScopeFunctions:
-    active: false
-  ReplaceSafeCallChainWithRun:
-    active: false
   StringLiteralDuplication:
     active: false
   TooManyFunctions:

@@ -138,7 +138,7 @@ internal class Slide(
         return animator
     }
 
-    private class TransitionPositionListener constructor(
+    private class TransitionPositionListener(
         private val originalView: View,
         private val movingView: View,
         startX: Int,

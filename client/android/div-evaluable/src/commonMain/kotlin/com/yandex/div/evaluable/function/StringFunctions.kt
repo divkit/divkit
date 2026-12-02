@@ -453,7 +453,7 @@ internal object EncodeRegex : Function() {
         args: List<Any>
     ): Any {
         val str = args[0] as String
-        val regex = Regex("[.*+?^\${}()|\\[\\]\\\\]")
+        val regex = Regex("""[.*+?$^{}()|\[\]\\]""")
         return str.replace(regex) { "\\${it.value}" }
     }
 }
