@@ -307,8 +307,10 @@ extension DivView: ElementStateObserver {
 
   public func focusedElementChanged(isFocused: Bool, forPath path: UIElementPath) {
     guard shouldTrackFocusChanges else { return }
-    divKitComponents.blockStateStorage.focusedElementChanged(isFocused: isFocused, forPath: path)
-    blockProvider?.update(path: path, isFocused: isFocused)
+    let blockStateStorage = divKitComponents.blockStateStorage
+    let previousPath = blockStateStorage.focusedElement
+    blockStateStorage.focusedElementChanged(isFocused: isFocused, forPath: path)
+    blockProvider?.updateFocus(from: previousPath, to: path, isFocused: isFocused)
   }
 
   public func clearFocus() {

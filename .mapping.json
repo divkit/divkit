@@ -16474,6 +16474,7 @@
   "test_data/interactive_snapshot_test_data/div-input/focus/focused-background-and-border.json":"divkit/public/test_data/interactive_snapshot_test_data/div-input/focus/focused-background-and-border.json",
   "test_data/interactive_snapshot_test_data/div-input/focus/focused-background.json":"divkit/public/test_data/interactive_snapshot_test_data/div-input/focus/focused-background.json",
   "test_data/interactive_snapshot_test_data/div-input/focus/focused-border.json":"divkit/public/test_data/interactive_snapshot_test_data/div-input/focus/focused-border.json",
+  "test_data/interactive_snapshot_test_data/div-input/focus/item-builder-id-manual-focus.json":"divkit/public/test_data/interactive_snapshot_test_data/div-input/focus/item-builder-id-manual-focus.json",
   "test_data/interactive_snapshot_test_data/div-input/focus/selection.json":"divkit/public/test_data/interactive_snapshot_test_data/div-input/focus/selection.json",
   "test_data/interactive_snapshot_test_data/div-input/highlight-color.json":"divkit/public/test_data/interactive_snapshot_test_data/div-input/highlight-color.json",
   "test_data/interactive_snapshot_test_data/div-input/phone_input_mask.json":"divkit/public/test_data/interactive_snapshot_test_data/div-input/phone_input_mask.json",

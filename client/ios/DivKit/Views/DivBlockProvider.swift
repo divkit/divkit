@@ -187,9 +187,17 @@ final class DivBlockProvider {
     }
   }
 
-  func update(path: UIElementPath, isFocused: Bool) {
+  func updateFocus(
+    from previousPath: UIElementPath?,
+    to path: UIElementPath,
+    isFocused: Bool
+  ) {
     do {
-      block = try block.updated(path: path, isFocused: isFocused)
+      var updatedBlock = block
+      if isFocused, let previousPath, previousPath != path {
+        updatedBlock = try updatedBlock.updated(path: previousPath, isFocused: false)
+      }
+      block = try updatedBlock.updated(path: path, isFocused: isFocused)
     } catch {
       block = handleError(error: error)
     }

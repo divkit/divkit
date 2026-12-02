@@ -110,6 +110,20 @@ function createInteractiveTestCase(testCase, testPath) {
                     timeout: 3000,
                     timeoutMsg: `Expected text '${step.text}' for id '${step.target.id}'`,
                 });
+            } else if (step.type === 'verify_focus') {
+                if (!step.target || step.target.type !== 'div_id') {
+                    throw new Error(`Unsupported verify_focus target type: ${step.target?.type}`);
+                }
+                await this.browser.waitUntil(async () => {
+                    const focused = await this.browser.execute(id => {
+                        const elements = document.querySelectorAll(`[data-test-id="${CSS.escape(id)}"]`);
+                        return elements.length === 1 ? elements[0].contains(document.activeElement) : null;
+                    }, step.target.id);
+                    return focused === step.focused;
+                }, {
+                    timeout: 3000,
+                    timeoutMsg: `Expected focused=${step.focused} for id '${step.target.id}'`,
+                });
             } else if (step.type === 'verify_snapshot') {
                 await this.browser.pause(300);
                 let selector = '#root';

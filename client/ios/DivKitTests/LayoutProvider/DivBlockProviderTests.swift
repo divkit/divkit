@@ -1,11 +1,11 @@
 #if os(iOS)
 @testable @_spi(Internal) import DivKit
+import DivKitTestsSupport
 import LayoutKit
 import Testing
 import VGSL
 
-/// Tests that `DivBlockProvider.update(reasons:)` resets the `DivLayoutProviderHandler` counter
-/// only when the batch contains at least one non-variable reason.
+/// Tests updates of the block tree managed by `DivBlockProvider`.
 ///
 /// The `SizeProviderBlock` circular-update guard inside `DivLayoutProviderHandler` counts how many
 /// times the same variable has been written during one layout cycle.  After the cap is reached the
@@ -85,6 +85,35 @@ struct DivBlockProviderTests {
     #expect(widthVarValue() == valueAfterExhaust)
   }
 
+  @Test
+  func focusTransitionClearsPreviousInput() throws {
+    let provider = DivBlockProvider(
+      id: DivViewId(cardId: cardId),
+      divKitComponents: components,
+      onCardSizeChanged: { _, _ in }
+    )
+    provider.setSource(
+      DivViewSource(
+        kind: .divData(divData(divContainer(id: "root", items: [
+          divInput(id: "first", textVariable: "value"),
+          divInput(id: "second", textVariable: "value"),
+        ]))),
+        cardId: cardId
+      ),
+      debugParams: DebugParams()
+    )
+
+    let idToPath = components.makeContext(cardId: cardId, cachedImageHolders: []).idToPath
+    let firstPath = try #require(idToPath.paths(forId: "first", cardId: cardId).first)
+    let secondPath = try #require(idToPath.paths(forId: "second", cardId: cardId).first)
+
+    provider.updateFocus(from: nil, to: secondPath, isFocused: true)
+    #expect(focusByPath(provider.block) == [firstPath: false, secondPath: true])
+
+    provider.updateFocus(from: secondPath, to: firstPath, isFocused: true)
+    #expect(focusByPath(provider.block) == [firstPath: true, secondPath: false])
+  }
+
   // MARK: - Helpers
 
   /// Calls the current block's `widthUpdater` enough times to exhaust the counter cap.
@@ -139,5 +168,24 @@ private func findSizeProviderBlock(_ block: Block) -> SizeProviderBlock? {
     return findSizeProviderBlock(wrapper.child)
   }
   return nil
+}
+
+private func findTextInputBlocks(_ block: Block) -> [TextInputBlock] {
+  if let input = block as? TextInputBlock {
+    return [input]
+  }
+  if let wrapper = block as? WrapperBlock {
+    return findTextInputBlocks(wrapper.child)
+  }
+  if let container = block as? ContainerBlock {
+    return container.children.flatMap { findTextInputBlocks($0.content) }
+  }
+  return []
+}
+
+private func focusByPath(_ block: Block) -> [UIElementPath: Bool] {
+  Dictionary(uniqueKeysWithValues: findTextInputBlocks(block).map {
+    ($0.path, $0.isFocused)
+  })
 }
 #endif
