@@ -14,17 +14,17 @@ android {
 
 dependencies {
     api(project(":lottie-core"))
-    
+    api(libs.lottie.compose)
+
     implementation(project(":compose"))
     implementation(project(":div-core"))
-
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.kotlinx.coroutines.core)
-    api(libs.lottie.compose)
 
-    testImplementation(libs.androidx.test.core)
     testImplementation(project(":test-utils"))
+    testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.compose.ui.test.manifest)
+    testImplementation(libs.androidx.espresso.core)
 }

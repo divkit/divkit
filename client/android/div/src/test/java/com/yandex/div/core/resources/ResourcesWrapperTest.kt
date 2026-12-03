@@ -11,6 +11,7 @@ import java.lang.reflect.Modifier
 // These methods are either not part of Android public API (but still observable through reflection)
 // or cannot be overridden.
 private val ANDROID_INTERNAL_OR_FINAL_RESOURCES_PUBLIC_METHODS = setOf(
+    "applyConfigChanges(Configuration)",
     "calcConfigChanges(Configuration)",
     "clearLoaders()",
     "dump(PrintWriter, String)",
@@ -26,6 +27,7 @@ private val ANDROID_INTERNAL_OR_FINAL_RESOURCES_PUBLIC_METHODS = setOf(
     "getPreloadedDrawables()",
     "getLoaders()",
     "getLastResourceResolution()",
+    "getResourceConfigurations()",
     "getSizeAndUiModeConfigurations()",
     "getSizeConfigurations()",
     "getStateListAnimatorCache()",
@@ -37,6 +39,7 @@ private val ANDROID_INTERNAL_OR_FINAL_RESOURCES_PUBLIC_METHODS = setOf(
     "setCallbacks(UpdateCallbacks)",
     "setCompatibilityInfo(CompatibilityInfo)",
     "setImpl(ResourcesImpl)",
+    "setLocaleConfig(LocaleConfig)",
     "startPreloading()",
     "updateConfiguration(Configuration, DisplayMetrics, CompatibilityInfo)",
 )

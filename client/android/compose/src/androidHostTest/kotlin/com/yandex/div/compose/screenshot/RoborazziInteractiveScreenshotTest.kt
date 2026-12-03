@@ -69,7 +69,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * Goldens are stored in `src/test/screenshots/interactive/`.
  */
 @Category(ScreenshotTests::class)
-@Config(qualifiers = "w360dp-h728dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "w360dp-h728dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @RunWith(ParameterizedRobolectricTestRunner::class)
 class RoborazziInteractiveScreenshotTest(

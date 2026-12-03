@@ -31,7 +31,7 @@ import kotlin.test.Test
  *
  * Goldens are stored in `src/test/screenshots/` and committed to the repository.
  */
-@Config(qualifiers = "w360dp-h728dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "w360dp-h728dp-xxhdpi")
 @Category(ScreenshotTests::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @RunWith(ParameterizedRobolectricTestRunner::class)

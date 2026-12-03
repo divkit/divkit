@@ -1,9 +1,9 @@
 package com.yandex.div.core.view2
 
+import android.os.Handler
 import android.os.Looper
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.yandex.div.DivDataTag
 import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivBindingPhase
@@ -18,14 +18,6 @@ import com.yandex.div.core.util.binding.BindingThreadExecutor
 import com.yandex.div.test.data.data
 import com.yandex.div.test.data.text
 import com.yandex.div.test.testContextThemeWrapper
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Ignore
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertSame
-import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
@@ -38,6 +30,13 @@ import org.robolectric.annotation.LooperMode
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)
@@ -45,6 +44,7 @@ internal class Div2ViewAsyncBindingTest {
     @get:Rule
     val enableAssertsRule = EnableAssertsRule()
 
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val worker = PausedExecutorService()
     private val tasks = ConcurrentLinkedQueue<Runnable>()
     private lateinit var view: Div2View
@@ -95,7 +95,6 @@ internal class Div2ViewAsyncBindingTest {
         }
     }
 
-    @Ignore("Flaky test")
     @Test
     fun `cleanup cancels the old completion but keeps the new one`() {
         val callbacks = mutableListOf<String>()
@@ -253,7 +252,6 @@ internal class Div2ViewAsyncBindingTest {
         assertEquals(listOf("other", "first"), callbacks)
     }
 
-    @Ignore("Flaky test")
     @Test
     fun `repeated request completes only after content is applied with old data`() {
         var contentOnComplete: String? = null
@@ -348,7 +346,7 @@ internal class Div2ViewAsyncBindingTest {
     private fun <T> onMain(block: () -> T): T {
         if (Thread.currentThread() === Looper.getMainLooper().thread) return block()
         val task = FutureTask<T> { block() }
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(task)
+        check(mainHandler.post(task))
         try {
             return task.get()
         } catch (error: ExecutionException) {

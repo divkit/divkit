@@ -22,12 +22,12 @@ import com.yandex.div.core.player.DivVideoSource
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.core.view2.DivVideoViewState
 import com.yandex.div.core.view2.DivViewStateStoreImpl
+import com.yandex.div.core.view2.advanceOneFrame
 import com.yandex.div.core.view2.divs.widgets.DivVideoView
 import com.yandex.div.internal.core.DivBlock
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.Div
 import com.yandex.div2.DivVideo
-import com.yandex.div2.DivVideoSource as Div2VideoSource
 import com.yandex.div2.DivVideoScale
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
@@ -46,16 +46,15 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowLooper
-import java.time.Duration
 import java.util.concurrent.AbstractExecutorService
 import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
+import com.yandex.div2.DivVideoSource as Div2VideoSource
 
 @RunWith(AndroidJUnit4::class)
 internal class DivVideoBinderTest : DivBinderTest() {
@@ -680,9 +679,7 @@ internal class DivVideoBinderTest : DivBinderTest() {
         actionBeforeIdleCheck: Boolean = false,
         action: (TestRecyclerView) -> Unit,
     ) {
-        val frameDelay = Duration.ofMillis(16)
         ShadowChoreographer.setPaused(true)
-        ShadowChoreographer.setFrameDelay(frameDelay)
         val recycler = object : TestRecyclerView(context, RecyclerView.SCROLL_STATE_IDLE) {
             override fun onMeasure(widthSpec: Int, heightSpec: Int) {
                 setMeasuredDimension(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec))
@@ -697,7 +694,7 @@ internal class DivVideoBinderTest : DivBinderTest() {
             addView(videoView)
         }
         attach(recycler)
-        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
+        advanceOneFrame()
         assertEquals(true, videoView.isAttachedToWindow)
 
         var actionExecuted = false
@@ -723,9 +720,7 @@ internal class DivVideoBinderTest : DivBinderTest() {
         if (!actionBeforeIdleCheck) {
             videoView.postOnAnimation(actionCallback)
         }
-        repeat(2) {
-            ShadowLooper.idleMainLooper(frameDelay.toMillis(), TimeUnit.MILLISECONDS)
-        }
+        repeat(2) { advanceOneFrame() }
 
         assertEquals(true, actionExecuted)
         assertEquals(expectedCreations, createdSource.allValues.size)

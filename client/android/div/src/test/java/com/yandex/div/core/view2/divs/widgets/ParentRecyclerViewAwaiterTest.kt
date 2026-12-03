@@ -9,19 +9,16 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.core.view2.advanceOneFrame
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Before
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowChoreographer
-import org.robolectric.shadows.ShadowLooper
-import java.time.Duration
-import java.util.concurrent.TimeUnit
-import kotlin.test.Ignore
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,10 +30,9 @@ internal class ParentRecyclerViewAwaiterTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
-    @Before
+    @BeforeTest
     fun pauseChoreographer() {
         ShadowChoreographer.setPaused(true)
-        ShadowChoreographer.setFrameDelay(FRAME_DELAY)
     }
 
     @Test
@@ -131,7 +127,6 @@ internal class ParentRecyclerViewAwaiterTest {
         assertTrue(completed)
     }
 
-    @Ignore("Flaky test")
     @Test
     fun `pending adapter update breaks consecutive idle frames before traversal`() = runTest {
         val recycler = attachRecyclerWithAdapter()
@@ -267,7 +262,7 @@ internal class ParentRecyclerViewAwaiterTest {
     private fun attach(content: View): Activity {
         return Robolectric.buildActivity(Activity::class.java).setup().get().also {
             it.setContentView(content)
-            ShadowLooper.idleMainLooper(FRAME_DELAY.toMillis(), TimeUnit.MILLISECONDS)
+            advanceOneFrame()
         }
     }
 
@@ -295,7 +290,7 @@ internal class ParentRecyclerViewAwaiterTest {
     }
 
     private fun TestScope.advanceFrame() {
-        ShadowLooper.idleMainLooper(FRAME_DELAY.toMillis(), TimeUnit.MILLISECONDS)
+        advanceOneFrame()
         testScheduler.runCurrent()
     }
 
@@ -377,9 +372,5 @@ internal class ParentRecyclerViewAwaiterTest {
             removeCallbacksCount++
             return super.removeCallbacks(action)
         }
-    }
-
-    private companion object {
-        val FRAME_DELAY: Duration = Duration.ofMillis(10)
     }
 }

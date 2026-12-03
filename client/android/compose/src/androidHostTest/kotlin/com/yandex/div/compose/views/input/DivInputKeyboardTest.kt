@@ -78,35 +78,35 @@ class DivInputKeyboardTest {
     fun `single line keyboard does not request autocorrection`() {
         setInput(keyboardType = constant(DivInput.KeyboardType.SINGLE_LINE_TEXT))
 
-        assertEquals(InputType.TYPE_CLASS_TEXT, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT)
     }
 
     @Test
     fun `length limited single line keyboard does not request autocorrection`() {
         setInput(keyboardType = constant(DivInput.KeyboardType.SINGLE_LINE_TEXT), maxLength = 10)
 
-        assertEquals(InputType.TYPE_CLASS_TEXT, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT)
     }
 
     @Test
     fun `multiline keyboard keeps its input type without autocorrection`() {
         setInput(keyboardType = constant(DivInput.KeyboardType.MULTI_LINE_TEXT))
 
-        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
     }
 
     @Test
     fun `email keyboard keeps its input type without autocorrection`() {
         setInput(keyboardType = constant(DivInput.KeyboardType.EMAIL))
 
-        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
     }
 
     @Test
     fun `URI keyboard keeps its input type without autocorrection`() {
         setInput(keyboardType = constant(DivInput.KeyboardType.URI))
 
-        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
     }
 
     @Test
@@ -120,14 +120,14 @@ class DivInputKeyboardTest {
     fun `password keyboard keeps its input type without autocorrection`() {
         setInput(keyboardType = constant(DivInput.KeyboardType.PASSWORD))
 
-        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
     }
 
     @Test
     fun `length limited password does not request autocorrection`() {
         setInput(keyboardType = constant(DivInput.KeyboardType.PASSWORD), maxLength = 10)
 
-        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
     }
 
     @Test
@@ -179,7 +179,7 @@ class DivInputKeyboardTest {
             autocapitalization = constant(DivInput.Autocapitalization.SENTENCES),
         )
 
-        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
     }
 
     @Test
@@ -190,7 +190,7 @@ class DivInputKeyboardTest {
 
         type.set("email")
 
-        assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, editorInfo().inputType)
+        assertTextInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
     }
 
     @Test
@@ -340,6 +340,11 @@ class DivInputKeyboardTest {
         logger = { fail(it.message) },
         typeHelper = TypeHelper.from(default = DivInput.KeyboardType.MULTI_LINE_TEXT) { it is DivInput.KeyboardType },
     )
+
+    private fun assertTextInputType(expected: Int) {
+        val inputType = editorInfo().inputType
+        assertEquals(expected, inputType and InputType.TYPE_TEXT_FLAG_ENABLE_TEXT_SUGGESTION_SELECTED.inv())
+    }
 
     private fun editorInfo(): EditorInfo = rule.runOnIdle {
         EditorInfo().also { checkNotNull(inputRequest).createInputConnection(it) }

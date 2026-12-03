@@ -68,6 +68,7 @@ kotlin {
 
             implementation(libs.androidx.compose.ui.test.junit4)
             implementation(libs.androidx.compose.ui.test.manifest)
+            implementation(libs.androidx.espresso.core)
             implementation(libs.androidx.test.ext.junit)
             implementation(libs.json)
             implementation(libs.kotlinx.coroutines.test)
