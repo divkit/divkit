@@ -9,6 +9,7 @@ import com.yandex.div.compose.di.DivLocalScope
 import com.yandex.div.compose.di.Names
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.tooltips.TooltipStateStorage
+import com.yandex.div.internal.core.DivBlock
 import com.yandex.div.internal.core.DivBlockLocator
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivData
@@ -43,16 +44,8 @@ public class DivActionHandlingContext internal constructor(
         if (scopeId == null) {
             return originExpressionResolver
         }
-        val environment = ComposeDivBlockSearchEnvironment(
-            state = stateStorage.getActiveRootState(states.value),
-            rootComponent = rootLocalComponent,
-            localComponents = localComponentStorage,
-            collectionItems = collectionItemScopeStorage,
-            stateStorage = stateStorage,
-            tooltipStateStorage = tooltipStateStorage,
-        )
         // The scope ID is the target itself; do not use the locator's missing-scope fallback.
-        val target = DivBlockLocator(environment).findTarget(
+        val target = DivBlockLocator(createSearchEnvironment()).findTarget(
             divId = scopeId,
             scopeId = null,
             actionResolver = scopeSearchResolver,
@@ -66,6 +59,50 @@ public class DivActionHandlingContext internal constructor(
         }
         return target.getOrNull()?.expressionResolver
     }
+
+    /**
+     * Finds the element with [divId] in the scope of the element with [scopeId], that is among that
+     * element and its descendants, and returns what [target] gives for it. The elements [target]
+     * gives null for do not count. Of several such elements the locator takes the one nearest to
+     * the source of the action; when none is nearer than the others, the id is ambiguous.
+     *
+     * Without [scopeId] the result is [unscoped]. So it is for a missing scope, which is reported
+     * as a warning: the action then works as without `scope_id`. An ambiguous scope and a missing
+     * or an ambiguous element are reported as errors and give null.
+     */
+    internal fun <T : Any> findInScope(
+        divId: String,
+        scopeId: String?,
+        unscoped: () -> T?,
+        target: (DivBlock) -> T?,
+    ): T? {
+        if (scopeId == null) return unscoped()
+
+        var isScopeMissing = false
+        val block = DivBlockLocator(createSearchEnvironment()).findTarget(
+            divId = divId,
+            scopeId = scopeId,
+            actionResolver = scopeSearchResolver,
+            matches = { target(it) != null },
+            reportWarning = {
+                isScopeMissing = true
+                reporter.reportWarning(it.message.orEmpty())
+            },
+        )
+        if (isScopeMissing) return unscoped()
+
+        block.exceptionOrNull()?.let { reporter.reportError(it.message.orEmpty()) }
+        return block.getOrNull()?.let(target)
+    }
+
+    private fun createSearchEnvironment() = ComposeDivBlockSearchEnvironment(
+        state = stateStorage.getActiveRootState(states.value),
+        rootComponent = rootLocalComponent,
+        localComponents = localComponentStorage,
+        collectionItems = collectionItemScopeStorage,
+        stateStorage = stateStorage,
+        tooltipStateStorage = tooltipStateStorage,
+    )
 
     /**
      * Adds an evaluation resolver while preserving the source scope used to locate nearby targets.

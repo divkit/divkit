@@ -19,6 +19,10 @@ public interface DivExternalActionHandler {
 
     /**
      * Called when a custom action (action with `"type": "custom"`) is triggered.
+     *
+     * [context] is the context of the element that triggered the action: its
+     * [DivActionHandlingContext.expressionResolver] evaluates the expressions of the payload. The
+     * variables of the element with `scope_id` are in [DivCustomActionData.scopeExpressionResolver].
      */
     public fun handleCustomAction(
         context: DivActionHandlingContext,

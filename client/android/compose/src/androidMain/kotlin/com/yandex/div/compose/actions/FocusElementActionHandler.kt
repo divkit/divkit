@@ -10,8 +10,11 @@ import dev.zacsweers.metro.Inject
 internal class FocusElementActionHandler(
     private val bindingStorage: FocusBindingStorage,
 ) {
-    fun handle(context: DivActionHandlingContext, action: DivActionFocusElement) {
+    fun handle(context: DivActionHandlingContext, action: DivActionFocusElement, scopeId: String?) {
         val id = action.elementId.evaluate(context.expressionResolver)
-        bindingStorage.findTarget(id)?.focusRequester?.requestFocus()
+        val target = context.findInScope(id, scopeId, unscoped = { bindingStorage.findTarget(id) }) {
+            bindingStorage.getTarget(id, owner = it.div.value())
+        }
+        target?.focusRequester?.requestFocus()
     }
 }

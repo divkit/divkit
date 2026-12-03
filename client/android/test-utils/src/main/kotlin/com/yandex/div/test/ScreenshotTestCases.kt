@@ -145,11 +145,6 @@ val composeIgnoredInteractiveScreenshotCases = setOf(
     // Long tap on a child without longtap_actions does not reach the parent, DIVKIT-10433
     "div-action/button-actions.json",
 
-    // scope_id is not supported for custom, focus_element and set_cursor_position actions.
-    "div-action/custom-action.json",
-    "div-action/scope-id/focus-element.json",
-    "div-action/scope-id/set-cursor-position.json",
-
     // The gesture extension is not supported.
     "div-extension/gesture.json",
 

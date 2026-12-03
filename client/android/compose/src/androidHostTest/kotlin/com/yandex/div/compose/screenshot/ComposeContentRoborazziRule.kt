@@ -36,6 +36,7 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.actions.DivActionData
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
+import com.yandex.div.compose.actions.DivCustomActionData
 import com.yandex.div.compose.actions.DivExternalActionHandler
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
@@ -43,6 +44,7 @@ import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.test.crossplatform.InteractiveScreenshotTestData.Step
 import com.yandex.div.test.crossplatform.SightActionRecorder
+import com.yandex.div.test.data.expression
 import com.yandex.div2.DivData
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -69,7 +71,7 @@ class ComposeContentRoborazziRule(failOnError: Boolean = true) : TestRule {
     val divContext = DivContext(
         baseContext = getApplicationContext(),
         configuration = divConfiguration {
-            actionHandler = SightActionRecordingHandler(sightActionRecorder)
+            actionHandler = TestActionHandler(sightActionRecorder)
             customViewFactories = testCustomViewFactories
             extensionHandlers = mapOf("markdown" to SolidBackgroundExtensionHandler())
             fontSourceProvider = TestFontSourceProvider()
@@ -158,7 +160,10 @@ private class SolidBackgroundExtensionHandler : DivExtensionHandler {
     ) = content(modifier.background(Color.Red))
 }
 
-private class SightActionRecordingHandler(
+/**
+ * Records the sight actions and handles the custom actions of the test scenarios.
+ */
+private class TestActionHandler(
     private val recorder: SightActionRecorder,
 ) : DivExternalActionHandler {
     override fun onActionTriggered(context: DivActionHandlingContext, action: DivActionData) {
@@ -168,5 +173,14 @@ private class SightActionRecordingHandler(
             else -> return
         }
         recorder.record(source, action.id.orEmpty())
+    }
+
+    override fun handleCustomAction(context: DivActionHandlingContext, action: DivCustomActionData) {
+        val payload = action.payload ?: return
+        if (payload.optString("type") == "change_color") {
+            val color = expression(payload.getString("color")).evaluate(context.expressionResolver)
+            val scope = action.scopeExpressionResolver ?: context.expressionResolver
+            scope.getVariable("color")?.set(color)
+        }
     }
 }

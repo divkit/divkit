@@ -11,9 +11,11 @@ import com.yandex.div.data.Variable
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.constant
 import com.yandex.div.test.data.container
+import com.yandex.div.test.data.customAction
 import com.yandex.div.test.data.data
 import com.yandex.div.test.data.expression
 import com.yandex.div.test.data.intExpression
+import com.yandex.div.test.data.jsonObject
 import com.yandex.div.test.data.setVariableAction
 import com.yandex.div.test.data.text
 import com.yandex.div.test.data.typedValue
@@ -22,6 +24,7 @@ import com.yandex.div.test.data.variable
 import com.yandex.div2.DivAction
 import org.junit.runner.RunWith
 import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.same
 import org.mockito.kotlin.verify
@@ -47,6 +50,7 @@ class DivActionHandlingContextTest {
         scopeId = "target",
         typed = setVariableAction("counter", typedValue("after")),
     )
+    private val scopedCustomAction = action(scopeId = "target", typed = customAction())
     private val firstTarget = text(id = "target", text = "First", variables = listOf(variable("counter", "first")))
     private val secondTarget = text(id = "target", text = "Second", variables = listOf(variable("counter", "second")))
     private val ambiguousView by lazy {
@@ -157,6 +161,53 @@ class DivActionHandlingContextTest {
         assertEquals(
             "updated_before",
             targetComponent.expressionResolver.getVariable("counter")?.getValue(),
+        )
+    }
+
+    @Test
+    fun `custom action with scope_id keeps the source context and gets the scope apart`() {
+        val sourceDiv = text(
+            id = "source",
+            text = "Source",
+            variables = listOf(variable("local", "from source")),
+        )
+        val target = text(
+            id = "target",
+            text = "Target",
+            variables = listOf(variable("counter", "scope")),
+        )
+        val view = divContext.getViewContext(data(container(items = listOf(sourceDiv, target))))
+        val source = view.getOwnComponent(sourceDiv.value(), view.rootLocalComponent)
+        view.getOwnComponent(target.value(), view.rootLocalComponent)
+        val customAction = action(
+            scopeId = "target",
+            payload = jsonObject("value" to "@{local}"),
+            typed = customAction(),
+        )
+
+        source.actionHandler.handle(source.actionHandlingContext, customAction, DivActionSource.EXTERNAL)
+
+        val context = argumentCaptor<DivActionHandlingContext>()
+        val action = argumentCaptor<DivCustomActionData>()
+        verify(externalActionHandler).handleCustomAction(context.capture(), action.capture())
+        val payloadValue = expression(checkNotNull(action.firstValue.payload).getString("value"))
+            .evaluate(context.firstValue.expressionResolver)
+        assertEquals("from source", payloadValue)
+        assertEquals(
+            "scope",
+            action.firstValue.scopeExpressionResolver?.getVariable("counter")?.getValue(),
+        )
+    }
+
+    @Test
+    fun `custom action with a missing scope is delivered without the scope`() {
+        val root = divContext.getViewContext(data(text(text = "Origin"))).rootLocalComponent
+
+        root.actionHandler.handle(root.actionHandlingContext, scopedCustomAction, DivActionSource.EXTERNAL)
+
+        verify(externalActionHandler).handleCustomAction(
+            same(root.actionHandlingContext),
+            eq(DivCustomActionData(id = null, payload = null, source = DivActionSource.EXTERNAL, scopeId = "target")),
         )
     }
 

@@ -158,7 +158,7 @@ private fun InputTextField(
     val fieldModifier = Modifier
         .fillMaxWidth()
         .onFocusChanged { state.trackFocus(it.isFocused) }
-        .bindFocusTarget(data.id, state.focusRequester, input = state)
+        .bindFocusTarget(data, state.focusRequester, input = state)
         // Accessibility services announce the error of the field: the labels of the failed validators.
         .applyIfNotNull(errorMessage) { semantics { error(it) } }
     if (isPassword) {

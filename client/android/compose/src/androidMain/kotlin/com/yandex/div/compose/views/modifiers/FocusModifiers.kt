@@ -59,11 +59,11 @@ internal fun Modifier.focus(
     val focus = data.value().focus
 
     // Inputs bind their text field as the focus target themselves.
-    val targetId = data.value().id.takeUnless { data is Div.Input }
+    val isTarget = data.value().id != null && data !is Div.Input
     val modifier = observeFocusChanges(data, state)
         .inheritFocusVisibility()
         .nextFocusIds(focus?.nextFocusIds)
-        .let { if (targetId == null) it else it.bindFocusTarget(targetId) }
+        .let { if (isTarget) it.bindFocusTarget(data.value()) else it }
     return when {
         hasActions || data is Div.Select -> modifier.focusProperties { canFocus = focus != null }
         focus == null || data.isFocusable -> modifier
@@ -90,22 +90,24 @@ private fun Modifier.nextFocusIds(ids: DivFocus.NextFocusIds?): Modifier {
     }
 }
 
+/**
+ * Makes the element the target of the actions that address an element by [DivBase.id]; an element
+ * without an id only gets the [requester].
+ */
 @Composable
 internal fun Modifier.bindFocusTarget(
-    id: String?,
+    data: DivBase,
     requester: FocusRequester = remember { FocusRequester() },
     input: FocusBindingStorage.InputText? = null,
 ): Modifier {
-    if (id == null) {
-        return focusRequester(requester)
-    }
+    val id = data.id ?: return focusRequester(requester)
 
     val storage = LocalComponent.current.focusBindingStorage
-    DisposableEffect(storage, id, requester, input) {
+    DisposableEffect(storage, data, requester, input) {
         val target = if (input == null) {
-            FocusBindingStorage.Target(requester)
+            FocusBindingStorage.Target(requester, owner = data)
         } else {
-            FocusBindingStorage.InputTarget(requester, input)
+            FocusBindingStorage.InputTarget(requester, input, owner = data)
         }
         storage.register(id, target)
         onDispose { storage.unregister(id, target) }

@@ -214,15 +214,7 @@ internal class DivActionHandler(
             is DivActionTyped.CopyToClipboard ->
                 copyToClipboardActionHandler.handle(context, action.value)
 
-            is DivActionTyped.Custom ->
-                externalActionHandler.handleCustomAction(
-                    context = context,
-                    action = DivCustomActionData(
-                        id = actionData.id,
-                        payload = actionData.payload,
-                        source = actionData.source
-                    )
-                )
+            is DivActionTyped.Custom -> handleCustomAction(context, actionData, scopeId)
 
             is DivActionTyped.DictSetValue ->
                 dictSetValueActionHandler.handle(context, action.value, scopeId)
@@ -232,7 +224,7 @@ internal class DivActionHandler(
 
             is DivActionTyped.ExtensionAction -> notSupported(DivActionExtensionAction.TYPE)
             is DivActionTyped.FocusElement ->
-                focusElementActionHandler.handle(context, action.value)
+                focusElementActionHandler.handle(context, action.value, scopeId)
 
             is DivActionTyped.HideTooltip ->
                 tooltipActionHandler.handle(context, action.value)
@@ -240,7 +232,7 @@ internal class DivActionHandler(
             is DivActionTyped.ScrollBy -> scrollActionHandler.handle(context, action.value)
             is DivActionTyped.ScrollTo -> scrollActionHandler.handle(context, action.value)
             is DivActionTyped.SetCursorPosition ->
-                setCursorPositionActionHandler.handle(context, action.value)
+                setCursorPositionActionHandler.handle(context, action.value, scopeId)
 
             is DivActionTyped.SetState ->
                 setStateActionHandler.handle(context, action.value)
@@ -301,6 +293,23 @@ internal class DivActionHandler(
         }
     }
 
+    private fun handleCustomAction(
+        context: DivActionHandlingContext,
+        actionData: DivActionData,
+        scopeId: String?,
+    ) {
+        externalActionHandler.handleCustomAction(
+            context = context,
+            action = DivCustomActionData(
+                id = actionData.id,
+                payload = actionData.payload,
+                source = actionData.source,
+                scopeId = scopeId,
+                scopeExpressionResolver = scopeId?.let(context::findScopeResolver),
+            )
+        )
+    }
+
     private fun notSupported(name: String) {
         reporter.reportError("Action not supported: $name")
     }
@@ -323,6 +332,9 @@ private val DivActionTyped.supportsScopeId: Boolean
     get() = when (this) {
         is DivActionTyped.AnimatorStart,
         is DivActionTyped.AnimatorStop,
+        is DivActionTyped.Custom,
+        is DivActionTyped.FocusElement,
+        is DivActionTyped.SetCursorPosition,
         is DivActionTyped.SetVariable,
         is DivActionTyped.DictSetValue,
         is DivActionTyped.ArrayInsertValue,

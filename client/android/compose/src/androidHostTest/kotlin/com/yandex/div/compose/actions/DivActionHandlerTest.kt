@@ -9,6 +9,7 @@ import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.data.Variable
 import com.yandex.div.internal.actions.DivUntypedAction
 import com.yandex.div.test.data.action
+import com.yandex.div.test.data.clearFocusAction
 import com.yandex.div.test.data.constant
 import com.yandex.div.test.data.customAction
 import com.yandex.div.test.data.disappearAction
@@ -71,7 +72,7 @@ class DivActionHandlerTest {
     fun `unsupported typed action reports scope_id`() {
         actionHandlerEnvironment.reporter.failOnError = false
 
-        handle(action(scopeId = "target", typed = customAction()))
+        handle(action(scopeId = "target", typed = clearFocusAction()))
 
         assertEquals(
             listOf("div-action.scope_id not supported"),

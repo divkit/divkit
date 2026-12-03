@@ -18,11 +18,19 @@ internal class FocusBindingStorage(
         var keyboardController: SoftwareKeyboardController? = null
     }
 
-    /** An element with an `id`, as the actions that address an element find it. */
-    open class Target(val focusRequester: FocusRequester)
+    /**
+     * An element with an `id`, as the actions that address an element find it. [owner] is the model
+     * of the element: it tells the elements with the same id apart, for an action that looks for one
+     * of them in its scope.
+     */
+    open class Target(val focusRequester: FocusRequester, val owner: Any? = null)
 
     /** An input: the element and the [text] it shows. */
-    class InputTarget(focusRequester: FocusRequester, val text: InputText) : Target(focusRequester)
+    class InputTarget(
+        focusRequester: FocusRequester,
+        val text: InputText,
+        owner: Any? = null,
+    ) : Target(focusRequester, owner)
 
     /** The text an input shows: the formatted text of a masked input. */
     interface InputText {
@@ -90,6 +98,11 @@ internal class FocusBindingStorage(
      * an ambiguous id is reported and gives null.
      */
     fun findTarget(id: String): Target? = single(id, targets[id].orEmpty())
+
+    /**
+     * The element with the [id] and the model [owner], or null.
+     */
+    fun getTarget(id: String, owner: Any): Target? = targets[id]?.firstOrNull { it.owner === owner }
 
     /**
      * The focus requester of the single element with the [id], or null: a missing or an ambiguous
