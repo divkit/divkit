@@ -2,6 +2,7 @@
 
 ### Android Client
 * A fling in a `div-gallery` with `scroll_mode: paging` in the Compose renderer snaps to the next item in its direction instead of the last completely visible one.
+* Added experimental `AsyncDivView` for background preparation of Compose cards, with an optional asynchronous data provider.
 * Added support for creating Compose configurations from an existing `DivConfiguration`.
 * Cards whose `transition_animation_selector` allows data changes animate replaced data and root state switches in the Compose renderer.
 * Elements with a matching ID can animate their position and size when a div-state switches states in the Compose renderer.
