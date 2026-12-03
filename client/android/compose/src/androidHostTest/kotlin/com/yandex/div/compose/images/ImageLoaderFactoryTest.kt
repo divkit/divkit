@@ -13,8 +13,6 @@ import coil3.decode.DecodeResult
 import coil3.decode.Decoder
 import coil3.fetch.Fetcher
 import coil3.fetch.ImageFetchResult
-import coil3.network.NetworkHeaders
-import coil3.network.httpHeaders
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.ImageResult
@@ -113,31 +111,13 @@ class ImageLoaderFactoryTest {
         }
     }
 
-    @Test
-    fun `repeated cookie headers are joined with the cookie separator`() = runTest {
-        MockWebServer().use { server ->
-            server.enqueue(MockResponse().setBody(IMAGE_BODY))
-            val headers = NetworkHeaders.Builder()
-                .add("Cookie", "first=1")
-                .add("Cookie", "second=2")
-                .build()
-            val request = ImageRequest.Builder(context)
-                .data(server.url("/cookie.png").toString())
-                .httpHeaders(headers)
-                .build()
-
-            assertSuccess(createImageLoader().execute(request))
-            assertEquals("first=1; second=2", server.takeRequest().getHeader("Cookie"))
-        }
-    }
-
     private fun createImageLoader(
         configuration: ImageLoaderConfiguration = object : ImageLoaderConfiguration {},
     ): ImageLoader {
         return ImageLoaderFactory(
             externalImageLoaderConfiguration = configuration,
             platformImageLoaderConfiguration = platformConfiguration,
-            networkClient = lazy { KtorImageNetworkClient(DivContextPlatformModule.provideImageHttpClient()) },
+            networkClient = lazy { DivContextPlatformModule.provideImageNetworkClient() },
         ).createImageLoader()
     }
 

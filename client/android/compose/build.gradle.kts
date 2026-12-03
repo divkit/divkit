@@ -54,7 +54,7 @@ kotlin {
             implementation(libs.androidx.compose.material3)
             implementation(libs.androidx.core)
             implementation(libs.coil.compose)
-            implementation(libs.ktor.client.okhttp)
+            implementation(libs.coil.network.okhttp)
         }
 
         commonTest.dependencies {
@@ -72,6 +72,7 @@ kotlin {
             implementation(libs.androidx.test.ext.junit)
             implementation(libs.json)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.okhttp)
             implementation(libs.mockito.kotlin)
             implementation(libs.okhttp.mockwebserver)
             implementation(libs.robolectric)

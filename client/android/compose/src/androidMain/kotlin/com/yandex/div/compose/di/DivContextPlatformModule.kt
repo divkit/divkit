@@ -4,13 +4,14 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.AssetManager
 import androidx.lifecycle.LifecycleOwner
+import coil3.network.NetworkClient
+import coil3.network.okhttp.asNetworkClient
 import com.yandex.div.compose.animation.AnimationConfiguration
 import com.yandex.div.compose.font.AndroidFontFamilyFactory
 import com.yandex.div.compose.font.AndroidLineMetricsMeasurer
 import com.yandex.div.compose.font.FontFamilyFactory
 import com.yandex.div.compose.font.LineMetricsMeasurer
 import com.yandex.div.compose.images.AndroidImageLoaderConfiguration
-import com.yandex.div.compose.images.ImageHttpClientFactory
 import com.yandex.div.compose.images.PlatformImageLoaderConfiguration
 import com.yandex.div.compose.tooltips.AndroidTooltipDrawObserverFactory
 import com.yandex.div.compose.tooltips.TooltipDrawObserverFactory
@@ -24,7 +25,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
-import io.ktor.client.HttpClient
+import okhttp3.OkHttpClient
 import kotlin.math.max
 
 @BindingContainer
@@ -74,7 +75,7 @@ internal interface DivContextPlatformModule {
 
         @DivContextScope
         @Provides
-        fun provideImageHttpClient(): HttpClient = ImageHttpClientFactory.create()
+        fun provideImageNetworkClient(): NetworkClient = OkHttpClient().asNetworkClient()
 
         @DivContextScope
         @Provides
