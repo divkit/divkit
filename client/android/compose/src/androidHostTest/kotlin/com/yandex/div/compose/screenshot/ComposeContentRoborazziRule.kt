@@ -70,6 +70,7 @@ class ComposeContentRoborazziRule(failOnError: Boolean = true) : TestRule {
         baseContext = getApplicationContext(),
         configuration = divConfiguration {
             actionHandler = SightActionRecordingHandler(sightActionRecorder)
+            customViewFactories = testCustomViewFactories
             extensionHandlers = mapOf("markdown" to SolidBackgroundExtensionHandler())
             fontSourceProvider = TestFontSourceProvider()
             imageLoaderConfiguration = LocalImageLoaderConfiguration(getApplicationContext())

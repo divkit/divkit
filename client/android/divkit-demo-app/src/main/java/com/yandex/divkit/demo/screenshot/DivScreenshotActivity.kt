@@ -5,6 +5,7 @@ import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
+import android.widget.Chronometer
 import android.widget.EditText
 import androidx.core.view.children
 import com.yandex.div.core.Div2Context
@@ -108,8 +109,16 @@ class DivScreenshotActivity : DivDataScreenshotActivity() {
         tag = SCREENSHOT_VIEW_TAG
         removeAutofocusForOldApis()
         hideCursor()
+        stopChronometers()
         applyConfiguration(testCase)
         requestLayout()
+    }
+
+    private fun ViewGroup.stopChronometers() {
+        for (child in children) {
+            (child as? Chronometer)?.stop()
+            (child as? ViewGroup)?.stopChronometers()
+        }
     }
 
     private fun ViewGroup.hideCursor() {
