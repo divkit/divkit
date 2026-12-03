@@ -3,6 +3,8 @@ package com.yandex.div.view.actions
 import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Build
+import android.view.InputDevice
 import android.view.View
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
@@ -17,7 +19,7 @@ import org.hamcrest.Matcher
 class SwipeWithinVisibleBounds(
     private val normalizedFrom: PointF,
     private val normalizedTo: PointF,
-    holdDurationMs: Long,
+    private val holdDurationMs: Long,
     private val swiper: Swiper =
         if (holdDurationMs > 0) LinearSwiper(holdDurationMs) else Swipe.FAST,
 ) : ViewAction {
@@ -36,11 +38,18 @@ class SwipeWithinVisibleBounds(
 
         val location = IntArray(2)
         view.getLocationOnScreen(location)
-        GeneralSwipeAction(
+        val swipe = GeneralSwipeAction(
             swiper,
             { floatArrayOf(location[0] + from.x, location[1] + from.y) },
             { floatArrayOf(location[0] + to.x, location[1] + to.y) },
             Press.FINGER
-        ).perform(uiController, view)
+        )
+        if (holdDurationMs > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            view.requestUnbufferedDispatch(InputDevice.SOURCE_CLASS_POINTER)
+            swipe.perform(uiController, view)
+            view.requestUnbufferedDispatch(InputDevice.SOURCE_CLASS_NONE)
+        } else {
+            swipe.perform(uiController, view)
+        }
     }
 }
