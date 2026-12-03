@@ -35,7 +35,6 @@ kotlin {
             implementation(libs.coil.core)
             implementation(libs.coil.network.core)
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.ktor.client.core)
         }
 
         androidMain.dependencies {
@@ -57,6 +56,10 @@ kotlin {
             implementation(libs.coil.network.okhttp)
         }
 
+        iosMain.dependencies {
+            implementation(libs.ktor.client.core)
+        }
+
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
@@ -72,7 +75,6 @@ kotlin {
             implementation(libs.androidx.test.ext.junit)
             implementation(libs.json)
             implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.ktor.client.okhttp)
             implementation(libs.mockito.kotlin)
             implementation(libs.okhttp.mockwebserver)
             implementation(libs.robolectric)
@@ -83,6 +85,10 @@ kotlin {
 
             // SVG is optional for Compose consumers; enable it here to test SVG rendering.
             implementation(libs.coil.svg)
+        }
+
+        iosTest.dependencies {
+            implementation(libs.ktor.client.mock)
         }
     }
 }
