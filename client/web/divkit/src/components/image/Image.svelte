@@ -34,7 +34,7 @@
     import { correctNonNegativeNumber } from '../../utils/correctNonNegativeNumber';
     import { correctTintMode } from '../../utils/correctTintMode';
     import { getCssFilter } from '../../utils/filters';
-    import { prepareBase64 } from '../../utils/prepareBase64';
+    import { preparePreview } from '../../utils/preparePreview';
     import { correctBooleanInt } from '../../utils/correctBooleanInt';
     import Outer from '../utilities/Outer.svelte';
 
@@ -52,6 +52,8 @@
 
     let imageUrl: string | undefined;
     let backgroundImage = '';
+    let previewLoader: HTMLImageElement | undefined;
+    let loadedPreview: string | undefined;
     // Exactly "none", "scale-down" would not match android
     let scale = 'none';
     let position = '50% 50%';
@@ -137,22 +139,48 @@
 
     $: isHeightContent = $jsonHeight?.type === 'wrap_content';
 
-    $: {
-        const isGif = componentContext.json.type === 'gif';
-        const preview = $jsonPreview;
-        const previewUrl = $jsonPreviewUrl;
+    $: preview = preparePreview($jsonPreview);
+    $: previewUrl = typeof $jsonPreviewUrl === 'string' ? $jsonPreviewUrl : undefined;
+    $: previewSource = preview || previewUrl;
 
-        if ((state === STATE_LOADING || state === STATE_ERROR || isEmpty) && (preview || previewUrl)) {
-            backgroundImage = `url("${previewUrl ? previewUrl : prepareBase64(preview || '')}")`;
-            highPrority = highPriorityPreview;
-        } else {
-            backgroundImage = '';
-            highPrority = false;
+    function loadPreview(url: string | undefined): void {
+        if (previewLoader) {
+            previewLoader.onload = null;
+            previewLoader = undefined;
+        }
+        if (!url || url.startsWith('data:')) {
+            loadedPreview = url;
+            return;
         }
 
+        loadedPreview = undefined;
+        if (typeof Image !== 'undefined') {
+            previewLoader = new Image();
+            previewLoader.onload = () => {
+                loadedPreview = url;
+            };
+            previewLoader.src = url;
+        }
+    }
+    $: loadPreview(previewSource);
+
+    $: showPlaceholder = state === STATE_LOADING || state === STATE_ERROR || isEmpty;
+
+    $: {
+        if (showPlaceholder && loadedPreview) {
+            const escapedUrl = loadedPreview.replace(/["\\\n\r\f]/g, char => `\\${char.charCodeAt(0).toString(16)} `);
+            backgroundImage = `url("${escapedUrl}")`;
+        } else {
+            backgroundImage = '';
+        }
+        highPrority = Boolean(previewSource && showPlaceholder && highPriorityPreview);
+    }
+
+    $: {
+        const isGif = componentContext.json.type === 'gif';
         if (!isGif && (
             previewUrl && GIF_RE.test(previewUrl) ||
-            preview && preview.startsWith(GIF_BASE64)
+            preview && (GIF_RE.test(preview) || preview.startsWith(GIF_BASE64))
         )) {
             componentContext.logError(wrapError(new Error(GIF_URL_ERROR), {
                 level: 'warn',
@@ -160,11 +188,7 @@
         }
     }
 
-    $: if (state === STATE_LOADING || state === STATE_ERROR || isEmpty) {
-        placeholderColor = correctColor($jsonPlaceholderColor, 1, placeholderColor);
-    } else {
-        placeholderColor = '';
-    }
+    $: placeholderColor = correctColor($jsonPlaceholderColor, 1, placeholderColor);
 
     $: {
         scale = imageSize($jsonScale) || scale;
@@ -249,7 +273,7 @@
     $: style = {
         // Image preview shows, if loading of original image is failed
         'background-image': backgroundImage,
-        'background-color': backgroundImage ? undefined : placeholderColor,
+        'background-color': showPlaceholder && !backgroundImage ? placeholderColor : undefined,
         'background-size': objectFitToBackgroundSize(scale),
         'clip-path': filterClipPath || undefined,
         'object-fit': scale,
@@ -278,6 +302,9 @@
     }
 
     onDestroy(() => {
+        if (previewLoader) {
+            previewLoader.onload = null;
+        }
         rootCtx.removeSvgFilter(tintColor, tintMode);
     });
 </script>

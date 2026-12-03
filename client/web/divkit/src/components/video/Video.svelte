@@ -15,7 +15,7 @@
     import { type PreparedVideoSource, correctVideoSource } from '../../utils/correctVideoSource';
     import { correctBooleanInt } from '../../utils/correctBooleanInt';
     import Outer from '../utilities/Outer.svelte';
-    import { prepareBase64 } from '../../utils/prepareBase64';
+    import { preparePreview } from '../../utils/preparePreview';
     import { videoSize } from '../../utils/video';
     import { makeStyle } from '../../utils/makeStyle';
     import { isPositiveNumber } from '../../utils/isPositiveNumber';
@@ -36,7 +36,6 @@
     let autoplay = false;
     let muted = false;
     let preload = false;
-    let poster: string | undefined = undefined;
     let scale = 'fit';
     let playbackSpeed = 1;
     let aspectPaddingBottom = '0';
@@ -102,7 +101,6 @@
         autoplay = false;
         muted = false;
         preload = false;
-        poster = undefined;
         scale = 'fit';
         playbackSpeed = 1;
         isAbsolute = false;
@@ -175,7 +173,7 @@
 
     $: preload = correctBooleanInt($jsonPreload, preload);
 
-    $: poster = typeof $jsonPreview === 'string' ? prepareBase64($jsonPreview) : poster;
+    $: poster = preparePreview($jsonPreview);
 
     $: {
         scale = videoSize($jsonScale) || scale;

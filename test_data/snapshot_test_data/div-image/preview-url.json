@@ -2,7 +2,8 @@
   "description": "URL and Base64 previews without a main image are shown vertically with labels.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "card": {
     "log_id": "image_preview_url",
