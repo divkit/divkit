@@ -10,8 +10,6 @@ import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.images.ImageLoaderFactory
 import com.yandex.div.compose.images.KtorImageNetworkClient
 import com.yandex.div.compose.internal.DivDebugConfiguration
-import com.yandex.div.compose.patch.DefaultPatchDownloader
-import com.yandex.div.compose.patch.DivPatchDownloader
 import com.yandex.div.compose.preload.CoilImagePreloader
 import com.yandex.div.compose.preload.ImagePreloader
 import com.yandex.div.json.ParsingErrorLogger
@@ -63,15 +61,6 @@ internal interface DivContextModule {
         @Provides
         fun provideParsingErrorLogger(reporter: DivReporter): ParsingErrorLogger {
             return ParsingErrorLogger { reporter.reportError(it) }
-        }
-
-        @DivContextScope
-        @Provides
-        fun providePatchDownloader(
-            configuration: DivConfiguration,
-            defaultPatchDownloader: Lazy<DefaultPatchDownloader>,
-        ): DivPatchDownloader {
-            return configuration.patchDownloader ?: defaultPatchDownloader.value
         }
 
         @DivContextScope

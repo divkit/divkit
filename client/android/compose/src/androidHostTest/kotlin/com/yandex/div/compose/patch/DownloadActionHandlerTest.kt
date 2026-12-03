@@ -1,7 +1,5 @@
 package com.yandex.div.compose.patch
 
-import android.net.Uri
-import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestExternalActionHandler
 import com.yandex.div.compose.actionData
@@ -9,12 +7,12 @@ import com.yandex.div.compose.actions.ActionHandlerEnvironment
 import com.yandex.div.compose.actions.DivActionData
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.actions.DownloadActionHandler
+import com.yandex.div.compose.utils.TestNetworkClient
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.downloadAction
 import com.yandex.div2.DivDownloadCallbacks
-import com.yandex.div2.DivPatch
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import org.junit.runner.RunWith
@@ -33,22 +31,19 @@ import kotlin.test.assertTrue
 class DownloadActionHandlerTest {
     private val environment = ActionHandlerEnvironment()
     private val reporter = environment.reporter
-    private val requestedUrls = mutableListOf<Uri>()
-    private val response = CompletableDeferred<DivPatch>()
+    private val networkClient = TestNetworkClient()
     private val scope = TestScope()
     private val testHandler = TestExternalActionHandler()
 
     private val handledActions: List<DivActionData>
         get() = testHandler.handledActions
 
-    private val downloadManager = DivPatchDownloadManager(
-        downloader = {
-            requestedUrls.add(it)
-            response.await()
-        },
+    private val patchDownloader = PatchDownloader(
         coroutineScopeProvider = mock {
             on { get() } doReturn scope
         },
+        ioDispatcher = StandardTestDispatcher(scope.testScheduler),
+        networkClient = networkClient,
         patchCoordinator = mock {
             on { applyPatch(patch = any(), onApplied = any()) } doAnswer {
                 it.getArgument<() -> Unit>(1).invoke()
@@ -60,7 +55,7 @@ class DownloadActionHandlerTest {
 
     private val actionHandler = DownloadActionHandler(
         actionHandler = lazy { environment.actionHandler },
-        downloadManager = downloadManager,
+        patchDownloader = patchDownloader,
     )
 
     @BeforeTest
@@ -85,8 +80,8 @@ class DownloadActionHandlerTest {
         completeDownload()
 
         assertEquals(
-            listOf("https://example.test/patch?id=1&version=2".toUri()),
-            requestedUrls
+            "https://example.test/patch?id=1&version=2",
+            networkClient.requests.single().url
         )
 
         assertEquals(
@@ -108,10 +103,7 @@ class DownloadActionHandlerTest {
 
         completeDownload()
 
-        assertEquals(
-            listOf("https://example.test/patch".toUri()),
-            requestedUrls
-        )
+        assertEquals("https://example.test/patch", networkClient.requests.single().url)
 
         assertEquals(
             listOf(actionData(id = "success", source = DivActionSource.PATCH)),
@@ -132,7 +124,7 @@ class DownloadActionHandlerTest {
             )
         )
 
-        response.completeExceptionally(IOException("Download failed"))
+        networkClient.response.completeExceptionally(IOException("Download failed"))
         scope.runCurrent()
 
         assertEquals(
@@ -158,7 +150,7 @@ class DownloadActionHandlerTest {
     }
 
     private fun completeDownload() {
-        response.complete(DivPatch(changes = listOf(DivPatch.Change("target"))))
+        networkClient.completeResponse(body = """{"patch":{"changes":[{"id":"target"}]}}""")
         scope.runCurrent()
     }
 }

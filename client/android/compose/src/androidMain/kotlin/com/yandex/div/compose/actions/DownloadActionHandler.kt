@@ -2,7 +2,7 @@ package com.yandex.div.compose.actions
 
 import android.net.Uri
 import androidx.core.net.toUri
-import com.yandex.div.compose.patch.DivPatchDownloadManager
+import com.yandex.div.compose.patch.PatchDownloader
 import com.yandex.div.internal.actions.DivUntypedAction
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivActionDownload
@@ -12,7 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class DownloadActionHandler(
     private val actionHandler: Lazy<DivActionHandler>,
-    private val downloadManager: DivPatchDownloadManager,
+    private val patchDownloader: PatchDownloader,
 ) {
 
     fun handle(
@@ -46,7 +46,7 @@ internal class DownloadActionHandler(
         onSuccessActions: List<DivAction>?,
         onFailActions: List<DivAction>?,
     ) {
-        downloadManager.download(
+        patchDownloader.download(
             url,
             onSuccess = {
                 actionHandler.value.handle(

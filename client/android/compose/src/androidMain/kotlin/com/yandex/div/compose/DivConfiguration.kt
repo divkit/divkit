@@ -10,7 +10,6 @@ import com.yandex.div.compose.histogram.DisabledHistogramConfiguration
 import com.yandex.div.compose.histogram.DivHistogramConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
 import com.yandex.div.compose.observer.DivComponentObserver
-import com.yandex.div.compose.patch.DivPatchDownloader
 import com.yandex.div.compose.preload.PreloadResult
 import com.yandex.div.compose.video.DisabledVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPlayerFactory
@@ -40,7 +39,6 @@ public class DivConfiguration private constructor(
     public val fontSourceProvider: DivFontSourceProvider,
     public val histogramConfiguration: DivHistogramConfiguration,
     public val imageLoaderConfiguration: ImageLoaderConfiguration,
-    public val patchDownloader: DivPatchDownloader?,
     public val playerFactory: DivVideoPlayerFactory,
     public val networkClient: DivNetworkClient,
     public val reporter: DivReporter,
@@ -76,7 +74,6 @@ public class DivConfiguration private constructor(
         histogramConfiguration = histogramConfiguration,
         imageLoaderConfiguration = imageLoaderConfiguration,
         networkClient = disabledNetworkClient,
-        patchDownloader = null,
         playerFactory = playerFactory,
         reporter = reporter,
         componentObserver = defaultComponentObserver,
@@ -113,9 +110,6 @@ public class DivConfiguration private constructor(
         public var videoPreloader: DivVideoPreloader = disabledVideoPreloader
         public var wildcardExtensionHandlers: Map<String, DivExtensionHandler> = emptyMap()
 
-        @Deprecated("Use networkClient to customize network requests")
-        public var patchDownloader: DivPatchDownloader? = null
-
         /**
          * Starts with all settings from [configuration], including nullable settings.
          */
@@ -127,7 +121,6 @@ public class DivConfiguration private constructor(
             fontSourceProvider = configuration.fontSourceProvider
             histogramConfiguration = configuration.histogramConfiguration
             imageLoaderConfiguration = configuration.imageLoaderConfiguration
-            patchDownloader = configuration.patchDownloader
             playerFactory = configuration.playerFactory
             networkClient = configuration.networkClient
             reporter = configuration.reporter
@@ -146,7 +139,6 @@ public class DivConfiguration private constructor(
             histogramConfiguration = histogramConfiguration,
             imageLoaderConfiguration = imageLoaderConfiguration,
             networkClient = networkClient,
-            patchDownloader = patchDownloader,
             playerFactory = playerFactory,
             reporter = reporter,
             componentObserver = componentObserver,
