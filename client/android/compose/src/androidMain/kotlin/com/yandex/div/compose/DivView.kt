@@ -2,8 +2,10 @@ package com.yandex.div.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import com.yandex.div.compose.context.LocalDivViewContext
+import com.yandex.div.compose.context.PreparedViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.views.modifiers.bindRootFocus
@@ -29,8 +31,18 @@ public fun DivView(
     data: DivData,
     modifier: Modifier = Modifier
 ) {
+    DivView(data, modifier, preparedContext = null)
+}
+
+@Composable
+internal fun DivView(
+    data: DivData,
+    modifier: Modifier,
+    preparedContext: PreparedViewContext?,
+    onRootApplied: (() -> Unit)? = null,
+) {
     val (viewContext, prepareDuration) = measureTimedValue {
-        LocalDivContext.current.getViewContext(data)
+        LocalDivContext.current.getViewContext(data, preparedContext)
     }
     val component = viewContext.component
     component.histogramReporter.measure(prepareDuration) { drawModifier ->
@@ -49,6 +61,7 @@ public fun DivView(
             }
 
             DivRootStateView(viewContext, activeRootState, boundModifier)
+            if (onRootApplied != null) SideEffect(onRootApplied)
         }
     }
 }

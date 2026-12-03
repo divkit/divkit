@@ -1,6 +1,8 @@
 package com.yandex.div.compose.expressions
 
 import com.yandex.div.compose.DivReporter
+import com.yandex.div.compose.async.PreparedExpression
+import com.yandex.div.compose.async.readPreparationInput
 import com.yandex.div.compose.di.DivLocalScope
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.core.Disposable
@@ -53,6 +55,11 @@ internal class DivComposeExpressionResolver private constructor(
     )
 
     private val evaluator = Evaluator(evaluationContext)
+
+    // Read and written on main, after the worker returns its prepared values.
+    private var preparedExpressions: MutableMap<String, PreparedExpression>? = null
+    internal var expressionPreparationGeneration: Int = 0
+        private set
 
     private val varToExpressions = mutableMapOf<String, MutableSet<String>>()
     private val expressionObservers = mutableMapOf<String, ObserverList<() -> Unit>>()
@@ -206,11 +213,31 @@ internal class DivComposeExpressionResolver private constructor(
 
     override fun getVariable(name: String): Variable? = variableProvider.getVariable(name)
 
+    internal val expressionPreparationInput: (String) -> Any?
+        get() = variableProvider::readPreparationInput
+
+    internal fun findPreparedExpression(rawExpression: String): PreparedExpression? =
+        preparedExpressions?.getMatching(rawExpression, variableProvider)
+
+    internal fun installPreparedExpressions(generation: Int, expressions: List<PreparedExpression>): Int {
+        if (generation != expressionPreparationGeneration) return 0
+        val valid = expressions.filter { it.matches(variableProvider::readPreparationInput) }
+        if (valid.isEmpty()) return 0
+
+        val cache = preparedExpressions ?: mutableMapOf<String, PreparedExpression>().also {
+            preparedExpressions = it
+        }
+        valid.forEach { cache[it.rawExpression] = it }
+        return valid.size
+    }
+
     fun clearObservers() {
         providerSubscriptions?.forEach { it.close() }
         providerSubscriptions?.clear()
         declarationObserver.stopObservingVariables()
         expressionObservers.clear()
+        preparedExpressions = null
+        expressionPreparationGeneration++
         varToExpressions.clear()
     }
 
@@ -234,9 +261,8 @@ internal class DivComposeExpressionResolver private constructor(
         val result = try {
             getEvaluationResult<Any>(rawExpression, evaluable).evaluableValueToFieldValue(fieldType) as R
         } catch (e: EvaluableException) {
-            val variableName = tryGetMissingVariableName(e)
-            if (variableName != null) {
-                throw missingVariable(rawExpression, variableName, e)
+            if (e is MissingVariableException) {
+                throw missingVariable(rawExpression, e.variableName, e)
             }
             throw resolveFailed(expressionKey, rawExpression, e)
         }
@@ -257,18 +283,16 @@ internal class DivComposeExpressionResolver private constructor(
         rawExpression: String,
         evaluable: Evaluable
     ): R {
-        val value = evaluator.eval<R>(evaluable)
-        if (evaluable.checkIsCacheable()) {
-            evaluable.variables.forEach {
-                val expressions = varToExpressions.getOrPut(it) { mutableSetOf() }
-                expressions.add(rawExpression)
+        val prepared = findPreparedExpression(rawExpression)
+        @Suppress("UNCHECKED_CAST")
+        val value = if (prepared == null) evaluator.eval<R>(evaluable) else prepared.value as R
+        if (prepared != null || evaluable.checkIsCacheable()) {
+            val names = prepared?.variableNames ?: evaluable.variables
+            names.forEach { name ->
+                varToExpressions.getOrPut(name) { mutableSetOf() }.add(rawExpression)
             }
         }
         return value
-    }
-
-    private fun tryGetMissingVariableName(e: EvaluableException): String? {
-        return if (e is MissingVariableException) e.variableName else null
     }
 
     private fun <R, T> safeConvert(
@@ -320,25 +344,37 @@ internal class DivComposeExpressionResolver private constructor(
         }
     }
 
-    private fun <T> safeValidate(
-        expressionKey: String,
-        rawExpression: String,
-        validator: ValueValidator<T>,
-        convertedValue: T
-    ) {
-        try {
-            // We need to guard with try..catch because at this point we're
-            // not sure that resolved expression type is same type that validator checks.
-            if (!validator.isValid(convertedValue)) {
-                throw invalidValue(rawExpression, convertedValue)
-            }
-        } catch (e: ClassCastException) {
-            throw typeMismatch(
-                expressionKey = expressionKey,
-                rawExpression = rawExpression,
-                wrongTypeValue = convertedValue,
-                cause = e,
-            )
+}
+
+private fun <T> safeValidate(
+    expressionKey: String,
+    rawExpression: String,
+    validator: ValueValidator<T>,
+    convertedValue: T
+) {
+    try {
+        // We need to guard with try..catch because at this point we're
+        // not sure that resolved expression type is same type that validator checks.
+        if (!validator.isValid(convertedValue)) {
+            throw invalidValue(rawExpression, convertedValue)
         }
+    } catch (e: ClassCastException) {
+        throw typeMismatch(
+            expressionKey = expressionKey,
+            rawExpression = rawExpression,
+            wrongTypeValue = convertedValue,
+            cause = e,
+        )
     }
+}
+
+private fun MutableMap<String, PreparedExpression>.getMatching(
+    rawExpression: String,
+    provider: VariableAndConstantProvider,
+): PreparedExpression? {
+    val prepared = this[rawExpression] ?: return null
+    if (prepared.matches(provider::readPreparationInput)) return prepared
+
+    remove(rawExpression)
+    return null
 }

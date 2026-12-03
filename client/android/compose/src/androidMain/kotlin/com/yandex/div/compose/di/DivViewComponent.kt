@@ -3,6 +3,7 @@ package com.yandex.div.compose.di
 import androidx.compose.runtime.MutableState
 import com.yandex.div.compose.actions.ActionMenuHolder
 import com.yandex.div.compose.context.DivLocalComponentStorage
+import com.yandex.div.compose.context.RootFunctions
 import com.yandex.div.compose.histogram.DivViewHistogramReporter
 import com.yandex.div.compose.pager.DivPagerStateStorage
 import com.yandex.div.compose.patch.DivPatchCoordinator
@@ -45,7 +46,8 @@ internal interface DivViewComponent : DivViewDependencies {
     @GraphExtension.Factory
     interface Builder {
         fun build(
-            @Provides data: DivData
+            @Provides data: DivData,
+            @Provides rootFunctions: RootFunctions,
         ): DivViewComponent
     }
 }

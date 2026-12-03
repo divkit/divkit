@@ -16,6 +16,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import kotlin.test.assertFailsWith
 
 private typealias VariableName = String
 private typealias NumOfInvokes = Int
@@ -28,6 +29,11 @@ class EvaluableTest {
         functionProvider = GeneratedBuiltinFunctionProvider,
         warningSender = { _, _ -> }
     )
+
+    @Test
+    fun `preparing an expression without a closing parenthesis reports a syntax error`() {
+        assertFailsWith<EvaluableException> { Evaluable.prepare("@{(1}") }
+    }
 
     // Ternary Operator Test
     @Test

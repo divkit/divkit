@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.annotation.VisibleForTesting
 import com.yandex.div.compose.context.DivViewContext
+import com.yandex.div.compose.context.PreparedViewContext
 import com.yandex.div.compose.di.DivConfigurationModule
 import com.yandex.div.compose.di.DivContextComponent
 import com.yandex.div.compose.internal.DivDebugConfiguration
@@ -90,6 +91,7 @@ public class DivContext private constructor(
 
     /**
      * Removes [DivView] context associated with the given [com.yandex.div2.DivData].
+     * Invalidates pending [AsyncDivView] bindings for the same card.
      *
      * Must be called only when there is no active [DivView] that uses given [data] in this
      * [DivContext].
@@ -98,8 +100,8 @@ public class DivContext private constructor(
         component.viewContextStorage.remove(data)
     }
 
-    internal fun getViewContext(data: DivData): DivViewContext =
-        component.viewContextFactory.getOrCreate(data)
+    internal fun getViewContext(data: DivData, prepared: PreparedViewContext? = null): DivViewContext =
+        component.viewContextFactory.getOrCreate(data, prepared)
 }
 
 private fun createComponent(

@@ -18,6 +18,7 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Includes
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 
 @DivContextScope
@@ -43,6 +44,9 @@ internal interface DivContextComponent : DivContextDependencies {
     val storedValuesStorageFactory: DivStoredValuesStorageFactory
     val viewContextFactory: DivViewContextFactory
     val viewContextStorage: DivViewContextStorage
+
+    @get:Named(Names.DEFAULT_DISPATCHER)
+    val defaultDispatcher: CoroutineDispatcher
 
     @get:Named(Names.MAIN_COROUTINE_SCOPE)
     val mainCoroutineScope: CoroutineScope

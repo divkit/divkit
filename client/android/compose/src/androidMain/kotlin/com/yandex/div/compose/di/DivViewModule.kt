@@ -2,6 +2,7 @@ package com.yandex.div.compose.di
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import com.yandex.div.compose.context.RootFunctions
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.storedvalues.LazyStoredValuesStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
@@ -9,7 +10,6 @@ import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.internal.expressions.FunctionProviderDecorator
-import com.yandex.div.internal.expressions.toLocalFunctions
 import com.yandex.div2.DivData
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
@@ -36,6 +36,7 @@ internal interface DivViewModule {
         @Named(Names.ROOT_LOCAL_COMPONENT)
         fun provideRootLocalComponent(
             data: DivData,
+            rootFunctions: RootFunctions,
             componentBuilder: DivLocalComponent.Builder,
             @Named(Names.HOST_VARIABLES)
             hostVariableController: DivVariableController,
@@ -45,9 +46,8 @@ internal interface DivViewModule {
                 parent = null,
             )
             val baseFunctionProvider = FunctionProviderDecorator(GeneratedBuiltinFunctionProvider)
-            val localFunctions = data.functions.orEmpty().toLocalFunctions()
             val component = componentBuilder.build(
-                functionProvider = baseFunctionProvider + localFunctions,
+                functionProvider = baseFunctionProvider + rootFunctions.get(data),
                 variableProvider = variableProvider,
             )
 
