@@ -1,6 +1,7 @@
 package com.yandex.div.internal.storedvalues
 
 import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.data.StoredValue
@@ -15,28 +16,31 @@ import com.yandex.div.data.StoredValue.Type.Converter
 import com.yandex.div.data.StoredValue.UrlStoredValue
 import com.yandex.div.evaluable.types.Color
 import com.yandex.div.evaluable.types.Url
+import com.yandex.div.storage.StoredValueEnvelopeStorage
 import com.yandex.div.storage.StoredValuesRepository
 import org.json.JSONException
 import org.json.JSONObject
+import com.yandex.div.storage.isStoredValueForCard as isStoredValueEnvelopeForCard
 
 @InternalApi
 class StoredValuesStorage(
-    private val repository: StoredValuesRepository,
-    private val currentTimeMillis: () -> Long = { System.currentTimeMillis() }
+    repository: StoredValuesRepository,
+    currentTimeMillis: () -> Long = { System.currentTimeMillis() }
 ) {
+    private val envelopes = StoredValueEnvelopeStorage(repository, currentTimeMillis)
+
     @Throws(StoredValueException::class)
     fun getValue(
         name: String,
         scope: StoredValueScope,
         cardId: String
     ): StoredValue? {
-        val id = formatId(name = name, scope = scope, cardId = cardId)
-        val jsonValue = repository.get(id)?.asOrgJsonObject() ?: return null
-
-        if (isExpired(jsonValue) || isExpiredLegacy(jsonValue)) {
-            repository.remove(id)
-            return null
-        }
+        val jsonValue = envelopes.get(
+            name = name,
+            cardId = cardId.takeIf { scope == StoredValueScope.Card },
+            adaptEnvelope = JsonObject::asOrgJsonObject,
+            readLong = JSONObject::getLong,
+        ) ?: return null
 
         try {
             val typeName = jsonValue.getString(KEY_TYPE)
@@ -54,31 +58,15 @@ class StoredValuesStorage(
         scope: StoredValueScope,
         cardId: String
     ) {
-        repository.put(
-            id = formatId(name = value.name, scope = scope, cardId = cardId),
-            value = value.toJSONObject(lifetime).asJsonObject()
+        envelopes.put(
+            name = value.name,
+            cardId = cardId.takeIf { scope == StoredValueScope.Card },
+            lifetime = lifetime,
+            envelope = value.toJSONObject().asJsonObject(),
         )
     }
 
-    private fun isExpiredLegacy(value: JSONObject): Boolean {
-        if (value.has(KEY_EXPIRATION_TIME)) {
-            val expirationTime = value.getLong(KEY_EXPIRATION_TIME)
-            return currentTimeMillis() >= expirationTime
-        }
-        return false
-    }
-
-    private fun isExpired(value: JSONObject): Boolean {
-        if (value.has(KEY_TIMESTAMP) && value.has(KEY_LIFETIME)) {
-            val timestamp = value.getLong(KEY_TIMESTAMP)
-            val lifetime = value.getLong(KEY_LIFETIME)
-            val currentTimeSeconds = currentTimeMillis() / 1000L
-            return currentTimeSeconds - timestamp >= lifetime
-        }
-        return false
-    }
-
-    private fun StoredValue.toJSONObject(lifetime: Long): JSONObject {
+    private fun StoredValue.toJSONObject(): JSONObject {
         val value = when (this) {
             is ArrayStoredValue,
             is BooleanStoredValue,
@@ -93,24 +81,15 @@ class StoredValuesStorage(
 
         return JSONObject().apply {
             put(KEY_TYPE, Converter.toString(getType()))
-            put(KEY_TIMESTAMP, currentTimeMillis() / 1000L)
-            put(KEY_LIFETIME, lifetime)
             put(KEY_VALUE, value)
         }
     }
 }
 
 @InternalApi
-fun isStoredValueForCard(storedValueId: String, cardId: String): Boolean {
-    return when {
-        cardId.isEmpty() -> !storedValueId.startsWith(CARD_PREFIX)
-        else -> storedValueId.startsWith(formatCardPrefix(cardId))
-    }
-}
+fun isStoredValueForCard(storedValueId: String, cardId: String): Boolean =
+    isStoredValueEnvelopeForCard(storedValueId, cardId)
 
-private const val KEY_EXPIRATION_TIME = "expiration_time"
-private const val KEY_TIMESTAMP = "timestamp"
-private const val KEY_LIFETIME = "lifetime"
 private const val KEY_TYPE = "type"
 private const val KEY_VALUE = "value"
 
@@ -128,18 +107,3 @@ private fun JSONObject.toStoredValue(type: StoredValue.Type, name: String): Stor
     }
 }
 
-private const val CARD_PREFIX = "card_"
-
-private fun formatId(
-    name: String,
-    scope: StoredValueScope,
-    cardId: String
-): String {
-    val valueId = "stored_value_$name"
-    return when (scope) {
-        StoredValueScope.Global -> valueId
-        StoredValueScope.Card -> "${formatCardPrefix(cardId)}$valueId"
-    }
-}
-
-private fun formatCardPrefix(cardId: String): String = "$CARD_PREFIX${cardId}_"
