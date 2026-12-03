@@ -25,7 +25,7 @@ internal fun SwipeOutBox(
 
     val component = LocalComponent.current
     SwipeToDismissBox(
-        state = rememberSwipeToDismissBoxState(),
+        state = rememberSwipeToDismissBoxState(positionalThreshold = { width -> width / 2 }),
         modifier = modifier,
         backgroundContent = {},
         onDismiss = {
