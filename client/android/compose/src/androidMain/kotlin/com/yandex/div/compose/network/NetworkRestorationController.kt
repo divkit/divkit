@@ -33,7 +33,8 @@ internal class NetworkRestorationController(
     private val mainCoroutineScope: CoroutineScope,
 ) : NetworkRetryScheduler {
     private val connectivityManager by lazy {
-        context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        context.applicationContext
+            .getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     }
 
     private val pendingRetries = PendingNetworkRetries()
