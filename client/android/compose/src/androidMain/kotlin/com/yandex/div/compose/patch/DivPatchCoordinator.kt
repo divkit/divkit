@@ -37,7 +37,7 @@ internal class DivPatchCoordinator(
     private val compositionKeyStorage: CompositionKeyStorage,
     private val localComponentStorage: DivLocalComponentStorage,
     private val pagerStateStorage: DivPagerStateStorage,
-    @Named(Names.ROOT_LOCAL_COMPONENT)
+    @param:Named(Names.ROOT_LOCAL_COMPONENT)
     private val rootLocalComponent: Lazy<DivLocalComponent>,
     private val states: MutableState<List<DivData.State>>,
     private val visibilityTransitionStorage: VisibilityTransitionStorage,

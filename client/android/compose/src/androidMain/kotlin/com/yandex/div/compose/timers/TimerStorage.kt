@@ -18,10 +18,10 @@ import kotlinx.coroutines.CoroutineScope
 internal class TimerStorage(
     data: DivData,
     private val actionHandler: Lazy<DivActionHandler>,
-    @Named(Names.MAIN_COROUTINE_SCOPE)
+    @param:Named(Names.MAIN_COROUTINE_SCOPE)
     private val mainCoroutineScope: CoroutineScope,
     private val reporter: DivReporter,
-    @Named(Names.ROOT_LOCAL_COMPONENT)
+    @param:Named(Names.ROOT_LOCAL_COMPONENT)
     private val rootLocalComponent: Lazy<DivLocalComponent>,
     private val timeSource: TimeSource,
 ) {

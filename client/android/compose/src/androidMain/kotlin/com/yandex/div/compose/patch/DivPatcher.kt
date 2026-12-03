@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 @DivContextScope
 @Inject
 public class DivPatcher internal constructor(
-    @Named(Names.MAIN_COROUTINE_SCOPE)
+    @param:Named(Names.MAIN_COROUTINE_SCOPE)
     private val mainCoroutineScope: CoroutineScope,
     private val viewContextFactory: DivViewContextFactory,
 ) {

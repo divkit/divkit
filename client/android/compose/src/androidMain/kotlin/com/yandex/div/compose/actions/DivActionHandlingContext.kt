@@ -20,7 +20,8 @@ import dev.zacsweers.metro.Named
 @DivLocalScope
 @Inject
 public class DivActionHandlingContext internal constructor(
-    @param:Named(Names.CARD_ID) public val cardId: String,
+    @param:Named(Names.CARD_ID)
+    public val cardId: String,
     public val expressionResolver: ExpressionResolver,
     private val localComponentStorage: DivLocalComponentStorage,
     private val collectionItemScopeStorage: CollectionItemScopeStorage,
@@ -28,7 +29,7 @@ public class DivActionHandlingContext internal constructor(
     private val stateStorage: DivStateStorage,
     private val tooltipStateStorage: TooltipStateStorage,
     private val reporter: DivReporter,
-    @Named(Names.ROOT_LOCAL_COMPONENT)
+    @param:Named(Names.ROOT_LOCAL_COMPONENT)
     private val rootLocalComponent: Lazy<DivLocalComponent>,
     private val scopeSearchResolver: ExpressionResolver = expressionResolver,
 ) {

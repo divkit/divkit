@@ -25,9 +25,9 @@ import kotlinx.coroutines.launch
 @DivViewScope
 @Inject
 public class DivTooltipController internal constructor(
-    @Named(Names.CARD_ID)
+    @param:Named(Names.CARD_ID)
     private val cardId: String,
-    @Named(Names.MAIN_COROUTINE_SCOPE)
+    @param:Named(Names.MAIN_COROUTINE_SCOPE)
     private val coroutineScope: CoroutineScope,
     private val tooltipStateStorage: TooltipStateStorage,
 ) {

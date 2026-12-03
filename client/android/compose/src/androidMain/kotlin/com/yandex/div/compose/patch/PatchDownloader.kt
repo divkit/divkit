@@ -22,7 +22,7 @@ import org.json.JSONObject
 @Inject
 internal class PatchDownloader(
     private val coroutineScopeProvider: DivViewCoroutineScopeProvider,
-    @Named(Names.IO_DISPATCHER)
+    @param:Named(Names.IO_DISPATCHER)
     private val ioDispatcher: CoroutineDispatcher,
     private val networkClient: DivNetworkClient,
     private val patchCoordinator: DivPatchCoordinator,

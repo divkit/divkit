@@ -15,7 +15,7 @@ import dev.zacsweers.metro.Named
 @Inject
 internal class AndroidImageLoaderConfiguration(
     private val context: PlatformContext,
-    @Named(Names.MAX_DISPLAY_SIZE)
+    @param:Named(Names.MAX_DISPLAY_SIZE)
     private val maxDisplaySize: Int,
 ) : PlatformImageLoaderConfiguration {
 

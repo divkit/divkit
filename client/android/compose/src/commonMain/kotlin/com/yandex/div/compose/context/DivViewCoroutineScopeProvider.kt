@@ -21,7 +21,7 @@ import kotlinx.coroutines.Job
 @DivViewScope
 @Inject
 internal class DivViewCoroutineScopeProvider(
-    @Named(Names.MAIN_COROUTINE_SCOPE)
+    @param:Named(Names.MAIN_COROUTINE_SCOPE)
     private val mainCoroutineScope: CoroutineScope,
 ) {
     private var scope: CoroutineScope? = null

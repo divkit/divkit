@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class NetworkRestorationController(
     context: Context,
-    @Named(Names.MAIN_COROUTINE_SCOPE)
+    @param:Named(Names.MAIN_COROUTINE_SCOPE)
     private val mainCoroutineScope: CoroutineScope,
 ) : NetworkRetryScheduler {
     private val connectivityManager by lazy {

@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class VisibilityActionTracker(
     private val actionHandler: DivActionHandler,
-    @Named(Names.MAIN_COROUTINE_SCOPE)
+    @param:Named(Names.MAIN_COROUTINE_SCOPE)
     private val mainCoroutineScope: CoroutineScope
 ) {
     private val pendingActions = mutableMapOf<TrackedAction, Job>()

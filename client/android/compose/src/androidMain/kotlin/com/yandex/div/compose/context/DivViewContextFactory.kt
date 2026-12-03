@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 internal class DivViewContextFactory(
     private val storage: DivViewContextStorage,
     private val viewComponentBuilderProvider: Provider<DivViewComponent.Builder>,
-    @Named(Names.DEFAULT_DISPATCHER)
+    @param:Named(Names.DEFAULT_DISPATCHER)
     private val defaultDispatcher: CoroutineDispatcher,
 ) {
     suspend fun prepare(data: DivData): PreparedViewContext? {
