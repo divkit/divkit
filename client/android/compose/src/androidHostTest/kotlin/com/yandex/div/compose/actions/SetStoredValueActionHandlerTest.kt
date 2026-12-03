@@ -4,7 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.storedvalues.LazyStoredValuesStorage
 import com.yandex.div.compose.storedvalues.TestStoredValuesRepository
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.internal.storedvalues.StoredValueScope
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.setStoredValueAction

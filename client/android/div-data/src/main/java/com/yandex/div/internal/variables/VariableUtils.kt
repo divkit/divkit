@@ -2,9 +2,9 @@ package com.yandex.div.internal.variables
 
 import android.net.Uri
 import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.Variable
 import com.yandex.div.data.VariableMutationException
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.evaluable.types.DateTime
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div2.DivEvaluableType
@@ -22,7 +22,7 @@ fun Variable.castAndSetValue(value: Any) {
             set(checkValueAndCast<Boolean>(variableName = name, value = value))
 
         is Variable.ColorVariable ->
-            set(checkValueAndCast<Int>(variableName = name, value = value).let(::Color))
+            set(checkValueAndCast<Int>(variableName = name, value = value).let(Color::create))
 
         is Variable.DictVariable ->
             set(checkValueAndCast<JSONObject>(variableName = name, value = value))
@@ -48,7 +48,7 @@ private fun Variable.PropertyVariable.checkValueAndCast(value: Any): Any {
     return when (valueType) {
         DivEvaluableType.ARRAY -> checkValueAndCast<JSONArray>(variableName = name, value = value)
         DivEvaluableType.BOOLEAN -> checkValueAndCast<Boolean>(variableName = name, value = value)
-        DivEvaluableType.COLOR -> checkValueAndCast<Int>(variableName = name, value = value).let(::Color)
+        DivEvaluableType.COLOR -> checkValueAndCast<Int>(variableName = name, value = value).let(Color::create)
         DivEvaluableType.DATETIME -> checkValueAndCast<DateTime>(variableName = name, value = value)
         DivEvaluableType.DICT -> checkValueAndCast<JSONObject>(variableName = name, value = value)
         DivEvaluableType.INTEGER -> checkValueAndCast<Long>(variableName = name, value = value)

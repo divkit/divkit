@@ -1,6 +1,6 @@
 package com.yandex.div.test.crossplatform
 
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import org.json.JSONException
 import org.json.JSONObject
 

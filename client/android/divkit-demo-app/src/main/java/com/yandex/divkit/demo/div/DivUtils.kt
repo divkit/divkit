@@ -12,9 +12,9 @@ import com.yandex.div.core.DivKit
 import com.yandex.div.core.DivViewFacade
 import com.yandex.div.core.experiments.Experiment
 import com.yandex.div.core.expression.evaluation.DictEvaluator
+import com.yandex.div.core.type.Color
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.font.YandexSansDisplayDivTypefaceProvider
 import com.yandex.div.font.YandexSansDivTypefaceProvider
 import com.yandex.div.gesture.DivGestureExtensionHandler
@@ -197,7 +197,7 @@ open class DemoDivActionHandler(private val uriHandler: DemoUriHandler) : DivAct
                         typed = DivActionTyped.SetVariable(
                             DivActionSetVariable(
                                 value = DivTypedValue.Color(
-                                    ColorValue(constant(Color.parse(newColor).value))
+                                    ColorValue(constant(Color.parse(newColor).toArgb()))
                                 ),
                                 variableName = constant("color"))
                         ),
@@ -286,7 +286,7 @@ private fun createEnvironment(errorLogger: ParsingErrorLogger?, templates: JSONO
 private fun createMarkdownExtension(context: Activity): DivMarkdownExtensionHandler {
     val plugin = object : AbstractMarkwonPlugin() {
         override fun configureTheme(builder: MarkwonTheme.Builder) {
-            builder.linkColor(Color.parse("#0000EE").value)
+            builder.linkColor(Color.parse("#0000EE").toArgb())
             super.configureTheme(builder)
         }
     }

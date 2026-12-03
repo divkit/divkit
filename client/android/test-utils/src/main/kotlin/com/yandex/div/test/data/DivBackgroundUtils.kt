@@ -2,7 +2,7 @@ package com.yandex.div.test.data
 
 import android.net.Uri
 import androidx.core.net.toUri
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.json.expressions.ConstantExpressionList
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.DivAbsoluteEdgeInsets
@@ -48,7 +48,7 @@ fun ninePatchBackground(
 fun linearGradientBackground(colors: List<Color>): DivBackground {
     return DivBackground.LinearGradient(
         value = DivLinearGradient(
-            colors = ConstantExpressionList(colors.map { it.value })
+            colors = ConstantExpressionList(colors.map { it.toArgb() })
         )
     )
 }
@@ -56,12 +56,12 @@ fun linearGradientBackground(colors: List<Color>): DivBackground {
 fun radialGradientBackground(colors: List<Color>): DivBackground {
     return DivBackground.RadialGradient(
         value = DivRadialGradient(
-            colors = ConstantExpressionList(colors.map { it.value })
+            colors = ConstantExpressionList(colors.map { it.toArgb() })
         )
     )
 }
 
-fun solidBackground(color: Color): DivBackground = solidBackground(constant(color.value))
+fun solidBackground(color: Color): DivBackground = solidBackground(constant(color.toArgb()))
 
 fun solidBackground(color: Expression<Int>): DivBackground {
     return DivBackground.Solid(

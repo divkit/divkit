@@ -1,6 +1,7 @@
 package com.yandex.div.compose.async
 
 import com.yandex.div.compose.variables.VariableAndConstantProvider
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.Variable
 import com.yandex.div.evaluable.Evaluable
 import com.yandex.div.evaluable.EvaluableType
@@ -12,7 +13,6 @@ import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.VariableProvider
 import com.yandex.div.evaluable.WarningSender
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
-import com.yandex.div.evaluable.types.Color
 import kotlinx.coroutines.CancellationException
 
 internal class PreparedExpressionPlan private constructor(

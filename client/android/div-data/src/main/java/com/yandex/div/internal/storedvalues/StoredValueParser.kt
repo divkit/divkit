@@ -1,9 +1,9 @@
 package com.yandex.div.internal.storedvalues
 
 import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.StoredValue
 import com.yandex.div.data.StoredValue.*
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.util.toBoolean
 import kotlin.text.toBooleanStrictOrNull

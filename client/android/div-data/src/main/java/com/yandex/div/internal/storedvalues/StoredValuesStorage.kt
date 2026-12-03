@@ -4,6 +4,7 @@ import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.core.json.asOrgJsonObject
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.StoredValue
 import com.yandex.div.data.StoredValue.ArrayStoredValue
 import com.yandex.div.data.StoredValue.BooleanStoredValue
@@ -14,7 +15,6 @@ import com.yandex.div.data.StoredValue.IntegerStoredValue
 import com.yandex.div.data.StoredValue.StringStoredValue
 import com.yandex.div.data.StoredValue.Type.Converter
 import com.yandex.div.data.StoredValue.UrlStoredValue
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.storage.StoredValueEnvelopeStorage
 import com.yandex.div.storage.StoredValuesRepository

@@ -1,10 +1,10 @@
 package com.yandex.div.evaluable
 
 import com.yandex.div.core.json.JsonElement
+import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
 import com.yandex.div.evaluable.internal.Token
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.evaluable.types.DateTime
 import kotlin.math.abs
 

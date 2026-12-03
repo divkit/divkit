@@ -3,7 +3,7 @@ package com.yandex.div.backdrop.model
 import androidx.annotation.ColorInt
 import androidx.annotation.FloatRange
 import com.yandex.div.backdrop.util.optionalString
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -51,7 +51,7 @@ internal class SpecularRimHighlight(
             return SpecularRimHighlight(
                 width = json.optDouble("width", RimHighlight.DEFAULT_WIDTH),
                 alpha = json.optDouble("alpha", RimHighlight.DEFAULT_ALPHA),
-                color = json.optionalString("color")?.let { Color.parse(it).value } ?: DEFAULT_COLOR,
+                color = json.optionalString("color")?.let { Color.parse(it).toArgb() } ?: DEFAULT_COLOR,
                 angle = json.optDouble("angle", DEFAULT_ANGLE),
                 falloff = json.optDouble("falloff", DEFAULT_FALLOFF),
             )

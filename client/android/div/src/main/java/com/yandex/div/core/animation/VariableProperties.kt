@@ -1,8 +1,8 @@
 package com.yandex.div.core.animation
 
 import android.util.Log
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.Variable
-import com.yandex.div.evaluable.types.Color
 
 
 internal object IntegerValueProperty : IntegerProperty<Variable.IntegerVariable>("value") {
@@ -31,10 +31,10 @@ internal object NumberValueProperty : FloatProperty<Variable.DoubleVariable>("va
 internal object ColorIntValueProperty : IntegerProperty<Variable.ColorVariable>("value") {
 
     override fun setValue(target: Variable.ColorVariable, value: Int) {
-        target.setValueDirectly(Color(value))
+        target.setValueDirectly(Color.create(value))
     }
 
     override fun get(target: Variable.ColorVariable): Int {
-        return (target.getValue() as Color).value
+        return (target.getValue() as Color).toArgb()
     }
 }

@@ -20,8 +20,8 @@ import com.yandex.div.compose.setContent
 import com.yandex.div.compose.setContentWithDivContext
 import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.Variable
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.animatorStartAction
 import com.yandex.div.test.data.animatorStopAction
@@ -65,8 +65,8 @@ class DivViewWithAnimatorsTest {
     private val integerValue = Variable.IntegerVariable(VALUE, 0L)
     private val doubleValue = Variable.DoubleVariable(DOUBLE_VALUE, 0.0)
     private val stringValue = Variable.StringVariable(STRING_VALUE, "initial")
-    private val colorValue = Variable.ColorVariable(COLOR_VALUE, Color.parse("#FF000000").value)
-    private val targetColor = Variable.ColorVariable(TARGET_COLOR, Color.parse("#FF00FF00").value)
+    private val colorValue = Variable.ColorVariable(COLOR_VALUE, Color.parse("#FF000000").toArgb())
+    private val targetColor = Variable.ColorVariable(TARGET_COLOR, Color.parse("#FF00FF00").toArgb())
     private val restarted = Variable.BooleanVariable(RESTARTED, false)
     private val variableController = DivVariableController().apply {
         declare(integerValue)

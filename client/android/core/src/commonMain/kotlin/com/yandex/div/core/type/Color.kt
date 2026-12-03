@@ -11,6 +11,9 @@ public value class Color private constructor(
     private val colorString
         get() = value.toHexString(hexFormat)
 
+    /** Returns the packed ARGB color as an integer. */
+    public fun toArgb(): Int = value
+
     /**
      * Return the alpha component of a color int. This is the same as saying
      * color >>> 24

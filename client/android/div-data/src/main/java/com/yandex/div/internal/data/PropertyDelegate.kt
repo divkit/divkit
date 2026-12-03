@@ -1,8 +1,8 @@
 package com.yandex.div.internal.data
 
 import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.VariableMutationException
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.evaluable.types.DateTime
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.util.ParsingValueUtils.parseAsBoolean

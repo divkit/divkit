@@ -4,7 +4,6 @@ import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
 import kotlin.jvm.JvmField
-import com.yandex.div.evaluable.types.Color as EvaluableColor
 import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 /**
@@ -49,7 +48,6 @@ public val ANY_TO_COLOR: Converter<Any, Color> = { value ->
     when (value) {
         is String -> Color.parse(value)
         is Color -> value
-        is EvaluableColor -> Color.create(value.value)
         else -> throw ClassCastException("Received value of wrong type")
     }
 }

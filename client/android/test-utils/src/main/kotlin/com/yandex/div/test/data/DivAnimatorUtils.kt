@@ -1,6 +1,6 @@
 package com.yandex.div.test.data
 
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivAnimationDirection
@@ -27,7 +27,7 @@ fun colorAnimator(
     direction = direction,
     duration = duration,
     endActions = endActions,
-    endValue = constant(Color.parse(endValue).value),
+    endValue = constant(Color.parse(endValue).toArgb()),
     id = id,
     interpolator = interpolator,
     repeatCount = repeatCount,
@@ -59,7 +59,7 @@ fun colorAnimator(
         interpolator = constant(interpolator),
         repeatCount = repeatCount,
         startDelay = constant(startDelay),
-        startValue = startValue?.let { constant(Color.parse(it).value) },
+        startValue = startValue?.let { constant(Color.parse(it).toArgb()) },
         variableName = variableName,
     )
 )

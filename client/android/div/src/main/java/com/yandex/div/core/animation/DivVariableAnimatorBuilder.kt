@@ -9,12 +9,12 @@ import com.yandex.div.core.DivActionHandler.DivActionReason
 import com.yandex.div.core.actions.colorIntValue
 import com.yandex.div.core.actions.doubleValue
 import com.yandex.div.core.actions.longValue
+import com.yandex.div.core.type.Color
 import com.yandex.div.core.util.androidInterpolator
 import com.yandex.div.core.util.isAlternated
 import com.yandex.div.core.util.isReversed
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.data.Variable
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivActionAnimatorStart
 import com.yandex.div2.DivAnimator
@@ -113,7 +113,7 @@ internal object DivVariableAnimatorBuilder {
         val endValue = startAction.endValue?.colorIntValue(resolver) ?: animator.endValue.evaluate(resolver)
 
         if (startValue != null) {
-            variable.setValueDirectly(Color(startValue))
+            variable.setValueDirectly(Color.create(startValue))
         }
         return ObjectAnimator.ofArgb(variable, ColorIntValueProperty, endValue)
             .configure(divView, animator, startAction, resolver)

@@ -1,6 +1,7 @@
 package com.yandex.div.internal.variables
 
 import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.type.Color
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivTypedValue
 
@@ -23,7 +24,7 @@ fun DivTypedValue.evaluateAsPrimitive(expressionResolver: ExpressionResolver): A
     return when (this) {
         is DivTypedValue.Array -> value.value.evaluate(expressionResolver)
         is DivTypedValue.Bool -> value.value.evaluate(expressionResolver)
-        is DivTypedValue.Color -> com.yandex.div.evaluable.types.Color(value.value.evaluate(expressionResolver)).toString()
+        is DivTypedValue.Color -> Color.create(value.value.evaluate(expressionResolver)).toString()
         is DivTypedValue.Dict -> value.value.evaluate(expressionResolver)
         is DivTypedValue.Integer -> value.value.evaluate(expressionResolver)
         is DivTypedValue.Number -> value.value.evaluate(expressionResolver)

@@ -1,7 +1,7 @@
 package com.yandex.div.core.expression.variables
 
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.Variable
-import com.yandex.div.evaluable.types.Color
 import org.json.JSONArray
 import org.junit.Assert
 import org.junit.Test

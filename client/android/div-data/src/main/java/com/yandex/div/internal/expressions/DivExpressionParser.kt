@@ -2,7 +2,7 @@ package com.yandex.div.internal.expressions
 
 import android.net.Uri
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.evaluable.types.DateTime
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.parser.ANY_TO_BOOLEAN
@@ -76,7 +76,7 @@ object DivExpressionParser {
     }
 
     private val TYPE_HELPER_COLOR_OBJ = object : TypeHelper<Color> {
-        override val typeDefault = Color(0)
+        override val typeDefault = Color.create(0)
         override fun isTypeValid(value: Any) = value is Color
     }
 
@@ -98,7 +98,7 @@ object DivExpressionParser {
         when (value) {
             is String -> Color.parse(value)
             is Color -> value
-            is Int -> Color(value)
+            is Int -> Color.create(value)
             else -> throw ClassCastException("Received value of wrong type")
         }
     }

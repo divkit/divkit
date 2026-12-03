@@ -1,8 +1,8 @@
 package com.yandex.div.core.expression
 
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.evaluable.EvaluableException
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.parser.ANY_TO_BOOLEAN
 import com.yandex.div.internal.util.map

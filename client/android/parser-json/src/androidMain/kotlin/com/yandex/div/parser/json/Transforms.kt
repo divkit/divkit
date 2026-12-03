@@ -5,7 +5,7 @@ import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.json.asOrgJsonArray
 import com.yandex.div.core.json.asOrgJsonObject
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.evaluable.types.Url
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,13 +17,13 @@ private val AS_IS: Transform<Any?, Any?> = { it }
 internal fun <T> doNotConvert(): Transform<T, T> = AS_IS.cast()
 
 @JvmField
-internal val COLOR_INT_TO_STRING: Transform<Int, String?> = { value: Int -> Color(value).toString() }
+internal val COLOR_INT_TO_STRING: Transform<Int, String?> = { value: Int -> Color.create(value).toString() }
 
 @JvmField
 internal val STRING_TO_COLOR_INT: Transform<Any, Int?> = { value ->
     when (value) {
-        is String -> Color.parse(value).value
-        is Color -> value.value
+        is String -> Color.parse(value).toArgb()
+        is Color -> value.toArgb()
         else -> throw ClassCastException("Received value of wrong type")
     }
 }

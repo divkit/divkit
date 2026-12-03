@@ -4,7 +4,7 @@ import android.net.Uri
 import androidx.annotation.MainThread
 import com.yandex.div.core.ObserverList
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.internal.data.PropertyDelegate
 import com.yandex.div.internal.util.ParsingValueUtils.parseAsBoolean
 import com.yandex.div.internal.util.ParsingValueUtils.parseAsColor
@@ -116,7 +116,7 @@ sealed class Variable {
     ) : Variable() {
 
         @field:Volatile
-        internal var value: Color = Color(defaultValue)
+        internal var value: Color = Color.create(defaultValue)
             set(value) {
                 synchronized(this) {
                     if (field == value) {
@@ -130,7 +130,7 @@ sealed class Variable {
         @MainThread
         @Throws(VariableMutationException::class)
         fun set(newValue: Color) {
-            value = Color(newValue.value)
+            value = newValue
         }
     }
 
@@ -368,7 +368,7 @@ sealed class Variable {
         val serializable: JSONSerializable = when (this) {
             is ArrayVariable -> com.yandex.div2.ArrayVariable(this.name, Expression.constant(this.value))
             is BooleanVariable -> com.yandex.div2.BoolVariable(this.name, Expression.constant(this.value))
-            is ColorVariable -> com.yandex.div2.ColorVariable(this.name, Expression.constant(this.value.value))
+            is ColorVariable -> com.yandex.div2.ColorVariable(this.name, Expression.constant(this.value.toArgb()))
             is DictVariable -> com.yandex.div2.DictVariable(this.name, Expression.constant(this.value))
             is DoubleVariable -> com.yandex.div2.NumberVariable(this.name, Expression.constant(this.value))
             is IntegerVariable -> com.yandex.div2.IntegerVariable(this.name, Expression.constant(this.value))

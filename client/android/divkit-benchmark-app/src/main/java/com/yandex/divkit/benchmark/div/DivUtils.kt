@@ -6,8 +6,8 @@ import androidx.lifecycle.LifecycleOwner
 import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivConfiguration
 import com.yandex.div.core.DivKit
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.font.YandexSansDisplayDivTypefaceProvider
 import com.yandex.div.font.YandexSansDivTypefaceProvider
 import com.yandex.div.gesture.DivGestureExtensionHandler
@@ -102,7 +102,7 @@ fun divContext(
 private fun createMarkdownExtension(context: Activity): DivMarkdownExtensionHandler {
     val plugin = object : AbstractMarkwonPlugin() {
         override fun configureTheme(builder: MarkwonTheme.Builder) {
-            builder.linkColor(Color.parse("#0000EE").value)
+            builder.linkColor(Color.parse("#0000EE").toArgb())
             super.configureTheme(builder)
         }
     }

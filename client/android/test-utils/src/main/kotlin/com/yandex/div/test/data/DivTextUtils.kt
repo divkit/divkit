@@ -1,7 +1,7 @@
 package com.yandex.div.test.data
 
 import androidx.core.net.toUri
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.Div
 import com.yandex.div2.DivAccessibility
@@ -210,7 +210,7 @@ fun text(
             textGradient = textGradient,
             truncate = constant(truncate),
             truncatePolicy = constant(truncatePolicy),
-            textColor = textColorExpression ?: constant(textColor?.value ?: 0xFF000000.toInt()),
+            textColor = textColorExpression ?: constant(textColor?.toArgb() ?: 0xFF000000.toInt()),
             tooltips = tooltips,
             transform = transform,
             transitionIn = transitionIn,

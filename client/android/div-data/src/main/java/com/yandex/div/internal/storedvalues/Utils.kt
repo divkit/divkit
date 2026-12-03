@@ -1,8 +1,8 @@
 package com.yandex.div.internal.storedvalues
 
 import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.type.Color
 import com.yandex.div.data.StoredValue
-import com.yandex.div.evaluable.types.Color
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivTypedValue
@@ -26,7 +26,7 @@ fun DivTypedValue.toStoredValue(
             StoredValue.DoubleStoredValue(name, value.value.evaluate(expressionResolver))
 
         is DivTypedValue.Color ->
-            StoredValue.ColorStoredValue(name, Color(value.value.evaluate(expressionResolver)))
+            StoredValue.ColorStoredValue(name, Color.create(value.value.evaluate(expressionResolver)))
 
         is DivTypedValue.Url ->
             StoredValue.UrlStoredValue(

@@ -13,14 +13,6 @@
     <ID>FunctionNaming:Parser.kt:Parser$private fun `try`: Evaluable</ID>
     <ID>LongMethod:BuiltinFunctionProviderGenerator.kt:BuiltinFunctionProviderGenerator$private fun prepareGetFunction: FunSpec</ID>
     <ID>LongMethod:Tokenizer.kt:Tokenizer$private fun processExpression: Boolean</ID>
-    <ID>MagicNumber:Color.kt:Color$0xFF</ID>
-    <ID>MagicNumber:Color.kt:Color$16</ID>
-    <ID>MagicNumber:Color.kt:Color$24</ID>
-    <ID>MagicNumber:Color.kt:Color$8</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$0xff</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$16</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$24</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$8</ID>
     <ID>MagicNumber:ColorFunctions.kt:0.5f</ID>
     <ID>MagicNumber:ColorFunctions.kt:0xFF</ID>
     <ID>MagicNumber:ColorFunctions.kt:255</ID>

@@ -10,16 +10,16 @@ import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.font.LineMetricsCache
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.json.expressions.Expression.Companion.constant
 import com.yandex.div.test.data.container
 import com.yandex.div.test.data.data
 import com.yandex.div.test.data.text
 import com.yandex.div2.Div
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
 class DivTextFontMeasurementTest {
@@ -41,7 +41,7 @@ class DivTextFontMeasurementTest {
                     fontSize = 13,
                     lineHeight = 16,
                     text = constant("Sample"),
-                    textColor = Color(0xFF000000.toInt() + index),
+                    textColor = Color.create(0xFF000000.toInt() + index),
                 )
             }
         )

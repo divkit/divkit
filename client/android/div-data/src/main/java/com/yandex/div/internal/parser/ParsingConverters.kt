@@ -4,7 +4,7 @@ package com.yandex.div.internal.parser
 
 import android.net.Uri
 import androidx.core.net.toUri
-import com.yandex.div.evaluable.types.Color
+import com.yandex.div.core.type.Color
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.util.toBoolean
 
@@ -20,7 +20,7 @@ internal inline fun <T, R> Converter<T, R?>.tryConvert(value: T): R? {
 }
 
 @JvmField
-val COLOR_INT_TO_STRING: Converter<Int, String> = { value -> Color(value).toString() }
+val COLOR_INT_TO_STRING: Converter<Int, String> = { value -> Color.create(value).toString() }
 
 @Suppress("FunctionName", "DeprecatedCallableAddReplaceWith")
 @Deprecated("Do not use internal API")
@@ -29,8 +29,8 @@ fun getCOLOR_INT_TO_STRING() = COLOR_INT_TO_STRING
 @JvmField
 val STRING_TO_COLOR_INT: Converter<Any, Int> = { value ->
     when (value) {
-        is String -> Color.parse(value).value
-        is Color -> value.value
+        is String -> Color.parse(value).toArgb()
+        is Color -> value.toArgb()
         else -> throw ClassCastException("Received value of wrong type")
     }
 }

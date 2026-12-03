@@ -7,7 +7,6 @@
     <ID>MagicNumber:ParsingException.kt:3</ID>
     <ID>MagicNumber:StoredValuesStorage.kt:StoredValuesStorage$1000L</ID>
     <ID>MatchingDeclarationName:TypeHelpers.kt:TypeHelper&lt;T&gt;</ID>
-    <ID>MaxLineLength:DivTypedValueUtils.kt:is DivTypedValue.Color -&gt; com.yandex.div.evaluable.types.Color(value.value.evaluate(expressionResolver)).toString()</ID>
     <ID>MaxLineLength:ExpressionResolver.kt:ExpressionResolver$*</ID>
     <ID>MaxLineLength:Serializers.kt:internal</ID>
     <ID>MaxLineLength:Variable.kt:Variable$throw VariableMutationException("Unable to set value with type ${newValue.javaClass} to ${describeVariable(this)}")</ID>
