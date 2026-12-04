@@ -1,6 +1,7 @@
 package com.yandex.div.compose.font
 
 import android.content.res.AssetManager
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -16,6 +17,7 @@ internal class AndroidFontFamilyFactory(
     private val reporter: DivReporter,
 ) : FontFamilyFactory {
 
+    @OptIn(ExperimentalTextApi::class)
     override fun create(
         source: DivFontSource,
         weight: FontWeight,
