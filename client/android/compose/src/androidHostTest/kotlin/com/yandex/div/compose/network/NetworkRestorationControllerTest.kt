@@ -15,6 +15,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.robolectric.Shadows
 import org.robolectric.shadows.ShadowNetwork
@@ -50,8 +51,11 @@ class NetworkRestorationControllerTest {
                 null
             }
         }
-        val context = mock<Context> {
+        val appContext = mock<Context> {
             on { getSystemService(Context.CONNECTIVITY_SERVICE) } doReturn connectivityManager
+        }
+        val context = mock<Context> {
+            on { applicationContext } doReturn appContext
         }
         val controller = NetworkRestorationController(context, coroutineScope)
 
@@ -59,6 +63,10 @@ class NetworkRestorationControllerTest {
         coroutineScope.runCurrent()
 
         assertEquals(emptyList(), retried)
+        verify(connectivityManager).registerNetworkCallback(
+            any(),
+            any<ConnectivityManager.NetworkCallback>()
+        )
     }
 
     @Test
