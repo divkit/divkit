@@ -2,13 +2,15 @@
 
 package com.yandex.div.evaluable.function
 
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.evaluable.types.DateTime
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-internal actual fun DateTime(timestampMillis: Long, isLocal: Boolean): DateTime {
+@InternalApi
+public actual fun DateTime(timestampMillis: Long, isLocal: Boolean): DateTime {
     return DateTime(timestampMillis, if (isLocal) TimeZone.getDefault() else TimeZone.getTimeZone("UTC"))
 }
 

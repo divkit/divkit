@@ -7,7 +7,7 @@ package com.yandex.div.model.expression
  * With the `:runtime` module, call `evaluate(resolver)` to get a `List<T>` in item order.
  * All items use the context supplied by the same `ExpressionResolver`.
  * Use `observe(resolver, callback)` to receive updated lists, or
- * `observeAndGet(resolver, callback)` to also receive the current list when available.
+ * `observeWithInitialValue(resolver, callback)` to also receive the current list when available.
  * Close the returned subscription when updates are no longer needed.
  *
  * @param T The type of each evaluated item.

@@ -2,6 +2,7 @@
 
 package com.yandex.div.evaluable.function
 
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.evaluable.types.DateTime
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
@@ -16,7 +17,8 @@ import platform.Foundation.timeZoneForSecondsFromGMT
 private fun timeZone(isLocal: Boolean): NSTimeZone =
     if (isLocal) NSTimeZone.localTimeZone else NSTimeZone.timeZoneForSecondsFromGMT(0)
 
-internal actual fun DateTime(timestampMillis: Long, isLocal: Boolean): DateTime =
+@InternalApi
+public actual fun DateTime(timestampMillis: Long, isLocal: Boolean): DateTime =
     DateTime(timestampMillis, timeZone(isLocal))
 
 internal actual fun DateTime.withTimestampMillis(timestampMillis: Long): DateTime =

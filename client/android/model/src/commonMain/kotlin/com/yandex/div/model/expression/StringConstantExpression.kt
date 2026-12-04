@@ -15,6 +15,9 @@ public class StringConstantExpression(
     public val defaultValue: String = "",
 ) : Expression<String>() {
 
+    /** The result of processing [value], shared by resolvers using this instance. */
+    public var cachedValue: String? = null
+
     override val rawValue: Any
         get() = value
 }

@@ -9,7 +9,7 @@ import kotlin.jvm.JvmStatic
  *
  * With the `:runtime` module, call `evaluate(resolver)` to get the value in the context
  * supplied by an `ExpressionResolver`. Use `observe(resolver, callback)` to receive
- * subsequent updates, or `observeAndGet(resolver, callback)` to also receive the current
+ * subsequent updates, or `observeWithInitialValue(resolver, callback)` to also receive the current
  * value when available. Close the returned subscription when updates are no longer needed.
  *
  * @param T The type of the evaluated value.
