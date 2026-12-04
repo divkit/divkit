@@ -165,12 +165,12 @@ extension ImagePlaceholder {
   fileprivate var size: CGSize {
     switch self {
     case let .image(image):
-      return image.size
+      image.size
     case .color:
-      return .zero
+      .zero
     case .view, .imageData:
-      assertionFailure("cannot get size of view or imageData")
-      return .zero
+      // These placeholders have no intrinsic image size until an image is loaded or decoded.
+      .zero
     }
   }
 }

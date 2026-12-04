@@ -9586,6 +9586,7 @@
   "client/ios/LayoutKit/LayoutKitTests/Blocks/ImageBaseBlockStateTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/Blocks/ImageBaseBlockStateTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/Blocks/ImageBaseBlockStateUpdateTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/Blocks/ImageBaseBlockStateUpdateTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/Blocks/ImageBaseBlockTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/Blocks/ImageBaseBlockTests.swift",
+  "client/ios/LayoutKit/LayoutKitTests/Blocks/ImagePlaceholderLayoutTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/Blocks/ImagePlaceholderLayoutTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/Blocks/LayeredBlockLayoutTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/Blocks/LayeredBlockLayoutTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/Blocks/LayeredBlockTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/Blocks/LayeredBlockTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/Blocks/PagerBlockTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/Blocks/PagerBlockTests.swift",
