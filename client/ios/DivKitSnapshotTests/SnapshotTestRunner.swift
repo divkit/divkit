@@ -1,3 +1,4 @@
+import CoreFoundation
 import CoreMedia
 @testable @_spi(Internal) import DivKit
 @testable import LayoutKit
@@ -42,13 +43,14 @@ final class SnapshotTestRunner {
     let jsonDict = try #require(readJson(path: file.absolutePath))
     let failOnParsingError = getFailOnParsingError(jsonDict)
 
-    let divKitComponents = DivKitComponents(
+    let divKitComponents = try DivKitComponents(
       customActionHandler: customActionHandler,
       extensionHandlers: extensions,
       fontProvider: SnapshotFontProvider(),
       imageHolderFactory: TestImageHolderFactory { Issue.record(Comment(rawValue: $0)) },
       layoutDirection: getLayoutDirection(jsonDict),
       reporter: failOnParsingError ? SnapshotTestReporter() : nil,
+      textScaleProvider: getTextScaleProvider(jsonDict),
       playerFactory: StubPlayerFactory()
     )
     for (id, state) in statesByElementId {
@@ -161,6 +163,21 @@ final class SnapshotTestRunner {
       return .leftToRight
     }
     return .rightToLeft
+  }
+
+  private func getTextScaleProvider(
+    _ json: [String: any Sendable]
+  ) throws -> DivTextScaleProvider? {
+    let configuration: [String: any Sendable]? = try json.getOptionalField("configuration")
+    guard let value = configuration?["font_scale"] else { return nil }
+
+    let number = try #require(value as? NSNumber, "font_scale must be a positive finite number")
+    let factor = CGFloat(number.doubleValue)
+    try #require(
+      CFGetTypeID(number) != CFBooleanGetTypeID() && factor.isFinite && factor > 0,
+      "font_scale must be a positive finite number"
+    )
+    return SnapshotTextScaleProvider(factor: factor)
   }
 
   private func getFailOnParsingError(
@@ -280,6 +297,23 @@ final class SnapshotTestRunner {
         "\(caseName)_\(Int(screen.size.width))@\(Int(screen.scale))x\(stepDescription).png",
         isDirectory: false
       )
+  }
+}
+
+private final class SnapshotTextScaleProvider: DivTextScaleProvider {
+  private let factor: CGFloat
+
+  init(factor: CGFloat) {
+    self.factor = factor
+  }
+
+  func scaledValue(for size: CGFloat) -> CGFloat {
+    size * factor
+  }
+
+  @MainActor
+  func addObserver(_: @escaping @MainActor @Sendable () -> Void) -> Disposable {
+    .empty
   }
 }
 

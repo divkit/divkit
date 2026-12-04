@@ -73,6 +73,7 @@
 		8C0E7371288AE219009BEB3C /* DivKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8C0E7370288AE219009BEB3C /* DivKit */; };
 		8C0E7373288AE563009BEB3C /* snapshot_test_data in Resources */ = {isa = PBXBuildFile; fileRef = 8C0E7372288AE563009BEB3C /* snapshot_test_data */; };
 		8C1233AB2C32F08600F534DC /* DivFontProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1233AA2C32F08600F534DC /* DivFontProviderTests.swift */; };
+		235E0F62BFDC48749D11B002 /* DivTextScaleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 235E0F62BFDC48749D11B001 /* DivTextScaleTests.swift */; };
 		8C1A374928B4187B00A047C8 /* DeviceInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1A374828B4187B00A047C8 /* DeviceInfo.swift */; };
 		8C1A375028B4189E00A047C8 /* MetadataCaptureSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1A374D28B4189E00A047C8 /* MetadataCaptureSession.swift */; };
 		8C1A375128B4189E00A047C8 /* ScannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C1A374E28B4189E00A047C8 /* ScannerViewController.swift */; };
@@ -420,6 +421,7 @@
 		8C0E7372288AE563009BEB3C /* snapshot_test_data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = snapshot_test_data; path = ../../../test_data/snapshot_test_data; sourceTree = "<group>"; };
 		8C0E7380288AE9BB009BEB3C /* SnapshotFontProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SnapshotFontProvider.swift; sourceTree = "<group>"; };
 		8C1233AA2C32F08600F534DC /* DivFontProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DivFontProviderTests.swift; sourceTree = "<group>"; };
+		235E0F62BFDC48749D11B001 /* DivTextScaleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DivTextScaleTests.swift; sourceTree = "<group>"; };
 		8C1A374828B4187B00A047C8 /* DeviceInfo.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceInfo.swift; sourceTree = "<group>"; };
 		8C1A374D28B4189E00A047C8 /* MetadataCaptureSession.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MetadataCaptureSession.swift; sourceTree = "<group>"; };
 		8C1A374E28B4189E00A047C8 /* ScannerViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ScannerViewController.swift; sourceTree = "<group>"; };
@@ -1070,6 +1072,7 @@
 				8CE488652B76F6BA00BDDAB9 /* DivDataParsingTests.swift */,
 				7035529D28D4881300E237CF /* DivDeserializationErrorsTests.swift */,
 				8C1233AA2C32F08600F534DC /* DivFontProviderTests.swift */,
+				235E0F62BFDC48749D11B001 /* DivTextScaleTests.swift */,
 				8C0DC7112865CA1100286F6B /* DivKitTests.swift */,
 				AB0000040000000000000005 /* AppRouterTests.swift */,
 				52907F652A71199B00518F50 /* DivLastVisibleBoundsCacheTests.swift */,
@@ -2004,6 +2007,7 @@
 				D97082000000000400000001 /* DivBlockProviderTests.swift in Sources */,
 				8C0DC7122865CA1100286F6B /* DivKitTests.swift in Sources */,
 				8C1233AB2C32F08600F534DC /* DivFontProviderTests.swift in Sources */,
+				235E0F62BFDC48749D11B002 /* DivTextScaleTests.swift in Sources */,
 				8C7B1BF62865C01C0036EF4C /* DivTextExtensionsTests.swift in Sources */,
 				9D5AE8362DFC680500D58B81 /* FilesProvider.swift in Sources */,
 				8C84C2232D0870F400A574AC /* ScrollActionHandlerTests.swift in Sources */,

@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalCursorBlinkEnabled
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
@@ -117,6 +118,11 @@ class ComposeContentRoborazziRule(failOnError: Boolean = true) : TestRule {
                 LocalLayoutDirection provides configuration.layoutDirection,
                 LocalCursorBlinkEnabled provides false
             ) {
+                configuration.fontScale?.let { expected ->
+                    check(LocalDensity.current.fontScale == expected) {
+                        "Expected the Compose renderer to use font scale $expected"
+                    }
+                }
                 viewConfiguration = LocalViewConfiguration.current
                 Box(
                     Modifier.onSizeChanged { isViewEmpty = it.width == 0 || it.height == 0 }

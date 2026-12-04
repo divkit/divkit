@@ -2,14 +2,18 @@ package com.yandex.div.compose.screenshot
 
 import com.yandex.div.test.SNAPSHOT_TEST_CASES_PATH
 import com.yandex.div.test.ScreenshotTests
+import com.yandex.div.test.chain
 import com.yandex.div.test.composeDeviceScreenshotCases
 import com.yandex.div.test.composeIgnoredScreenshotCases
 import com.yandex.div.test.crossplatform.ParsingResult
 import com.yandex.div.test.crossplatform.ParsingUtils
 import org.junit.Rule
 import org.junit.experimental.categories.Category
+import org.junit.rules.ExternalResource
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
@@ -40,8 +44,14 @@ class RoborazziScreenshotTest(
 ) {
     private val configuration = parsingResult.getOrThrow()
 
+    private val contentRule = ComposeContentRoborazziRule()
+
     @get:Rule
-    val contentRule = ComposeContentRoborazziRule()
+    val rules: TestRule = object : ExternalResource() {
+        override fun before() {
+            configuration.fontScale?.let(RuntimeEnvironment::setFontScale)
+        }
+    }.chain(contentRule)
 
     @Test
     fun test() {

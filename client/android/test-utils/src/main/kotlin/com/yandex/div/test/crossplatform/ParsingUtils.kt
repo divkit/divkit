@@ -64,6 +64,16 @@ object ParsingUtils {
 val JSONObject.isForAndroid: Boolean
     get() = platforms?.contains("android") ?: true
 
+val JSONObject.androidSnapshotFontScale: Float?
+    get() {
+        val value = optJSONObject("configuration")?.opt("font_scale") ?: return null
+        val scale = (value as? Number)?.toFloat()
+        require(scale != null && scale.isFinite() && scale > 0) {
+            "font_scale must be a positive finite number"
+        }
+        return scale
+    }
+
 fun JSONArray?.toObjectList(): List<JSONObject> {
     if (this == null) {
         return emptyList()

@@ -1,0 +1,146 @@
+{
+  "description": "Font scaling for text and its line height, styled ranges, an input, tab titles, and a container with fixed size and padding in sp.",
+  "platforms": [
+    "ios",
+    "android"
+  ],
+  "unsupported_platforms": {
+    "web": "The Web renderer does not support the sp unit."
+  },
+  "configuration": {
+    "font_scale": 1.5
+  },
+  "card": {
+    "log_id": "dynamic_type_font_scale",
+    "variables": [
+      {
+        "type": "string",
+        "name": "input",
+        "value": "Input text"
+      }
+    ],
+    "states": [
+      {
+        "state_id": 0,
+        "div": {
+          "type": "container",
+          "orientation": "vertical",
+          "background": [
+            {
+              "type": "solid",
+              "color": "#FFFFFF"
+            }
+          ],
+          "paddings": {
+            "left": 16,
+            "right": 16,
+            "top": 16,
+            "bottom": 16
+          },
+          "items": [
+            {
+              "type": "text",
+              "text": "Scaled font and line height\nScaled range / fixed range",
+              "font_size": 17,
+              "line_height": 28,
+              "ranges": [
+                {
+                  "start": 28,
+                  "end": 40,
+                  "font_size": 20,
+                  "font_size_unit": "sp",
+                  "text_color": "#174EA6"
+                },
+                {
+                  "start": 43,
+                  "end": 54,
+                  "font_size": 17,
+                  "font_size_unit": "dp",
+                  "text_color": "#174EA6"
+                }
+              ]
+            },
+            {
+              "type": "input",
+              "text_variable": "input",
+              "keyboard_type": "single_line_text",
+              "font_size": 17,
+              "line_height": 28,
+              "height": {
+                "type": "wrap_content"
+              },
+              "paddings": {
+                "left": 8
+              },
+              "background": [
+                {
+                  "type": "solid",
+                  "color": "#ECEFF3"
+                }
+              ]
+            },
+            {
+              "type": "tabs",
+              "tab_title_style": {
+                "font_size": 17,
+                "line_height": 28,
+                "active_text_color": "#174EA6",
+                "inactive_text_color": "#454B56"
+              },
+              "items": [
+                {
+                  "title": "Tab one",
+                  "div": {
+                    "type": "text",
+                    "text": "Tab content",
+                    "font_size": 12,
+                    "font_size_unit": "dp"
+                  }
+                },
+                {
+                  "title": "Tab two",
+                  "div": {
+                    "type": "text",
+                    "text": "Second page"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "container",
+              "width": {
+                "type": "fixed",
+                "value": 112,
+                "unit": "sp"
+              },
+              "height": {
+                "type": "fixed",
+                "value": 48,
+                "unit": "sp"
+              },
+              "paddings": {
+                "left": 12,
+                "top": 12,
+                "unit": "sp"
+              },
+              "background": [
+                {
+                  "type": "solid",
+                  "color": "#D2E3FC"
+                }
+              ],
+              "items": [
+                {
+                  "type": "text",
+                  "text": "sp padding",
+                  "font_size": 14,
+                  "font_size_unit": "dp"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

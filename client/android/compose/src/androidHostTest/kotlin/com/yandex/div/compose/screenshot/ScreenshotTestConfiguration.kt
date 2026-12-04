@@ -1,6 +1,7 @@
 package com.yandex.div.compose.screenshot
 
 import androidx.compose.ui.unit.LayoutDirection
+import com.yandex.div.test.crossplatform.androidSnapshotFontScale
 import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div2.DivData
 import org.json.JSONObject
@@ -11,6 +12,7 @@ class ScreenshotTestConfiguration(
     private val json: JSONObject,
     private val configurationJson: JSONObject? = json.optJSONObject("configuration")
 ) {
+    val fontScale = json.androidSnapshotFontScale
     val failOnParsingError = configurationJson?.optBoolean("fail_on_parsing_error", true) ?: true
 
     val layoutDirection: LayoutDirection

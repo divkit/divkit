@@ -23,6 +23,7 @@ import com.yandex.div.test.chain
 import com.yandex.div.test.crossplatform.ParsingResult
 import com.yandex.div.test.crossplatform.ParsingUtils
 import com.yandex.div.test.crossplatform.TEST_DATA_PATH
+import com.yandex.div.test.crossplatform.androidSnapshotFontScale
 import com.yandex.div.test.viewDeviceScreenshotCases
 import com.yandex.divkit.demo.Container
 import org.json.JSONObject
@@ -35,6 +36,7 @@ import org.junit.rules.ExternalResource
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -53,6 +55,7 @@ import java.util.concurrent.TimeUnit
 @OptIn(ExperimentalRoborazziApi::class)
 class ViewRoborazziScreenshotTest(private val case: String, private val testCase: JSONObject) {
 
+    private val fontScale = testCase.androidSnapshotFontScale
     private val activityRule = ActivityScenarioRule(DivScreenshotActivity::class.java)
 
     private val screenshotRule = RoborazziRule(
@@ -70,6 +73,7 @@ class ViewRoborazziScreenshotTest(private val case: String, private val testCase
     private val initializationRule = object : ExternalResource() {
         override fun before() {
             assumeTrue(provideRoborazziContext().options.taskType.isEnabled())
+            fontScale?.let(RuntimeEnvironment::setFontScale)
             Container.initialize(getApplicationContext())
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         }
@@ -109,7 +113,14 @@ class ViewRoborazziScreenshotTest(private val case: String, private val testCase
 
     private fun captureScreenshot() {
         lateinit var view: View
-        activityRule.scenario.onActivity { view = it.divView }
+        activityRule.scenario.onActivity {
+            view = it.divView
+            fontScale?.let { expected ->
+                check(view.resources.configuration.fontScale == expected) {
+                    "Expected the View renderer to use font scale $expected"
+                }
+            }
+        }
         if (view.width > 0 && view.height > 0) {
             view.captureRoboImage()
             return
