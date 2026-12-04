@@ -1,5 +1,5 @@
 {
-  "description": "Visibility for div-text",
+  "description": "#67 Visibility in div-base: switching visibility, showing is logged",
   "platforms": [
     "android",
     "ios"
@@ -229,6 +229,29 @@
       "source": "visibility",
       "id": "text_view",
       "count": 3
+    },
+    {
+      "type": "tap",
+      "target": {
+        "type": "div_id",
+        "id": "visibility_gone_button"
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "name": "visibility_gone"
+    },
+    {
+      "type": "tap",
+      "description": "Invisible right after gone, as in the case",
+      "target": {
+        "type": "div_id",
+        "id": "visibility_invisible_button"
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "name": "visibility_invisible"
     }
   ]
 }

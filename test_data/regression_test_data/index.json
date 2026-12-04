@@ -2496,6 +2496,7 @@
       "title": "Visibility in div-base",
       "case_id": 67,
       "automated": [
+        "android",
         "web",
         "ios"
       ],
