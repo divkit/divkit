@@ -29,7 +29,6 @@ extension DivGalleryProtocol {
     scrollAlignment: Alignment? = nil,
     onItem: (Div, Block, DivBlockModelingContext) -> Void = { _, _, _ in }
   ) throws -> GalleryViewModel {
-    let expressionResolver = context.expressionResolver
     let sizeModifier = itemBuilder == nil
       ? DivGallerySizeModifier(context: context, gallery: self, direction: direction)
       : nil
@@ -40,6 +39,7 @@ extension DivGalleryProtocol {
       _ itemContext: DivBlockModelingContext
     ) -> GalleryViewModel.Item {
       onItem(div, block, itemContext)
+      let expressionResolver = itemContext.expressionResolver
       return GalleryViewModel.Item(
         crossAlignment: (
           direction.isHorizontal

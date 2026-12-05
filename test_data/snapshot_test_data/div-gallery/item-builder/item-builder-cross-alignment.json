@@ -1,0 +1,85 @@
+{
+  "description": "Gallery item_builder resolves cross-axis alignment from it and index in both orientations.",
+  "platforms": [
+    "android",
+    "ios",
+    "web"
+  ],
+  "templates": {
+    "item": {
+      "type": "text",
+      "text": "@{index}",
+      "width": {
+        "type": "fixed",
+        "value": 40
+      },
+      "height": {
+        "type": "fixed",
+        "value": 24
+      },
+      "alignment_horizontal": "@{getStringFromDict(it, 'horizontal')}",
+      "alignment_vertical": "@{index == 0 ? 'top' : 'bottom'}",
+      "background": [
+        {
+          "type": "solid",
+          "color": "#80CBC4"
+        }
+      ]
+    },
+    "collection": {
+      "type": "gallery",
+      "width": {
+        "type": "fixed",
+        "value": 200
+      },
+      "height": {
+        "type": "fixed",
+        "value": 100
+      },
+      "background": [
+        {
+          "type": "solid",
+          "color": "#EEEEEE"
+        }
+      ],
+      "item_builder": {
+        "data": [
+          {
+            "horizontal": "left"
+          },
+          {
+            "horizontal": "right"
+          }
+        ],
+        "prototypes": [
+          {
+            "div": {
+              "type": "item"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "card": {
+    "log_id": "item_builder_cross_alignment",
+    "states": [
+      {
+        "state_id": 0,
+        "div": {
+          "type": "container",
+          "items": [
+            {
+              "type": "collection",
+              "orientation": "horizontal"
+            },
+            {
+              "type": "collection",
+              "orientation": "vertical"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

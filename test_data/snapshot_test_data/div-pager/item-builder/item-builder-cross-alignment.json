@@ -1,0 +1,100 @@
+{
+  "description": "Pager item_builder resolves cross-axis alignment from it and index in both orientations.",
+  "platforms": [
+    "android",
+    "ios",
+    "web"
+  ],
+  "templates": {
+    "item": {
+      "type": "text",
+      "text": "@{index}",
+      "alignment_horizontal": "@{getStringFromDict(it, 'horizontal')}",
+      "alignment_vertical": "@{index == 0 ? 'top' : 'bottom'}",
+      "background": [
+        {
+          "type": "solid",
+          "color": "#80CBC4"
+        }
+      ]
+    },
+    "collection": {
+      "type": "pager",
+      "width": {
+        "type": "fixed",
+        "value": 200
+      },
+      "height": {
+        "type": "fixed",
+        "value": 100
+      },
+      "background": [
+        {
+          "type": "solid",
+          "color": "#EEEEEE"
+        }
+      ],
+      "item_builder": {
+        "data": [
+          {
+            "horizontal": "left"
+          },
+          {
+            "horizontal": "right"
+          }
+        ],
+        "prototypes": [
+          {
+            "div": {
+              "type": "item",
+              "$width": "item_width",
+              "$height": "item_height"
+            }
+          }
+        ]
+      },
+      "layout_mode": {
+        "type": "percentage",
+        "page_width": {
+          "type": "percentage",
+          "value": 50
+        }
+      }
+    }
+  },
+  "card": {
+    "log_id": "item_builder_cross_alignment",
+    "states": [
+      {
+        "state_id": 0,
+        "div": {
+          "type": "container",
+          "items": [
+            {
+              "type": "collection",
+              "orientation": "horizontal",
+              "item_width": {
+                "type": "match_parent"
+              },
+              "item_height": {
+                "type": "fixed",
+                "value": 24
+              }
+            },
+            {
+              "type": "collection",
+              "orientation": "vertical",
+              "item_width": {
+                "type": "fixed",
+                "value": 40
+              },
+              "item_height": {
+                "type": "match_parent"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
