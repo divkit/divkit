@@ -9,7 +9,7 @@ import java.util.WeakHashMap
 @Inject
 internal class DivViewContextStorage {
     private val items = mutableMapOf<DivData, DivViewContext>()
-    private val itemsByCardId = mutableMapOf<String, DivViewContext>()
+    private val composedByCardId = mutableMapOf<String, MutableList<DivViewContext>>()
     private val clearedGenerations = WeakHashMap<DivData, Long>()
 
     var clearGeneration: Long = 0
@@ -22,19 +22,35 @@ internal class DivViewContextStorage {
         return items[data]
     }
 
+    /** Returns the most recently composed context of [cardId] that is not cleared yet. */
     fun get(cardId: String): DivViewContext? {
-        return itemsByCardId[cardId]
+        return composedByCardId[cardId]?.lastOrNull()
     }
 
     fun put(data: DivData, context: DivViewContext) {
         items[data] = context
-        itemsByCardId[data.logId] = context
+    }
+
+    /**
+     * Binds [context] to its card id. A context created for preloading or patching is not
+     * reachable by card id until it enters a composition.
+     */
+    fun onComposed(context: DivViewContext) {
+        val contexts = composedByCardId.getOrPut(context.component.data.logId) { mutableListOf() }
+        contexts.remove(context)
+        contexts += context
     }
 
     fun remove(data: DivData) {
         clearedGenerations[data] = ++clearGeneration
         val context = items.remove(data) ?: return
-        itemsByCardId.remove(data.logId)
+        composedByCardId[data.logId]?.let { contexts ->
+            contexts.remove(context)
+            if (contexts.isEmpty()) {
+                composedByCardId.remove(data.logId)
+            }
+        }
         context.component.tooltipController.dispose()
+        context.component.cardVariableController.release()
     }
 }

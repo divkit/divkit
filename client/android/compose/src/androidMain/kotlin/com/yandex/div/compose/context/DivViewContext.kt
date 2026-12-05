@@ -50,6 +50,7 @@ internal class DivViewContext(
                 )
             }
             compositionCount++
+            component.viewContextStorage.onComposed(this@DivViewContext)
             onDispose { compositionCount-- }
         }
 

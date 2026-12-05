@@ -2,6 +2,7 @@ package com.yandex.div.compose
 
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.annotation.MainThread
 import androidx.annotation.VisibleForTesting
 import com.yandex.div.compose.context.DivViewContext
 import com.yandex.div.compose.context.PreparedViewContext
@@ -13,6 +14,7 @@ import com.yandex.div.compose.patch.DivPatcher
 import com.yandex.div.compose.preload.PreloadResult
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.tooltips.DivTooltipController
+import com.yandex.div.compose.variables.DivCardVariableController
 import com.yandex.div.core.annotations.ExperimentalApi
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div2.DivData
@@ -70,9 +72,40 @@ public actual class DivContext private actual constructor(
     /**
      * Returns the tooltip controller for an existing [DivView] context bound to [cardId], or
      * `null` when that card's context does not exist.
+     *
+     * A context is bound to [cardId] when it enters a composition. When several cards with the
+     * same [cardId] exist, the controller of the most recently composed one is returned.
      */
     public fun getTooltipController(cardId: String): DivTooltipController? =
         component.viewContextStorage.get(cardId)?.component?.tooltipController
+
+    /**
+     * Returns the variable controller for an existing [DivView] context bound to [cardId], or
+     * `null` when that card's context does not exist.
+     *
+     * A context is bound to [cardId] when it enters a composition: [preload] and [patcher] do not
+     * bind it. When several cards with the same [cardId] exist, the controller of the most recently
+     * composed one is returned; after [clearViewContext] the previous one is returned again.
+     */
+    @ExperimentalApi
+    public fun getVariableController(cardId: String): DivCardVariableController? =
+        component.viewContextStorage.get(cardId)?.component?.cardVariableController
+
+    /**
+     * Returns the variable controller of the [DivView] context for [data], creating the context if
+     * it does not exist yet. [DivView] showing the same [data] in this [DivContext] uses that
+     * context, so values set before the first composition are visible in the first frame.
+     *
+     * A context created here lives until [clearViewContext] is called for [data], even if [DivView]
+     * is never shown. It is bound to `data.logId` for [getVariableController] by card id only when
+     * it enters a composition. `variable_triggers` are observed only while the card is composed:
+     * a value set before the first composition does not run them by itself, the conditions are
+     * evaluated when the card enters a composition.
+     */
+    @ExperimentalApi
+    @MainThread
+    public fun getVariableController(data: DivData): DivCardVariableController =
+        getViewContext(data).component.cardVariableController
 
     /**
      * Starts preloading resources for the given [DivData] and suspends until complete.
