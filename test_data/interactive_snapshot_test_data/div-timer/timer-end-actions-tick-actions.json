@@ -86,7 +86,8 @@
     },
     {
       "type": "wait",
-      "duration_ms": 2000
+      "duration_ms": 2000,
+      "description": "Allow the 1-second timer to finish and its tick and end actions to update the text before checking it."
     },
     {
       "type": "verify_text",

@@ -2,7 +2,8 @@
   "description": "Taps reveal a nested comments subtree through DivState changes. Visibility logs are checked for all four comment grids and for shared separator, author, date and nested DivState event IDs; shared IDs require at least one event across the subtree.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {
@@ -624,6 +625,11 @@
         "type": "div_id",
         "id": "show_comments_button"
       }
+    },
+    {
+      "type": "wait",
+      "duration_ms": 1000,
+      "description": "Wait for all four comment visibility actions, including the 800 ms delay on the last comment."
     },
     {
       "type": "verify_log",

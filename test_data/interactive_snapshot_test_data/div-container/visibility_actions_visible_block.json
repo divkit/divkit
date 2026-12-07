@@ -51,7 +51,8 @@
     },
     {
       "type": "wait",
-      "duration_ms": 4000
+      "duration_ms": 4000,
+      "description": "The text must be visible for 4 seconds before its visibility action updates the message."
     },
     {
       "type": "verify_snapshot",

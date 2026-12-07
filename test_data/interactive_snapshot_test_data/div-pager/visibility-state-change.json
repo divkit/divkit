@@ -2,7 +2,8 @@
   "description": "Pager page visibility actions switch a separate description DivState as navigation progresses from item 0 through items 1 and 2. Text checks verify the resulting states; visibility logs check one event per visited page and the container's delayed event.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {
@@ -394,6 +395,11 @@
       "source": "visibility",
       "id": "content_item_show/0",
       "count": 1
+    },
+    {
+      "type": "wait",
+      "duration_ms": 300,
+      "description": "Wait for the pager container's visibility action after its 200 ms delay."
     },
     {
       "type": "verify_log",

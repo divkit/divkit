@@ -209,11 +209,11 @@
         },
         {
           "type": "object",
-          "required": ["type", "duration_ms"],
+          "required": ["type", "duration_ms", "description"],
           "additionalProperties": false,
           "properties": {
             "type": { "const": "wait" },
-            "description": { "type": "string" },
+            "description": { "type": "string", "pattern": "\\S" },
             "duration_ms": { "type": "integer", "minimum": 1 }
           }
         }

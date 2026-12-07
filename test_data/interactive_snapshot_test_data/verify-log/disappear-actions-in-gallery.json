@@ -2,7 +2,8 @@
   "description": "Gallery disappearance logs are absent before scrolling and emitted once after Item 1 disappears.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "case_id": 54,
   "div_data": {
@@ -163,6 +164,11 @@
       },
       "direction": "left",
       "hold_duration_ms": 300
+    },
+    {
+      "type": "wait",
+      "duration_ms": 300,
+      "description": "Wait for Item 1's disappear action after its 200 ms delay."
     },
     {
       "type": "verify_log",

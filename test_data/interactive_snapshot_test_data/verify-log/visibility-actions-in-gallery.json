@@ -2,7 +2,8 @@
   "description": "Gallery visibility logs are emitted on each appearance and filtered by source.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "case_id": 52,
   "div_data": {

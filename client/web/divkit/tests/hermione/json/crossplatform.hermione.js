@@ -124,6 +124,16 @@ function createInteractiveTestCase(testCase, testPath) {
                     timeout: 3000,
                     timeoutMsg: `Expected focused=${step.focused} for id '${step.target.id}'`,
                 });
+            } else if (step.type === 'verify_log') {
+                const type = step.source === 'visibility' ? 'visible' : step.source;
+                const actualCount = await this.browser.execute((type, id) => {
+                    return window.divkitLogs.filter(log => log.type === type && log.action.log_id === id).length;
+                }, type, step.id);
+                const matches = step.count === undefined ? actualCount > 0 : actualCount === step.count;
+                if (!matches) {
+                    const expected = step.count === undefined ? 'at least one' : `exactly ${step.count}`;
+                    throw new Error(`Expected ${expected} events for ${step.source} log '${step.id}', found ${actualCount}`);
+                }
             } else if (step.type === 'verify_snapshot') {
                 await this.browser.pause(300);
                 let selector = '#root';

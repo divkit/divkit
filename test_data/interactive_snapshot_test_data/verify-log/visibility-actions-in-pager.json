@@ -2,7 +2,8 @@
   "description": "Pager visibility logs are emitted once and suppressed when returning to an already shown page.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "case_id": 55,
   "div_data": {

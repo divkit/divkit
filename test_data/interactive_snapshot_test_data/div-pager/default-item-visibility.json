@@ -2,7 +2,8 @@
   "description": "A pager starting at default_item 4 runs that page's visibility actions on initial display. The test checks the description DivState's Item 4 text and a visibility log count of 1 for content_item_show/4.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {
