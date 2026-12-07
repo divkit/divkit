@@ -202,6 +202,12 @@ internal class SpannedTextBuilder @Inject constructor(
             divView,
         )
 
+        val imageActionSpans = sortedImages.map { (image, imageResolver) ->
+            if (image.accessibility == null) return@map null
+            val position = imagePosition(textData.textLength, image, imageResolver)
+            getActionSpanForPosition(spannedText, position, divView)
+        }
+
         for (index in sortedImages.indices.reversed()) {
             val (image, imageResolver) = sortedImages[index]
             val position = imagePosition(textData.textLength, image, imageResolver)
@@ -212,7 +218,14 @@ internal class SpannedTextBuilder @Inject constructor(
                 Int.MIN_VALUE
             }
             spannedText.insert(position, IMAGE_PLACEHOLDER)
-            val imageSpan = addImageSpan(textView, spannedText, textData, image, imageResolver, divView)
+            val imageSpan = addImageSpan(
+                textView,
+                spannedText,
+                textData,
+                image,
+                imageResolver,
+                imageActionSpans[index],
+            )
 
             val nextAfterImage = prevImagePosition + 1 == position
             val nextAfterWord = position > 0 && !spannedText[position - 1].isWhitespace()
@@ -525,7 +538,7 @@ internal class SpannedTextBuilder @Inject constructor(
         textData: TextData,
         image: DivText.Image,
         resolver: ExpressionResolver,
-        divView: Div2View,
+        actionSpan: PerformActionSpan?,
     ): ImageSpan {
         val displayMetrics = textView.resources.displayMetrics
 
@@ -545,11 +558,9 @@ internal class SpannedTextBuilder @Inject constructor(
                 else -> null
             }
             val contentDescription = description?.evaluate(resolver)
-            val spanActions = getActionsForPosition(spannedText, position, divView)
-            val onClickAction = spanActions?.let { actions ->
+            val onClickAction = actionSpan?.let { span ->
                 ImageSpan.OnAccessibilityClickAction {
-                    val actionBinder = divView.div2Component.actionBinder
-                    actionBinder.handleTapClick(textView, actions, resolver, divView)
+                    span.onClick(textView)
                 }
             }
             ImageSpan.Accessibility(accessibilityType, contentDescription, onClickAction)
@@ -561,21 +572,20 @@ internal class SpannedTextBuilder @Inject constructor(
         return imageSpan
     }
 
-    private fun getActionsForPosition(
+    private fun getActionSpanForPosition(
         spannedText: Spannable,
         position: Int,
         divView: Div2View,
-    ): List<DivAction>? {
+    ): PerformActionSpan? {
+        if (position >= spannedText.length) return null
+
         val actionSpans = spannedText.getSpans<PerformActionSpan>(position, position + 1)
 
         if (actionSpans.size > 1) {
             divView.logWarning(Throwable("Two or more clickable ranges intersect."))
         }
 
-        actionSpans.firstOrNull()?.let { span ->
-            return span.actions
-        }
-        return null
+        return actionSpans.firstOrNull()
     }
 
     private fun createTextData(

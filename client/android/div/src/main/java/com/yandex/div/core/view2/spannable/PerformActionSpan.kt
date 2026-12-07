@@ -8,7 +8,7 @@ import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivAction
 
 internal class PerformActionSpan(
-    val actions: List<DivAction>,
+    private val actions: List<DivAction>,
     private val resolver: ExpressionResolver,
     private val divView: Div2View,
 ) : ClickableSpan() {
