@@ -4004,6 +4004,29 @@
       "case_id": 540
     },
     {
+      "title": "Tooltip position fallback near viewport edges",
+      "platforms": [
+        "web"
+      ],
+      "automated": [
+        "web"
+      ],
+      "tags": [
+        "Tooltips"
+      ],
+      "steps": [
+        "Open the card in a 500 x 500 viewport",
+        "Position each tooltip owner near its corresponding viewport edge",
+        "Tap each owner to show its tooltip",
+        "Tap the center of each non-modal owner again"
+      ],
+      "expected_results": [
+        "Each tooltip is fully visible on the opposite side of its owner without covering it",
+        "The repeated tap increments the owner counter and does not increment the tooltip counter"
+      ],
+      "file": "tooltips/tooltip-position-fallback.json"
+    },
+    {
       "title": "Tooltip with bring to top view",
       "platforms": [
         "android",

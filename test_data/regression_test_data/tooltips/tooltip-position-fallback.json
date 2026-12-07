@@ -1,0 +1,349 @@
+{
+  "card": {
+    "log_id": "tooltip_position_fallback",
+    "variables": [
+      {
+        "type": "integer",
+        "name": "owner_taps",
+        "value": 0
+      },
+      {
+        "type": "integer",
+        "name": "tooltip_taps",
+        "value": 0
+      }
+    ],
+    "states": [
+      {
+        "state_id": 0,
+        "div": {
+          "type": "container",
+          "items": [
+            {
+              "type": "text",
+              "id": "owner-taps",
+              "text": "Owner taps: @{owner_taps}"
+            },
+            {
+              "type": "text",
+              "id": "tooltip-taps",
+              "text": "Tooltip taps: @{tooltip_taps}"
+            },
+            {
+              "type": "text",
+              "id": "right-non-modal-owner",
+              "text": "Right non-modal",
+              "width": {
+                "type": "fixed",
+                "value": 80
+              },
+              "height": {
+                "type": "fixed",
+                "value": 80
+              },
+              "actions": [
+                {
+                  "log_id": "right_non_modal_owner_tap",
+                  "url": "div-action://set_variable?name=owner_taps&value=@{owner_taps + 1}"
+                },
+                {
+                  "log_id": "show_right_non_modal_tooltip",
+                  "url": "div-action://show_tooltip?id=right_non_modal"
+                }
+              ],
+              "tooltips": [
+                {
+                  "id": "right_non_modal",
+                  "position": "right",
+                  "duration": 0,
+                  "animation_in": {
+                    "name": "no_animation"
+                  },
+                  "animation_out": {
+                    "name": "no_animation"
+                  },
+                  "mode": {
+                    "type": "non_modal"
+                  },
+                  "close_by_tap_outside": false,
+                  "div": {
+                    "type": "text",
+                    "id": "right-non-modal-tooltip",
+                    "text": "Right non-modal tooltip",
+                    "width": {
+                      "type": "fixed",
+                      "value": 220
+                    },
+                    "height": {
+                      "type": "fixed",
+                      "value": 48
+                    },
+                    "background": [
+                      {
+                        "type": "solid",
+                        "color": "#D8E4F0"
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "log_id": "right_non_modal_tooltip_tap",
+                        "url": "div-action://set_variable?name=tooltip_taps&value=@{tooltip_taps + 1}"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "right-modal-owner",
+              "text": "Right modal",
+              "width": {
+                "type": "fixed",
+                "value": 80
+              },
+              "height": {
+                "type": "fixed",
+                "value": 80
+              },
+              "actions": [
+                {
+                  "log_id": "show_right_modal_tooltip",
+                  "url": "div-action://show_tooltip?id=right_modal"
+                }
+              ],
+              "tooltips": [
+                {
+                  "id": "right_modal",
+                  "position": "right",
+                  "duration": 0,
+                  "animation_in": {
+                    "name": "no_animation"
+                  },
+                  "animation_out": {
+                    "name": "no_animation"
+                  },
+                  "close_by_tap_outside": false,
+                  "div": {
+                    "type": "text",
+                    "id": "right-modal-tooltip",
+                    "text": "Right modal tooltip",
+                    "width": {
+                      "type": "fixed",
+                      "value": 220
+                    },
+                    "height": {
+                      "type": "fixed",
+                      "value": 48
+                    },
+                    "background": [
+                      {
+                        "type": "solid",
+                        "color": "#D8E4F0"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "left-owner",
+              "text": "Left",
+              "width": {
+                "type": "fixed",
+                "value": 80
+              },
+              "height": {
+                "type": "fixed",
+                "value": 80
+              },
+              "actions": [
+                {
+                  "log_id": "left_owner_tap",
+                  "url": "div-action://set_variable?name=owner_taps&value=@{owner_taps + 1}"
+                },
+                {
+                  "log_id": "show_left_tooltip",
+                  "url": "div-action://show_tooltip?id=left"
+                }
+              ],
+              "tooltips": [
+                {
+                  "id": "left",
+                  "position": "left",
+                  "duration": 0,
+                  "animation_in": {
+                    "name": "no_animation"
+                  },
+                  "animation_out": {
+                    "name": "no_animation"
+                  },
+                  "mode": {
+                    "type": "non_modal"
+                  },
+                  "close_by_tap_outside": false,
+                  "div": {
+                    "type": "text",
+                    "id": "left-tooltip",
+                    "text": "Left tooltip",
+                    "width": {
+                      "type": "fixed",
+                      "value": 220
+                    },
+                    "height": {
+                      "type": "fixed",
+                      "value": 48
+                    },
+                    "background": [
+                      {
+                        "type": "solid",
+                        "color": "#D8E4F0"
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "log_id": "left_tooltip_tap",
+                        "url": "div-action://set_variable?name=tooltip_taps&value=@{tooltip_taps + 1}"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "top-owner",
+              "text": "Top",
+              "width": {
+                "type": "fixed",
+                "value": 80
+              },
+              "height": {
+                "type": "fixed",
+                "value": 80
+              },
+              "actions": [
+                {
+                  "log_id": "top_owner_tap",
+                  "url": "div-action://set_variable?name=owner_taps&value=@{owner_taps + 1}"
+                },
+                {
+                  "log_id": "show_top_tooltip",
+                  "url": "div-action://show_tooltip?id=top"
+                }
+              ],
+              "tooltips": [
+                {
+                  "id": "top",
+                  "position": "top",
+                  "duration": 0,
+                  "animation_in": {
+                    "name": "no_animation"
+                  },
+                  "animation_out": {
+                    "name": "no_animation"
+                  },
+                  "mode": {
+                    "type": "non_modal"
+                  },
+                  "close_by_tap_outside": false,
+                  "div": {
+                    "type": "text",
+                    "id": "top-tooltip",
+                    "text": "Top tooltip",
+                    "width": {
+                      "type": "fixed",
+                      "value": 48
+                    },
+                    "height": {
+                      "type": "fixed",
+                      "value": 220
+                    },
+                    "background": [
+                      {
+                        "type": "solid",
+                        "color": "#D8E4F0"
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "log_id": "top_tooltip_tap",
+                        "url": "div-action://set_variable?name=tooltip_taps&value=@{tooltip_taps + 1}"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "bottom-owner",
+              "text": "Bottom",
+              "width": {
+                "type": "fixed",
+                "value": 80
+              },
+              "height": {
+                "type": "fixed",
+                "value": 80
+              },
+              "actions": [
+                {
+                  "log_id": "bottom_owner_tap",
+                  "url": "div-action://set_variable?name=owner_taps&value=@{owner_taps + 1}"
+                },
+                {
+                  "log_id": "show_bottom_tooltip",
+                  "url": "div-action://show_tooltip?id=bottom"
+                }
+              ],
+              "tooltips": [
+                {
+                  "id": "bottom",
+                  "position": "bottom",
+                  "duration": 0,
+                  "animation_in": {
+                    "name": "no_animation"
+                  },
+                  "animation_out": {
+                    "name": "no_animation"
+                  },
+                  "mode": {
+                    "type": "non_modal"
+                  },
+                  "close_by_tap_outside": false,
+                  "div": {
+                    "type": "text",
+                    "id": "bottom-tooltip",
+                    "text": "Bottom tooltip",
+                    "width": {
+                      "type": "fixed",
+                      "value": 48
+                    },
+                    "height": {
+                      "type": "fixed",
+                      "value": 220
+                    },
+                    "background": [
+                      {
+                        "type": "solid",
+                        "color": "#D8E4F0"
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "log_id": "bottom_tooltip_tap",
+                        "url": "div-action://set_variable?name=tooltip_taps&value=@{tooltip_taps + 1}"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

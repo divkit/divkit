@@ -119,6 +119,8 @@
         const ownerBbox = ownerNode.getBoundingClientRect();
         const tooltipBbox = tooltipNode.getBoundingClientRect();
         const parentBbox = parent.getBoundingClientRect();
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
 
         tooltipNode.style.cssText = prevTransform;
 
@@ -133,47 +135,73 @@
         const jsonHeight = componentContext?.json?.height;
 
         if (!jsonWidth || jsonWidth.type === 'match_parent') {
-            calcedWidth = width = window.innerWidth;
+            calcedWidth = width = viewportWidth;
         } else if (jsonWidth.type === 'fixed' && jsonWidth.value) {
             calcedWidth = width = jsonWidth.value;
         } else {
             calcedWidth = tooltipBbox.width;
         }
         if (jsonHeight?.type === 'match_parent') {
-            calcedHeight = height = window.innerHeight;
+            calcedHeight = height = viewportHeight;
         } else if (jsonHeight?.type === 'fixed' && jsonHeight.value) {
             calcedHeight = height = jsonHeight.value;
         } else {
             calcedHeight = tooltipBbox.height;
         }
 
-        if ($position === 'left' || $position === 'bottom-left' || $position === 'top-left') {
+        const leftAligned = $position === 'left' || $position === 'bottom-left' || $position === 'top-left';
+        const rightAligned = $position === 'right' || $position === 'bottom-right' || $position === 'top-right';
+        const topAligned = $position === 'top' || $position === 'top-left' || $position === 'top-right';
+        const bottomAligned = $position === 'bottom' || $position === 'bottom-left' || $position === 'bottom-right';
+
+        if (leftAligned) {
             x = ownerBbox.left - calcedWidth;
         } else if ($position === 'top' || $position === 'bottom' || $position === 'center') {
             x = (ownerBbox.left + ownerBbox.right) / 2 - calcedWidth / 2;
-        } else if ($position === 'right' || $position === 'bottom-right' || $position === 'top-right') {
+        } else if (rightAligned) {
             x = ownerBbox.right;
         } else {
             return;
         }
 
-        if ($position === 'top' || $position === 'top-left' || $position === 'top-right') {
+        if (topAligned) {
             y = ownerBbox.top - calcedHeight;
         } else if ($position === 'left' || $position === 'right' || $position === 'center') {
             y = (ownerBbox.top + ownerBbox.bottom) / 2 - calcedHeight / 2;
-        } else if ($position === 'bottom-left' || $position === 'bottom' || $position === 'bottom-right') {
+        } else if (bottomAligned) {
             y = ownerBbox.bottom;
         } else {
             return;
         }
 
+        const currentOffsetX = $offsetX || 0;
+        const currentOffsetY = $offsetY || 0;
+        x += currentOffsetX;
+        y += currentOffsetY;
+
+        const leftFallbackX = ownerBbox.left - calcedWidth + currentOffsetX;
+        const rightFallbackX = ownerBbox.right + currentOffsetX;
+        if (rightAligned && x + calcedWidth > viewportWidth && leftFallbackX >= 0) {
+            x = leftFallbackX;
+        } else if (leftAligned && x < 0 && rightFallbackX + calcedWidth <= viewportWidth) {
+            x = rightFallbackX;
+        }
+
+        const topFallbackY = ownerBbox.top - calcedHeight + currentOffsetY;
+        const bottomFallbackY = ownerBbox.bottom + currentOffsetY;
+        if (bottomAligned && y + calcedHeight > viewportHeight && topFallbackY >= 0) {
+            y = topFallbackY;
+        } else if (topAligned && y < 0 && bottomFallbackY + calcedHeight <= viewportHeight) {
+            y = bottomFallbackY;
+        }
+
+        x = Math.min(Math.max(x, 0), Math.max(0, viewportWidth - calcedWidth));
+        y = Math.min(Math.max(y, 0), Math.max(0, viewportHeight - calcedHeight));
+
         if (!(hasDialogSupport && modal)) {
             x -= parentBbox.left;
             y -= parentBbox.top;
         }
-
-        x += $offsetX || 0;
-        y += $offsetY || 0;
 
         tooltipX = `${x}px`;
         tooltipY = `${y}px`;

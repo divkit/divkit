@@ -34,6 +34,16 @@
         "type": "integer",
         "name": "card_taps",
         "value": 0
+      },
+      {
+        "type": "integer",
+        "name": "side_selection_owner_taps",
+        "value": 0
+      },
+      {
+        "type": "integer",
+        "name": "side_selection_tooltip_taps",
+        "value": 0
       }
     ],
     "states": [
@@ -218,6 +228,77 @@
                       }
                     }
                   ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "right-tooltip-owner-taps",
+              "text": "Right tooltip owner taps: @{side_selection_owner_taps}",
+              "font_size": 16
+            },
+            {
+              "type": "text",
+              "id": "right-tooltip-content-taps",
+              "text": "Tooltip action taps: @{side_selection_tooltip_taps}",
+              "font_size": 16
+            },
+            {
+              "type": "button",
+              "id": "right-tooltip-owner",
+              "text": "Right tooltip",
+              "width": {
+                "type": "fixed",
+                "value": 80
+              },
+              "margins": {
+                "left": 304,
+                "top": 12
+              },
+              "actions": [
+                {
+                  "log_id": "side_selection_owner_tap",
+                  "url": "div-action://set_variable?name=side_selection_owner_taps&value=@{side_selection_owner_taps + 1}"
+                },
+                {
+                  "log_id": "show_side_selection_tooltip",
+                  "url": "div-action://show_tooltip?id=side_selection"
+                }
+              ],
+              "tooltips": [
+                {
+                  "id": "side_selection",
+                  "position": "right",
+                  "duration": 0,
+                  "mode": {
+                    "type": "non_modal"
+                  },
+                  "close_by_tap_outside": false,
+                  "div": {
+                    "type": "text",
+                    "id": "right-tooltip-content",
+                    "text": "Tooltip action",
+                    "width": {
+                      "type": "fixed",
+                      "value": 220
+                    },
+                    "height": {
+                      "type": "fixed",
+                      "value": 48
+                    },
+                    "background": [
+                      {
+                        "type": "solid",
+                        "color": "#D8E4F0"
+                      }
+                    ],
+                    "actions": [
+                      {
+                        "log_id": "side_selection_tooltip_tap",
+                        "url": "div-action://set_variable?name=side_selection_tooltip_taps&value=@{side_selection_tooltip_taps + 1}"
+                      }
+                    ]
+                  }
                 }
               ]
             }
