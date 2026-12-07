@@ -19,6 +19,7 @@ final class DivBaseExtensionsTests: XCTestCase {
       child: DecoratingBlock(
         child: separatorBlock(),
         accessibilityElement: accessibility(identifier: "id1"),
+        groupsAccessibilityChildren: true,
         path: .root + 0 + "id1"
       ),
       ids: []
@@ -203,6 +204,7 @@ final class DivBaseExtensionsTests: XCTestCase {
         }),
         actionAnimation: .default,
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: .root + 0 + "container"
       ),
       ids: []
@@ -255,6 +257,7 @@ final class DivBaseExtensionsTests: XCTestCase {
           width: 2
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: .root + 0 + "separator"
       ),
       ids: []
@@ -293,6 +296,7 @@ final class DivBaseExtensionsTests: XCTestCase {
             block: DecoratingBlock(
               child: separatorBlock(),
               accessibilityElement: .default,
+              groupsAccessibilityChildren: true,
               path: .root + 0 + "separator"
             ),
             shadow: BlockShadow(
@@ -446,6 +450,7 @@ final class DivBaseExtensionsTests: XCTestCase {
         child: separatorBlock(),
         backgroundColor: RGBAColor.red,
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: .root + 0 + "separator"
       ),
       ids: []
@@ -468,6 +473,7 @@ final class DivBaseExtensionsTests: XCTestCase {
           child: separatorBlock(),
           backgroundColor: RGBAColor.red,
           accessibilityElement: .default,
+          groupsAccessibilityChildren: true,
           path: .root + 0 + "separator"
         ),
         childAlpha: 0.3
@@ -494,6 +500,7 @@ final class DivBaseExtensionsTests: XCTestCase {
         actions: NonEmptyArray(action.uiAction(pathSuffix: "0/separator")!),
         actionAnimation: .default,
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: .root + 0 + "separator"
       ),
       ids: []

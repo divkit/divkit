@@ -203,6 +203,7 @@ final class DivTooltipExtensionsTests: XCTestCase {
                     + "tooltip#tooltip1" + "container"
                 ),
                 accessibilityElement: .default,
+                groupsAccessibilityChildren: true,
                 path: .root + 0 + "separator" + "tooltip#tooltip1" + "container"
               ),
             ),
@@ -219,6 +220,7 @@ final class DivTooltipExtensionsTests: XCTestCase {
           ),
         ],
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: .root + 0 + "separator"
       ),
       ids: []
@@ -265,6 +267,7 @@ final class DivTooltipExtensionsTests: XCTestCase {
                   color: color("#14000000")
                 ),
                 accessibilityElement: .default,
+                groupsAccessibilityChildren: true,
                 path: .root + 0 + "separator" + "tooltip#tooltip1" + "separator"
               ),
             ),
@@ -280,6 +283,7 @@ final class DivTooltipExtensionsTests: XCTestCase {
           ),
         ],
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: .root + 0 + "separator"
       ),
       ids: []

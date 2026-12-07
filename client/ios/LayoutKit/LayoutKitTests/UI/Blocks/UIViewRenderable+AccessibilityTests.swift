@@ -18,6 +18,23 @@ final class UIViewRenderable_AccessibilityTests: XCTestCase {
     view.assertHasAccessibilityEqualsTo(accessibility)
   }
 
+  @MainActor
+  func test_groupingOnlyBlockExposesChildrenAfterReusingHiddenView() {
+    let child = makeTextBlock(accessibility: accessibility)
+    let hidden = AccessibilityElement(
+      traits: .none,
+      strings: .init(label: nil),
+      hideElementWithChildren: true
+    )
+    let view = child.addingDecorations(accessibilityElement: hidden).makeBlockView()
+    XCTAssertTrue(view.accessibilityElementsHidden)
+
+    let grouped = child.addingDecorations(groupsAccessibilityChildren: true)
+    XCTAssertTrue(grouped.reusePreservingSuperview(view) === view)
+    XCTAssertTrue(view.shouldGroupAccessibilityChildren)
+    XCTAssertFalse(view.accessibilityElementsHidden)
+  }
+
   func test_decoratingBlockStaleTraitsHintValueClearedOnReconfigure() {
     // Verifies that after reconfiguring a DecoratingView, previously set
     // accessibilityTraits, hint, and value are cleared when the new element does

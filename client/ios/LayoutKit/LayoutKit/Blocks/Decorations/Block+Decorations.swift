@@ -31,6 +31,7 @@ extension Block {
     tooltips: [BlockTooltip]? = nil,
     forceWrapping: Bool,
     accessibilityElement: AccessibilityElement? = nil,
+    groupsAccessibilityChildren: Bool?,
     accessibilityCustomActions: [AccessibilityCustomAction]? = nil,
     reuseId: String?,
     path: UIElementPath?,
@@ -52,6 +53,7 @@ extension Block {
         || tooltips?.isEmpty == false
         || forceWrapping
         || accessibilityElement != nil
+        || groupsAccessibilityChildren != nil
         || accessibilityCustomActions?.isEmpty == false
         || reuseId != nil
         || isEmpty != nil
@@ -90,6 +92,7 @@ extension Block {
         visibilityParams: visibilityParams ?? block.visibilityParams,
         tooltips: [tooltips, block.tooltips].compactMap { $0 }.flatMap { $0 },
         accessibilityElement: accessibilityElement,
+        groupsAccessibilityChildren: groupsAccessibilityChildren,
         accessibilityCustomActions: accessibilityCustomActions,
         reuseId: reuseId,
         path: path,
@@ -126,6 +129,7 @@ extension Block {
       visibilityParams: visibilityParams,
       tooltips: tooltips ?? [],
       accessibilityElement: accessibilityElement,
+      groupsAccessibilityChildren: groupsAccessibilityChildren ?? false,
       accessibilityCustomActions: accessibilityCustomActions ?? [],
       reuseId: reuseId,
       path: path,
@@ -163,6 +167,7 @@ extension Block {
     tooltips: [BlockTooltip]? = nil,
     forceWrapping: Bool = false,
     accessibilityElement: AccessibilityElement? = nil,
+    groupsAccessibilityChildren: Bool? = nil,
     accessibilityCustomActions: [AccessibilityCustomAction]? = nil,
     reuseId: String? = nil,
     path: UIElementPath? = nil,
@@ -190,6 +195,7 @@ extension Block {
       tooltips: tooltips,
       forceWrapping: forceWrapping,
       accessibilityElement: accessibilityElement,
+      groupsAccessibilityChildren: groupsAccessibilityChildren,
       accessibilityCustomActions: accessibilityCustomActions,
       reuseId: reuseId,
       path: path,
@@ -290,6 +296,7 @@ extension DecoratingBlock {
   fileprivate var canSafelyExtendPaddings: Bool {
     backgroundColor.alpha.isApproximatelyEqualTo(0)
       && accessibilityElement == nil
+      && !groupsAccessibilityChildren
       && actions == nil
       && doubleTapActions == nil
       && longTapActions == nil

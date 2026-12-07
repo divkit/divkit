@@ -151,6 +151,7 @@ private func makeExpectedBlock(
           path: context.parentPath + "0" + "container_with_extension"
         ),
         accessibilityElement: accessibility(identifier: "container_with_extension"),
+        groupsAccessibilityChildren: true,
         path: context.parentPath + "0" + "container_with_extension"
       ),
       scale: .fit,

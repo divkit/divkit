@@ -15,8 +15,13 @@ extension UIView {
 
 extension UIView {
   func applyAccessibilityFromScratch(_ element: AccessibilityElement?) {
+    if element?.isContainer != true {
+      accessibilityContainerType = .none
+    }
+
     guard let element else {
       isAccessibilityElement = false
+      accessibilityElementsHidden = false
       accessibilityLabel = nil
       accessibilityTraits = UIAccessibilityTraits()
       accessibilityValue = nil

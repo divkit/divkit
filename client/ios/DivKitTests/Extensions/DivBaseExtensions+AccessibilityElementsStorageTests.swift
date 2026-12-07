@@ -112,6 +112,25 @@ struct DivBaseExtensionsAndAccessibilityElementsStorageTests {
   }
 
   @Test
+  func explicitFocusOrderTakesPrecedenceOverGrouping() async {
+    let testData = divData(
+      divContainer(
+        items: [
+          divContainer(
+            items: [
+              createDivTextWithNextFocusId(id: "first", forwardId: "second"),
+              createDivTextWithNextFocusId(id: "third", forwardId: "first"),
+            ]
+          ),
+          createDivTextWithNextFocusId(id: "second", forwardId: "third"),
+        ]
+      )
+    )
+
+    #expect(await getAccessibilityIds(divData: testData) == ["first", "second", "third"])
+  }
+
+  @Test
   func getAccessibilityElemenents_SecondElementDivVisibilityVisible() async {
     let testData = divData(
       divContainer(

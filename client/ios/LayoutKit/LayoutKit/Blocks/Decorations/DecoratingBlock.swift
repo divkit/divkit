@@ -30,6 +30,7 @@ final class DecoratingBlock: WrapperBlock {
   let visibilityParams: VisibilityParams?
   let tooltips: [BlockTooltip]
   let accessibilityElement: AccessibilityElement?
+  let groupsAccessibilityChildren: Bool
   let accessibilityCustomActions: [AccessibilityCustomAction]
   let reuseId: String
   let path: UIElementPath?
@@ -88,6 +89,7 @@ final class DecoratingBlock: WrapperBlock {
     visibilityParams: VisibilityParams? = nil,
     tooltips: [BlockTooltip] = [],
     accessibilityElement: AccessibilityElement? = nil,
+    groupsAccessibilityChildren: Bool = false,
     accessibilityCustomActions: [AccessibilityCustomAction] = [],
     reuseId: String? = nil,
     path: UIElementPath? = nil,
@@ -114,6 +116,7 @@ final class DecoratingBlock: WrapperBlock {
     self.visibilityParams = visibilityParams
     self.tooltips = tooltips
     self.accessibilityElement = accessibilityElement
+    self.groupsAccessibilityChildren = groupsAccessibilityChildren
     self.accessibilityCustomActions = accessibilityCustomActions
     self.reuseId = reuseId ?? DecoratingBlock.defaultReuseId
     self.path = path
@@ -169,6 +172,7 @@ final class DecoratingBlock: WrapperBlock {
       && visibilityParams == other.visibilityParams
       && tooltips == other.tooltips
       && accessibilityElement == other.accessibilityElement
+      && groupsAccessibilityChildren == other.groupsAccessibilityChildren
       && accessibilityCustomActions == other.accessibilityCustomActions
       && reuseId == other.reuseId
       && isEmpty == other.isEmpty
@@ -208,6 +212,7 @@ extension DecoratingBlock {
     visibilityParams: VisibilityParams? = nil,
     tooltips: [BlockTooltip]? = nil,
     accessibilityElement: AccessibilityElement? = nil,
+    groupsAccessibilityChildren: Bool? = nil,
     accessibilityCustomActions: [AccessibilityCustomAction]? = nil,
     reuseId: String? = nil,
     path: UIElementPath? = nil,
@@ -235,6 +240,7 @@ extension DecoratingBlock {
       visibilityParams: visibilityParams ?? self.visibilityParams,
       tooltips: tooltips ?? self.tooltips,
       accessibilityElement: accessibilityElement ?? self.accessibilityElement,
+      groupsAccessibilityChildren: groupsAccessibilityChildren ?? self.groupsAccessibilityChildren,
       accessibilityCustomActions: accessibilityCustomActions ?? self.accessibilityCustomActions,
       reuseId: reuseId ?? self.reuseId,
       path: path ?? self.path,

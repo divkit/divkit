@@ -24,6 +24,7 @@ final class DivGifImageExtensionsTests: XCTestCase {
           path: defaultPath
         ),
         accessibilityElement: accessibility(traits: .image),
+        groupsAccessibilityChildren: true,
         path: defaultPath
       ),
       ids: []
@@ -87,6 +88,7 @@ final class DivGifImageExtensionsTests: XCTestCase {
           path: defaultPath
         ),
         accessibilityElement: accessibility(traits: .image),
+        groupsAccessibilityChildren: true,
         path: defaultPath
       ),
       ids: []
@@ -114,6 +116,7 @@ final class DivGifImageExtensionsTests: XCTestCase {
           path: defaultPath
         ),
         accessibilityElement: accessibility(traits: .image),
+        groupsAccessibilityChildren: true,
         path: defaultPath
       ),
       ids: []
@@ -141,6 +144,7 @@ final class DivGifImageExtensionsTests: XCTestCase {
           path: defaultPath
         ),
         accessibilityElement: accessibility(traits: .image),
+        groupsAccessibilityChildren: true,
         path: defaultPath
       ),
       ids: []
@@ -214,6 +218,7 @@ private var shownBlock: StateBlock {
         path: defaultPath
       ),
       accessibilityElement: accessibility(traits: .image),
+      groupsAccessibilityChildren: true,
       path: defaultPath
     ),
     ids: []

@@ -17066,6 +17066,7 @@
   "test_data/regression_test_data/accessibility/auto_types.json":"divkit/public/test_data/regression_test_data/accessibility/auto_types.json",
   "test_data/regression_test_data/accessibility/checkbox.json":"divkit/public/test_data/regression_test_data/accessibility/checkbox.json",
   "test_data/regression_test_data/accessibility/descriptions.json":"divkit/public/test_data/regression_test_data/accessibility/descriptions.json",
+  "test_data/regression_test_data/accessibility/group_children.json":"divkit/public/test_data/regression_test_data/accessibility/group_children.json",
   "test_data/regression_test_data/accessibility/image_and_clickable_range.json":"divkit/public/test_data/regression_test_data/accessibility/image_and_clickable_range.json",
   "test_data/regression_test_data/accessibility/input_password.json":"divkit/public/test_data/regression_test_data/accessibility/input_password.json",
   "test_data/regression_test_data/accessibility/menu.json":"divkit/public/test_data/regression_test_data/accessibility/menu.json",

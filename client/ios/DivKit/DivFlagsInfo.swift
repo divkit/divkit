@@ -59,7 +59,11 @@ public struct DivFlagsInfo: Encodable, Equatable, Sendable {
 
   public let hideImagesWithoutUrl: Bool
 
-  /// Creates an instance of `DivFlagsInfo`.
+  /// Groups child elements within their containers during VoiceOver traversal by default.
+  /// Set to `false` to use the previous traversal order.
+  public let groupAccessibilityChildren: Bool
+
+  /// Creates an instance of `DivFlagsInfo` with VoiceOver grouping enabled.
   public init(
     useUrlHandlerForVisibilityActions: Bool = false,
     imageBlurPreferMetal: Bool = true,
@@ -72,6 +76,35 @@ public struct DivFlagsInfo: Encodable, Equatable, Sendable {
     useUntypedTemplateResolver: Bool = false,
     hideImagesWithoutUrl: Bool = false
   ) {
+    self.init(
+      useUrlHandlerForVisibilityActions: useUrlHandlerForVisibilityActions,
+      imageBlurPreferMetal: imageBlurPreferMetal,
+      imageTintPreferMetal: imageTintPreferMetal,
+      useTooltipLegacyWidth: useTooltipLegacyWidth,
+      initializeTriggerOnSet: initializeTriggerOnSet,
+      defaultTextAutoEllipsize: defaultTextAutoEllipsize,
+      fontCacheEnabled: fontCacheEnabled,
+      variationFontWeightOverrideEnabled: variationFontWeightOverrideEnabled,
+      useUntypedTemplateResolver: useUntypedTemplateResolver,
+      hideImagesWithoutUrl: hideImagesWithoutUrl,
+      groupAccessibilityChildren: true
+    )
+  }
+
+  /// Creates an instance of `DivFlagsInfo` with an explicit VoiceOver grouping setting.
+  public init(
+    useUrlHandlerForVisibilityActions: Bool = false,
+    imageBlurPreferMetal: Bool = true,
+    imageTintPreferMetal: Bool = true,
+    useTooltipLegacyWidth: Bool = false,
+    initializeTriggerOnSet: Bool = true,
+    defaultTextAutoEllipsize: Bool = true,
+    fontCacheEnabled: Bool = true,
+    variationFontWeightOverrideEnabled: Bool = true,
+    useUntypedTemplateResolver: Bool = false,
+    hideImagesWithoutUrl: Bool = false,
+    groupAccessibilityChildren: Bool
+  ) {
     self.useUrlHandlerForVisibilityActions = useUrlHandlerForVisibilityActions
     self.imageBlurPreferMetal = imageBlurPreferMetal
     self.imageTintPreferMetal = imageTintPreferMetal
@@ -82,6 +115,7 @@ public struct DivFlagsInfo: Encodable, Equatable, Sendable {
     self.variationFontWeightOverrideEnabled = variationFontWeightOverrideEnabled
     self.useUntypedTemplateResolver = useUntypedTemplateResolver
     self.hideImagesWithoutUrl = hideImagesWithoutUrl
+    self.groupAccessibilityChildren = groupAccessibilityChildren
   }
 }
 
@@ -97,6 +131,7 @@ extension DivFlagsInfo: Decodable {
     case variationFontWeightOverrideEnabled
     case useUntypedTemplateResolver
     case hideImagesWithoutUrl
+    case groupAccessibilityChildren
   }
 
   public init(from decoder: Decoder) throws {
@@ -151,5 +186,10 @@ extension DivFlagsInfo: Decodable {
       Bool.self,
       forKey: .hideImagesWithoutUrl
     ) ?? Self.default.hideImagesWithoutUrl
+
+    self.groupAccessibilityChildren = try container.decodeIfPresent(
+      Bool.self,
+      forKey: .groupAccessibilityChildren
+    ) ?? Self.default.groupAccessibilityChildren
   }
 }

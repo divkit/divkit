@@ -54,6 +54,7 @@ extension DecoratingBlock {
       visibilityParams: visibilityParams,
       tooltips: tooltips,
       accessibility: accessibilityElement,
+      groupsAccessibilityChildren: groupsAccessibilityChildren,
       accessibilityCustomActions: accessibilityCustomActions,
       reuseId: reuseId,
       path: path,
@@ -136,6 +137,7 @@ private final class DecoratingView: UIControl, BlockViewProtocol, VisibleBoundsT
       let visibilityParams: VisibilityParams?
       let tooltips: [BlockTooltip]
       let accessibility: AccessibilityElement?
+      let groupsAccessibilityChildren: Bool
       let accessibilityCustomActions: [AccessibilityCustomAction]
       let reuseId: String?
       let path: UIElementPath?
@@ -164,6 +166,7 @@ private final class DecoratingView: UIControl, BlockViewProtocol, VisibleBoundsT
         visibilityParams: VisibilityParams?,
         tooltips: [BlockTooltip],
         accessibility: AccessibilityElement?,
+        groupsAccessibilityChildren: Bool,
         accessibilityCustomActions: [AccessibilityCustomAction],
         reuseId: String?,
         path: UIElementPath?,
@@ -191,6 +194,7 @@ private final class DecoratingView: UIControl, BlockViewProtocol, VisibleBoundsT
         self.visibilityParams = visibilityParams
         self.tooltips = tooltips
         self.accessibility = accessibility
+        self.groupsAccessibilityChildren = groupsAccessibilityChildren
         self.accessibilityCustomActions = accessibilityCustomActions
         self.reuseId = reuseId
         self.path = path
@@ -222,6 +226,7 @@ private final class DecoratingView: UIControl, BlockViewProtocol, VisibleBoundsT
     var visibilityParams: VisibilityParams? { box.visibilityParams }
     var tooltips: [BlockTooltip] { box.tooltips }
     var accessibility: AccessibilityElement? { box.accessibility }
+    var groupsAccessibilityChildren: Bool { box.groupsAccessibilityChildren }
     var accessibilityCustomActions: [AccessibilityCustomAction] { box.accessibilityCustomActions }
     var reuseId: String? { box.reuseId }
     var path: UIElementPath? { box.path }
@@ -282,6 +287,7 @@ private final class DecoratingView: UIControl, BlockViewProtocol, VisibleBoundsT
       visibilityParams: VisibilityParams?,
       tooltips: [BlockTooltip],
       accessibility: AccessibilityElement?,
+      groupsAccessibilityChildren: Bool,
       accessibilityCustomActions: [AccessibilityCustomAction],
       reuseId: String?,
       path: UIElementPath?,
@@ -310,6 +316,7 @@ private final class DecoratingView: UIControl, BlockViewProtocol, VisibleBoundsT
         visibilityParams: visibilityParams,
         tooltips: tooltips,
         accessibility: accessibility,
+        groupsAccessibilityChildren: groupsAccessibilityChildren,
         accessibilityCustomActions: accessibilityCustomActions,
         reuseId: reuseId,
         path: path,
@@ -625,6 +632,7 @@ private final class DecoratingView: UIControl, BlockViewProtocol, VisibleBoundsT
     applyAccessibilityFromScratch(model.accessibility)
     model.actions?
       .forEach { applyAccessibility($0.accessibilityElement) }
+    shouldGroupAccessibilityChildren = model.groupsAccessibilityChildren
     accessibilityCustomActions = model.accessibilityCustomActions.isEmpty
       ? nil
       : model.accessibilityCustomActions.map(makeUIAccessibilityCustomAction)

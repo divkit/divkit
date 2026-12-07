@@ -19,6 +19,7 @@ final class DivSeparatorExtensionsTests: XCTestCase {
           color: color("#AABBCCDD")
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: .root + 0 + "separator"
       ),
       ids: []

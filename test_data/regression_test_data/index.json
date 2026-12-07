@@ -1286,6 +1286,30 @@
       "case_id": 539
     },
     {
+      "title": "Screen reader navigation order across grouped cards",
+      "platforms": [
+        "android",
+        "ios",
+        "web"
+      ],
+      "tags": [
+        "Accessibility"
+      ],
+      "steps": [
+        "Enable a screen reader and open the case. Start at Card 1 and move focus forward through the cards and menus. On Web, use the screen reader's next-button command.",
+        "From Menu 2, move focus backward to Card 1. On Web, use the screen reader's previous-button command.",
+        "On iOS, touch the image in Card 1 with one finger, then touch the ellipsis on the same card.",
+        "Activate Card 1, Menu 1, Card 2 and Menu 2 in turn using the screen reader. Check Last action after each activation."
+      ],
+      "expected_results": [
+        "The buttons are reached in order Card 1 → Menu 1 → Card 2 → Menu 2. Each button has a separate focus stop, and the card group containers are skipped.",
+        "The focus order is Menu 2 → Card 2 → Menu 1 → Card 1.",
+        "On iOS, touching the image focuses Card 1 and outlines the entire card body. Touching the ellipsis focuses only Menu 1.",
+        "Last action shows card_1, menu_1, card_2 and menu_2 after the corresponding activations."
+      ],
+      "file": "accessibility/group_children.json"
+    },
+    {
       "title": "Actions on tap",
       "case_id": 36,
       "platforms": [

@@ -1,0 +1,107 @@
+{
+  "templates": {
+    "card_group": {
+      "type": "container",
+      "orientation": "overlap",
+      "width": {"type": "match_parent"},
+      "height": {"type": "fixed", "value": 160}
+    },
+    "card_body": {
+      "type": "container",
+      "orientation": "vertical",
+      "width": {"type": "match_parent"},
+      "height": {"type": "match_parent"},
+      "item_spacing": 8,
+      "paddings": {"left": 12, "top": 12},
+      "background": [{"type": "solid", "color": "#FFE7EAF9"}]
+    },
+    "card_image": {
+      "type": "image",
+      "width": {"type": "fixed", "value": 64},
+      "height": {"type": "fixed", "value": 36},
+      "image_url": "none://",
+      "preview": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/wAALCAASACABAREA/8QAFwABAAMAAAAAAAAAAAAAAAAABQMEB//EACcQAAEDAwMBCQAAAAAAAAAAAAEAAgMEBiEREzFRBRIWIjJhcYGR/9oACAEBAAA/ANprbho426tc36Q1ZeEIicA8IuO8YWTZkb+pbxvSbIG43jqsAmvKskYQHnjqjZbnrCHd6RG1dx1L/RJke6qG5u0AMyO0UdKTnKirT5D8IyiJMztcq1OBsHA4X//Z",
+      "accessibility": {"type": "image", "description": "Card image"}
+    },
+    "card_menu": {
+      "type": "text",
+      "text": "⋯",
+      "font_size": 24,
+      "width": {"type": "fixed", "value": 44},
+      "height": {"type": "fixed", "value": 44},
+      "alignment_horizontal": "right",
+      "alignment_vertical": "top",
+      "text_alignment_horizontal": "center",
+      "text_alignment_vertical": "center"
+    }
+  },
+  "card": {
+    "log_id": "accessibility/group_children",
+    "variables": [
+      {"name": "last_action", "type": "string", "value": "none"}
+    ],
+    "states": [
+      {
+        "state_id": 0,
+        "div": {
+          "type": "container",
+          "item_spacing": 12,
+          "paddings": {"left": 12, "top": 12, "right": 12},
+          "items": [
+            {
+              "type": "container",
+              "orientation": "horizontal",
+              "item_spacing": 8,
+              "items": [
+                {
+                  "type": "card_group",
+                  "items": [
+                    {
+                      "type": "card_body",
+                      "accessibility": {"type": "button", "mode": "merge", "description": "Card 1"},
+                      "items": [
+                        {"type": "card_image"},
+                        {"type": "text", "text": "Card 1", "font_size": 20}
+                      ],
+                      "actions": [{"log_id": "card_1", "url": "div-action://set_variable?name=last_action&value=card_1"}]
+                    },
+                    {
+                      "type": "card_menu",
+                      "margins": {"top": 76},
+                      "accessibility": {"type": "button", "description": "Menu 1"},
+                      "actions": [{"log_id": "menu_1", "url": "div-action://set_variable?name=last_action&value=menu_1"}]
+                    }
+                  ]
+                },
+                {
+                  "type": "card_group",
+                  "items": [
+                    {
+                      "type": "card_body",
+                      "accessibility": {"type": "button", "mode": "merge", "description": "Card 2"},
+                      "items": [
+                        {"type": "card_image"},
+                        {"type": "text", "text": "Card 2", "font_size": 20}
+                      ],
+                      "actions": [{"log_id": "card_2", "url": "div-action://set_variable?name=last_action&value=card_2"}]
+                    },
+                    {
+                      "type": "card_menu",
+                      "margins": {"top": 58},
+                      "accessibility": {"type": "button", "description": "Menu 2"},
+                      "actions": [{"log_id": "menu_2", "url": "div-action://set_variable?name=last_action&value=menu_2"}]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Last action: @{last_action}"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

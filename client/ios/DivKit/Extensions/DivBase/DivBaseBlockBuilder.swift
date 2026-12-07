@@ -184,13 +184,17 @@ final class DivBaseBlockBuilder {
       isVisible: true
     )
 
-    let accessibilityElement = (div.accessibility ?? DivAccessibility()).resolve(
+    let accessibility = div.accessibility ?? DivAccessibility()
+    let accessibilityElement = accessibility.resolve(
       expressionResolver,
       id: context.currentDivId,
       block: block,
       customParams: customAccessibilityParams
     )
 
+    let groupsAccessibilityChildren = context.flagsInfo.groupAccessibilityChildren
+      && accessibility.resolveMode(expressionResolver) == .default
+      && (accessibilityElement.strings.label == nil || accessibilityElement.isContainer)
     let accessibilityCustomActions = div.accessibility?.resolveMenu(context: context) ?? []
     // Tap actions may be applied to an outer wrapper or be absent, so the menu block
     // needs its own flag. Passed only with the menu: a non-nil value forces wrapping.
@@ -206,6 +210,7 @@ final class DivBaseBlockBuilder {
         visibilityParams: visibilityParams,
         tooltips: div.tooltips.makeTooltips(context: context),
         accessibilityElement: accessibilityElement,
+        groupsAccessibilityChildren: groupsAccessibilityChildren,
         accessibilityCustomActions: accessibilityCustomActions,
         path: context.path,
         isFocused: isFocused,

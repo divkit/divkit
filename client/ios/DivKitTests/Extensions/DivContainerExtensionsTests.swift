@@ -17,6 +17,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: defaultContainerPath
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []
@@ -38,6 +39,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: defaultContainerPath
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []
@@ -63,6 +65,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: defaultContainerPath
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []
@@ -91,6 +94,7 @@ final class DivContainerExtensionsTests: XCTestCase {
                 color: color("#14000000")
               ),
               accessibilityElement: .default,
+              groupsAccessibilityChildren: true,
               path: defaultContainerPath + 0 + "separator"
             ),
             DecoratingBlock(
@@ -108,6 +112,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: defaultContainerPath
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []
@@ -136,6 +141,7 @@ final class DivContainerExtensionsTests: XCTestCase {
                 color: color("#14000000")
               ),
               accessibilityElement: .default,
+              groupsAccessibilityChildren: true,
               path: defaultContainerPath + 0 + "separator"
             ),
           ],
@@ -144,6 +150,7 @@ final class DivContainerExtensionsTests: XCTestCase {
         ),
         boundary: .noClip,
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []
@@ -200,6 +207,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: defaultContainerPath
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []
@@ -262,6 +270,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: defaultContainerPath
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []
@@ -330,6 +339,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: UIElementPath("custom_card_id") + "777" + "container"
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: UIElementPath("custom_card_id") + "777" + "container"
       ),
       ids: []
@@ -375,6 +385,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: defaultContainerPath
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []
@@ -543,6 +554,7 @@ final class DivContainerExtensionsTests: XCTestCase {
                 path: defaultContainerPath + "2" + "container"
               ),
               accessibilityElement: .default,
+              groupsAccessibilityChildren: true,
               path: defaultContainerPath + "2" + "container"
             ),
           ],
@@ -605,6 +617,7 @@ final class DivContainerExtensionsTests: XCTestCase {
           path: defaultContainerPath
         ),
         accessibilityElement: .default,
+        groupsAccessibilityChildren: true,
         path: defaultContainerPath
       ),
       ids: []

@@ -55,6 +55,7 @@ final class DivInputExtensionsTests: XCTestCase {
 
     let expectedBlock = makeExpectedBlockBlock(
       accessibilityElement: accessibility(),
+      groupsAccessibilityChildren: true,
       autocorrection: false,
       isSecure: true,
       multilineMode: false,
@@ -154,6 +155,7 @@ final class DivInputExtensionsTests: XCTestCase {
 
     let expectedBlock = makeExpectedBlockBlock(
       accessibilityElement: accessibility(),
+      groupsAccessibilityChildren: true,
       autocorrection: false,
       isSecure: true,
       multilineMode: false,
@@ -175,6 +177,7 @@ final class DivInputExtensionsTests: XCTestCase {
 
     let expectedBlock = makeExpectedBlockBlock(
       accessibilityElement: accessibility(),
+      groupsAccessibilityChildren: true,
       autocorrection: false,
       isSecure: true,
       multilineMode: false,
@@ -301,6 +304,7 @@ extension StateBlock {
 
 private func makeExpectedBlockBlock(
   accessibilityElement: AccessibilityElement? = nil,
+  groupsAccessibilityChildren: Bool = false,
   autocorrection: Bool = true,
   isSecure: Bool = false,
   multilineMode: Bool = true,
@@ -322,6 +326,7 @@ private func makeExpectedBlockBlock(
         spellChecking: spellChecking
       ),
       accessibilityElement: accessibilityElement ?? accessibility(label: "Hello!"),
+      groupsAccessibilityChildren: groupsAccessibilityChildren,
       path: .root + "0" + "input"
     ),
     ids: []
