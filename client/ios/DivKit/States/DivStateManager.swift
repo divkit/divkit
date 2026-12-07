@@ -27,6 +27,10 @@ public class DivStateManager {
 
   private let lock = AllocatedUnfairLock()
 
+  private var swipePositions: [UIElementPath: (
+    stateId: DivStateID,
+    position: SwipeContainerBlock.Position
+  )] = [:]
   private var _items: [DivStatePath: Item]
   private var _stateBindings: [DivStatePath: Binding<String>] = [:]
   private var _blockIds: [DivStatePath: Set<String>] = [:]
@@ -149,10 +153,32 @@ public class DivStateManager {
 
   public func reset() {
     lock.withLock {
+      swipePositions.removeAll()
       _items = [:]
       _blockIds = [:]
       _blockVisibility = [:]
       _stateBindings = [:]
+    }
+  }
+
+  func swipePosition(
+    at path: UIElementPath,
+    stateId: DivStateID,
+    hasActions: Bool,
+    isOutgoing: Bool
+  ) -> SwipeContainerBlock.Position? {
+    lock.withLock {
+      if let entry = swipePositions[path], entry.stateId == stateId, hasActions {
+        return entry.position
+      }
+      guard !isOutgoing else { return nil }
+      guard hasActions else {
+        swipePositions.removeValue(forKey: path)
+        return nil
+      }
+      let position = SwipeContainerBlock.Position()
+      swipePositions[path] = (stateId, position)
+      return position
     }
   }
 

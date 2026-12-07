@@ -22,8 +22,9 @@ extension SwipeContainerBlock {
       model: SwipeContainerBlockView.Model(
         child: child,
         state: state,
+        position: position,
         path: path,
-        swipeOutActions: swipeActions
+        swipeOutActions: swipeOutActions
       ),
       observer: observer,
       overscrollDelegate: overscrollDelegate,
@@ -32,23 +33,13 @@ extension SwipeContainerBlock {
   }
 }
 
-extension SwipeContainerBlock.SwipeOutActions {
-  fileprivate func perform(sendingFrom sender: UIResponder) {
-    switch self {
-    case let .actions(actions):
-      actions.perform(sendingFrom: sender)
-    case let .deferred(provider):
-      provider.actions.perform(sendingFrom: sender)
-    }
-  }
-}
-
 private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingContainer {
   struct Model {
     let child: Block
     let state: SwipeContainerBlock.State
+    let position: SwipeContainerBlock.Position?
     let path: UIElementPath
-    let swipeOutActions: SwipeContainerBlock.SwipeOutActions
+    let swipeOutActions: [UserInterfaceAction]
   }
 
   private let swipeContainerView = SwipeContainerView()
@@ -59,8 +50,7 @@ private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingCon
     }
   }
 
-  private weak var observer: ElementStateObserver?
-  private weak var renderingDelegate: RenderingDelegate?
+  private var position: SwipeContainerBlock.Position?
 
   var visibleBoundsTrackingSubviews: [VisibleBoundsTrackingView] { view.asArray() }
   var effectiveBackgroundColor: UIColor? { view?.effectiveBackgroundColor }
@@ -86,8 +76,10 @@ private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingCon
     overscrollDelegate: ScrollDelegate?,
     renderingDelegate: RenderingDelegate?
   ) {
-    self.observer = observer
-    self.renderingDelegate = renderingDelegate
+    if position !== model.position {
+      swipeContainerView.cancelSwipe()
+    }
+    position = model.position
 
     view = model.child.reuse(
       view,
@@ -96,16 +88,16 @@ private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingCon
       renderingDelegate: renderingDelegate,
       superview: self
     )
-    swipeContainerView.state = model.state
-    swipeContainerView.swipeOutAction = { [weak self] state in
-      guard let self, model.state == .normal else { return }
-      UIView.animate(
-        withDuration: closeDuration,
-        animations: {
-          self.observer?.elementStateChanged(state, forPath: model.path)
-          model.swipeOutActions.perform(sendingFrom: self)
-        }
-      )
+    swipeContainerView.state = model.position?.state ?? model.state
+    swipeContainerView.swipeOutAction = { [weak self, weak observer] state in
+      guard let self else { return }
+      if let position = model.position {
+        guard position.state == .normal else { return }
+        position.state = state
+      } else {
+        observer?.elementStateChanged(state, forPath: model.path)
+      }
+      model.swipeOutActions.perform(sendingFrom: self)
     }
 
     setNeedsLayout()
@@ -125,20 +117,19 @@ private final class SwipeContainerView: UIScrollView, UIScrollViewDelegate {
   var state = SwipeContainerBlock.State.normal {
     didSet {
       guard state != oldValue else { return }
-      switch state {
-      case .left, .right:
-        isScrollEnabled = false
-        self.swipeOutAction?(state)
-      case .normal:
-        isScrollEnabled = true
-      }
+      isScrollEnabled = state == .normal
+      clipsToBounds = state != .normal
+      setNeedsLayout()
     }
   }
+
+  private var hasActiveGesture = false
 
   override init(frame: CGRect) {
     super.init(frame: frame)
     isPagingEnabled = true
     showsHorizontalScrollIndicator = false
+    clipsToBounds = false
     delegate = self
     disableContentInsetAdjustmentBehavior()
     scrollsToTop = false
@@ -155,15 +146,39 @@ private final class SwipeContainerView: UIScrollView, UIScrollViewDelegate {
     layoutChild()
   }
 
-  func scrollViewDidEndDecelerating(_: UIScrollView) {
-    switch bounds.minX {
-    case let x where x < bounds.width * 0.5:
-      state = .left
-    case let x where x > bounds.width * 1.5:
-      state = .right
-    default:
-      state = .normal
+  func cancelSwipe() {
+    hasActiveGesture = false
+    if isDragging || isDecelerating {
+      isScrollEnabled = false
+      isScrollEnabled = state == .normal
     }
+    setNeedsLayout()
+  }
+
+  func scrollViewWillBeginDragging(_: UIScrollView) {
+    hasActiveGesture = true
+  }
+
+  func scrollViewDidEndDragging(_: UIScrollView, willDecelerate decelerate: Bool) {
+    if !decelerate { finishSwipe() }
+  }
+
+  func scrollViewDidEndDecelerating(_: UIScrollView) {
+    finishSwipe()
+  }
+
+  private func finishSwipe() {
+    guard hasActiveGesture, state == .normal else { return }
+    hasActiveGesture = false
+    guard bounds.width > 0 else { return }
+    if bounds.minX < bounds.width * 0.5 {
+      state = .left
+    } else if bounds.minX > bounds.width * 1.5 {
+      state = .right
+    } else {
+      return
+    }
+    swipeOutAction?(state)
   }
 
   private func updateContentOffset() {
@@ -190,6 +205,4 @@ private final class SwipeContainerView: UIScrollView, UIScrollViewDelegate {
     }
   }
 }
-
-private let closeDuration: TimeInterval = 0.2
 #endif

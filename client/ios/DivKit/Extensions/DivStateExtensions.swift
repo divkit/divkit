@@ -8,24 +8,19 @@ extension DivState: DivBlockModeling {
   public func makeBlock(context parentContext: DivBlockModelingContext) throws -> Block {
     let stateId = parentContext.overridenId ?? divId ?? id ?? ""
     let context = modifiedContextParentPath(parentContext)
-    var swipeOutActions: [DivAction] = []
-    let block = try applyBaseProperties(
-      to: {
-        let result = try makeBaseBlock(context: context, id: stateId)
-        swipeOutActions = result.swipeOutActions
-        return result.block
-      },
+    return try applyBaseProperties(
+      to: { try makeBaseBlock(context: context, id: stateId) },
       context: context,
       actionsHolder: self,
+      applyPaddings: false,
       clipToBounds: resolveClipToBounds(context.expressionResolver)
     )
-    return addSwipeHandling(to: block, swipeOutActions: swipeOutActions, context: context)
   }
 
   private func makeBaseBlock(
     context: DivBlockModelingContext,
     id: String
-  ) throws -> (block: Block, swipeOutActions: [DivAction]) {
+  ) throws -> Block {
     if id == "" {
       context.addWarning(message: "DivState has no id")
     }
@@ -70,7 +65,12 @@ extension DivState: DivBlockModeling {
       var previousContext = context.makeContextForState(id: id, stateId: previousState.stateId)
       // The outgoing subtree exists only for the transition, not for action addressing.
       previousContext.isOutgoingState = true
-      previousBlock = try previousDiv.value.makeBlock(context: previousContext)
+      previousBlock = try addSwipeHandling(
+        to: previousDiv.value.makeBlock(context: previousContext),
+        for: previousState,
+        context: context,
+        isOutgoing: true
+      )
       animationOut = previousState.animationOut?
         .makeTransitioningAnimations(for: .disappearing, with: expressionResolver)
       animationIn = activeState.animationIn?
@@ -120,30 +120,43 @@ extension DivState: DivBlockModeling {
       )
     }
 
-    let block = LayeredBlock(
+    let content = LayeredBlock(
       widthTrait: resolveContentWidthTrait(context),
       heightTrait: resolveContentHeightTrait(context),
       children: [child]
+    ).addingEdgeInsets(
+      paddings.resolve(context),
+      clipsToBounds: resolveClipToBounds(expressionResolver)
+    )
+    return addSwipeHandling(
+      to: content,
+      for: activeState,
+      context: context,
+      isOutgoing: context.isOutgoingState
     ).addingStateBlock(
       ids: stateManager.getVisibleIds(statePath: activeStatePath)
     )
-    return (block: block, swipeOutActions: activeState.swipeOutActions ?? [])
   }
 
   private func addSwipeHandling(
     to child: Block,
-    swipeOutActions: [DivAction],
-    context: DivBlockModelingContext
+    for state: DivState.State,
+    context: DivBlockModelingContext,
+    isOutgoing: Bool
   ) -> Block {
-    guard !swipeOutActions.isEmpty else { return child }
+    let actions = state.swipeOutActions ?? []
+    guard let position = context.stateManager.swipePosition(
+      at: context.path,
+      stateId: DivStateID(rawValue: state.stateId),
+      hasActions: !actions.isEmpty,
+      isOutgoing: isOutgoing
+    ) else { return child }
 
     return SwipeContainerBlock(
       child: child,
-      state: .default,
+      position: position,
       path: context.path,
-      swipeOutActionProviders: swipeOutActions.map { action in
-        Variable { action.uiAction(context: context) }
-      }
+      swipeOutActions: isOutgoing ? [] : actions.uiActions(context: context)
     )
   }
 

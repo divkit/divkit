@@ -1,5 +1,4 @@
 import CoreGraphics
-import VGSL
 
 public final class SwipeContainerBlock: WrapperBlock {
   public enum State: ElementState {
@@ -10,46 +9,19 @@ public final class SwipeContainerBlock: WrapperBlock {
     public static let `default` = State.normal
   }
 
-  enum SwipeOutActions: Equatable {
-    case actions([UserInterfaceAction])
-    case deferred(Provider)
+  /// Visual position shared by successive renderings of one active div-state.
+  public final class Position {
+    @MainActor var state = State.normal
 
-    final class Provider {
-      let actions: [Variable<UserInterfaceAction?>]
-
-      init(_ actions: [Variable<UserInterfaceAction?>]) {
-        self.actions = actions
-      }
-    }
-
-    static func ==(lhs: SwipeOutActions, rhs: SwipeOutActions) -> Bool {
-      switch (lhs, rhs) {
-      case let (.actions(lhs), .actions(rhs)):
-        lhs == rhs
-      case let (.deferred(lhs), .deferred(rhs)):
-        lhs === rhs
-      case (.actions, .deferred), (.deferred, .actions):
-        false
-      }
-    }
-
-    func resolve() -> [UserInterfaceAction] {
-      switch self {
-      case let .actions(actions):
-        actions
-      case let .deferred(provider):
-        provider.actions.compactMap(\.value)
-      }
-    }
+    public init() {}
   }
 
   public let child: Block
 
-  let swipeActions: SwipeOutActions
+  let swipeOutActions: [UserInterfaceAction]
   let path: UIElementPath
   let state: State
-
-  var swipeOutActions: [UserInterfaceAction] { swipeActions.resolve() }
+  let position: Position?
 
   public init(
     child: Block,
@@ -60,20 +32,22 @@ public final class SwipeContainerBlock: WrapperBlock {
     self.child = child
     self.path = path
     self.state = state
-    swipeActions = .actions(swipeOutActions)
+    position = nil
+    self.swipeOutActions = swipeOutActions
   }
 
   public convenience init(
     child: Block,
-    state: State,
+    position: Position,
     path: UIElementPath,
-    swipeOutActionProviders: [Variable<UserInterfaceAction?>]
+    swipeOutActions: [UserInterfaceAction]
   ) {
     self.init(
       child: child,
-      state: state,
+      state: .normal,
       path: path,
-      swipeActions: .deferred(SwipeOutActions.Provider(swipeOutActionProviders))
+      swipeOutActions: swipeOutActions,
+      position: position
     )
   }
 
@@ -81,28 +55,22 @@ public final class SwipeContainerBlock: WrapperBlock {
     child: Block,
     state: State,
     path: UIElementPath,
-    swipeActions: SwipeOutActions
+    swipeOutActions: [UserInterfaceAction],
+    position: Position? = nil
   ) {
     self.child = child
     self.path = path
     self.state = state
-    self.swipeActions = swipeActions
+    self.position = position
+    self.swipeOutActions = swipeOutActions
   }
 
   public static func ==(lhs: SwipeContainerBlock, rhs: SwipeContainerBlock) -> Bool {
     lhs.child == rhs.child
-      && lhs.swipeActions == rhs.swipeActions
+      && lhs.swipeOutActions == rhs.swipeOutActions
       && lhs.path == rhs.path
       && lhs.state == rhs.state
-  }
-
-  public func intrinsicContentHeight(forWidth: CGFloat) -> CGFloat {
-    switch state {
-    case .normal:
-      child.intrinsicContentHeight(forWidth: forWidth)
-    case .left, .right:
-      0
-    }
+      && lhs.position === rhs.position
   }
 
   public func makeCopy(wrapping child: Block) -> SwipeContainerBlock {
@@ -110,7 +78,8 @@ public final class SwipeContainerBlock: WrapperBlock {
       child: child,
       state: state,
       path: path,
-      swipeActions: swipeActions
+      swipeOutActions: swipeOutActions,
+      position: position
     )
   }
 
@@ -136,7 +105,7 @@ extension SwipeContainerBlock: LayoutCaching {
 extension SwipeContainerBlock: ElementStateUpdating {
   public func updated(withStates states: BlocksState) throws -> SwipeContainerBlock {
     let newChild = try child.updated(withStates: states)
-    let newState: State = states.getState(at: path) ?? state
+    let newState: State = position == nil ? states.getState(at: path) ?? state : state
     if newChild === child, newState == state {
       return self
     }
@@ -145,23 +114,8 @@ extension SwipeContainerBlock: ElementStateUpdating {
       child: newChild,
       state: newState,
       path: path,
-      swipeActions: swipeActions
-    )
-  }
-}
-
-extension SwipeContainerBlock: ElementFocusUpdating {
-  public func updated(path: UIElementPath, isFocused: Bool) throws -> SwipeContainerBlock {
-    let newChild = try child.updated(path: path, isFocused: isFocused)
-    if newChild === child {
-      return self
-    }
-
-    return SwipeContainerBlock(
-      child: newChild,
-      state: state,
-      path: self.path,
-      swipeActions: swipeActions
+      swipeOutActions: swipeOutActions,
+      position: position
     )
   }
 }

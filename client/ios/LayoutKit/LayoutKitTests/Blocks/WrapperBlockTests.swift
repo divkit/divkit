@@ -54,27 +54,6 @@ final class WrapperBlockTests: XCTestCase {
     }
   }
 
-  func test_swipeContainerCopiesPreserveDeferredActionsWithoutEvaluatingThem() {
-    var providerCalls = 0
-    let block = SwipeContainerBlock(
-      child: GalleryBlockTestModels.base,
-      state: .normal,
-      path: "swipe_container",
-      swipeOutActionProviders: [
-        Variable {
-          providerCalls += 1
-          return nil
-        },
-      ]
-    )
-
-    let copy = block.makeCopy(wrapping: block.child)
-
-    XCTAssertTrue(block.equals(block))
-    XCTAssertTrue(copy == block)
-    XCTAssertEqual(providerCalls, 0)
-  }
-
   func test_DecoratingBlock_addsPaddingsToMinMaxBounds() {
     let child = TextBlock(
       widthTrait: .weighted(.default, minSize: -16, maxSize: 134),

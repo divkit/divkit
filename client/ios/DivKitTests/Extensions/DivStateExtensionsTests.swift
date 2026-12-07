@@ -143,206 +143,198 @@ final class DivStateExtensionsTests: XCTestCase {
   }
 
   @MainActor
-  func test_swipeActionUsesEnabledVariableAtGestureTime() throws {
-    let context = DivBlockModelingContext()
-    let variablesStorage = context.variablesStorage
-    variablesStorage.set(
-      cardId: context.cardId,
-      variables: ["enabled": .bool(false)],
-      triggerUpdate: false
-    )
-    let expectedURL = URL(string: "https://example.com/swipe")!
-    let div = divState(
-      divId: nil,
-      id: "mystate",
-      states: [
-        makeSwipeState("first", actions: [
-          DivAction(
-            isEnabled: expression("@{enabled}"),
-            logId: .value("swipe"),
-            url: .value(expectedURL)
-          ),
-        ]),
-      ]
-    )
-    let block = try div.value.makeBlock(context: context)
-    let swipe = try XCTUnwrap(findSwipeContainerBlock(in: block))
-    var handledURLs: [URL] = []
-    let handler = DivActionHandler(
-      urlHandler: DivUrlHandlerDelegate { url, _ in handledURLs.append(url) },
-      variablesStorage: variablesStorage
-    )
-    let cases: [(name: String, isEnabled: Bool, expectedURLs: [URL])] = [
-      ("initially disabled", false, []),
-      ("enabled after configuration", true, [expectedURL]),
-      ("disabled again", false, []),
-    ]
-
-    for testCase in cases {
-      let (performer, scrollView) = try makeSwipeView(for: swipe, caseName: testCase.name)
-      handledURLs.removeAll()
-      variablesStorage.set(
-        cardId: context.cardId,
-        variables: ["enabled": .bool(testCase.isEnabled)],
-        triggerUpdate: false
-      )
-      scrollView.setContentOffset(.zero, animated: false)
-      let delegate = try XCTUnwrap(scrollView.delegate, testCase.name)
-      delegate.scrollViewDidEndDecelerating?(scrollView)
-
-      XCTAssertFalse(scrollView.isScrollEnabled, testCase.name)
-      for event in performer.receivedEvents {
-        try handler.handle(
-          params: XCTUnwrap(event.payload.divActionParams, testCase.name),
-          sender: nil
-        )
-      }
-      XCTAssertEqual(handledURLs, testCase.expectedURLs, testCase.name)
-    }
-  }
-
-  @MainActor
-  func test_swipeMenuUsesEnabledVariablesAtGestureTime() throws {
-    let context = DivBlockModelingContext()
-    let variablesStorage = context.variablesStorage
-    variablesStorage.set(
-      cardId: context.cardId,
-      variables: ["enabled": .bool(false), "item_enabled": .bool(false)],
-      triggerUpdate: false
-    )
-    let div = divState(
-      divId: nil,
-      id: "mystate",
-      states: [
-        makeSwipeState("first", actions: [
-          DivAction(
-            isEnabled: expression("@{enabled}"),
-            logId: .value("menu"),
-            menuItems: [
-              DivAction.MenuItem(action: divAction(logId: "always"), text: .value("Always")),
-              DivAction.MenuItem(
-                action: DivAction(
-                  isEnabled: expression("@{item_enabled}"),
-                  logId: .value("conditional")
-                ),
-                text: .value("Conditional")
-              ),
-            ]
-          ),
-        ]),
-      ]
-    )
-    let block = try div.value.makeBlock(context: context)
-    let swipe = try XCTUnwrap(findSwipeContainerBlock(in: block))
-    let cases: [(name: String, enabled: Bool, itemEnabled: Bool, expectedItems: [String]?)] = [
-      ("initially disabled", false, false, nil),
-      ("menu enabled after configuration", true, false, ["Always"]),
-      ("item enabled after configuration", true, true, ["Always", "Conditional"]),
-      ("menu disabled again", false, true, nil),
-    ]
-
-    for testCase in cases {
-      let (performer, scrollView) = try makeSwipeView(for: swipe, caseName: testCase.name)
-      variablesStorage.set(
-        cardId: context.cardId,
-        variables: [
-          "enabled": .bool(testCase.enabled),
-          "item_enabled": .bool(testCase.itemEnabled),
+  func test_swipeViewportIncludesStatePaddingAndExcludesMargins() throws {
+    let div = try DivTemplates.empty.parseValue(type: DivState.self, from: [
+      "type": "state",
+      "id": "mystate",
+      "width": ["type": "fixed", "value": 100],
+      "height": ["type": "fixed", "value": 100],
+      "paddings": ["left": 10, "top": 10, "right": 10, "bottom": 10],
+      "margins": ["left": 7, "top": 7, "right": 7, "bottom": 7],
+      "background": [["type": "solid", "color": "#FFEEDD"]],
+      "border": ["stroke": ["color": "#000000", "width": 1]],
+      "states": [[
+        "state_id": "active",
+        "swipe_out_actions": [["log_id": "swipe"]],
+        "div": [
+          "type": "text",
+          "text": "Content",
+          "action": ["log_id": "tap_content"],
+          "width": ["type": "fixed", "value": 40],
+          "height": ["type": "fixed", "value": 20],
         ],
-        triggerUpdate: false
-      )
-      scrollView.setContentOffset(.zero, animated: false)
-      let delegate = try XCTUnwrap(scrollView.delegate, testCase.name)
-      delegate.scrollViewDidEndDecelerating?(scrollView)
+      ]],
+    ]).unwrap()
+    let block = try div.makeBlock(context: DivBlockModelingContext())
+    let size = block.sizeFor(
+      widthOfHorizontallyResizableBlock: 300,
+      heightOfVerticallyResizableBlock: 300,
+      constrainedWidth: 300,
+      constrainedHeight: 300
+    )
+    let view = block.makeBlockView()
+    view.frame = CGRect(origin: .zero, size: size)
+    view.layoutIfNeeded()
 
-      XCTAssertFalse(scrollView.isScrollEnabled, testCase.name)
-      guard let expectedItems = testCase.expectedItems else {
-        XCTAssertTrue(performer.receivedEvents.isEmpty, testCase.name)
-        continue
+    func findScrollView(in view: UIView) -> UIScrollView? {
+      if let scrollView = view as? UIScrollView {
+        return scrollView
       }
-      XCTAssertEqual(performer.receivedEvents.count, 1, testCase.name)
-      let event = try XCTUnwrap(performer.receivedEvents.first, testCase.name)
-      guard case let .menu(menu) = event.payload else {
-        XCTFail("Expected menu: \(testCase.name)")
-        continue
-      }
-      XCTAssertEqual(menu.items.map(\.text), expectedItems, testCase.name)
-    }
-  }
-
-  @MainActor
-  func test_swipeActionsEvaluateEnabledAfterPreviousAction() throws {
-    let cases: [(name: String, initial: Bool, updated: Bool, detachView: Bool, expectedMenus: Int)
-    ] =
-      [
-        ("enable next action", false, true, false, 1),
-        ("disable next action", true, false, false, 0),
-        ("continue after view is removed", true, true, true, 1),
-      ]
-
-    for testCase in cases {
-      let context = DivBlockModelingContext()
-      let variablesStorage = context.variablesStorage
-      variablesStorage.set(
-        cardId: context.cardId,
-        variables: ["enabled": .bool(testCase.initial)],
-        triggerUpdate: false
-      )
-      let div = divState(
-        divId: nil,
-        id: "mystate",
-        states: [
-          makeSwipeState("first", actions: [
-            DivAction(
-              logId: .value("set_enabled"),
-              typed: .divActionSetVariable(DivActionSetVariable(
-                value: .booleanValue(BooleanValue(value: .value(testCase.updated))),
-                variableName: .value("enabled")
-              ))
-            ),
-            DivAction(
-              isEnabled: expression("@{enabled}"),
-              logId: .value("menu"),
-              menuItems: [
-                DivAction.MenuItem(action: divAction(logId: "item"), text: .value("Item")),
-              ]
-            ),
-          ]),
-        ]
-      )
-      let block = try div.value.makeBlock(context: context)
-      let swipe = try XCTUnwrap(findSwipeContainerBlock(in: block), testCase.name)
-      let handler = DivActionHandler(variablesStorage: variablesStorage)
-      let (performer, scrollView) = try makeSwipeView(for: swipe, caseName: testCase.name)
-      performer.onPerform = { event in
-        if case let .divAction(params) = event.payload {
-          handler.handle(params: params, sender: event.originalSender)
-          if testCase.detachView {
-            scrollView.superview?.removeFromSuperview()
-          }
+      for child in view.subviews {
+        if let scrollView = findScrollView(in: child) {
+          return scrollView
         }
       }
-      scrollView.setContentOffset(.zero, animated: false)
-      let delegate = try XCTUnwrap(scrollView.delegate, testCase.name)
-      delegate.scrollViewDidEndDecelerating?(scrollView)
-
-      let enabled: Bool? = variablesStorage.getVariableValue(
-        cardId: context.cardId,
-        name: "enabled"
-      )
-      XCTAssertEqual(enabled, testCase.updated, testCase.name)
-      let menuEvents = performer.receivedEvents.filter {
-        if case .menu = $0.payload { return true }
-        return false
-      }
-      XCTAssertEqual(menuEvents.count, testCase.expectedMenus, testCase.name)
-      XCTAssertEqual(performer.receivedEvents.count, 1 + testCase.expectedMenus, testCase.name)
-      let expectedCallbacks = testCase.expectedMenus == 0
-        ? ["analytics:set_enabled", "action:set_enabled"]
-        : ["analytics:set_enabled", "action:set_enabled", "analytics:menu", "action:menu"]
-      XCTAssertEqual(performer.receivedCallbacks, expectedCallbacks, testCase.name)
-      XCTAssertFalse(scrollView.isScrollEnabled, testCase.name)
+      return nil
     }
+    let scrollView = try XCTUnwrap(findScrollView(in: view))
+    scrollView.layoutIfNeeded()
+
+    XCTAssertEqual(size, CGSize(width: 114, height: 114))
+    XCTAssertEqual(
+      scrollView.convert(scrollView.bounds, to: view),
+      CGRect(x: 7, y: 7, width: 100, height: 100)
+    )
+    let text = try XCTUnwrap(view.hitTest(CGPoint(x: 25, y: 25), with: nil))
+    XCTAssertEqual(text.convert(text.bounds, to: view), CGRect(x: 17, y: 17, width: 40, height: 20))
+
+    func hitsSwipeViewport(_ point: CGPoint) -> Bool {
+      view.hitTest(point, with: nil)?.isDescendant(of: scrollView) == true
+    }
+    XCTAssertTrue(hitsSwipeViewport(CGPoint(x: 12, y: 12)))
+    XCTAssertTrue(hitsSwipeViewport(CGPoint(x: 80, y: 60)))
+    XCTAssertFalse(hitsSwipeViewport(CGPoint(x: 3, y: 3)))
+    XCTAssertFalse(scrollView.clipsToBounds, "Child shadows must be visible outside the viewport.")
+  }
+
+  @MainActor
+  func test_completedSwipeSurvivesRebuildAndStateUpdatesUntilActiveStateChanges() throws {
+    let context = DivBlockModelingContext()
+    let actions = [divAction(logId: "swipe")]
+    let div = divState(divId: nil, id: "mystate", states: [
+      makeSwipeState("first", actions: actions),
+      makeSwipeState("second", actions: nil),
+    ])
+    func makeSwipe() throws -> SwipeContainerBlock {
+      let block = try div.value.makeBlock(context: context)
+      return try XCTUnwrap(findSwipeContainerBlock(in: block))
+    }
+
+    let initial = try makeSwipe()
+    let height = initial.intrinsicContentHeight(forWidth: 100)
+    XCTAssertGreaterThan(height, 0)
+    let storage = context.blockStateStorage
+    let (host, scroll) = try makeSwipeView(for: initial, caseName: "first", observer: storage)
+    let view = try XCTUnwrap(scroll.superview as? BlockView)
+    let delegate = try XCTUnwrap(scroll.delegate)
+    delegate.scrollViewWillBeginDragging?(scroll)
+    scroll.contentOffset.x = scroll.bounds.width * 2
+    delegate.scrollViewDidEndDecelerating?(scroll)
+    delegate.scrollViewDidEndDecelerating?(scroll)
+    XCTAssertEqual(host.receivedEvents.count, 1)
+    XCTAssertTrue(storage.states.isEmpty)
+
+    let rebuilt = try makeSwipe()
+    let updated = try rebuilt.updated(withStates: [
+      rebuilt.path: SwipeContainerBlock.State.left,
+      "gallery": GalleryViewState(contentOffset: 30, itemsCount: 2),
+    ])
+    XCTAssertEqual(updated.intrinsicContentHeight(forWidth: 100), height)
+    updated.configureBlockView(
+      view,
+      observer: storage,
+      overscrollDelegate: nil,
+      renderingDelegate: nil
+    )
+    view.layoutIfNeeded()
+    XCTAssertEqual(scroll.contentOffset.x, 2 * scroll.bounds.width)
+    XCTAssertFalse(scroll.isScrollEnabled)
+    XCTAssertEqual(host.receivedEvents.count, 1)
+    let (newHost, newScroll) = try makeSwipeView(for: updated, caseName: "new view")
+    XCTAssertEqual(newScroll.contentOffset.x, 2 * newScroll.bounds.width)
+    XCTAssertTrue(newHost.receivedEvents.isEmpty)
+
+    context.stateManager.setStateWithHistory(path: "mystate", stateID: "second")
+    XCTAssertNil(try findSwipeContainerBlock(in: div.value.makeBlock(context: context)))
+    context.stateManager.setStateWithHistory(path: "mystate", stateID: "first")
+    try makeSwipe().configureBlockView(
+      view,
+      observer: storage,
+      overscrollDelegate: nil,
+      renderingDelegate: nil
+    )
+    view.layoutIfNeeded()
+    XCTAssertTrue(scroll.isScrollEnabled)
+    XCTAssertEqual(scroll.contentOffset.x, scroll.bounds.width)
+    XCTAssertEqual(host.receivedEvents.count, 1)
+  }
+
+  @MainActor
+  func test_animatedStateChangeKeepsOutgoingContentOffscreen() throws {
+    let context = DivBlockModelingContext()
+    let actions = [divAction(logId: "swipe")]
+    let div = divState(divId: nil, id: "mystate", states: [
+      DivState.State(
+        animationIn: nil,
+        animationOut: DivAnimation(name: .value(.fade)),
+        div: divText(text: "First"),
+        stateId: "first",
+        swipeOutActions: actions
+      ),
+      makeSwipeState("second", actions: actions),
+    ])
+    let initial = try XCTUnwrap(findSwipeContainerBlock(in: div.value.makeBlock(context: context)))
+    let (host, scroll) = try makeSwipeView(for: initial, caseName: "before transition")
+    scroll.delegate?.scrollViewWillBeginDragging?(scroll)
+    scroll.contentOffset = .zero
+    scroll.delegate?.scrollViewDidEndDecelerating?(scroll)
+    XCTAssertEqual(host.receivedEvents.count, 1)
+
+    context.stateManager.setStateWithHistory(path: "mystate", stateID: "second")
+    var content = try div.value.makeBlock(context: context)
+    let incoming = try XCTUnwrap(findSwipeContainerBlock(in: content))
+    while let wrapper = content as? WrapperBlock {
+      content = wrapper.child
+    }
+    let layer = try XCTUnwrap(content as? LayeredBlock)
+    let transition = try XCTUnwrap(layer.children.first?.content as? TransitioningBlock)
+    let outgoing = try XCTUnwrap(transition.from as? SwipeContainerBlock)
+    let (outgoingHost, outgoingScroll) = try makeSwipeView(for: outgoing, caseName: "outgoing")
+    let (incomingHost, incomingScroll) = try makeSwipeView(for: incoming, caseName: "incoming")
+    XCTAssertEqual(outgoingScroll.contentOffset.x, 0)
+    XCTAssertFalse(outgoingScroll.isScrollEnabled)
+    XCTAssertEqual(incomingScroll.contentOffset.x, incomingScroll.bounds.width)
+    XCTAssertTrue(incomingScroll.isScrollEnabled)
+    XCTAssertTrue(outgoingHost.receivedEvents.isEmpty)
+    XCTAssertTrue(incomingHost.receivedEvents.isEmpty)
+  }
+
+  @MainActor
+  func test_switchingActiveStateCancelsAnUnfinishedSwipe() throws {
+    let context = DivBlockModelingContext()
+    let div = divState(divId: nil, id: "mystate", states: [
+      makeSwipeState("first", actions: [divAction(logId: "first")]),
+      makeSwipeState("second", actions: [divAction(logId: "second")]),
+    ])
+    let first = try XCTUnwrap(findSwipeContainerBlock(in: div.value.makeBlock(context: context)))
+    let (host, scroll) = try makeSwipeView(for: first, caseName: "first")
+    let view = try XCTUnwrap(scroll.superview as? BlockView)
+    let delegate = try XCTUnwrap(scroll.delegate)
+    delegate.scrollViewWillBeginDragging?(scroll)
+
+    context.stateManager.setStateWithHistory(path: "mystate", stateID: "second")
+    let second = try XCTUnwrap(findSwipeContainerBlock(in: div.value.makeBlock(context: context)))
+    second.configureBlockView(view, observer: nil, overscrollDelegate: nil, renderingDelegate: nil)
+    scroll.contentOffset = .zero
+    delegate.scrollViewDidEndDecelerating?(scroll)
+    XCTAssertTrue(host.receivedEvents.isEmpty)
+    XCTAssertTrue(scroll.isScrollEnabled)
+
+    delegate.scrollViewWillBeginDragging?(scroll)
+    scroll.contentOffset = .zero
+    delegate.scrollViewDidEndDragging?(scroll, willDecelerate: false)
+    XCTAssertFalse(scroll.isScrollEnabled)
+    XCTAssertEqual(host.receivedEvents.map(\.uiAction.path.leaf), ["second"])
   }
 
   func test_Path_withDivId() throws {
@@ -522,14 +514,15 @@ final class DivStateExtensionsTests: XCTestCase {
 @MainActor
 private func makeSwipeView(
   for block: SwipeContainerBlock,
-  caseName: String
+  caseName: String,
+  observer: ElementStateObserver? = nil
 ) throws -> (UIActionEventPerformerMock, UIScrollView) {
   let performer = UIActionEventPerformerMock()
   let view = SwipeContainerBlock.makeBlockView()
   performer.addSubview(view)
   block.configureBlockView(
     view,
-    observer: nil,
+    observer: observer,
     overscrollDelegate: nil,
     renderingDelegate: nil
   )
