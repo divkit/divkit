@@ -4429,6 +4429,7 @@
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/DivTooltipTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/DivTooltipTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/DivTouchInteractivityTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/DivTouchInteractivityTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/DivVisibilityActionsTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/DivVisibilityActionsTest.kt",
+  "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/DivVisibilityTransitionTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/DivVisibilityTransitionTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/EllipsizedTextViewTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/EllipsizedTextViewTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/FocusActionsTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/FocusActionsTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/GalleryAndPagerScrollTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/GalleryAndPagerScrollTest.kt",

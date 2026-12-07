@@ -430,6 +430,7 @@ internal class DivBaseBinder @Inject constructor(
         }
 
         if (newVisibility != View.VISIBLE) {
+            suppressOverlayVisibilityRestore()
             cancelTouchAnimations()
             clearAnimation()
         }
@@ -474,7 +475,6 @@ internal class DivBaseBinder @Inject constructor(
 
         if (transition != null) {
             if (newVisibility != View.VISIBLE) {
-                suppressOverlayVisibilityRestore()
                 cancelTouchAnimationsOnTransitionEnd(transition)
             }
             divTransitionHandler.putTransition(
