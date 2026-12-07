@@ -38,6 +38,29 @@ class LottieExtensionParamsParserTest {
     }
 
     @Test
+    fun `parse() ignores params for empty lottie urls`() {
+        listOf("", "empty://").forEach { url ->
+            val json = JSONObject()
+                .put("lottie_url", url)
+                .put("lottie_json", JSONObject().put("value", "inline"))
+                .put("repeat_count", "@{missing}")
+                .put("repeat_mode", "@{missing}")
+
+            assertEquals(
+                LottieExtensionParams(
+                    data = LottieData.Url(url),
+                    isPlaying = constant(true),
+                    repeatCount = 1,
+                    repeatMode = LottieRepeatMode.RESTART,
+                    repeats = emptyList(),
+                    safeMode = false,
+                ),
+                parser.parse(json, expressionResolver),
+            )
+        }
+    }
+
+    @Test
     fun `parse() with lottie_url`() {
         val json = JSONObject()
             .put("lottie_url", "https://example.com/animation.json")

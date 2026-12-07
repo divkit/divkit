@@ -32,6 +32,8 @@ class LottieExtensionParamsParser(
         expressionResolver: ExpressionResolver
     ): LottieExtensionParams? {
         val data = parseData(json, expressionResolver) ?: return null
+        val hasEmptyUrl = data is LottieData.Url &&
+            (data.url.isEmpty() || data.url == EMPTY_URL)
         val isPlaying = JsonExpressionParser.readOptionalExpression(
             parsingEnvironment,
             json,
@@ -43,8 +45,12 @@ class LottieExtensionParamsParser(
         return LottieExtensionParams(
             data = data,
             isPlaying = isPlaying,
-            repeatCount = getRepeatCount(json, expressionResolver),
-            repeatMode = getRepeatMode(json, expressionResolver),
+            repeatCount = if (hasEmptyUrl) REPEAT_COUNT_DEFAULT_VALUE else {
+                getRepeatCount(json, expressionResolver)
+            },
+            repeatMode = if (hasEmptyUrl) REPEAT_MODE_DEFAULT_VALUE else {
+                getRepeatMode(json, expressionResolver)
+            },
             repeats = getRepeats(json, expressionResolver),
             safeMode = getSafeMode(json, expressionResolver)
         )
@@ -128,7 +134,7 @@ class LottieExtensionParamsParser(
             "repeat_count",
             TYPE_HELPER_INT,
             NUMBER_TO_INT
-        )?.evaluate(expressionResolver)?.toInt() ?: 1
+        )?.evaluate(expressionResolver)?.toInt() ?: REPEAT_COUNT_DEFAULT_VALUE
     }
 
     private fun getRepeatMode(
@@ -141,7 +147,7 @@ class LottieExtensionParamsParser(
             "repeat_mode",
             TYPE_HELPER_STRING
         )?.evaluate(expressionResolver)
-        return if (mode == "reverse") LottieRepeatMode.REVERSE else LottieRepeatMode.RESTART
+        return if (mode == "reverse") LottieRepeatMode.REVERSE else REPEAT_MODE_DEFAULT_VALUE
     }
 
     private fun getMinFrame(
@@ -210,4 +216,7 @@ private fun parseLottieUrl(
     )?.evaluate(expressionResolver)
 }
 
+private const val EMPTY_URL = "empty://"
+private const val REPEAT_COUNT_DEFAULT_VALUE = 1
+private val REPEAT_MODE_DEFAULT_VALUE = LottieRepeatMode.RESTART
 private val IS_PLAYING_DEFAULT_VALUE = Expression.constant(true)

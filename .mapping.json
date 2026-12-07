@@ -4435,6 +4435,7 @@
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/GalleryAndPagerScrollTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/GalleryAndPagerScrollTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/GalleryFeedTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/GalleryFeedTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/IntegrationMultiplatformTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/IntegrationMultiplatformTest.kt",
+  "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/LottieGalleryExpressionsTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/LottieGalleryExpressionsTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/PinchToZoomTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/PinchToZoomTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/SliderInteractivityTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/SliderInteractivityTest.kt",
   "client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/SuperLineHeightTextViewTest.kt":"divkit/public/client/android/divkit-demo-app/src/androidTest/java/com/yandex/div/SuperLineHeightTextViewTest.kt",
