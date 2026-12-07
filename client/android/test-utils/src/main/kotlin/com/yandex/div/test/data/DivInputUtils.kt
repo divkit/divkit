@@ -4,6 +4,7 @@ import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.Div
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivAccessibility
+import com.yandex.div2.DivEdgeInsets
 import com.yandex.div2.DivFocus
 import com.yandex.div2.DivInput
 import com.yandex.div2.DivInputFilter
@@ -23,6 +24,7 @@ fun input(
     keyboardType: Expression<DivInput.KeyboardType> = constant(DivInput.KeyboardType.MULTI_LINE_TEXT),
     mask: DivInputMask? = null,
     maxLength: Expression<Long>? = null,
+    paddings: DivEdgeInsets? = null,
     selectAllOnFocus: Expression<Boolean> = constant(false),
     textVariable: String,
     validators: List<DivInputValidator>? = null,
@@ -42,6 +44,7 @@ fun input(
         keyboardType = keyboardType,
         mask = mask,
         maxLength = maxLength,
+        paddings = paddings,
         selectAllOnFocus = selectAllOnFocus,
         textVariable = textVariable,
         validators = validators,

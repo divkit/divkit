@@ -41,6 +41,7 @@ import com.yandex.div.compose.views.input.mask.PhoneInputMask
 import com.yandex.div.compose.views.input.mask.rememberCurrencyInputMask
 import com.yandex.div.compose.views.input.mask.rememberFixedLengthInputMask
 import com.yandex.div.compose.views.modifiers.bindFocusTarget
+import com.yandex.div.compose.views.modifiers.padding
 import com.yandex.div2.DivAlignmentHorizontal
 import com.yandex.div2.DivAlignmentVertical
 import com.yandex.div2.DivInput
@@ -94,7 +95,9 @@ private fun InputField(
 
     Box(
         modifier = modifier
+            // The paddings belong to the area of the input.
             .trackInputFocus()
+            .padding(data.paddings)
             .onPreviewKeyEvent { it.isEnterDown() && keyboard.onEnter() },
         contentAlignment = toAlignment(textAlignmentHorizontal, textAlignmentVertical),
     ) {

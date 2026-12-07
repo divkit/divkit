@@ -229,7 +229,7 @@ class DivViewFocusTest {
     }
 
     @Test
-    fun `touching disabled slider preserves input focus`() {
+    fun `touching disabled slider clears input focus without focusing the slider`() {
         setContent(
             container(
                 items = listOf(
@@ -243,8 +243,13 @@ class DivViewFocusTest {
 
         rule.onNodeWithTag("slider").performTouchInput { click() }
 
-        rule.onNode(hasSetTextAction()).assertIsFocused()
-        assertEquals(emptyList(), actionHandler.handledActions)
+        // A disabled slider does not handle the tap, so it clears the input focus like a tap on
+        // any element without actions.
+        rule.onNode(hasSetTextAction()).assertIsNotFocused()
+        assertEquals(
+            listOf(actionData(id = "blur", source = DivActionSource.BLUR)),
+            actionHandler.handledActions
+        )
     }
 
     @Test

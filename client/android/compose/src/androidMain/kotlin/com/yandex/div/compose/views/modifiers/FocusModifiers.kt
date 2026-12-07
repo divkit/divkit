@@ -2,6 +2,9 @@ package com.yandex.div.compose.views.modifiers
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
@@ -14,20 +17,27 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.yandex.div.compose.actions.DivActionSource
+import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.focus.FocusBindingStorage
+import com.yandex.div.compose.focus.InputFocus
+import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.views.inheritFocusVisibility
 import com.yandex.div2.Div
 import com.yandex.div2.DivBase
 import com.yandex.div2.DivFocus
 
 @Composable
-internal fun Modifier.bindRootFocus(focusBindingStorage: FocusBindingStorage): Modifier {
+internal fun Modifier.bindRootFocus(component: DivLocalComponent): Modifier {
+    val focusBindingStorage = component.focusBindingStorage
+    val inputFocus = component.inputFocus
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val binding = remember { FocusBindingStorage.Binding() }
@@ -41,7 +51,42 @@ internal fun Modifier.bindRootFocus(focusBindingStorage: FocusBindingStorage): M
             onEnter = { if (focusBindingStorage.isClearing) cancelFocusChange() }
         }
         .focusGroup()
+        // A pointer input takes the touches of its area from the host of the card, so it is
+        // there only while the card has a focus to clear.
+        .applyIf(binding.hasFocus) {
+            pointerInput(focusBindingStorage, binding, inputFocus) {
+                clearInputFocusOnUnhandledTap(focusBindingStorage, binding, inputFocus)
+            }
+        }
         .then(this)
+}
+
+/**
+ * Clears the focus of a text input on a tap that no element handled. An element with actions
+ * consumes its taps and decides about the focus itself, see `capture_focus_on_action`; a tap on
+ * the input itself keeps its focus, see [InputFocus.clearOnTapOutside].
+ */
+private suspend fun PointerInputScope.clearInputFocusOnUnhandledTap(
+    focusBindingStorage: FocusBindingStorage,
+    binding: FocusBindingStorage.Binding,
+    inputFocus: InputFocus,
+) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+        // A pointer released farther than the touch slop made a swipe, not a tap.
+        val isTap = (up.position - down.position).getDistance() <= viewConfiguration.touchSlop
+        if (isTap && binding.hasFocus) {
+            // The root must not hand the cleared focus back to its first focusable element.
+            val wasClearing = focusBindingStorage.isClearing
+            focusBindingStorage.isClearing = true
+            try {
+                inputFocus.clearOnTapOutside()
+            } finally {
+                focusBindingStorage.isClearing = wasClearing
+            }
+        }
+    }
 }
 
 @Composable

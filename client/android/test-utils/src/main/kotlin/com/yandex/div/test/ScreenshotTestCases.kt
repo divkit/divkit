@@ -151,9 +151,7 @@ val composeIgnoredInteractiveScreenshotCases = setOf(
     // Items of a scrollable gallery with a wrap_content cross size ignore their own alignment_vertical.
     "div-gallery/wrap-content-height-after-scroll.json",
 
-    // A tap on an element without actions does not clear the input focus.
-    "div-input/capture-focus-on-action.json",
-
-    // A paging gallery flung into its end padding does not snap back to the last item.
+    // A scroll_to swipe drags a paging gallery by an item and the fling snaps to the next one,
+    // so the destination is skipped.
     "div-gallery/items-position.json",
 )

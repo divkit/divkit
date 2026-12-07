@@ -49,7 +49,7 @@ internal fun DivView(
         val localComponent = viewContext.rootLocalComponent
         val boundModifier = drawModifier
             .then(modifier)
-            .bindRootFocus(component.focusBindingStorage)
+            .bindRootFocus(localComponent)
         viewContext.onComposition()
 
         CompositionLocalProvider(

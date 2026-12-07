@@ -1,5 +1,8 @@
 package com.yandex.div.compose.focus
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.SoftwareKeyboardController
@@ -13,7 +16,7 @@ internal class FocusBindingStorage(
     private val reporter: DivReporter,
 ) {
     class Binding {
-        var hasFocus: Boolean = false
+        var hasFocus: Boolean by mutableStateOf(false)
         var focusManager: FocusManager? = null
         var keyboardController: SoftwareKeyboardController? = null
     }

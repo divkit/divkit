@@ -756,6 +756,7 @@
   "client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewFocusScopeTest.kt":"divkit/public/client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewFocusScopeTest.kt",
   "client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewFocusTest.kt":"divkit/public/client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewFocusTest.kt",
   "client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewHostTest.kt":"divkit/public/client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewHostTest.kt",
+  "client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewInputFocusTapTest.kt":"divkit/public/client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewInputFocusTapTest.kt",
   "client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewRecompositionCountTest.kt":"divkit/public/client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewRecompositionCountTest.kt",
   "client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewRecompositionTest.kt":"divkit/public/client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewRecompositionTest.kt",
   "client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewSetCursorPositionTest.kt":"divkit/public/client/android/compose/src/androidHostTest/kotlin/com/yandex/div/compose/DivViewSetCursorPositionTest.kt",
