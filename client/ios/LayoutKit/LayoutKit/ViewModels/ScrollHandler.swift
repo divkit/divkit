@@ -87,6 +87,12 @@ final class ScrollHandler {
     state.isUserInitiatedScroll
   }
 
+  var pagingDecelerationTarget: CGFloat? {
+    guard mode.isPagingMode,
+          case let .settling(.user(_, targetOffset)) = state else { return nil }
+    return targetOffset
+  }
+
   init(layout: GalleryViewLayouting) {
     self.layout = layout
   }
@@ -281,6 +287,8 @@ extension ScrollHandler: ScrollDelegate {
   }
 
   func onDidEndScrollingAnimation(_: ScrollView) {
+    // UIKit can finish an interrupted snap after a new drag has started.
+    guard !state.isDragging else { return }
     finishScrolling()
   }
 
@@ -333,7 +341,7 @@ extension ScrollHandler: ScrollDelegate {
     infiniteScrollLoopPerformed = true
     state = .settling(trigger: .user(
       startOffset: newDraggingStartOffset,
-      targetOffset: proposedOffset
+      targetOffset: proposedOffset - diff
     ))
 
     delegate?.updateOffsetToPosition(

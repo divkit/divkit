@@ -57,6 +57,26 @@ struct ScrollHandlerTests {
     #expect(delegate.finishScrollingCalls.count == 1)
   }
 
+  @Test
+  func interruptedScrollingAnimation_doesNotEndTheNextDrag() {
+    let handler = makeHandler(mode: .layoutPaging(step: .singlePage))
+    handler.configurePager(pageOrigins: [0, 100, 200], isHorizontal: true)
+    let scrollView = UIScrollView()
+    handler.onWillBeginDragging(scrollView)
+
+    handler.onDidEndScrollingAnimation(scrollView)
+
+    var target = CGPoint(x: 180, y: 0)
+    handler.onWillEndDragging(
+      scrollView,
+      withVelocity: CGPoint(x: 1, y: 0),
+      targetContentOffset: &target
+    )
+
+    #expect(delegate.finishScrollingCalls.isEmpty)
+    #expect(target.x == 100)
+  }
+
   // MARK: - Free mode (no offset modification)
 
   @Test
@@ -142,6 +162,28 @@ struct ScrollHandlerTests {
       targetContentOffset: &target
     )
     #expect(target.x == 100)
+  }
+
+  @Test
+  func interruptedDeceleration_retainsSnapTargetUntilScrollCompletes() {
+    let handler = makeHandler(mode: .layoutPaging(step: .singlePage))
+    handler.configurePager(pageOrigins: [0, 100, 200, 300, 400], isHorizontal: true)
+    let scrollView = UIScrollView()
+    handler.onWillBeginDragging(scrollView)
+
+    var target = CGPoint(x: 250, y: 0)
+    handler.onWillEndDragging(
+      scrollView,
+      withVelocity: CGPoint(x: 0.5, y: 0),
+      targetContentOffset: &target
+    )
+    handler.onDidEndDragging(scrollView, willDecelerate: true)
+
+    #expect(handler.pagingDecelerationTarget == 100)
+
+    handler.onDidEndScrollingAnimation(scrollView)
+
+    #expect(handler.pagingDecelerationTarget == nil)
   }
 
   @Test
