@@ -36,9 +36,38 @@ class DivSelectViewTest {
     val rule = createComposeRule()
 
     private val value = Variable.StringVariable("choice", "first")
+    private val testReporter = TestReporter()
     private val configuration = divConfiguration {
-        reporter = TestReporter()
+        reporter = testReporter
         variableController = DivVariableController().apply { declare(value) }
+    }
+
+    @Test
+    fun `empty value does not report warnings`() {
+        value.set("")
+        setContent()
+        rule.waitForIdle()
+
+        assertEquals(emptyList(), testReporter.warnings)
+    }
+
+    @Test
+    fun `known value with empty text does not report warnings`() {
+        value.set("empty")
+        setContent()
+        rule.waitForIdle()
+
+        assertEquals(emptyList(), testReporter.warnings)
+    }
+
+    @Test
+    fun `warning is reported when value becomes unknown`() {
+        setContent()
+
+        rule.runOnIdle { value.set("unknown_country") }
+        rule.waitForIdle()
+
+        assertEquals(listOf("No option found with value = \"unknown_country\""), testReporter.warnings)
     }
 
     @Test

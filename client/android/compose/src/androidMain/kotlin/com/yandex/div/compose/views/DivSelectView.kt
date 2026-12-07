@@ -37,6 +37,7 @@ import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.text.observeBaseTextStyle
 import com.yandex.div.compose.utils.applyIf
+import com.yandex.div.compose.utils.reportWarning
 import com.yandex.div.compose.variables.mutableStateFromVariable
 import com.yandex.div.compose.views.modifiers.padding
 import com.yandex.div2.DivAlignmentHorizontal
@@ -65,7 +66,11 @@ internal fun DivSelectView(
         lineHeight = data.lineHeight?.observedIntValue(),
         fontVariationSettings = data.fontVariationSettings
     )
-    val displayText = options.firstOrNull { it.value == valueState.value }?.displayText
+    val value = valueState.value
+    val displayText = options.firstOrNull { it.value == value }?.displayText
+    if (displayText == null && value.isNotEmpty()) {
+        reportWarning("No option found with value = \"$value\"")
+    }
 
     val hintText = data.hintText?.observedValue()
     val hintColor = data.hintColor.observedColorValue()

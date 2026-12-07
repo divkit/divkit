@@ -89,7 +89,9 @@ internal class DivSelectBinder @Inject constructor(
                         .iterator()
 
                     text = if (!matchingOptionsSequence.hasNext()) {
-                        errorCollector.logWarning(Throwable("No option found with value = \"$value\""))
+                        if (value == null || value.isNotEmpty()) {
+                            errorCollector.logWarning(Throwable("No option found with value = \"$value\""))
+                        }
 
                         ""
                     } else {
