@@ -30,7 +30,6 @@ public final class GalleryView: BlockView {
 
   private let collectionView: VisibleBoundsTrackingCollectionView
   private let collectionViewLayout: GenericCollectionViewLayout
-  private let decelerationInterrupter: DecelerationInterrupter
   private let dataSource = GalleryDataSource()
   private let compoundScrollDelegate = CompoundScrollDelegate()
   private let cellRegistrator = CollectionCellRegistrator()
@@ -101,18 +100,6 @@ public final class GalleryView: BlockView {
 
   public var effectiveBackgroundColor: UIColor? { collectionView.backgroundColor }
 
-  private var nearestScrollableAncestor: UIScrollView? {
-    var ancestor = superview
-    while let view = ancestor {
-      if let scrollView = view as? UIScrollView, scrollView.isScrollEnabled,
-         scrollView.isVerticallyScrollable || scrollView.isHorizontallyScrollable {
-        return scrollView
-      }
-      ancestor = view.superview
-    }
-    return nil
-  }
-
   public override convenience init(frame: CGRect) {
     self.init(frame: frame, scrollClock: DisplayLinkScrollAnimationClock())
   }
@@ -137,21 +124,14 @@ public final class GalleryView: BlockView {
 
     collectionView.disableContentInsetAdjustmentBehavior()
 
-    decelerationInterrupter = DecelerationInterrupter(scrollView: collectionView)
     super.init(frame: frame)
     compoundScrollDelegate.add(scrollAnimator)
     (collectionView as UIScrollView).delegate = compoundScrollDelegate
-    decelerationInterrupter.delegate = self
     addSubview(collectionView)
   }
 
   public override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
     let superResult = super.hitTest(point, with: event)
-    if let event, event.type == .touches,
-       let superResult, superResult.isDescendant(of: collectionView),
-       model.areEmptySpaceTouchesEnabled || superResult !== collectionView {
-      prepareForNestedTouch(at: event.timestamp)
-    }
     if model.areEmptySpaceTouchesEnabled {
       return superResult
     } else {
@@ -360,32 +340,6 @@ public final class GalleryView: BlockView {
       ),
       notifyingObservers: false
     )
-  }
-
-  private func prepareForNestedTouch(at timestamp: TimeInterval) {
-    guard collectionView.isScrollEnabled,
-          let ancestor = nearestScrollableAncestor else { return }
-
-    let direction = model.direction
-    let canScrollAlongAxis = direction.isHorizontal
-      ? collectionView.isHorizontallyScrollable : collectionView.isVerticallyScrollable
-    let ancestorGallery = (ancestor.superview as? GalleryView).flatMap {
-      $0.collectionView === ancestor ? $0 : nil
-    }
-    guard let decision = NestedTouchPolicy.decision(
-      direction: direction,
-      canScrollAlongAxis: canScrollAlongAxis,
-      ancestor: .init(
-        scrollsVertically: ancestor.isVerticallyScrollable,
-        scrollsHorizontally: ancestor.isHorizontallyScrollable,
-        galleryDirection: ancestorGallery?.model?.direction
-      )
-    ) else { return }
-
-    decelerationInterrupter.interrupt(at: timestamp)
-    if decision == .galleryAndAncestor {
-      ancestorGallery?.decelerationInterrupter.interrupt(at: timestamp)
-    }
   }
 
   private func configureScrollHandler(for model: GalleryViewModel) {
@@ -608,39 +562,10 @@ public final class GalleryView: BlockView {
     }
   }
 
-  private func completeScrollAnimation() {
-    scrollHandler.onDidEndScrollingAnimation(collectionView)
-  }
-
   private func withDetachedFocusObserver(_ action: () -> Void) {
     observer?.setFocusTrackingEnabled(false)
     action()
     observer?.setFocusTrackingEnabled(true)
-  }
-}
-
-extension GalleryView: DecelerationInterrupterDelegate {
-  var scrollSnapshot: DecelerationInterrupter.Snapshot {
-    .init(
-      path: model.path,
-      offset: getOffset(collectionView),
-      pagingTarget: scrollHandler.pagingDecelerationTarget
-    )
-  }
-
-  func settleInterruptedScroll(_ snapshot: DecelerationInterrupter.Snapshot) {
-    let offset = clamp(
-      snapshot.pagingTarget ?? snapshot.offset,
-      min: 0,
-      max: layout.maxContentOffset
-    )
-    if offset == snapshot.offset {
-      completeScrollAnimation()
-    } else {
-      setContentOffset(offset, animated: true) { [weak self] in
-        self?.completeScrollAnimation()
-      }
-    }
   }
 }
 
@@ -656,7 +581,10 @@ extension GalleryView: ScrollHandlerDelegate {
       animated: animated,
       scrollDuration: scrollDuration
     ) { [weak self] in
-      self?.completeScrollAnimation()
+      guard let self else {
+        return
+      }
+      scrollHandler.onDidEndScrollingAnimation(collectionView)
     }
 
     if animated {
