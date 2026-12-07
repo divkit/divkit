@@ -6,7 +6,7 @@ extension DivContainer: DivBlockModeling {
   public func makeBlock(context: DivBlockModelingContext) throws -> Block {
     let context = modifiedContextParentPath(context)
     return try applyBaseProperties(
-      to: { try makeBaseBlock(context: context) },
+      to: { context in try makeBaseBlock(context: context) },
       context: context,
       actionsHolder: self,
       applyPaddings: false,

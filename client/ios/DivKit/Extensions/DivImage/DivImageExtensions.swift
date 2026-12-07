@@ -6,11 +6,11 @@ extension DivImage: DivBlockModeling, DivImageProtocol {
   public func makeBlock(context: DivBlockModelingContext) throws -> Block {
     let context = modifiedContextParentPath(context)
     if imageUrl == nil, context.flagsInfo.hideImagesWithoutUrl {
-      context.lastVisibleBoundsCache.onBecomeInvisible(context.path)
+      context.onBecomeInvisible()
       return EmptyBlock.zeroSized
     }
     return try applyBaseProperties(
-      to: { try makeBaseBlock(context: context) },
+      to: { _ in try makeBaseBlock(context: context) },
       context: context,
       actionsHolder: self,
       customAccessibilityParams: CustomAccessibilityParams(defaultTraits: .image)

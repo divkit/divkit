@@ -8,7 +8,7 @@ extension DivTabs: DivBlockModeling {
     let context = modifiedContextParentPath(context)
     return try modifyError({ DivBlockModelingError($0.message, path: context.path) }) {
       try applyBaseProperties(
-        to: { try makeBaseBlock(context: context) },
+        to: { _ in try makeBaseBlock(context: context) },
         context: context,
         actionsHolder: nil
       )

@@ -1,0 +1,92 @@
+{
+  "description": "An item_builder child reports its size while its gallery is invisible, allowing the gallery to become visible after measurement.",
+  "platforms": [
+    "android",
+    "ios",
+    "web"
+  ],
+  "div_data": {
+    "card": {
+      "log_id": "invisible_layout_provider",
+      "variables": [
+        {
+          "name": "item_width",
+          "type": "integer",
+          "value": 0
+        },
+        {
+          "name": "item_height",
+          "type": "integer",
+          "value": 0
+        }
+      ],
+      "states": [
+        {
+          "state_id": 0,
+          "div": {
+            "type": "container",
+            "items": [
+              {
+                "type": "text",
+                "id": "measured_size",
+                "text": "@{item_width} x @{item_height}"
+              },
+              {
+                "type": "gallery",
+                "visibility": "@{item_height > 0 ? 'visible' : 'invisible'}",
+                "height": {
+                  "type": "fixed",
+                  "value": 40
+                },
+                "item_builder": {
+                  "data": [
+                    {}
+                  ],
+                  "prototypes": [
+                    {
+                      "id": "measured_item",
+                      "div": {
+                        "type": "text",
+                        "text": "Measured item",
+                        "width": {
+                          "type": "fixed",
+                          "value": 120
+                        },
+                        "height": {
+                          "type": "fixed",
+                          "value": 40
+                        },
+                        "layout_provider": {
+                          "width_variable_name": "item_width",
+                          "height_variable_name": "item_height"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "measured_size"
+      },
+      "text": "120 x 40"
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "measured_item"
+      },
+      "text": "Measured item"
+    }
+  ]
+}

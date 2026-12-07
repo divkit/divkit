@@ -340,6 +340,12 @@ public struct DivBlockModelingContext {
   }
 }
 
+extension DivBlockModelingContext {
+  func onBecomeInvisible() {
+    lastVisibleBoundsCache.onBecomeInvisible(path, isParentVisible: parentVisibility == .visible)
+  }
+}
+
 struct PrototypeParams {
   let index: Int
   let variableName: String

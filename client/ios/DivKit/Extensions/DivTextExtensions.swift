@@ -31,7 +31,7 @@ extension DivText: DivBlockModeling {
       resolveText(expressionResolver) ?? ""
     })
     return try applyBaseProperties(
-      to: { try makeBaseBlock(context: context, text: lazyText) },
+      to: { _ in try makeBaseBlock(context: context, text: lazyText) },
       context: context,
       actionsHolder: self,
       customAccessibilityParams: CustomAccessibilityParams(

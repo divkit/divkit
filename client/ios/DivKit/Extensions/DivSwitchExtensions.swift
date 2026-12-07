@@ -10,7 +10,7 @@ extension DivSwitch: DivBlockModeling {
     )
 
     return try applyBaseProperties(
-      to: {
+      to: { _ in
         SwitchBlock(
           widthTrait: resolveWidthTrait(context),
           heightTrait: resolveHeightTrait(context),

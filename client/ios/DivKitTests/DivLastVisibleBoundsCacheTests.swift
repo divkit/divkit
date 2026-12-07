@@ -51,21 +51,27 @@ final class DivLastVisibleBoundsCacheTests: XCTestCase {
     cache.updateLastVisibleArea(for: "root", area: 50)
     cache.updateLastVisibleArea(for: "root" + "container", area: 75)
 
-    cache.onBecomeInvisible("root")
+    cache.onBecomeInvisible("root", isParentVisible: true)
 
     XCTAssertEqual(cache.lastVisibleArea(for: "root"), 0)
     XCTAssertEqual(cache.lastVisibleArea(for: "root" + "container"), 0)
   }
 
   func test_onBecomeInvisible_DoesNotRemoveValuesForPreviouslyInvisibleElement() {
-    cache.onBecomeInvisible("root")
-    cache.updateLastVisibleArea(for: "root", area: 50)
-    cache.updateLastVisibleArea(for: "root" + "container", area: 75)
+    for isParentVisible in [true, false] {
+      let cache = DivLastVisibleBoundsCache()
+      cache.onBecomeInvisible("root", isParentVisible: isParentVisible)
+      cache.updateLastVisibleArea(for: "root", area: 50)
+      cache.updateLastVisibleArea(for: "root" + "container", area: 75)
 
-    cache.onBecomeInvisible("root")
+      cache.onBecomeInvisible("root", isParentVisible: true)
 
-    XCTAssertEqual(cache.lastVisibleArea(for: "root"), 50)
-    XCTAssertEqual(cache.lastVisibleArea(for: "root" + "container"), 75)
+      XCTAssertEqual(cache.lastVisibleArea(for: "root"), 50, "isParentVisible: \(isParentVisible)")
+      XCTAssertEqual(
+        cache.lastVisibleArea(for: "root" + "container"), 75,
+        "isParentVisible: \(isParentVisible)"
+      )
+    }
   }
 
   func test_updateVisibilityTimer_PutsTimer() {

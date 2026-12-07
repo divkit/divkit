@@ -9,7 +9,7 @@ extension DivCustom: DivBlockModeling {
       context: context
     ) ?? []
     return try applyBaseProperties(
-      to: { try makeBaseBlock(context: context, children: children) },
+      to: { _ in try makeBaseBlock(context: context, children: children) },
       context: context,
       actionsHolder: nil
     )

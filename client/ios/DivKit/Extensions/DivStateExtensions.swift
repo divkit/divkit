@@ -9,7 +9,7 @@ extension DivState: DivBlockModeling {
     let stateId = parentContext.overridenId ?? divId ?? id ?? ""
     let context = modifiedContextParentPath(parentContext)
     return try applyBaseProperties(
-      to: { try makeBaseBlock(context: context, id: stateId) },
+      to: { _ in try makeBaseBlock(context: context, id: stateId) },
       context: context,
       actionsHolder: self,
       applyPaddings: false,

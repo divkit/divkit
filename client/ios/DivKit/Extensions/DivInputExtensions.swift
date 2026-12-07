@@ -17,7 +17,7 @@ extension DivInput: DivBlockModeling {
       )
     })
     return try applyBaseProperties(
-      to: {
+      to: { _ in
         try makeBaseBlock(
           context: context,
           textBinding: input.value.textBinding,

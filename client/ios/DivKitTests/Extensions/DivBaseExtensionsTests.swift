@@ -317,6 +317,84 @@ final class DivBaseExtensionsTests: XCTestCase {
     assertEqual(block, expectedBlock)
   }
 
+  func test_InvalidCollectionVisibility_ReportsErrorOnce() throws {
+    let child: [String: Any] = [
+      "type": "text",
+      "text": "Child",
+      "width": ["type": "fixed", "value": 100],
+      "height": ["type": "fixed", "value": 40],
+    ]
+    let content: [[String: Any]] = [
+      ["items": [child]],
+      ["item_builder": ["data": [[:]], "prototypes": [["div": child]]]],
+    ]
+
+    for type in ["container", "gallery", "pager"] {
+      for items in content {
+        var json = items
+        json["type"] = type
+        json["visibility"] = "@{'invalid'}"
+        if type == "pager" {
+          json["layout_mode"] = [
+            "type": "percentage",
+            "page_width": ["type": "percentage", "value": 100.0],
+          ]
+        }
+        let div = try Div(dictionary: json, context: ParsingContext())
+        let context = DivBlockModelingContext()
+
+        _ = try div.value.makeBlock(context: context)
+
+        XCTAssertEqual(
+          context.errorsStorage.errors.map(\.message),
+          ["Failed to initialize DivVisibility from string: invalid. Expression: @{'invalid'}"],
+          "\(type): \(items.keys)"
+        )
+      }
+    }
+  }
+
+  func test_InheritedInvisibility_LeavesCacheCleanupToParent() throws {
+    let children: [(String, Div)] = [
+      ("text", divText(id: "child", text: "Child")),
+      ("gone", divText(id: "child", text: "Child", visibility: .value(.gone))),
+      ("image without URL", .divImage(DivImage(id: "child"))),
+      ("gif without URL", .divGifImage(DivGifImage(id: "child"))),
+    ]
+    for (name, child) in children {
+      let context = DivBlockModelingContext(flagsInfo: DivFlagsInfo(hideImagesWithoutUrl: true))
+      let childContext = context.modifying(
+        pathSuffix: "parent",
+        parentVisibility: .invisible
+      ).modifying(pathSuffix: "0")
+      let childPath = childContext.path + "child"
+      let siblingPath = context.path + "sibling"
+      let cache = context.lastVisibleBoundsCache
+      let pendingTimer = PendingVisibilityTimer(
+        timer: TestTimer(timeInterval: 1, block: {}, repeating: false),
+        pause: nil
+      )
+      cache.updateLastVisibleArea(for: childPath, area: 100)
+      cache.updateVisibilityTimer(for: childPath, timer: pendingTimer)
+      cache.updateLastVisibleArea(for: siblingPath, area: 50)
+
+      _ = try child.value.makeBlock(context: childContext)
+
+      XCTAssertEqual(cache.lastVisibleArea(for: childPath), 100, name)
+      XCTAssertNotNil(cache.visibilityTimer(for: childPath), name)
+
+      _ = try divContainer(
+        id: "parent",
+        items: [child],
+        visibility: .value(.invisible)
+      ).value.makeBlock(context: context)
+
+      XCTAssertEqual(cache.lastVisibleArea(for: childPath), 0, name)
+      XCTAssertNil(cache.visibilityTimer(for: childPath), name)
+      XCTAssertEqual(cache.lastVisibleArea(for: siblingPath), 50, name)
+    }
+  }
+
   func test_WithVisibility_Gone() {
     let block = makeBlock(
       divSeparator(

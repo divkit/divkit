@@ -1,0 +1,205 @@
+{
+  "description": "Static items and item_builder children inherit pager visibility. Hiding the parent cancels pending visibility actions; showing it again allows them to run.",
+  "platforms": [
+    "ios",
+    "web"
+  ],
+  "div_data": {
+    "card": {
+      "log_id": "item_builder_visibility",
+      "variables": [
+        {
+          "name": "container_visibility",
+          "type": "string",
+          "value": "invisible"
+        },
+        {
+          "name": "static_shown",
+          "type": "integer",
+          "value": 0
+        },
+        {
+          "name": "builder_shown",
+          "type": "integer",
+          "value": 0
+        }
+      ],
+      "states": [
+        {
+          "state_id": 0,
+          "div": {
+            "type": "container",
+            "items": [
+              {
+                "type": "text",
+                "id": "status",
+                "text": "static: @{static_shown}; builder: @{builder_shown}"
+              },
+              {
+                "type": "pager",
+                "id": "static_container",
+                "visibility": "@{container_visibility}",
+                "items": [
+                  {
+                    "type": "text",
+                    "text": "static child",
+                    "visibility_actions": [
+                      {
+                        "log_id": "static_shown",
+                        "visibility_duration": 0,
+                        "url": "div-action://set_variable?name=static_shown&value=1"
+                      },
+                      {
+                        "log_id": "static_shown_delayed",
+                        "visibility_duration": 2000,
+                        "url": "div-action://set_variable?name=static_shown&value=2"
+                      }
+                    ],
+                    "width": {
+                      "type": "fixed",
+                      "value": 100
+                    },
+                    "height": {
+                      "type": "fixed",
+                      "value": 40
+                    }
+                  }
+                ],
+                "height": {
+                  "type": "fixed",
+                  "value": 40
+                },
+                "layout_mode": {
+                  "type": "percentage",
+                  "page_width": {
+                    "type": "percentage",
+                    "value": 100
+                  }
+                }
+              },
+              {
+                "type": "pager",
+                "id": "builder_container",
+                "visibility": "@{container_visibility}",
+                "item_builder": {
+                  "data": [
+                    {}
+                  ],
+                  "prototypes": [
+                    {
+                      "div": {
+                        "type": "text",
+                        "text": "builder child",
+                        "visibility_actions": [
+                          {
+                            "log_id": "builder_shown",
+                            "visibility_duration": 0,
+                            "url": "div-action://set_variable?name=builder_shown&value=1"
+                          },
+                          {
+                            "log_id": "builder_shown_delayed",
+                            "visibility_duration": 2000,
+                            "url": "div-action://set_variable?name=builder_shown&value=2"
+                          }
+                        ],
+                        "width": {
+                          "type": "fixed",
+                          "value": 100
+                        },
+                        "height": {
+                          "type": "fixed",
+                          "value": 40
+                        }
+                      }
+                    }
+                  ]
+                },
+                "height": {
+                  "type": "fixed",
+                  "value": 40
+                },
+                "layout_mode": {
+                  "type": "percentage",
+                  "page_width": {
+                    "type": "percentage",
+                    "value": 100
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "wait",
+      "duration_ms": 500,
+      "description": "Allow zero-duration visibility actions to run before checking that invisible children did not update the status."
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "status"
+      },
+      "text": "static: 0; builder: 0"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "show_containers",
+        "url": "div-action://set_variable?name=container_visibility&value=visible"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "status"
+      },
+      "text": "static: 1; builder: 1"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "hide_containers",
+        "url": "div-action://set_variable?name=container_visibility&value=invisible"
+      }
+    },
+    {
+      "type": "wait",
+      "duration_ms": 2200,
+      "description": "Wait past the pending visibility action delay after hiding the parents."
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "status"
+      },
+      "text": "static: 1; builder: 1"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "show_containers_again",
+        "url": "div-action://set_variable?name=container_visibility&value=visible"
+      }
+    },
+    {
+      "type": "wait",
+      "duration_ms": 2200,
+      "description": "Allow delayed visibility actions to run after the parents become visible again."
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "status"
+      },
+      "text": "static: 2; builder: 2"
+    }
+  ]
+}

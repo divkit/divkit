@@ -47,10 +47,12 @@ final class DivLastVisibleBoundsCache {
     }
   }
 
-  func onBecomeInvisible(_ path: UIElementPath) {
+  func onBecomeInvisible(_ path: UIElementPath, isParentVisible: Bool) {
     lock.withLock {
       if !invisibleElements.contains(path) {
-        _dropVisibleBounds(prefix: path)
+        if isParentVisible {
+          _dropVisibleBounds(prefix: path)
+        }
         invisibleElements.insert(path)
       }
     }

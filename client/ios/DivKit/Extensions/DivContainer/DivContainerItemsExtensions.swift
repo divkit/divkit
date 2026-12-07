@@ -59,9 +59,7 @@ extension DivContainer {
     }
 
     return filtredItems.makeBlocks(
-      context: context.modifying(
-        parentVisibility: resolveVisibility(context.expressionResolver)
-      ),
+      context: context,
       sizeModifier: DivContainerSizeModifier(
         context: context,
         container: self,

@@ -5,7 +5,7 @@ import VGSL
 extension DivBase {
   // Accessibility parameters are evaluated after context setup and block creation.
   func applyBaseProperties(
-    to makeBlock: () throws -> Block,
+    to makeBlock: (DivBlockModelingContext) throws -> Block,
     context: DivBlockModelingContext,
     actionsHolder: DivActionsHolder?,
     customAccessibilityParams: @autoclosure () -> CustomAccessibilityParams = .default,
@@ -29,13 +29,20 @@ extension DivBase {
         resolveVisibility(expressionResolver)
       )
 
+      let contentContext = context.modifying(
+        overridenId: context.overridenId,
+        currentDivId: context.currentDivId,
+        currentDivType: context.currentDivType,
+        parentVisibility: visibility
+      )
+
       switch visibility {
       case .gone:
         return .gone
       case .invisible:
-        return try .invisible(makeBlock())
+        return try .invisible(makeBlock(contentContext))
       case .visible:
-        return try .visible(makeBlock(), alpha: alpha)
+        return try .visible(makeBlock(contentContext), alpha: alpha)
       }
     }()
 
@@ -65,6 +72,7 @@ extension DivBase {
         )
         .applyExtensionHandlers(stage: .afterBaseProperties)
         .applyBlockFinalDecorations()
+        .setBlockLayoutProvider(layoutProvider)
         .build()
     case .visible:
       return try blockBuilder

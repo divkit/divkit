@@ -295,7 +295,7 @@ final class DivBaseBlockBuilder {
     if visibility.isVisible {
       context.lastVisibleBoundsCache.onBecomeVisible(path)
     } else {
-      context.lastVisibleBoundsCache.onBecomeInvisible(path)
+      context.onBecomeInvisible()
     }
 
     context.stateManager.setBlockVisibility(
@@ -334,7 +334,7 @@ final class DivBaseBlockBuilder {
       )
     }
 
-    context.lastVisibleBoundsCache.onBecomeInvisible(path)
+    context.onBecomeInvisible()
     return EmptyBlock.zeroSized
   }
 
