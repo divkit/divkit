@@ -6,11 +6,19 @@ import com.yandex.div2.DivTooltip
 import org.mockito.kotlin.mock
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class TooltipStateStorageTest {
-    private val storage = TooltipStateStorage()
+    private val requests = mutableListOf<DivTooltipShowParams>()
+    private val storage = TooltipStateStorage(
+        cardId = "card",
+        tooltipRestrictor = {
+            requests.add(it)
+            DivTooltipShowDecision(allowsShow = true)
+        },
+    )
 
     @Test
     fun `showing another tooltip keeps the first requested`() {
@@ -40,6 +48,14 @@ class TooltipStateStorageTest {
         storage.unregister(original)
 
         assertSame(replacement, storage.getAnchor(TOOLTIP_ID))
+    }
+
+    @Test
+    fun `host policy cannot override one-time show history`() {
+        storage.onShown(TOOLTIP_ID)
+
+        assertFalse(storage.show(TOOLTIP_ID, multiple = false))
+        assertEquals(emptyList(), requests)
     }
 
     private fun entry() = TooltipAnchorEntry(

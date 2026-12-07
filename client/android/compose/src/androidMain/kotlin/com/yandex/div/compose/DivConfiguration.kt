@@ -11,6 +11,9 @@ import com.yandex.div.compose.histogram.DivHistogramConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
 import com.yandex.div.compose.observer.DivComponentObserver
 import com.yandex.div.compose.preload.PreloadResult
+import com.yandex.div.compose.tooltips.DivTooltipRestrictor
+import com.yandex.div.compose.tooltips.DivTooltipShowDecision
+import com.yandex.div.compose.tooltips.DivTooltipShowParams
 import com.yandex.div.compose.video.DisabledVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPreloader
@@ -43,6 +46,7 @@ public class DivConfiguration private constructor(
     public val networkClient: DivNetworkClient,
     public val reporter: DivReporter,
     public val componentObserver: DivComponentObserver,
+    public val tooltipRestrictor: DivTooltipRestrictor,
     public val variableController: DivVariableController,
     public val videoPreloader: DivVideoPreloader,
     public val wildcardExtensionHandlers: Map<String, DivExtensionHandler>,
@@ -77,6 +81,7 @@ public class DivConfiguration private constructor(
         playerFactory = playerFactory,
         reporter = reporter,
         componentObserver = defaultComponentObserver,
+        tooltipRestrictor = defaultTooltipRestrictor,
         variableController = variableController,
         videoPreloader = videoPreloader,
         wildcardExtensionHandlers = emptyMap(),
@@ -106,6 +111,7 @@ public class DivConfiguration private constructor(
         public var reporter: DivReporter = DivReporter()
         public var componentObserver: DivComponentObserver = defaultComponentObserver
         public var networkClient: DivNetworkClient = disabledNetworkClient
+        public var tooltipRestrictor: DivTooltipRestrictor = defaultTooltipRestrictor
         public var variableController: DivVariableController = DivVariableController()
         public var videoPreloader: DivVideoPreloader = disabledVideoPreloader
         public var wildcardExtensionHandlers: Map<String, DivExtensionHandler> = emptyMap()
@@ -125,6 +131,7 @@ public class DivConfiguration private constructor(
             networkClient = configuration.networkClient
             reporter = configuration.reporter
             componentObserver = configuration.componentObserver
+            tooltipRestrictor = configuration.tooltipRestrictor
             variableController = configuration.variableController
             videoPreloader = configuration.videoPreloader
             wildcardExtensionHandlers = configuration.wildcardExtensionHandlers
@@ -142,6 +149,7 @@ public class DivConfiguration private constructor(
             playerFactory = playerFactory,
             reporter = reporter,
             componentObserver = componentObserver,
+            tooltipRestrictor = tooltipRestrictor,
             variableController = variableController,
             videoPreloader = videoPreloader,
             wildcardExtensionHandlers = wildcardExtensionHandlers,
@@ -179,6 +187,11 @@ private val disabledNetworkClient = DivNetworkClient {
 
 private val disabledVideoPreloader = object : DivVideoPreloader {
     override suspend fun preloadVideoWithResult(sources: List<Uri>) = PreloadResult(true)
+}
+
+private val defaultTooltipRestrictor = object : DivTooltipRestrictor {
+    override fun decideShow(params: DivTooltipShowParams): DivTooltipShowDecision =
+        DivTooltipShowDecision(allowsShow = true)
 }
 
 private val defaultImageLoaderConfiguration = object : ImageLoaderConfiguration {}

@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.createStateStorage
 import com.yandex.div.compose.state.PermanentStateStorage
+import com.yandex.div.compose.tooltips.DivTooltipShowDecision
 import com.yandex.div.compose.tooltips.TooltipStateStorage
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.state.DivStatePath
@@ -42,7 +43,10 @@ class SetStateActionHandlerTest {
             setStateActionHandler = SetStateActionHandler(
                 reporter = reporter,
                 stateStorage = stateStorage,
-                tooltipStateStorage = TooltipStateStorage(),
+                tooltipStateStorage = TooltipStateStorage(
+                    cardId = cardData.logId,
+                    tooltipRestrictor = { DivTooltipShowDecision(allowsShow = true) },
+                ),
                 viewContextStorage = mock(),
                 data = cardData,
             )

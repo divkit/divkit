@@ -55,9 +55,9 @@ public class DivTooltipController internal constructor(
      *
      * @return `true` when the request is accepted, including when the tooltip is already requested;
      * `false` when the card's [DivView] is not currently composed, or the tooltip anchor is not
-     * currently composed or not laid out, or the tooltip was already shown and [multiple] is false.
-     * Popup content composition lifecycle is reported
-     * separately through [events].
+     * currently composed or not laid out, or the tooltip was already shown and [multiple] is false,
+     * or the configured [DivTooltipRestrictor] vetoes the show.
+     * Popup content composition lifecycle is reported separately through [events].
      */
     public fun showTooltip(
         tooltipId: String,
