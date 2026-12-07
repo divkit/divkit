@@ -16,6 +16,9 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.tooltips.DivTooltipController
 import com.yandex.div.compose.tooltips.DivTooltipEvent
+import com.yandex.div.compose.tooltips.DivTooltipRestrictor
+import com.yandex.div.compose.tooltips.DivTooltipShowDecision
+import com.yandex.div.compose.tooltips.DivTooltipShowParams
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.data.Variable
 import com.yandex.div.test.data.action
@@ -28,12 +31,6 @@ import com.yandex.div2.Div
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivData
 import com.yandex.div2.DivTooltip
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,6 +39,12 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class DivTooltipControllerTest {
@@ -533,6 +536,48 @@ class DivTooltipControllerTest {
         assertEquals(listOf(DivTooltipEvent.Dismissed(CARD_ID, TOOLTIP_ID)), events)
     }
 
+    @Test
+    fun `controller returns false and publishes no event when host vetoes the show`() {
+        val configuration = divConfiguration {
+            reporter = TestReporter()
+            tooltipRestrictor = DivTooltipRestrictor {
+                DivTooltipShowDecision(allowsShow = false)
+            }
+        }
+        val divContext = setControlledContent(configuration) { DivView(data(anchor())) }
+        val controller = controller(divContext)
+        val events = collectEvents(controller)
+
+        assertFalse(controller.showTooltip(TOOLTIP_ID, multiple = false))
+
+        rule.onNodeWithText("Tooltip text").assertDoesNotExist()
+        assertEquals(emptyList(), events)
+    }
+
+    @Test
+    fun `controller forwards show parameters and publishes the usual shown event`() {
+        val requests = mutableListOf<DivTooltipShowParams>()
+        val configuration = divConfiguration {
+            reporter = TestReporter()
+            tooltipRestrictor = DivTooltipRestrictor {
+                requests.add(it)
+                DivTooltipShowDecision(allowsShow = true)
+            }
+        }
+        val divContext = setControlledContent(configuration) { DivView(data(anchor())) }
+        val controller = controller(divContext)
+        val events = collectEvents(controller)
+
+        assertTrue(controller.showTooltip(TOOLTIP_ID, multiple = true))
+
+        rule.onNodeWithText("Tooltip text").assertIsDisplayed()
+        val params = requests.single()
+        assertEquals(CARD_ID, params.cardId)
+        assertEquals(TOOLTIP_ID, params.tooltipId)
+        assertTrue(params.multiple)
+        assertEquals(listOf(DivTooltipEvent.Shown(CARD_ID, TOOLTIP_ID)), events)
+    }
+
     private fun showAndHideTooltip(controller: DivTooltipController, multiple: Boolean = false) {
         controller.showTooltip(TOOLTIP_ID, multiple)
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
@@ -548,8 +593,11 @@ class DivTooltipControllerTest {
         }
     }
 
-    private fun setControlledContent(content: @Composable () -> Unit): DivContext {
-        val divContext = DivContext(activity, divConfiguration { reporter = TestReporter() })
+    private fun setControlledContent(
+        configuration: DivConfiguration = divConfiguration { reporter = TestReporter() },
+        content: @Composable () -> Unit,
+    ): DivContext {
+        val divContext = DivContext(activity, configuration)
         activity.setContentView(
             ComposeView(divContext.component.baseContext).apply {
                 setContent {

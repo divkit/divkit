@@ -11,8 +11,10 @@ import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.geometry.Rect
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
+import com.yandex.div.compose.di.Names
 import com.yandex.div2.DivTooltip
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.Named
 
 /**
  * Tracks tooltips currently requested to be shown for a given [com.yandex.div.compose.DivView].
@@ -23,7 +25,11 @@ import dev.zacsweers.metro.Inject
 @DivViewScope
 @Suppress("TooManyFunctions")
 @Inject
-internal class TooltipStateStorage {
+internal class TooltipStateStorage(
+    @Named(Names.CARD_ID)
+    private val cardId: String,
+    private val tooltipRestrictor: DivTooltipRestrictor,
+) {
     private val anchors = mutableStateMapOf<String, TooltipAnchorEntry>()
     private val shownTooltips = mutableStateSetOf<String>()
     private val shownTooltipHistory = mutableSetOf<String>()
@@ -37,6 +43,13 @@ internal class TooltipStateStorage {
     fun show(id: String, multiple: Boolean = false): Boolean {
         if (id in shownTooltips) return true
         if (!multiple && id in shownTooltipHistory) return false
+
+        val params = DivTooltipShowParams(
+            cardId = cardId,
+            tooltipId = id,
+            multiple = multiple,
+        )
+        if (!tooltipRestrictor.decideShow(params).allowsShow) return false
 
         shownTooltips.add(id)
         return true
