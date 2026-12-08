@@ -7,6 +7,7 @@ import com.yandex.div2.Div
 import com.yandex.div2.DivAccessibility
 import com.yandex.div2.DivAppearanceTransition
 import com.yandex.div2.DivBackground
+import com.yandex.div2.DivExtension
 import com.yandex.div2.DivImage
 import com.yandex.div2.DivSize
 import com.yandex.div2.DivVisibility
@@ -15,6 +16,7 @@ import com.yandex.div2.DivVisibilityAction
 fun image(
     accessibility: DivAccessibility? = null,
     background: List<DivBackground>? = null,
+    extensions: List<DivExtension>? = null,
     height: DivSize = wrapContent(),
     id: String? = null,
     imageUrl: String?,
@@ -27,6 +29,7 @@ fun image(
     return image(
         accessibility = accessibility,
         background = background,
+        extensions = extensions,
         height = height,
         id = id,
         imageUrl = imageUrl?.let { constant(it.toUri()) },
@@ -41,6 +44,7 @@ fun image(
 fun image(
     accessibility: DivAccessibility? = null,
     background: List<DivBackground>? = null,
+    extensions: List<DivExtension>? = null,
     height: DivSize = wrapContent(),
     id: String? = null,
     imageUrl: Expression<Uri>? = null,
@@ -54,6 +58,7 @@ fun image(
         value = DivImage(
             accessibility = accessibility,
             background = background,
+            extensions = extensions,
             height = height,
             id = id,
             imageUrl = imageUrl,

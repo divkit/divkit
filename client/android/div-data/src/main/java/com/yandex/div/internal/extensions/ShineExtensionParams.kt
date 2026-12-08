@@ -1,22 +1,24 @@
 // Copyright 2024 Yandex LLC. All rights reserved.
 
-package com.yandex.div.shine
+package com.yandex.div.internal.extensions
 
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.internal.parser.ANY_TO_BOOLEAN
 import com.yandex.div.internal.parser.JsonParser
+import com.yandex.div.internal.parser.ListValidator
 import com.yandex.div.internal.parser.NUMBER_TO_DOUBLE
 import com.yandex.div.internal.parser.NUMBER_TO_INT
 import com.yandex.div.internal.parser.STRING_TO_COLOR_INT
+import com.yandex.div.internal.parser.TYPE_HELPER_BOOLEAN
 import com.yandex.div.internal.parser.TYPE_HELPER_COLOR
 import com.yandex.div.internal.parser.TYPE_HELPER_DOUBLE
 import com.yandex.div.internal.parser.TYPE_HELPER_INT
-import com.yandex.div.internal.parser.TYPE_HELPER_BOOLEAN
+import com.yandex.div.internal.parser.ValueValidator
+import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.json.expressions.ConstantExpressionList
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div.json.expressions.ExpressionList
-import com.yandex.div.internal.parser.ValueValidator
-import com.yandex.div.internal.parser.ListValidator
 import com.yandex.div2.DivAction
 import org.json.JSONObject
 
@@ -43,9 +45,10 @@ private val DEFAULT_CYCLE_COUNT = Expression.constant(0L)
 private val DEFAULT_ON_CYCLE_ACTIONS = (emptyList<DivAction>())
 
 /**
- * Class that holds shine config data from json response.
+ * Class that holds shine extension params.
  */
-internal data class ShineData(
+@InternalApi
+data class ShineExtensionParams(
     val isEnabled: Expression<Boolean> = DEFAULT_ENABLED,
     val angle: Expression<Double> = DEFAULT_ANGLE,
     val duration: Expression<Long> = DEFAULT_DURATION,
@@ -55,7 +58,6 @@ internal data class ShineData(
     val repeatDelay: Expression<Long> = DEFAULT_REPEAT_DELAY,
     val startDelay: Expression<Long> = DEFAULT_START_DELAY,
     val onCycleStartActions: List<DivAction> = DEFAULT_ON_CYCLE_ACTIONS,
-    val tintColor: Expression<Int>? = null
 ) {
     companion object {
 
@@ -64,14 +66,13 @@ internal data class ShineData(
         private fun positiveLong() = ValueValidator<Long> { it >= 0 }
 
         fun fromJson(
-            parsingErrorLogger: DivShineLogger,
+            parsingErrorLogger: ParsingErrorLogger,
             params: JSONObject?,
-            tintColorExpression: Expression<Int>?,
-        ): ShineData {
-            val json = params ?: return ShineData()
+        ): ShineExtensionParams {
+            val json = params ?: return ShineExtensionParams()
             val env = DivParsingEnvironment(parsingErrorLogger)
 
-            return ShineData(
+            return ShineExtensionParams(
                 isEnabled = JsonParser.readOptionalExpression(
                     json,
                     SHINE_PARAM_IS_ENABLED,
@@ -152,7 +153,6 @@ internal data class ShineData(
                     env.logger,
                     env
                 ) ?: DEFAULT_ON_CYCLE_ACTIONS,
-                tintColor = tintColorExpression
             )
         }
     }

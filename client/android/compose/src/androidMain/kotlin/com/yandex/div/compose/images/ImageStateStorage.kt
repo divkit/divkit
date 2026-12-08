@@ -22,6 +22,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class ImageStateStorage {
     private val loadedElements = mutableStateMapOf<DivBase, ImageRequest>()
+    private val contentCounts = mutableStateMapOf<DivBase, Int>()
     private val appearanceAnimations = mutableMapOf<DivBase, ImageAppearanceAnimation>()
 
     fun isLoaded(data: DivBase): Boolean {
@@ -39,6 +40,23 @@ internal class ImageStateStorage {
     fun reset(data: DivBase, owner: ImageRequest) {
         if (loadedElements[data] === owner) {
             loadedElements.remove(data)
+        }
+    }
+
+    fun hasContent(data: DivBase): Boolean {
+        return contentCounts.containsKey(data)
+    }
+
+    fun addContent(data: DivBase) {
+        contentCounts[data] = (contentCounts[data] ?: 0) + 1
+    }
+
+    fun removeContent(data: DivBase) {
+        val count = contentCounts[data] ?: return
+        if (count > 1) {
+            contentCounts[data] = count - 1
+        } else {
+            contentCounts.remove(data)
         }
     }
 

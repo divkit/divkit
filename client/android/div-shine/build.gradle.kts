@@ -14,6 +14,7 @@ android {
 dependencies {
     implementation(project(":assertion"))
     implementation(project(":div"))
+    implementation(project(":render-common"))
 
     implementation(libs.androidx.appcompat) {
         exclude(group = "androidx.fragment", module = "fragment")

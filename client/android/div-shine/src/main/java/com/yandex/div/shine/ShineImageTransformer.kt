@@ -5,10 +5,12 @@ import android.graphics.drawable.Drawable
 import com.yandex.div.core.Disposable
 import com.yandex.div.core.widget.LoadableImageView
 import com.yandex.div.internal.core.ExpressionSubscriber
+import com.yandex.div.internal.extensions.ShineExtensionParams
 import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.render.common.shine.ShineGeometry
 
 internal class ShineImageTransformer(
-    data: ShineData,
+    data: ShineExtensionParams,
     onCycleActionPerformer: () -> Unit,
     private val resolver: ExpressionResolver,
     private val logger: DivShineLogger,
@@ -54,7 +56,7 @@ internal class ShineImageTransformer(
         release()
     }
 
-    private fun ShineData.observeTo(
+    private fun ShineExtensionParams.observeTo(
         drawable: ShineDrawable
     ) {
         fun updateDrawable() {
@@ -81,7 +83,7 @@ internal class ShineImageTransformer(
 
     }
 
-    private fun ShineData.createShine(
+    private fun ShineExtensionParams.createShine(
         onCycleActionPerformer: () -> Unit,
         isEnabled: Boolean? = null,
     ): ShineDrawable.Config {
@@ -108,7 +110,7 @@ internal class ShineImageTransformer(
             enabled = enabled,
             colors = colors.toIntArray(),
             locations = locations.map { it.toFloat() }.toFloatArray(),
-            angle = 90 - angle,
+            angle = ShineGeometry.gradientAngle(angle),
             duration = duration,
             startDelay = startDelay,
             repeatDelay = repeatDelay,

@@ -20,6 +20,7 @@ import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.extensions.pinchtozoom.PinchToZoomExtensionHandler
 import com.yandex.div.compose.extensions.shimmer.ShimmerExtensionHandler
+import com.yandex.div.compose.extensions.shine.ShineExtensionHandler
 import com.yandex.div.compose.lottie.LottieExtensionHandler
 import com.yandex.div.compose.video.viewbased.ViewBasedDivVideoPlayerFactory
 import com.yandex.div.core.annotations.InternalApi
@@ -60,6 +61,7 @@ class ComposeRendererFacade(
             extensionHandlers = mapOf(
                 "lottie" to LottieExtensionHandler(),
                 "shimmer" to ShimmerExtensionHandler(),
+                "shine" to ShineExtensionHandler(),
                 "pinch-to-zoom" to PinchToZoomExtensionHandler(),
             )
             fontSourceProvider = ComposeFontSourceProvider()

@@ -8,6 +8,7 @@ import com.yandex.div.core.extension.DivExtensionHandler
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.core.widget.LoadableImageView
 import com.yandex.div.internal.Assert
+import com.yandex.div.internal.extensions.ShineExtensionParams
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivBase
@@ -53,13 +54,7 @@ class DivShineExtensionHandler @JvmOverloads constructor(
             return@find extension.id == EXTENSION_ID
         }?.params
 
-        val tintColorExpression = (div as? DivImage)?.tintColor
-
-        val data = ShineData.fromJson(
-            logger,
-            params,
-            tintColorExpression = tintColorExpression,
-        )
+        val data = ShineExtensionParams.fromJson(logger, params)
 
         val actionPerformer = createActionPerformer(
             data.onCycleStartActions,
