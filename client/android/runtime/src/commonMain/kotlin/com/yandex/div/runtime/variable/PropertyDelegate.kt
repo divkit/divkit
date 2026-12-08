@@ -11,14 +11,24 @@ import com.yandex.div.model.DivEvaluableType
 import com.yandex.div.model.expression.Expression
 
 @InternalApi
-public class PropertyDelegate(
+public class PropertyDelegate internal constructor(
     private val variableName: String,
     private val valueType: DivEvaluableType,
     public val getExpression: Expression<*>,
     private val setActions: List<DivAction>?,
     private val newValueVarName: String,
     private val executor: PropertyVariableExecutor,
+    private val urlParser: (String) -> Url,
 ) {
+    public constructor(
+        variableName: String,
+        valueType: DivEvaluableType,
+        getExpression: Expression<*>,
+        setActions: List<DivAction>?,
+        newValueVarName: String,
+        executor: PropertyVariableExecutor,
+    ) : this(variableName, valueType, getExpression, setActions, newValueVarName, executor, String::parseAsUrl)
+
     private var subscription: AutoCloseable? = null
 
     public fun get(): Any = executor.evaluate(getExpression)
@@ -60,7 +70,7 @@ public class PropertyDelegate(
             DivEvaluableType.INTEGER -> value.parseAsLong()
             DivEvaluableType.NUMBER -> value.parseAsDouble()
             DivEvaluableType.BOOLEAN -> value.parseAsBoolean()
-            DivEvaluableType.URL -> value.parseAsUrl()
+            DivEvaluableType.URL -> urlParser(value)
             DivEvaluableType.COLOR -> value.parseAsColor()
             DivEvaluableType.DICT -> value.parseAsJsonObject()
             DivEvaluableType.ARRAY -> value.parseAsJsonArray()
@@ -92,5 +102,6 @@ public class PropertyDelegate(
         setActions = setActions,
         newValueVarName = newValueVarName,
         executor = executor,
+        urlParser = urlParser,
     )
 }

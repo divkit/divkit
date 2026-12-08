@@ -29,7 +29,11 @@ public fun DivVariable.toVariable(
         is DivVariable.Number -> Variable.DoubleVariable(value.name, value.value.evaluate(resolver))
         is DivVariable.Str -> Variable.StringVariable(value.name, value.value.evaluate(resolver))
         is DivVariable.Color -> Variable.ColorVariable(value.name, value.value.evaluate(resolver))
-        is DivVariable.Url -> Variable.UrlVariable(value.name, value.value.evaluate(resolver))
+        is DivVariable.Url -> Variable.UrlVariable(
+            value.name,
+            value.value.evaluate(resolver),
+            acceptsRawUrlReferences = value.acceptsRawUrlReferences,
+        )
         is DivVariable.Dict -> Variable.DictVariable(value.name, value.value.evaluate(resolver))
         is DivVariable.Array -> Variable.ArrayVariable(value.name, value.value.evaluate(resolver))
         is DivVariable.Property -> value.toVariable(resolver, variableSource, propertyVariableExecutor, logger)
@@ -43,7 +47,12 @@ public fun PropertyVariable.parseGet(
     logger: EvaluationErrorLogger,
 ): Expression<*>? {
     val expression = try {
-        readTypedExpression(get.rawValue as String, PROPERTY_VARIABLE_GET_KEY, valueType)
+        readTypedExpression(
+            get.rawValue as String,
+            PROPERTY_VARIABLE_GET_KEY,
+            valueType,
+            isFromJson = isGetterFromJson,
+        )
     } catch (e: EvaluationException) {
         logger.logError(e)
         return null
@@ -90,9 +99,13 @@ private fun PropertyVariable.toVariable(
         set,
         newValueVariableName,
         propertyVariableExecutor,
+        urlParser = if (isGetterFromJson) String::parseAsJsonPropertyUrl else String::parseAsUrl,
     )
     return Variable.PropertyVariable(name, valueType, delegate)
 }
+
+private val PropertyVariable.isGetterFromJson: Boolean
+    get() = (get as? MutableExpression<*, *>)?.isFromJson == true
 
 private fun Expression<*>.hasCycle(
     propertyName: String,

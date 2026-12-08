@@ -283,6 +283,9 @@ class Entity(Declarable):
         self._original_name: str = original_name
         self._generation_mode: GenerationMode = mode
         self._errors_collector_enabled: bool = not mode.is_template and name in config.errors_collectors
+        self.raw_url_variable: bool = (
+            config.multiplatform and not mode.is_template and original_name in config.raw_url_variables
+        )
 
         input_properties: Dict[str, any] = dictionary.get('properties', dict())
         if not is_dict_with_keys_of_type(value=input_properties, key_type=str):

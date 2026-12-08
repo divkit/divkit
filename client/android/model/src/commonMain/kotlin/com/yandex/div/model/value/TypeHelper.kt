@@ -41,7 +41,7 @@ public val TYPE_HELPER_STRING: TypeHelper<String> = TypeHelper.from("") { it is 
 public val TYPE_HELPER_DOUBLE: TypeHelper<Double> = TypeHelper.from(0.0) { it is Double }
 
 /**
- * A url is always valid, so `about:blank` stands for the missing value.
+ * Uses `about:blank` as the fallback for programmatic URL expressions.
  */
 @JvmField
 public val TYPE_HELPER_URL: TypeHelper<Url> =

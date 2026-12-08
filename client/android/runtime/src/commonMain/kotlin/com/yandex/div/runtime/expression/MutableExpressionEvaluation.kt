@@ -10,7 +10,7 @@ internal fun <R, T : Any> MutableExpression<R, T>.evaluateMutable(resolver: Expr
         lastValidValue = value
         return value
     } catch (e: EvaluationException) {
-        resolver.reportError(e)
+        reportEvaluationError(e, resolver::reportError)
         lastValidValue?.let { return it }
 
         try {
@@ -19,7 +19,7 @@ internal fun <R, T : Any> MutableExpression<R, T>.evaluateMutable(resolver: Expr
                 return it
             }
         } catch (e: EvaluationException) {
-            resolver.reportError(e)
+            reportEvaluationError(e, resolver::reportError)
             throw e
         }
 
@@ -34,7 +34,7 @@ internal fun MutableExpression<*, *>.getVariableNames(
     val evaluable = try {
         getEvaluable()
     } catch (e: EvaluationException) {
-        logger.logError(e)
+        reportEvaluationError(e, logger::logError)
         return emptyList()
     }
     val names = evaluable.variables
@@ -50,7 +50,7 @@ internal fun <T : Any> MutableExpression<*, T>.observeMutable(
     val evaluable = try {
         getEvaluable()
     } catch (e: EvaluationException) {
-        resolver.reportError(e)
+        reportEvaluationError(e, resolver::reportError)
         return NoOpCloseable
     }
     val variableNames = evaluable.variables
@@ -65,6 +65,11 @@ internal fun <T : Any> MutableExpression<*, T>.observeMutable(
         add(observation)
         observation.refresh()
     }
+}
+
+private fun MutableExpression<*, *>.reportEvaluationError(error: EvaluationException, report: (Exception) -> Unit) {
+    evaluationErrorHandler?.invoke(error)
+    report(error)
 }
 
 private fun MutableExpression<*, *>.getEvaluable(): Evaluable {

@@ -216,6 +216,34 @@ class VariableTest {
         assertEquals(listOf<Any>(2L, 3.0), values)
     }
 
+    @Test
+    fun `property copy keeps URL parser when getter changes`() {
+        val originalUrl = Url.create("https://example.test/")
+        val parsedValues = mutableListOf<String>()
+        val setActions = listOf(DivAction())
+        val delegate = PropertyDelegate(
+            variableName = "url",
+            valueType = DivEvaluableType.URL,
+            getExpression = Expression.constant(originalUrl),
+            setActions = setActions,
+            newValueVarName = "new_value",
+            executor = PropertyVariableExecutor.STUB,
+            urlParser = {
+                parsedValues += it
+                originalUrl
+            },
+        )
+
+        val copy = delegate.copy(
+            getExpression = Expression.constant(Url.create("https://example.test/other")),
+            setActions = setActions,
+            newValueVarName = "new_value",
+        )
+        copy.set("details")
+
+        assertEquals(listOf("details"), parsedValues)
+    }
+
     private fun numericProperty(type: DivEvaluableType, executor: PropertyVariableExecutor): Variable =
         Variable.PropertyVariable(
             name = "number",

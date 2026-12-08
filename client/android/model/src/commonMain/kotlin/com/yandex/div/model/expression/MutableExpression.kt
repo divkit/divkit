@@ -22,6 +22,8 @@ import com.yandex.div.model.value.ValueValidator
  * @property validator The field-specific constraints checked on the resolved value.
  * @property typeHelper The expected value type and its default.
  * @property fieldDefaultValue An optional expression that supplies the field's fallback value.
+ * @property isFromJson Whether the expression source was read from DivKit JSON.
+ * @property evaluationErrorHandler Receives evaluation errors for the parsing context, when present.
  */
 @InternalApi
 public class MutableExpression<R, T : Any>(
@@ -31,7 +33,18 @@ public class MutableExpression<R, T : Any>(
     public val validator: ValueValidator<T>,
     public val typeHelper: TypeHelper<T>,
     public val fieldDefaultValue: Expression<T>? = null,
+    public val isFromJson: Boolean,
+    public val evaluationErrorHandler: ((Exception) -> Unit)? = null,
 ) : Expression<T>() {
+
+    public constructor(
+        expressionKey: String,
+        rawExpression: String,
+        converter: Converter<R, T?>?,
+        validator: ValueValidator<T>,
+        typeHelper: TypeHelper<T>,
+        fieldDefaultValue: Expression<T>? = null,
+    ) : this(expressionKey, rawExpression, converter, validator, typeHelper, fieldDefaultValue, isFromJson = false)
 
     public val evaluable: Evaluable by lazy { Evaluable.lazy(rawExpression) }
 

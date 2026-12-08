@@ -44,7 +44,8 @@ internal fun Any.toEvaluableValue(): Any = when (this) {
     else -> this
 }
 
-internal fun Any.evaluableValueToFieldValue(fieldType: TypeHelper<*>): Any = when (this) {
+internal fun Any.evaluableValueToFieldValue(fieldType: TypeHelper<*>, isFromJson: Boolean): Any = when (this) {
+    is EvaluableUrl if isFromJson && fieldType.typeDefault is String -> Url.createUnchecked(value)
     is EvaluableUrl -> Url.create(value)
     is DataObject if fieldType.typeDefault is JsonObject ->
         this as? JsonObject ?: JsonObject(toKtxObject())

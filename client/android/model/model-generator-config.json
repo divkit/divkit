@@ -20,5 +20,7 @@
     "internalApiMarker": "@InternalApi"
   },
   "multiplatform": true,
-  "generateSerialization": false
+  "generateSerialization": false,
+  "errorsCollectors": ["div-data"],
+  "rawUrlVariables": ["url_variable"]
 }

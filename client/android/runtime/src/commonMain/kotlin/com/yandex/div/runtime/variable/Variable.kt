@@ -127,10 +127,13 @@ public sealed class Variable {
         }
     }
 
-    public class UrlVariable(
+    public class UrlVariable internal constructor(
         override val name: String,
         public val defaultValue: Url,
+        internal val acceptsRawUrlReferences: Boolean,
     ) : Variable() {
+
+        public constructor(name: String, defaultValue: Url) : this(name, defaultValue, false)
 
         @Volatile
         internal var value: Url = defaultValue
@@ -293,7 +296,11 @@ public sealed class Variable {
             is BooleanVariable -> value = newValue.parseAsBoolean()
             is DoubleVariable -> value = newValue.parseAsDouble()
             is ColorVariable -> value = newValue.parseAsColor()
-            is UrlVariable -> value = newValue.parseAsUrl()
+            is UrlVariable -> value = if (acceptsRawUrlReferences) {
+                Url.createUnchecked(newValue)
+            } else {
+                newValue.parseAsUrl()
+            }
             is DictVariable -> value = newValue.parseAsJsonObject()
             is ArrayVariable -> value = newValue.parseAsJsonArray()
             is PropertyVariable -> delegate.set(newValue)

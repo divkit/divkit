@@ -1,22 +1,17 @@
 package com.yandex.div.parser.json
 
 import com.yandex.div.core.json.JsonObject
-import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div.serialization.ParsingContext
+import com.yandex.div.model.DivTemplate
+import com.yandex.div.parser.json.context.ParsingContext
+import com.yandex.div.parser.json.logger.ParsingErrorLogger
+import com.yandex.div.parser.json.template.TemplateProvider
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.whenever
 import kotlin.test.assertFailsWith
 
 class JsonTopologicalSortingTest {
 
-    private val errorLogger = ThrowingErrorLogger()
-
-    private val context = mock<ParsingContext> {
-        on { logger } doReturn errorLogger
-    }
+    private val context = parsingContext(ThrowingErrorLogger())
 
     @Test
     fun `sorting of empty json`() {
@@ -296,21 +291,17 @@ class JsonTopologicalSortingTest {
 
     @Test
     fun `sorting of missing parent inheritance fails`() {
-        whenever(context.logger).thenReturn(ParsingErrorLogger.LOG)
-
         val json = read("missing-parent-inheritance.json")
         assertFailsWith<ParsingException> {
-            JsonTopologicalSorting.sort(context, json)
+            JsonTopologicalSorting.sort(parsingContext(ParsingErrorLogger.LOG), json)
         }
     }
 
     @Test
     fun `sorting of empty parent inheritance fails`() {
-        whenever(context.logger).thenReturn(ParsingErrorLogger.LOG)
-
-        val json = read("missing-parent-inheritance.json")
+        val json = read("empty-parent-inheritance.json")
         assertFailsWith<ParsingException> {
-            JsonTopologicalSorting.sort(context, json)
+            JsonTopologicalSorting.sort(parsingContext(ParsingErrorLogger.LOG), json)
         }
     }
 
@@ -323,12 +314,13 @@ class JsonTopologicalSortingTest {
     }
 
     private fun read(filename: String): JsonObject {
-        val jsonStream = javaClass.classLoader?.getResourceAsStream("com/yandex/div/parser/json/$filename")
-        return if (jsonStream != null) {
-            JsonObject(jsonStream.reader().readText())
-        } else {
-            JsonObject()
-        }
+        val stream = checkNotNull(javaClass.getResourceAsStream(filename)) { "Missing parsing fixture: $filename" }
+        return stream.bufferedReader().use { JsonObject(it.readText()) }
+    }
+
+    private fun parsingContext(errorLogger: ParsingErrorLogger): ParsingContext = object : ParsingContext {
+        override val templates = TemplateProvider.empty<DivTemplate>()
+        override val logger = errorLogger
     }
 
     private fun <K, V> assertMapsAreEqualRespectingOrder(

@@ -1,19 +1,24 @@
 package com.yandex.div.core.type
 
 /**
- * Reads components of urls that were already validated by [UrlParser].
+ * Reads components of URLs and relative URI references.
  */
 internal object UrlComponents {
 
-    fun scheme(url: String): String = url.substring(0, url.indexOf(':'))
+    fun scheme(url: String): String = url.substring(0, schemeEnd(url).coerceAtLeast(0))
 
     fun authority(url: String): String? {
-        val start = url.indexOf(':') + 1
+        val start = schemeEnd(url) + 1
         if (!url.startsWith("//", start)) {
             return null
         }
         val end = url.indexOfAny(charArrayOf('/', '?', '#'), start + 2).orEndOf(url)
         return decode(url, start + 2, end, convertPlus = false)
+    }
+
+    private fun schemeEnd(url: String): Int {
+        val separator = url.indexOfAny(SCHEME_DELIMITERS)
+        return separator.takeIf { it >= 0 && url[it] == ':' } ?: -1
     }
 
     fun queryParameter(url: String, name: String): String? {
@@ -60,17 +65,13 @@ internal object UrlComponents {
 
     private fun decode(input: String, start: Int, end: Int, convertPlus: Boolean): String {
         val result = StringBuilder(end - start)
+        var buffer: ByteArray? = null
         var index = start
         while (index < end) {
             val char = input[index]
-            if (char == '%' && index + ESCAPE_LENGTH <= end) {
-                val bytes = ByteArray((end - index) / ESCAPE_LENGTH)
-                var count = 0
-                while (index + ESCAPE_LENGTH <= end && input[index] == '%') {
-                    bytes[count++] = escapedByte(input, index)
-                    index += ESCAPE_LENGTH
-                }
-                result.append(bytes.decodeToString(0, count))
+            if (char == '%') {
+                val bytes = buffer ?: ByteArray((end - index) / ESCAPE_LENGTH).also { buffer = it }
+                index = result.appendDecodedEscapes(input, index, end, bytes)
             } else {
                 result.append(if (convertPlus && char == '+') ' ' else char)
                 index++
@@ -79,12 +80,35 @@ internal object UrlComponents {
         return result.toString()
     }
 
-    private fun escapedByte(input: String, index: Int): Byte {
-        return (input[index + 1].digitToInt(HEX) * HEX + input[index + 2].digitToInt(HEX)).toByte()
+    private fun StringBuilder.appendDecodedEscapes(input: String, start: Int, end: Int, bytes: ByteArray): Int {
+        var index = start
+        var count = 0
+        do {
+            val byte = escapedByte(input, index, end)
+            if (byte == null) {
+                append(bytes.decodeToString(0, count))
+                append('\uFFFD')
+                count = 0
+            } else {
+                bytes[count++] = byte
+            }
+            index += ESCAPE_LENGTH
+        } while (index < end && input[index] == '%')
+        append(bytes.decodeToString(0, count))
+        return index
+    }
+
+    private fun escapedByte(input: String, index: Int, end: Int): Byte? {
+        if (end - index < ESCAPE_LENGTH) return null
+        val high = HEX_DIGITS.indexOf(input[index + 1], ignoreCase = true)
+        val low = HEX_DIGITS.indexOf(input[index + 2], ignoreCase = true)
+        if (high < 0 || low < 0) return null
+        return (high * HEX + low).toByte()
     }
 
     private fun Int.orEndOf(value: String): Int = if (this < 0) value.length else this
 
+    private val SCHEME_DELIMITERS = charArrayOf(':', '/', '?', '#')
     private const val ESCAPE_LENGTH = 3
     private const val HEX = 16
     private const val HEX_DIGITS = "0123456789ABCDEF"

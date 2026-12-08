@@ -13,13 +13,21 @@ import com.yandex.div.model.value.ListValidator
  * @property key The list identifier used in evaluation diagnostics.
  * @property expressions A copy of the item expressions in list order.
  * @property validator Checks the complete list of evaluated values.
+ * @property evaluationErrorHandler Receives list validation errors for the parsing context, when present.
  */
 @InternalApi
 public class MutableExpressionList<T : Any>(
     public val key: String,
     expressions: List<Expression<T>>,
     public val validator: ListValidator<T>,
+    public val evaluationErrorHandler: ((Exception) -> Unit)?,
 ) : ExpressionList<T>() {
+
+    public constructor(
+        key: String,
+        expressions: List<Expression<T>>,
+        validator: ListValidator<T>,
+    ) : this(key, expressions, validator, evaluationErrorHandler = null)
 
     public val expressions: List<Expression<T>> = expressions.toList()
 

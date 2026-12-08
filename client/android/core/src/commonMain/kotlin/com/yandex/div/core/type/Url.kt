@@ -1,5 +1,6 @@
 package com.yandex.div.core.type
 
+import com.yandex.div.core.annotations.InternalApi
 import kotlin.jvm.JvmInline
 
 @JvmInline
@@ -7,6 +8,9 @@ public value class Url private constructor(
     private val value: String
 ) {
 
+    /**
+     * The scheme, or an empty string for a relative reference.
+     */
     public val scheme: String
         get() = UrlComponents.scheme(value)
 
@@ -20,6 +24,7 @@ public value class Url private constructor(
      * Returns the percent-decoded value of the first query parameter with the given name,
      * an empty string when the parameter has no value, or `null` when it's missing.
      * As in `android.net.Uri`, the name is percent-encoded before matching, and `+` in the value is decoded as a space.
+     * Malformed escapes in raw DivKit URLs are replaced with the Unicode replacement character.
      */
     public fun getQueryParameter(name: String): String? = UrlComponents.queryParameter(value, name)
 
@@ -36,6 +41,7 @@ public value class Url private constructor(
 
     public companion object {
 
+        /** Creates a URL after validating its syntax. */
         public fun create(urlString: String): Url {
             val result = UrlValidator.validate(urlString)
             if (result.isSuccess) {
@@ -44,5 +50,12 @@ public value class Url private constructor(
                 throw IllegalArgumentException("Invalid url $urlString", result.exceptionOrNull())
             }
         }
+
+        /**
+         * Stores [urlString] as given, including relative references and empty strings.
+         * This preserves the Android parser's `Uri.parse` behavior for DivKit JSON.
+         */
+        @InternalApi
+        public fun createUnchecked(urlString: String): Url = Url(urlString)
     }
 }

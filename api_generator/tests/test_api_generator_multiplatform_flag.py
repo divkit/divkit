@@ -88,10 +88,10 @@ def test_multiplatform_serializes_with_builder(multiplatform_files):
 
 
 @pytest.mark.parametrize('name, transform', [
-    ('EntityWithJsonPropertyJsonParser.kt', 'JSON_TO_ORG_OBJECT'),
-    ('EntityWithRawArrayJsonParser.kt', 'JSON_TO_ORG_ARRAY'),
+    ('EntityWithJsonPropertyJsonParser.kt', 'ANY_TO_JSON_OBJECT'),
+    ('EntityWithRawArrayJsonParser.kt', 'ANY_TO_JSON_ARRAY'),
 ])
-def test_multiplatform_converts_json_values_to_org_json(multiplatform_files, name, transform):
+def test_multiplatform_reads_core_json_values(multiplatform_files, name, transform):
     assert_contains(multiplatform_files, name, transform)
 
 
@@ -103,6 +103,18 @@ def test_multiplatform_collects_errors(multiplatform_files):
     )
 
 
+def test_multiplatform_raw_url_variable_can_collect_errors(tmp_path):
+    files = generate(
+        tmp_path,
+        generateModels=False,
+        multiplatform=True,
+        rawUrlVariables=['entity_with_required_property'],
+    )
+    parser = files['EntityWithRequiredPropertyJsonParser.kt']
+    assert 'acceptsRawUrlReferences = true,\n                parsingErrors = context.collectedErrors' in parser
+    assert parser.count('acceptsRawUrlReferences = true,') == 2
+
+
 def test_multiplatform_reads_values(multiplatform_files):
     assert_contains(
         multiplatform_files, 'EntityWithSimplePropertiesJsonParser.kt',
@@ -110,6 +122,11 @@ def test_multiplatform_reads_values(multiplatform_files):
         'id = JsonFieldParser.readOptionalField(context, data, "id", allowOverride, parent?.id, NUMBER_TO_INT)',
         'string = JsonExpressionParser.readOptionalExpression(context, data, "string", TYPE_HELPER_STRING)',
     )
+
+
+def test_multiplatform_validates_url_schemes(multiplatform_files):
+    parser = multiplatform_files['EntityWithPropertyWithDefaultValueJsonParser.kt']
+    assert parser.count('ValueValidator<Url> { it.scheme in listOf<String>("https") }') == 2
 
 
 def test_multiplatform_reads_nested_entities(multiplatform_files):

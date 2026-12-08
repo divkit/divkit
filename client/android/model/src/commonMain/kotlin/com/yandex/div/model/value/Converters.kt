@@ -11,6 +11,15 @@ import com.yandex.div.evaluable.types.Url as EvaluableUrl
  */
 public typealias Converter<T, R> = (T) -> R
 
+/**
+ * Converts the evaluator's result directly, before runtime adapts it to model types.
+ * The resolver calls this converter even when the result already has the field's type.
+ */
+@InternalApi
+public fun interface EvaluableValueConverter<T, R> : (T) -> R {
+    override fun invoke(value: T): R
+}
+
 private val AS_IS: Converter<Any?, Any?> = { it }
 
 @InternalApi

@@ -32,12 +32,12 @@ class ExpressionResolverImplTest {
         val expression = MutableExpression<Url, String>(
             expressionKey = "text",
             rawExpression = "@{toUrl('https://example.com')}",
-            converter = Url::toString,
+            converter = { "Open $it" },
             validator = { true },
             typeHelper = TYPE_HELPER_STRING,
         )
         ScopeTestVariables().resolver().use { resolver ->
-            assertEquals("https://example.com", expression.evaluate(resolver))
+            assertEquals("Open https://example.com", expression.evaluate(resolver))
         }
     }
 

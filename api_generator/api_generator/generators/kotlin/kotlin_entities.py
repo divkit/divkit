@@ -36,6 +36,7 @@ from ...schema.modeling.text import Text, EMPTY
 EXPRESSION_TYPE_NAME = 'Expression'
 EXPRESSION_LIST_TYPE_NAME = 'ExpressionList'
 PARSING_ERRORS_PROP_NAME = "parsingErrors"
+RAW_URL_REFERENCES_PROP_NAME = "acceptsRawUrlReferences"
 ENTITY_STATIC_CREATOR = 'CREATOR'
 ENTITY_PARSER_NAME = "EntityParserImpl"
 TEMPLATE_PARSER_NAME = "TemplateParserImpl"
@@ -61,7 +62,7 @@ def internal_api_annotations(annotations: Config.KotlinAnnotations) -> InternalA
 
 class MultiplatformModels:
     """
-    Model mode of the `multiplatform` flag: models use :core types and explicit API visibility.
+    Models and their serializers use :core types and explicit API visibility.
     Property types can't reach their entity, so KotlinGenerator sets this switch on every run.
     """
     enabled: bool = False
@@ -284,6 +285,8 @@ class KotlinEntity(Entity):
 
         constructor_prefix = ''
         constructor_annotations = list(kotlin_annotations.constructors)
+        if self.raw_url_variable:
+            constructor_annotations.append('@kotlin.jvm.JvmOverloads')
         if self.internal_api.marker:
             constructor_annotations.append(self.internal_api.marker)
         if constructor_annotations:
@@ -293,6 +296,10 @@ class KotlinEntity(Entity):
         else:
             result += f'{prefix}{constructor_prefix}('
             result = add_instance_properties(text=result, is_template=self.generation_mode.is_template)
+            if self.raw_url_variable:
+                marker = self.internal_api.marker
+                annotation = f'@property:{marker.lstrip("@")} ' if marker else ''
+                result += f'    {annotation}public val {RAW_URL_REFERENCES_PROP_NAME}: Boolean = false,'
             result += f'){suffix}'
         return result
 
@@ -332,6 +339,8 @@ class KotlinEntity(Entity):
             result += f'        return {entity_type}('
             for property in self.instance_properties_kotlin:
                 result += self.property_deserialization_declaration(property, mode=GenerationMode.NORMAL_WITH_TEMPLATES).indented(indent_width=12)
+            if self.raw_url_variable:
+                result += f'            {RAW_URL_REFERENCES_PROP_NAME} = true,'
             if self.errors_collector_enabled:
                 result += f'            {PARSING_ERRORS_PROP_NAME} = context.collectedErrors'
             result += '        )'
@@ -399,6 +408,8 @@ class KotlinEntity(Entity):
             result += f'        return {entity_type}('
             for property in self.instance_properties_kotlin:
                 result += self.property_resolving_declaration(property, mode=GenerationMode.TEMPLATE).indented(indent_width=12)
+            if self.raw_url_variable:
+                result += f'            {RAW_URL_REFERENCES_PROP_NAME} = true,'
             result += '        )'
         else:
             result += f'        return {entity_type}()'
@@ -433,16 +444,6 @@ class KotlinEntity(Entity):
         serializers = map(lambda property: cast(KotlinProperty, property).serializer_type_declaration, self.instance_properties_kotlin)
         object_serializers = filter(lambda serializer_type: serializer_type is not None, serializers)
         return sorted(set(object_serializers))
-
-    def parser_deserialization_transform(self, property_type: KotlinPropertyType, string_enum_prefixed: bool) -> str:
-        if self.multiplatform:
-            if isinstance(property_type, Array):
-                return self.parser_deserialization_transform(property_type.property_type, string_enum_prefixed)
-            if isinstance(property_type, (RawObject, Dictionary)):
-                return 'JSON_TO_ORG_OBJECT'
-            if isinstance(property_type, RawArray):
-                return 'JSON_TO_ORG_ARRAY'
-        return property_type.deserialization_transform(string_enum_prefixed)
 
     def property_deserialization_declaration(self, property: KotlinProperty, mode: GenerationMode) -> Text:
         property_type = cast(KotlinPropertyType, property.property_type)
@@ -480,7 +481,7 @@ class KotlinEntity(Entity):
             deserializer = ''
         else:
             deserializer = f'component.{serializer_name}'
-        transform = self.parser_deserialization_transform(property_type, string_enum_prefixed=True)
+        transform = property_type.deserialization_transform(string_enum_prefixed=True)
 
         type_helper = property_type.type_helper_reference(property) if property.supports_expressions else ''
         validator = property_type.validator_arg(
@@ -570,7 +571,7 @@ class KotlinEntity(Entity):
             value_deserializer = ''
         else:
             value_deserializer = f'component.{deserializer_name}'
-        transform = self.parser_deserialization_transform(property_type, string_enum_prefixed=mode.is_template)
+        transform = property_type.deserialization_transform(string_enum_prefixed=mode.is_template)
         validator = property_type.validator_arg(
             property_name=property.name,
             with_template_validators=False
@@ -735,6 +736,11 @@ class KotlinEntity(Entity):
             property_class = p.type_declaration
             method_params.append(f'\n        {property_name}: {property_class} = this.{property_name},')
             constructor_params.append(f'\n        {property_name} = {property_name},')
+
+        if MultiplatformModels.enabled and self.errors_collector_enabled:
+            constructor_params.append(f'\n        {PARSING_ERRORS_PROP_NAME} = this.{PARSING_ERRORS_PROP_NAME},')
+        if self.raw_url_variable:
+            constructor_params.append(f'\n        {RAW_URL_REFERENCES_PROP_NAME} = this.{RAW_URL_REFERENCES_PROP_NAME},')
 
         decl += ''.join(method_params)
         if len(method_params) > 0:
@@ -951,7 +957,9 @@ class KotlinProperty(Property):
                 prefix = 'private '
             else:
                 prefix = f'{self.jvm_field_annotation}{visibility()}'
-            type_decl = f': {self.type_declaration}' if MultiplatformModels.enabled else ''
+            type_decl = ''
+            if MultiplatformModels.enabled and not self.mode.is_serializer:
+                type_decl = f': {self.type_declaration}'
             return f'{prefix}val {self.default_value_var_name}{type_decl} = {default_value_definition}'
         return None
 
@@ -1467,9 +1475,9 @@ class KotlinPropertyType(PropertyType):
 
     def deserialization_transform(self, string_enum_prefixed: bool) -> str:
         if isinstance(self, Url):
-            return 'ANY_TO_URI'
+            return 'ANY_TO_URL_REFERENCE' if MultiplatformModels.enabled else 'ANY_TO_URI'
         elif isinstance(self, Color):
-            return 'STRING_TO_COLOR_INT'
+            return 'ANY_TO_COLOR' if MultiplatformModels.enabled else 'STRING_TO_COLOR_INT'
         elif isinstance(self, (Bool, BoolInt)):
             return 'ANY_TO_BOOLEAN'
         elif isinstance(self, Object) and isinstance(self.object, StringEnumeration):
@@ -1484,6 +1492,10 @@ class KotlinPropertyType(PropertyType):
             return 'NUMBER_TO_INT'
         elif isinstance(self, String):
             return '::HtmlString' if self.formatted else ''
+        elif MultiplatformModels.enabled and isinstance(self, (RawObject, Dictionary)):
+            return 'ANY_TO_JSON_OBJECT'
+        elif MultiplatformModels.enabled and isinstance(self, RawArray):
+            return 'ANY_TO_JSON_ARRAY'
         elif isinstance(self, Array):
             return cast(KotlinPropertyType, self.property_type).deserialization_transform(string_enum_prefixed)
         else:
@@ -1566,7 +1578,8 @@ class KotlinPropertyType(PropertyType):
         if isinstance(self, Array) and self.min_items > 0:
             return f'{{ it: List<*> -> it.size >= {self.min_items} }}'
         elif isinstance(self, RawArray) and self.min_items > 0:
-            return f'{{ it: JSONArray -> it.length() >= {self.min_items} }}'
+            array_type = 'JsonArray' if MultiplatformModels.enabled else 'JSONArray'
+            return f'{{ it: {array_type} -> it.length() >= {self.min_items} }}'
         elif isinstance(self, String) and (self.min_length > 0 or self.regex is not None):
             expressions = []
             length_field = 'rawLength' if self.formatted else 'length'
@@ -1581,6 +1594,8 @@ class KotlinPropertyType(PropertyType):
             return f'{{ it: String -> {" && ".join(expressions)} }}'
         elif isinstance(self, Url) and self.schemes is not None:
             scheme_list = ', '.join(map(lambda s: f'"{s}"', self.schemes))
+            if MultiplatformModels.enabled:
+                return f'{{ it.scheme in listOf<String>({scheme_list}) }}'
             return f'{{ it.hasScheme(listOf({scheme_list})) }}'
         elif isinstance(self, Int):
             return _number_validator_decl('Long', self.constraint)
@@ -1613,7 +1628,7 @@ class KotlinPropertyType(PropertyType):
         elif isinstance(self, String):
             return f'{prefix}STRING'
         elif isinstance(self, Url):
-            return f'{prefix}URI'
+            return f'{prefix}URL_REFERENCE' if MultiplatformModels.enabled else f'{prefix}URI'
         elif isinstance(self, Color):
             return f'{prefix}COLOR'
         elif isinstance(self, Int):
@@ -1639,7 +1654,7 @@ class KotlinPropertyType(PropertyType):
         if isinstance(self, String):
             return f'{prefix}SPANNED_TO_HTML' if self.formatted else ''
         elif isinstance(self, Url):
-            return f'{prefix}URI_TO_STRING'
+            return f'{prefix}URL_TO_STRING' if MultiplatformModels.enabled else f'{prefix}URI_TO_STRING'
         elif isinstance(self, Object) and isinstance(self.object, StringEnumeration):
             if string_enum_prefixed:
                 typename = self.object.resolved_prefixed_declaration
@@ -1647,7 +1662,7 @@ class KotlinPropertyType(PropertyType):
                 typename = utils.capitalize_camel_case(self.object.name)
             return f'{prefix}{typename}.TO_STRING'
         elif isinstance(self, Color):
-            return f'{prefix}COLOR_INT_TO_STRING'
+            return f'{prefix}COLOR_TO_STRING' if MultiplatformModels.enabled else f'{prefix}COLOR_INT_TO_STRING'
         elif isinstance(self, Array):
             return cast(KotlinPropertyType, self.property_type).serialization_transform(string_enum_prefixed, with_arg_name)
         else:

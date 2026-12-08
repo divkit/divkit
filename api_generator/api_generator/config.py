@@ -75,6 +75,7 @@ class Config:
             self.serializers_header: Text = _parse_header(dictionary.get('serializersHeader'))
             self.model_package: str = dictionary.get('modelPackage') or ''
             self.errors_collectors: List[str] = dictionary.get('errorsCollectors') or []
+            self.raw_url_variables: List[str] = dictionary.get('rawUrlVariables') or []
             self.kotlin_annotations: Config.KotlinAnnotations = Config.KotlinAnnotations(dictionary.get('kotlinAnnotations') or {})
             self.generate_equality: bool = dictionary.get('generateEquality') or False
             self.remove_prefix: str = dictionary.get('removePrefix') or ''

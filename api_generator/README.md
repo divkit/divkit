@@ -26,29 +26,48 @@ produce no header.
 
 ### Kotlin parser-only generation
 
-The Kotlin generator supports opt-in standalone parsers for existing models:
+Set `generateModels` to `false` and `generateSerializers` to `true` to emit
+only `*JsonParser` files and `JsonParserComponent`. The parsers reuse existing
+models, templates, and enums. The configuration's `header` must select the
+parser package and import the corresponding models, serialization contracts,
+and parser helpers.
+
+#### Legacy Android `div2` models
 
 ```json
 {
   "lang": "kotlin",
   "generateModels": false,
   "generateSerializers": true,
-  "multiplatform": true,
-  "errorsCollectors": ["div-data"]
+  "multiplatform": false
 }
 ```
 
-- `generateModels` defaults to `true`. When disabled, only `*JsonParser` files
-  and `JsonParserComponent` are emitted; models, templates, and enums are reused.
-- `multiplatform` defaults to `false`. In parser-only mode it generates parsers using
-  `com.yandex.div.core.json.JsonObject` instead of `org.json.JSONObject`.
-- Existing model fields keep their original JSON types. Parser helpers supply
-  `JSON_TO_ORG_OBJECT` and `JSON_TO_ORG_ARRAY` conversions at those boundaries.
-- The configuration's `header` must select a separate parser package and import
-  the existing models, serialization contracts, and matching parser helpers.
+The default `multiplatform: false` uses `org.json.JSONObject` for the parser API
+and Android model field types such as `Uri`, `JSONObject`, and `JSONArray`.
 
-See `client/android/parser-json/parser-generator-config.json` for the complete
-Android configuration. Other generator configurations retain their existing behavior.
+#### Kotlin Multiplatform `model` module
+
+```json
+{
+  "lang": "kotlin",
+  "generateModels": false,
+  "generateSerializers": true,
+  "multiplatform": true
+}
+```
+
+`multiplatform: true` targets the `com.yandex.div.model` classes and uses
+`Url`, `Color`, `JsonObject`, and `JsonArray` from `:core`.
+The generated parsers use `ANY_TO_URL_REFERENCE` and `TYPE_HELPER_URL_REFERENCE` from
+`com.yandex.div.model.value.json` in `:model`.
+The `ANY_TO_JSON_OBJECT` and `ANY_TO_JSON_ARRAY` helpers are in `:parser-json`.
+See `client/android/parser-json/parser-generator-config.json` for the complete configuration.
+Set `errorsCollectors` in both the parser and model configurations to keep
+recoverable parsing errors on the models named in that option. The parsers also
+report these errors through the configured logger.
+Set `rawUrlVariables` in both configurations for URL variable models that accept
+raw URL references in string assignments after JSON deserialization.
 
 ### Kotlin Multiplatform models
 

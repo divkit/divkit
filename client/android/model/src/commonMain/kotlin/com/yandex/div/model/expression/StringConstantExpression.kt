@@ -8,12 +8,17 @@ import com.yandex.div.core.annotations.InternalApi
  * [rawValue] contains the original text with its escapes.
  *
  * @property defaultValue The string returned when escape processing fails.
+ * @property evaluationErrorHandler Receives escape processing errors for the parsing context, when present.
  */
 @InternalApi
 public class StringConstantExpression(
     public val value: String,
     public val defaultValue: String = "",
+    public val evaluationErrorHandler: ((Exception) -> Unit)?,
 ) : Expression<String>() {
+
+    public constructor(value: String, defaultValue: String = "") :
+        this(value, defaultValue, evaluationErrorHandler = null)
 
     /** The result of processing [value], shared by resolvers using this instance. */
     public var cachedValue: String? = null

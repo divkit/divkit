@@ -1,5 +1,7 @@
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
+
 plugins {
-    id("divkit.convention.library-kmp")
+    id("divkit.convention.library-kmp-ios")
     id("divkit.convention.publishing-module-kmp")
     alias(libs.plugins.apiGenerator)
 }
@@ -18,25 +20,42 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":core"))
-            implementation(libs.androidx.collection)
+            api(project(":model"))
+            implementation(project(":div-evaluable"))
         }
 
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(project(":runtime"))
+            implementation(libs.kotlinx.coroutines.test)
         }
 
-        androidMain.dependencies {
-            api(project(":div-data"))
-
-            implementation(project(":div-evaluable"))
-            implementation(libs.androidx.core)
+        jvmTest {
+            kotlin.srcDir("src/jvmAndAndroidTest/kotlin")
         }
 
+        getByName("androidHostTest").kotlin.srcDir("src/jvmAndAndroidTest/kotlin")
         getByName("androidHostTest").dependencies {
             implementation(libs.kotlin.test)
-            implementation(libs.mockito.kotlin)
         }
     }
+}
+
+val testData = layout.projectDirectory.dir("../../../test_data")
+val parsingTestData = testData.dir("parsing_test_data")
+val svgRegressionCard = testData.file("regression_test_data/animated_text_gradient.json")
+val testDataEnv = "DIVKIT_TEST_DATA"
+
+tasks.withType<Test>().configureEach {
+    inputs.dir(parsingTestData).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(svgRegressionCard).withPathSensitivity(PathSensitivity.RELATIVE)
+    environment(testDataEnv, testData.asFile.absolutePath)
+}
+
+tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+    inputs.dir(parsingTestData).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file(svgRegressionCard).withPathSensitivity(PathSensitivity.RELATIVE)
+    environment("SIMCTL_CHILD_" + testDataEnv, testData.asFile.absolutePath)
 }
 
 tasks.named("metalavaGenerateSignature") {
@@ -51,5 +70,6 @@ schemas {
     create("parser") {
         schemas.set(file("../../../schema"))
         config.set(file("parser-generator-config.json"))
+        sourceSet.set("commonMain")
     }
 }

@@ -4,6 +4,7 @@ import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
+import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 internal fun String.parseAsLong(): Long {
     return try {
@@ -40,9 +41,15 @@ internal fun String.parseAsColor(): Color {
     }
 }
 
-internal fun String.parseAsUrl(): Url {
+internal fun String.parseAsUrl(): Url = parseUrl(Url::create)
+
+internal fun String.parseAsJsonPropertyUrl(): Url = parseUrl {
+    Url.createUnchecked(EvaluableUrl.from(it).value)
+}
+
+private inline fun String.parseUrl(create: (String) -> Url): Url {
     return try {
-        Url.create(this)
+        create(this)
     } catch (e: IllegalArgumentException) {
         throw VariableMutationException(cause = e)
     }

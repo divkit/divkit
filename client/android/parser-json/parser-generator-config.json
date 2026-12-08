@@ -2,33 +2,26 @@
   "lang": "kotlin",
   "header": [
     "// Generated code. Do not modify.",
-    "@file:Suppress(\"DEPRECATION\", \"TYPEALIAS_EXPANSION_DEPRECATION\")",
     "",
     "package com.yandex.div.parser.json",
     "",
-    "import android.graphics.Color",
-    "import android.net.Uri",
-    "import androidx.annotation.ColorInt",
     "import com.yandex.div.core.json.JsonArray",
     "import com.yandex.div.core.json.JsonObject",
-    "import com.yandex.div.data.*",
-    "import com.yandex.div.json.expressions.*",
-    "import com.yandex.div.parser.json.*",
+    "import com.yandex.div.core.type.Color",
+    "import com.yandex.div.core.type.Url",
+    "import com.yandex.div.model.*",
+    "import com.yandex.div.model.expression.*",
+    "import com.yandex.div.model.value.*",
+    "import com.yandex.div.model.value.json.ANY_TO_URL_REFERENCE",
+    "import com.yandex.div.model.value.json.TYPE_HELPER_URL_REFERENCE",
     "import com.yandex.div.parser.json.context.*",
-    "import com.yandex.div.serialization.*",
-    "import com.yandex.div2.*",
-    "import org.json.JSONArray",
-    "import org.json.JSONObject",
+    "import com.yandex.div.parser.json.serialization.*",
+    "import kotlin.jvm.JvmField",
     ""
   ],
-  "kotlinAnnotations": {
-    "classes": [],
-    "constructors": [
-      "@DivModelInternalApi"
-    ]
-  },
   "generateModels": false,
   "generateSerializers": true,
   "multiplatform": true,
-  "errorsCollectors": ["div-data"]
+  "errorsCollectors": ["div-data"],
+  "rawUrlVariables": ["url_variable"]
 }

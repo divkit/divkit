@@ -36,7 +36,7 @@ class KotlinGenerator(Generator):
         self.generate_models = config.generation.generate_models
         self.multiplatform = config.generation.multiplatform
         self.json_object_type = 'JsonObject' if self.multiplatform else 'JSONObject'
-        MultiplatformModels.enabled = config.generation.multiplatform_models
+        MultiplatformModels.enabled = self.multiplatform
         self._entity_generator = KotlinEntityGenerator(self)
         self._entity_template_generator = KotlinEntityTemplateGenerator(self)
         self._string_enumeration_generator = KotlinStringEnumerationGenerator(self)

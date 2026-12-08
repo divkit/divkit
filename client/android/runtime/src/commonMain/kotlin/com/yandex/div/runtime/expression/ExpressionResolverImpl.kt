@@ -11,6 +11,7 @@ import com.yandex.div.model.expression.Expression
 import com.yandex.div.model.expression.MutableExpression
 import com.yandex.div.model.expression.StringConstantExpression
 import com.yandex.div.model.value.Converter
+import com.yandex.div.model.value.EvaluableValueConverter
 import com.yandex.div.model.value.TypeHelper
 import com.yandex.div.model.value.ValueValidator
 
@@ -115,7 +116,7 @@ public class ExpressionResolverImpl(
         return expression.cachedValue ?: try {
             LiteralsEscaper.process(expression.value).also { expression.cachedValue = it }
         } catch (e: EvaluableException) {
-            logger(e)
+            (expression.evaluationErrorHandler ?: logger)(e)
             expression.cachedValue = expression.defaultValue
             expression.defaultValue
         }
@@ -124,7 +125,7 @@ public class ExpressionResolverImpl(
     private fun evaluateValue(expression: MutableExpression<*, *>): Any {
         val key = expression.expressionKey
         val rawExpression = expression.rawExpression
-        val value = try {
+        return try {
             evaluator.eval<Any>(expression.evaluable)
         } catch (e: EvaluableException) {
             throw when (e) {
@@ -132,20 +133,17 @@ public class ExpressionResolverImpl(
                 else -> e.cause as? EvaluationException ?: resolveFailed(key, rawExpression, e)
             }
         }
-        return try {
-            value.evaluableValueToFieldValue(expression.typeHelper)
-        } catch (e: IllegalArgumentException) {
-            throw invalidValue(key, rawExpression, value, e)
-        }
     }
 }
 
 private fun <R, T : Any> MutableExpression<R, T>.convertResult(result: Any): T {
-    val value = if (typeHelper.isTypeValid(result)) {
-        result
+    val usesEvaluableConverter = converter is EvaluableValueConverter<*, *>
+    val adapted = if (usesEvaluableConverter) result else adaptEvaluableValue(result)
+    val value = if (!usesEvaluableConverter && typeHelper.isTypeValid(adapted)) {
+        adapted
     } else {
-        safeConvert(expressionKey, rawExpression, converter, result, typeHelper)
-            ?: throw invalidValue(expressionKey, rawExpression, result)
+        safeConvert(expressionKey, rawExpression, converter, adapted, typeHelper)
+            ?: throw invalidValue(expressionKey, rawExpression, adapted)
     }
     @Suppress("UNCHECKED_CAST")
     val convertedValue = value as T
@@ -154,6 +152,14 @@ private fun <R, T : Any> MutableExpression<R, T>.convertResult(result: Any): T {
         throw typeMismatch(expressionKey, rawExpression, convertedValue)
     }
     return convertedValue
+}
+
+private fun MutableExpression<*, *>.adaptEvaluableValue(value: Any): Any {
+    return try {
+        value.evaluableValueToFieldValue(typeHelper, isFromJson)
+    } catch (e: IllegalArgumentException) {
+        throw invalidValue(expressionKey, rawExpression, value, e)
+    }
 }
 
 @Suppress("TooGenericExceptionCaught")

@@ -61,7 +61,7 @@ private fun <T : Any> MutableExpressionList<T>.evaluateMutableList(
         lastValidValues = values
         return Result.success(values)
     } catch (e: EvaluationException) {
-        resolver.reportEvaluationError(e)
+        evaluationErrorHandler?.invoke(e) ?: resolver.reportEvaluationError(e)
         return lastValidValues?.let { Result.success(it) } ?: Result.failure(e)
     }
 }
