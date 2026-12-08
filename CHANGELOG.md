@@ -2,12 +2,14 @@
 
 ### Android Client
 * A fling in a `div-gallery` with `scroll_mode: paging` in the Compose renderer snaps to the next item in its direction instead of the last completely visible one.
+* Added `ShineExtensionHandler` for the `shine` extension in the Compose renderer. Hosts can pause it with an `isPaused` flow.
 * Added experimental `AsyncDivView` for background preparation of Compose cards, with an optional asynchronous data provider.
 * Added support for creating Compose configurations from an existing `DivConfiguration`.
 * Added support for restricting tooltip display in the Compose renderer.
 * Cards whose `transition_animation_selector` allows data changes animate replaced data and root state switches in the Compose renderer.
 * Elements with a matching ID can animate their position and size when a div-state switches states in the Compose renderer.
 * Fixed `div-pager` with `layout_mode: wrap_content` not showing the edge of the next page when the pager is first scrolled into view inside `div-gallery` in the Android View renderer.
+* Fixed `tint_color` being ignored on `image` elements with the `shine` extension in the View renderer.
 * Fixed a one-frame collapse of `div-state` to zero size when switching states with `transition_in`, `transition_out` or `transition_change` in the Compose renderer.
 * Fixed a one-frame jump of the outgoing `div-state` content to the alignment of the incoming state when switching states with transitions in the Compose renderer.
 * Fixed an Activity memory leak when retrying image loading after a network error in the Compose renderer.
