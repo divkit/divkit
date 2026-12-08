@@ -1,0 +1,154 @@
+package com.yandex.div.compose.patch
+
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.compose.TestReporter
+import com.yandex.div.compose.actions.DivActionHandler
+import com.yandex.div.compose.actions.DivActionHandlingContext
+import com.yandex.div.compose.actions.DivActionSource
+import com.yandex.div.compose.collection.CollectionItemScopeStorage
+import com.yandex.div.compose.context.CompositionKeyStorage
+import com.yandex.div.compose.context.DivLocalComponentStorage
+import com.yandex.div.compose.createExpressionResolver
+import com.yandex.div.compose.di.DivLocalComponent
+import com.yandex.div.compose.pager.DivPagerStateStorage
+import com.yandex.div.compose.visibility.VisibilityTransitionStorage
+import com.yandex.div.test.data.action
+import com.yandex.div.test.data.change
+import com.yandex.div.test.data.container
+import com.yandex.div.test.data.data
+import com.yandex.div.test.data.text
+import com.yandex.div.test.data.variable
+import com.yandex.div2.Div
+import com.yandex.div2.DivAction
+import com.yandex.div2.DivPatch
+import org.junit.runner.RunWith
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.inOrder
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.verifyNoInteractions
+import org.mockito.kotlin.verifyNoMoreInteractions
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+@RunWith(AndroidJUnit4::class)
+class DivPatchCoordinatorTest {
+
+    private val actionHandler = mock<DivActionHandler>()
+    private val actionHandlingContext = mock<DivActionHandlingContext>()
+    private val reporter = TestReporter()
+    private val expressionResolver = createExpressionResolver(reporter)
+    private val rootComponent = mock<DivLocalComponent> {
+        on { actionHandler } doReturn this@DivPatchCoordinatorTest.actionHandler
+        on { actionHandlingContext } doReturn this@DivPatchCoordinatorTest.actionHandlingContext
+        on { expressionResolver } doReturn this@DivPatchCoordinatorTest.expressionResolver
+        on { reporter } doReturn this@DivPatchCoordinatorTest.reporter
+    }
+    private val states = mutableStateOf(data(text(id = "target", text = "Before")).states)
+    private val localComponentStorage = DivLocalComponentStorage()
+    private val layoutCallbacks = mutableListOf<() -> Unit>()
+
+    private val coordinator = DivPatchCoordinator(
+        collectionItemScopeStorage = CollectionItemScopeStorage(),
+        compositionKeyStorage = CompositionKeyStorage(),
+        localComponentStorage = localComponentStorage,
+        pagerStateStorage = DivPagerStateStorage(),
+        rootLocalComponent = lazyOf(rootComponent),
+        states = states,
+        visibilityTransitionStorage = VisibilityTransitionStorage(),
+        layoutObserver = PatchLayoutObserver { _, onLayoutApplied ->
+            layoutCallbacks.add(onLayoutApplied)
+            AutoCloseable { layoutCallbacks.remove(onLayoutApplied) }
+        },
+    )
+
+    @Test
+    fun `patches complete in order when a stale layout signal arrives before the latest layout`() {
+        val firstAction = action(id = "first")
+        val secondAction = action(id = "second")
+        val firstPatch = replaceTarget(text(id = "target", text = "First"), firstAction)
+        val secondPatch = replaceTarget(text(text = "Second"), secondAction)
+        val firstCallback = mock<Runnable>()
+        val secondCallback = mock<Runnable>()
+
+        coordinator.applyPatch(firstPatch, firstCallback::run)
+        val staleRevision = coordinator.revision
+        coordinator.applyPatch(secondPatch, secondCallback::run)
+
+        coordinator.onLayoutApplied(staleRevision)
+        verifyNoInteractions(actionHandler, firstCallback, secondCallback)
+
+        coordinator.onLayoutApplied(coordinator.revision)
+
+        inOrder(actionHandler, firstCallback, secondCallback) {
+            verify(actionHandler).handle(
+                actionHandlingContext, listOf(firstAction), DivActionSource.PATCH,
+            )
+            verify(firstCallback).run()
+            verify(actionHandler).handle(
+                actionHandlingContext, listOf(secondAction), DivActionSource.PATCH,
+            )
+            verify(secondCallback).run()
+        }
+        verifyNoMoreInteractions(actionHandler, firstCallback, secondCallback)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun `only the latest wait completes when the layout revision changes`() = runComposeUiTest {
+        val completedPatches = mutableListOf<String>()
+        val firstPatch = replaceTarget(text(id = "target", text = "First"))
+        val secondPatch = replaceTarget(text(text = "Second"))
+        setContent { coordinator.onComposition(LocalView.current) }
+
+        runOnIdle { coordinator.applyPatch(firstPatch) { completedPatches.add("first") } }
+        val firstWait = runOnIdle { layoutCallbacks.single() }
+
+        runOnIdle { coordinator.applyPatch(secondPatch) { completedPatches.add("second") } }
+
+        runOnIdle {
+            assertTrue(firstWait !in layoutCallbacks)
+            layoutCallbacks.single().invoke()
+            assertEquals(listOf("first", "second"), completedPatches)
+        }
+    }
+
+    @Test
+    fun `obsolete aliases are released when the latest layout replaces the old tree`() {
+        val root = container(
+            items = listOf(text(id = "target", text = "Before")),
+            variables = listOf(variable("local", 1)),
+        )
+        val patch = replaceTarget(text(id = "target", text = "After"))
+        val originalComponent = mock<DivLocalComponent> {
+            on { expressionResolver } doReturn this@DivPatchCoordinatorTest.expressionResolver
+            on { triggerStorage } doReturn mock()
+        }
+        states.value = data(root).states
+        localComponentStorage.put(root.value(), originalComponent)
+
+        coordinator.applyPatch(patch)
+        val staleRevision = coordinator.revision
+        coordinator.applyPatch(patch)
+
+        coordinator.onLayoutApplied(staleRevision)
+        assertSame(originalComponent, localComponentStorage.get(root.value()))
+
+        coordinator.onLayoutApplied(coordinator.revision)
+
+        val currentRoot = states.value.single().div.value()
+        assertNull(localComponentStorage.get(root.value()))
+        assertSame(originalComponent, localComponentStorage.get(currentRoot))
+    }
+
+    private fun replaceTarget(replacement: Div, vararg onAppliedActions: DivAction) = DivPatch(
+        changes = listOf(change("target", listOf(replacement))),
+        onAppliedActions = onAppliedActions.toList(),
+    )
+}

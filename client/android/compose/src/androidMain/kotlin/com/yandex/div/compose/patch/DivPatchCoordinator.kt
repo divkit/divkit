@@ -1,13 +1,12 @@
 package com.yandex.div.compose.patch
 
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.doOnPreDraw
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.collection.CollectionItemScopeStorage
 import com.yandex.div.compose.context.CompositionKeyStorage
@@ -20,6 +19,7 @@ import com.yandex.div.compose.pager.DivPagerStateStorage
 import com.yandex.div.compose.visibility.VisibilityTransitionStorage
 import com.yandex.div.internal.patch.DivPatchApply
 import com.yandex.div.internal.patch.DivPatchMap
+import com.yandex.div2.DivAction
 import com.yandex.div2.DivBase
 import com.yandex.div2.DivData
 import com.yandex.div2.DivPatch
@@ -41,16 +41,16 @@ internal class DivPatchCoordinator(
     private val rootLocalComponent: Lazy<DivLocalComponent>,
     private val states: MutableState<List<DivData.State>>,
     private val visibilityTransitionStorage: VisibilityTransitionStorage,
+    private val layoutObserver: PatchLayoutObserver<View>
 ) {
     var revision: Long by mutableLongStateOf(0L)
         private set
 
-    private val pendingActions = ArrayDeque<PendingAction>()
+    private val pendingCompletions = mutableListOf<PatchCompletion>()
 
-    private class PendingAction(
-        val revision: Long,
-        val divs: Set<DivBase>,
-        val run: () -> Unit,
+    private class PatchCompletion(
+        val actions: List<DivAction>,
+        val onComplete: () -> Unit,
     )
 
     fun applyPatch(patch: DivPatch, onApplied: () -> Unit = {}): Boolean {
@@ -78,54 +78,51 @@ internal class DivPatchCoordinator(
             compositionKeyStorage.alias(original, updated)
             visibilityTransitionStorage.alias(original, updated)
         }
-        val retainedDivs = mutableSetOf<DivBase>()
-        updatedStates.forEach { it.div.collectDivs(retainedDivs) }
+        pendingCompletions.add(
+            PatchCompletion(
+                actions = patch.onAppliedActions.orEmpty(),
+                onComplete = onApplied
+            )
+        )
         states.value = updatedStates
         revision++
-        pendingActions.addLast(
-            PendingAction(revision, retainedDivs) {
-                rootLocalComponent.handleActions(
-                    actions = patch.onAppliedActions.orEmpty(),
-                    source = DivActionSource.PATCH,
-                )
-                onApplied()
-            }
-        )
         return true
     }
 
-    fun onCompositionApplied(revision: Long) {
-        val appliedActions = mutableListOf<PendingAction>()
-        while (pendingActions.isNotEmpty() && pendingActions.first().revision <= revision) {
-            appliedActions.add(pendingActions.removeFirst())
-        }
-        val applied = appliedActions.lastOrNull() ?: return
-        val retainedDivs = applied.divs.toMutableSet()
-        pendingActions.forEach { retainedDivs.addAll(it.divs) }
+    fun onLayoutApplied(revision: Long) {
+        // A newer patch can arrive before recomposition cancels the previous revision's wait.
+        if (revision != this.revision || pendingCompletions.isEmpty()) return
+
+        val completions = pendingCompletions.toList()
+        pendingCompletions.clear()
+        val retainedDivs = mutableSetOf<DivBase>()
+        states.value.forEach { it.div.collectDivs(retainedDivs) }
+
         collectionItemScopeStorage.retain(retainedDivs)
         localComponentStorage.retain(retainedDivs)
         compositionKeyStorage.retain(retainedDivs)
         pagerStateStorage.retain(retainedDivs)
         visibilityTransitionStorage.retain(retainedDivs)
-        appliedActions.forEach { it.run() }
+
+        val rootLocalComponent = rootLocalComponent.value
+        completions.forEach { completion ->
+            rootLocalComponent.handleActions(
+                actions = completion.actions,
+                source = DivActionSource.PATCH
+            )
+            completion.onComplete()
+        }
     }
-}
 
-@Composable
-@Suppress("ComposableNaming")
-internal fun DivPatchCoordinator.onComposition() {
-    val revision = revision
-    if (revision == 0L) return
+    @Suppress("ComposableNaming")
+    @Composable
+    fun onComposition(host: View) {
+        val revision = revision
+        if (revision == 0L) return
 
-    val view = LocalView.current
-    DisposableEffect(this, view, revision) {
-        val runActions = Runnable { onCompositionApplied(revision) }
-        // Lazy layouts compose children during measure; their effects can be queued until after pre-draw.
-        val listener = view.doOnPreDraw { view.post(runActions) }
-        view.requestLayout()
-        onDispose {
-            listener.removeListener()
-            view.removeCallbacks(runActions)
+        DisposableEffect(this, revision, host) {
+            val handle = layoutObserver.observe(host) { onLayoutApplied(revision) }
+            onDispose(handle::close)
         }
     }
 }

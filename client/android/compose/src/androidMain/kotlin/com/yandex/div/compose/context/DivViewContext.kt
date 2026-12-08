@@ -3,13 +3,13 @@ package com.yandex.div.compose.context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalView
 import com.yandex.div.compose.animation.onComposition
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewComponent
 import com.yandex.div.compose.di.declaresLocalScope
 import com.yandex.div.compose.layoutprovider.onComposition
 import com.yandex.div.compose.pager.DivPagerStateStorage
-import com.yandex.div.compose.patch.onComposition
 import com.yandex.div.compose.system.onComposition
 import com.yandex.div.compose.timers.onComposition
 import com.yandex.div.compose.triggers.onComposition
@@ -61,7 +61,7 @@ internal class DivViewContext(
             animatorStorage.onComposition()
             hapticFeedbackStorage.onComposition()
             layoutProviderStorage.onComposition()
-            patchCoordinator.onComposition()
+            patchCoordinator.onComposition(LocalView.current)
             timerStorage.onComposition()
             visibilityActionTracker.onComposition()
         }

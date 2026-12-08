@@ -1,8 +1,11 @@
 package com.yandex.div.compose.di
 
+import android.view.View
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import com.yandex.div.compose.context.RootFunctions
+import com.yandex.div.compose.patch.AndroidPatchLayoutObserver
+import com.yandex.div.compose.patch.PatchLayoutObserver
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.storedvalues.LazyStoredValuesStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
@@ -26,6 +29,9 @@ internal interface DivViewModule {
     fun bindStoredValueProvider(impl: LazyStoredValuesStorage): ScopedStoredValueProvider
 
     companion object {
+
+        @Provides
+        fun providePatchLayoutObserver(): PatchLayoutObserver<View> = AndroidPatchLayoutObserver
 
         @Provides
         @Named(Names.CARD_ID)
