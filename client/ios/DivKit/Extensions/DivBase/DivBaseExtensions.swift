@@ -198,7 +198,7 @@ extension DivBase {
 
     let expressionResolver = context.expressionResolver
     if let forwardId = focus?.nextFocusIds?.resolveForward(expressionResolver),
-       let currentId = self.id {
+       let currentId = context.currentDivId {
       context.accessibilityElementsStorage.put(id: currentId, nextId: forwardId)
     }
   }

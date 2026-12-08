@@ -130,6 +130,33 @@ struct DivBaseExtensionsAndAccessibilityElementsStorageTests {
     #expect(await getAccessibilityIds(divData: testData) == ["first", "second", "third"])
   }
 
+  @Test(arguments: [nil, "template"] as [String?])
+  func itemBuilderUsesPrototypeIdsForFocusOrder(divId: String?) async {
+    let testData = divData(
+      divContainer(
+        itemBuilder: DivCollectionItemBuilder(
+          data: .value([[:], [:], [:]]),
+          prototypes: [
+            DivCollectionItemBuilder.Prototype(
+              div: divText(
+                focus: DivFocus(
+                  nextFocusIds: DivFocus.NextFocusIds(
+                    forward: expression("item_@{(index + 2) % 3}")
+                  )
+                ),
+                id: divId,
+                textExpression: "Item @{index}"
+              ),
+              id: expression("item_@{index}")
+            ),
+          ]
+        )
+      )
+    )
+
+    #expect(await getAccessibilityIds(divData: testData) == ["item_0", "item_2", "item_1"])
+  }
+
   @Test
   func getAccessibilityElemenents_SecondElementDivVisibilityVisible() async {
     let testData = divData(
