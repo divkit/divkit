@@ -326,6 +326,12 @@ describe('formatDate', () => {
             })).toEqual('012');
         });
 
+        test('hour tokens at midnight respect their range in Japanese', () => {
+            expect(formatDate(testDate4, 'h H K k', {
+                locale: 'ja-JP'
+            })).toEqual('12 0 0 24');
+        });
+
         test('H', () => {
             expect(formatDate(testDate2, 'H', {
                 locale: 'en-US'

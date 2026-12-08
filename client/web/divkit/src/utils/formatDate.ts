@@ -96,49 +96,6 @@ const formatters: Record<string, (token: number, getter: FormatGetter) => string
     W(token, getter) {
         return formatNumber(getter({}, 'weekofmonth'), token > 1 ? token : undefined);
     },
-    H(token, getter) {
-        const hours = getter({
-            hour: 'numeric',
-            hour12: false,
-            hourCycle: 'h23',
-        }, 'hour');
-
-        if (!hours) {
-            return;
-        }
-
-        // v8 may return '24' with 'h23' style
-        const fixed = String(Number(hours) % 24);
-        return formatNumber(fixed, token > 1 ? token : undefined);
-    },
-    h(token, getter) {
-        return formatNumber(getter({
-            hour: 'numeric',
-            hour12: true,
-            hourCycle: 'h12',
-        }, 'hour'), token > 1 ? token : undefined);
-    },
-    K(token, getter) {
-        const hours = getter({
-            hour: 'numeric',
-            hour12: true,
-            hourCycle: 'h11',
-        }, 'hour');
-
-        if (!hours) {
-            return;
-        }
-
-        const fixed = String(Number(hours) % 12);
-        return formatNumber(fixed, token > 1 ? token : undefined);
-    },
-    k(token, getter) {
-        return formatNumber(getter({
-            hour: 'numeric',
-            hour12: false,
-            hourCycle: 'h24',
-        }, 'hour'), token > 2 ? token : undefined);
-    },
     a(_token, getter) {
         return getter({
             hour: 'numeric',
@@ -257,6 +214,24 @@ function getIOSWeekYear(date: Date, isUTC: boolean, weekStartDay: number): {
     };
 }
 
+function formatHour(hours: number, token: string, locale?: string): string {
+    if (Number.isNaN(hours)) {
+        throw new RangeError('Invalid time value');
+    }
+
+    let hour = hours;
+    if (token[0] === 'h') {
+        hour = hours % 12 || 12;
+    } else if (token[0] === 'K') {
+        hour = hours % 12;
+    } else if (token[0] === 'k') {
+        hour = hours || 24;
+    }
+    const formatter = new Intl.NumberFormat(locale);
+    const padding = Math.max(0, token.length - String(hour).length);
+    return formatter.format(0).repeat(padding) + formatter.format(hour);
+}
+
 export function formatDate(date: Date, format: string, {
     locale,
     isUTC,
@@ -365,6 +340,10 @@ export function formatDate(date: Date, format: string, {
             const firstCharacter = substring[0];
             if (firstCharacter === "'") {
                 return cleanEscapedString(substring);
+            }
+
+            if ('hHKk'.includes(firstCharacter)) {
+                return formatHour(isUTC ? date.getUTCHours() : date.getHours(), substring, locale);
             }
 
             if (formatters[firstCharacter]) {

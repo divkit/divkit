@@ -50,6 +50,8 @@ const moveEsbuildHelpersPlugin = (): Plugin => {
 
 export default defineConfig(({ isSsrBuild, mode }) => {
     if (mode === 'test') {
+        // Shared expression fixtures expect English formatting in the test workers.
+        process.env.LC_ALL = 'en_US.UTF-8';
         process.env.TZ = 'UTC';
     }
 
