@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:ShineData.kt:ShineData.Companion$fun fromJson: ShineData</ID>
     <ID>MagicNumber:ShineDrawable.kt:ShineDrawable$135</ID>
     <ID>MagicNumber:ShineDrawable.kt:ShineDrawable$180</ID>
     <ID>MagicNumber:ShineDrawable.kt:ShineDrawable$225</ID>

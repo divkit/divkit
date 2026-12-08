@@ -15,6 +15,7 @@ import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.images.ImagePreview
 import com.yandex.div.compose.images.ImageRequestParams
+import com.yandex.div.compose.images.ImageStateStorage
 import com.yandex.div.compose.images.isValidImageUri
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
@@ -65,6 +66,7 @@ internal fun observedImageModel(
     val previewState = previewPainter?.state?.collectAsState()?.value
     val isPreviewLoaded = previewState is AsyncImagePainter.State.Success
     val hasPlaceholder = !isImageLoaded && !isPreviewLoaded
+    TrackImageContent(imageStateStorage, data, hasContent = !hasPlaceholder)
     if (imageRequest != null && imagePainter != null) {
         DisposableEffect(imageStateStorage, imageRequest, imagePainter) {
             if (isPainterLoaded && successfulRequestRef.value === imageRequest) {
@@ -90,6 +92,19 @@ internal fun observedImageModel(
         wrapsWidth = data.width is DivSize.WrapContent,
         wrapsHeight = data.height is DivSize.WrapContent,
     )
+}
+
+@Composable
+private fun TrackImageContent(
+    imageStateStorage: ImageStateStorage,
+    data: DivBase,
+    hasContent: Boolean,
+) {
+    if (!hasContent) return
+    DisposableEffect(imageStateStorage, data) {
+        imageStateStorage.addContent(data)
+        onDispose { imageStateStorage.removeContent(data) }
+    }
 }
 
 @Composable

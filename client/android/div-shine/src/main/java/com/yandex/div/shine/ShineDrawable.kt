@@ -9,7 +9,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.PorterDuff
@@ -20,8 +19,7 @@ import android.graphics.Shader
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.view.animation.AccelerateDecelerateInterpolator
-import kotlin.math.abs
-import kotlin.math.tan
+import com.yandex.div.render.common.shine.ShineGeometry
 
 /**
  * Drawable that draws animated [LinearGradient].
@@ -34,7 +32,8 @@ class ShineDrawable(
     var config: Config = initialConfig
         set(value) {
             field = value
-            updateShader()
+            geometry = ShineGeometry(value.angle)
+            updateShader(geometry)
             updateValueAnimator()
             invalidateSelf()
         }
@@ -57,16 +56,16 @@ class ShineDrawable(
         override fun onAnimationCancel(p0: Animator) = Unit
     }
 
+    private var geometry = ShineGeometry(initialConfig.angle)
+
     private val gradientPaint = Paint().apply {
         xfermode = PorterDuffXfermode(
             PorterDuff.Mode.SRC_ATOP
         )
         isAntiAlias = true
-        updateShader()
     }
     private val regularPaint = Paint()
     private val drawRect = RectF()
-    private val shaderMatrix = Matrix()
     private var valueAnimator: ValueAnimator = createValueAnimator()
 
     override fun start() {
@@ -97,67 +96,30 @@ class ShineDrawable(
     public override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)
         drawRect.set(bounds)
-        updateShader()
+        updateShader(geometry)
     }
 
     override fun draw(canvas: Canvas) {
-        val gradientShader = gradientPaint.shader ?: return
-        var rotate = config.angle
-
-        fun translateHeight(): Float {
-            val tan = tan(Math.toRadians(rotate)).toFloat()
-            return drawRect.height() + abs(tan) * drawRect.width()
-        }
-
-        fun translateWidth(): Float {
-            val tan = tan(Math.toRadians(rotate)).toFloat()
-            return drawRect.width() + abs(tan) * drawRect.height()
-        }
-
-        fun offsetSymmetric(start: Float, percent: Float): Float {
-            val end = -start
-            return start + (end - start) * percent
-        }
-
-        val animatedValue = valueAnimator.animatedValue as Float
-
-        val dx: Float
-        val dy: Float
-
-        when (normalizeAngle(config.angle.toInt())) {
-            in 45 until 135 -> {
-                rotate -= 90
-                dx = 0f
-                dy = offsetSymmetric(-translateHeight(), animatedValue)
-            }
-            in 225 until 315 -> {
-                rotate -= 270
-                dx = 0f
-                dy = offsetSymmetric(translateHeight(), animatedValue)
-            }
-            in 135 until 225 -> {
-                rotate -= 180
-                dx = offsetSymmetric(translateWidth(), animatedValue)
-                dy = 0f
-            }
-            else -> { // 315 until 45
-                dx = offsetSymmetric(-translateWidth(), animatedValue)
-                dy = 0f
-            }
-        }
-
-        shaderMatrix.reset()
-        shaderMatrix.setRotate(rotate.toFloat(), drawRect.width() / 2f, drawRect.height() / 2f)
-        shaderMatrix.preTranslate(dx, dy)
-        gradientShader.setLocalMatrix(shaderMatrix)
-
+        if (gradientPaint.shader == null) return
         sourceBitmap?.let { bitmap ->
             canvas.drawBitmap(bitmap, null, drawRect, regularPaint)
         }
         config.tintColor?.let { color ->
             canvas.drawColor(color, PorterDuff.Mode.SRC_ATOP)
         }
-        canvas.drawRect(drawRect, gradientPaint)
+        val progress = valueAnimator.animatedValue as Float
+        geometry.offset(drawRect.width(), drawRect.height(), progress) { x, y ->
+            val saveCount = canvas.save()
+            canvas.translate(x, y)
+            canvas.drawRect(
+                drawRect.left - x,
+                drawRect.top - y,
+                drawRect.right - x,
+                drawRect.bottom - y,
+                gradientPaint,
+            )
+            canvas.restoreToCount(saveCount)
+        }
     }
 
     override fun setAlpha(alpha: Int) {
@@ -165,7 +127,8 @@ class ShineDrawable(
     }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
-        // No-op
+        regularPaint.colorFilter = colorFilter
+        invalidateSelf()
     }
 
     @Suppress("DeprecatedCallableAddReplaceWith")
@@ -184,7 +147,7 @@ class ShineDrawable(
         start()
     }
 
-    private fun updateShader() {
+    private fun updateShader(geometry: ShineGeometry) {
         val bounds = bounds
         val boundsWidth = bounds.width()
         val boundsHeight = bounds.height()
@@ -193,19 +156,12 @@ class ShineDrawable(
         }
         if (config.colors.isEmpty() || config.locations.isEmpty()) return
         if (config.colors.size != config.locations.size) return
-        val normalizedAngle = normalizeAngle(config.angle.toInt())
-        val vertical = normalizedAngle in 45 until 135 || normalizedAngle in 225 until 315
-        val endX = if (vertical) 0f else boundsWidth.toFloat()
-        val endY = if (vertical) boundsHeight.toFloat() else 0f
-        gradientPaint.shader = LinearGradient(
-            0f,
-            0f,
-            endX,
-            endY,
-            config.colors,
-            config.locations,
-            Shader.TileMode.CLAMP
-        )
+        gradientPaint.shader = geometry.gradientEndpoints(
+            boundsWidth.toFloat(),
+            boundsHeight.toFloat(),
+        ) { x0, y0, x1, y1 ->
+            LinearGradient(x0, y0, x1, y1, config.colors, config.locations, Shader.TileMode.CLAMP)
+        }
     }
 
     private fun createValueAnimator(): ValueAnimator {
@@ -219,14 +175,6 @@ class ShineDrawable(
             addUpdateListener(updateListener)
             addListener(animatorListener)
         }
-    }
-
-    private fun normalizeAngle(angle: Int): Int {
-        var normailzed = angle
-        if (normailzed < 0) {
-            normailzed += 360
-        }
-        return normailzed % 360
     }
 
     /**

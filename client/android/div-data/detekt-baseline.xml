@@ -4,6 +4,7 @@
   <CurrentIssues>
     <ID>ComplexCondition:Expressions.kt:this == null || !this.isConstant() || other == null || !other.isConstant()</ID>
     <ID>ForbiddenComment:Expression.kt:Expression$// TODO: set internal after TriggersController fix</ID>
+    <ID>LongMethod:ShineExtensionParams.kt:ShineExtensionParams.Companion$fun fromJson: ShineExtensionParams</ID>
     <ID>MagicNumber:ParsingException.kt:3</ID>
     <ID>MagicNumber:StoredValuesStorage.kt:StoredValuesStorage$1000L</ID>
     <ID>MatchingDeclarationName:TypeHelpers.kt:TypeHelper&lt;T&gt;</ID>

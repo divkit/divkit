@@ -13,6 +13,7 @@ import com.yandex.div.compose.DivView as ComposeDivView
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.extensions.pinchtozoom.PinchToZoomExtensionHandler
 import com.yandex.div.compose.extensions.shimmer.ShimmerExtensionHandler
+import com.yandex.div.compose.extensions.shine.ShineExtensionHandler
 import com.yandex.div.compose.histogram.DivHistogramConfiguration
 import com.yandex.div.compose.lottie.LottieExtensionHandler
 import com.yandex.div.compose.video.viewbased.ViewBasedDivVideoPlayerFactory
@@ -74,6 +75,7 @@ class RegressionComposeViewCreator(context: Context) {
                         )
                     ),
                     "shimmer" to ShimmerExtensionHandler(),
+                    "shine" to ShineExtensionHandler(),
                     "pinch-to-zoom" to PinchToZoomExtensionHandler(),
                 )
                 fontSourceProvider = ComposeFontSourceProvider()
