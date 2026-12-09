@@ -87,7 +87,7 @@
         } else if (variable.type === 'dict' || variable.type === 'array') {
             try {
                 JSON.parse(variable.value);
-            } catch (err) {
+            } catch {
                 return $l10nString('customVariablesJsonValidation');
             }
         }

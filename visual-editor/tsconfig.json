@@ -18,6 +18,14 @@
     "esModuleInterop": true,
     "strict": true
   },
-  "include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "rollup-typings.config.ts"],
+  "include": [
+    "src/**/*.d.ts",
+    "src/**/*.ts",
+    "src/**/*.js",
+    "src/**/*.svelte",
+    "rollup-typings.config.ts",
+    "playwright.config.ts",
+    "playwright/gallery/**/*.svelte"
+  ],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

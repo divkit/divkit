@@ -140,7 +140,7 @@
                 try {
                     value = JSON.parse(String(internalValue));
                     subtypeError = false;
-                } catch (err) {
+                } catch {
                     subtypeError = true;
                 }
             }

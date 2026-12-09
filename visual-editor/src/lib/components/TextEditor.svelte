@@ -54,7 +54,7 @@
                     let json;
                     try {
                         json = JSON.parse(value);
-                    } catch (err) {}
+                    } catch {}
                     if (json) {
                         prevVal = value;
                         state.pushCommand(new SetJsonCommand(state, value));

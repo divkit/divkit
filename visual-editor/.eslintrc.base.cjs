@@ -229,7 +229,7 @@ module.exports = {
         },
         // ALL THE TESTS
         {
-            files: ['**/tests/**/*.js', '**/tests/**/*.ts', '*.hermione.*', '*.spec.*', '*.test.*', '*.unit.*'],
+            files: ['**/tests/**/*.js', '**/tests/**/*.ts', '*.hermione.*', '*.spec.*', '*.test.*', '*.unit.*', '*.pw.ts'],
             plugins: ['mocha'],
             env: {
                 jest: true,

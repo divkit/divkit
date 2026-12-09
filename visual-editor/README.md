@@ -36,3 +36,16 @@ const instance = DivProEditor.init({
 
 instance.getValue();
 ```
+
+### Component tests
+
+Run `npm ci`, then `npx playwright install chromium --only-shell`. Open the
+component gallery with `npm run storybook` or run `npm run test:components`
+to start the gallery and check it in headless Chromium.
+
+Each `*.story.svelte` next to a control defines one isolated, interactive
+example. The gallery exposes these examples to Playwright's `mount` fixture.
+Place each `<Component>.pw.ts` test file beside its component. Store its Linux
+screenshot baselines in the `__screenshots__/` subdirectory of that same folder.
+After an intentional visual change, run
+`npm run test:components -- --update-snapshots` on Linux and review the image diff.

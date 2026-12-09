@@ -58,7 +58,7 @@ export function parseAction(action: Action | undefined, customActions: ActionDes
         for (const key of params.keys()) {
             obj[key] = params.get(key) as string;
         }
-    } catch (err) {
+    } catch {
         return {
             type: 'url',
             url

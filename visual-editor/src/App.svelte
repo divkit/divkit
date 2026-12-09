@@ -1,4 +1,5 @@
 <script lang="ts">
+    import './theme.css';
     import { setContext } from 'svelte';
     import { get } from 'svelte/store';
     import SplitView, { type State as SplitViewState } from './lib/components/SplitView.svelte';
@@ -398,7 +399,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- svelte-ignore a11y_mouse_events_have_key_events -->
 <div
-    class="app"
+    class="app divkit-editor-theme"
     class:app_dark={$themeStore === 'dark'}
     on:mouseover={onMouseOver}
     on:mouseout={onMouseOut}
@@ -446,133 +447,6 @@
         height: 100%;
         color: var(--text-primary);
         background-color: var(--background-primary);
-    }
-
-    .app {
-        color-scheme: light;
-
-        --monospace-font: Droid Sans Mono, "monospace", monospace,
-            Droid Sans Fallback;
-    }
-
-    .app_dark {
-        color-scheme: dark;
-    }
-
-    .app {
-        --bg-primary: #fff;
-        --bg-secondary: #eee; /* #d8d8d8; */ /*rgba(0, 0, 0, .15);*/
-        --bg-tertiary: #ccc;
-
-        --separator: #ccc;
-        --separator-secondary: #aaa;
-
-        --icon-filter: invert(1);
-
-        --background-overflow: #F7F7F8;
-        --background-overflow-transparent: rgba(246, 246, 247, .85);
-        --background-primary: #FFFFFF;
-        --background-secondary: #FFFFFF;
-        --background-tertiary: #FFFFFF;
-
-        --fill-opaque-minus-1: #fff;
-        --fill-transparent-minus-1: rgba(255, 255, 255, 0.12);
-        --fill-transparent-05: rgba(0, 0, 0, 0.03);
-        --fill-transparent-1: rgba(0, 0, 0, 0.06);
-        --fill-transparent-2: rgba(0, 0, 0, 0.09);
-        --fill-transparent-25: rgba(0, 0, 0, 0.11);
-        --fill-transparent-3: rgba(0, 0, 0, 0.12);
-        --fill-transparent-4: rgba(0, 0, 0, 0.18);
-        --fill-opaque-1: #f0f0f0;
-
-        --fill-accent-1: rgba(89, 89, 232, 0.08);
-        --fill-accent-2: rgba(89, 89, 232, 0.13);
-        --fill-accent-3: rgba(89, 89, 232, 0.25);
-        --fill-accent-4: rgba(89, 89, 232, 0.31);
-
-        --applied-splitter: #CCCCCC;
-        --applied-overlay: rgba(0, 0, 0, 0.12);
-
-        --text-primary: #1D222B;
-        --text-secondary: #70747A;
-        --text-tertiary: #B0B0B0;
-
-        --accent-purple: #5959E8;
-        --accent-purple-sub: #3D3DE3;
-        --accent-purple-hover: #545BD6;
-        --accent-purple-active: #4E54C9;
-        --accent-orange: #FF9000;
-        --accent-red: #FC3F6C;
-        --accent-red-hover: #e02b55;
-
-        --fill-orange-1: rgba(255, 144, 0, 0.11);
-        --fill-orange-2: rgba(255, 144, 0, 0.22);
-
-        --fill-red-1: rgba(252, 63, 108, 0.11);
-        --fill-red-2: rgba(252, 63, 108, 0.22);
-
-        --shadow-16: 0px 2px 8px rgba(0, 0, 0, 0.14);
-        --shadow-32: 0px 8px 16px rgba(0, 0, 0, 0.14);
-
-        --icons-gray: #A7AAB1;
-    }
-
-    .app_dark {
-        --bg-primary: #000;
-        --bg-secondary: #333333; /*rgba(255, 255, 255, .2);*/
-        --bg-tertiary: #444;
-
-        --separator: #777;
-        --separator-secondary: #888;
-
-        --icon-filter: none;
-
-        --background-overflow: #0F0F0F;
-        --background-overflow-transparent: rgba(15, 15, 15, .85);
-        --background-primary: #1C1C1C;
-        --background-secondary: #262626;
-        --background-tertiary: #363636;
-
-        --fill-opaque-minus-1: #191919;
-        --fill-transparent-minus-1: rgba(0, 0, 0, 0.12);
-        --fill-transparent-05: rgba(255, 255, 255, 0.05);
-        --fill-transparent-1: rgba(255, 255, 255, 0.1);
-        --fill-transparent-2: rgba(255, 255, 255, 0.15);
-        --fill-transparent-25: rgba(255, 255, 255, 0.18);
-        --fill-transparent-3: rgba(255, 255, 255, 0.2);
-        --fill-transparent-4: rgba(255, 255, 255, 0.36);
-
-        --fill-accent-1: rgba(89, 89, 232, 0.13);
-        --fill-accent-2: rgba(89, 89, 232, 0.32);
-        --fill-accent-3: rgba(89, 89, 232, 0.52);
-        --fill-accent-4: rgba(89, 89, 232, 0.72);
-        --fill-opaque-1: #333333;
-
-        --applied-splitter: #626262;
-        --applied-overlay: rgba(0, 0, 0, 0.4);
-
-        --text-primary: #FFFFFF;
-        --text-secondary: rgba(255, 255, 255, 0.5);
-        --text-tertiary: rgba(255, 255, 255, 0.23);
-
-        --accent-purple: #595DFF;
-        --accent-purple-sub: #7A7DFF;
-        --accent-purple-hover: #6A6DFF;
-        --accent-purple-active: #7A7DFF;
-        --accent-orange: #FF9000;
-        --accent-red: #FC3F6C;
-        --accent-red-hover: #ff6186;
-
-        --fill-orange-1: rgba(255, 144, 0, 0.2);
-        --fill-orange-2: rgba(255, 144, 0, 0.3);
-
-        --fill-red-1: rgba(252, 63, 108, .2);
-        --fill-red-2: rgba(252, 63, 108, .3);
-
-        --shadow-16: 0px 4px 8px rgba(0, 0, 0, 0.26);
-        --shadow-32: 0px 8px 16px rgba(0, 0, 0, 0.26);
-
-        --icons-gray: #656565;
     }
 
     /* ::backgrop doesn't inherit vars */

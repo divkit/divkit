@@ -78,7 +78,7 @@ export function calcSelectionOffset(selection: Selection | null, container: HTML
         }
 
         return res;
-    } catch (err) {
+    } catch {
         return 0;
     }
 }
@@ -94,7 +94,7 @@ export function setSelectionOffset(selection: Selection | null, node: Node, rang
                     range.setEnd(node, offset);
                 }
             }
-        } catch (err) {}
+        } catch {}
         return;
     }
     if (node instanceof HTMLElement && (node.tagName === 'BR' || node.tagName === 'IMG')) {
@@ -108,7 +108,7 @@ export function setSelectionOffset(selection: Selection | null, node: Node, rang
                 range.setEnd(parent, index);
                 selection.addRange(range);
             }
-        } catch (err) {}
+        } catch {}
         return;
     }
 

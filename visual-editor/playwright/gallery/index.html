@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Visual Editor component stories</title>
+</head>
+<body>
+    <main id="gallery"></main>
+    <script type="module">
+        import { mount } from 'svelte';
+        import Gallery from './Gallery.svelte';
+
+        mount(Gallery, { target: document.getElementById('gallery') });
+    </script>
+</body>
+</html>

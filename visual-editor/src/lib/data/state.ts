@@ -491,7 +491,7 @@ export class State {
                             store[key] = translations;
                             this.storeTankerKey(key);
                         }
-                    } catch (_err) {
+                    } catch {
                         // do nothing
                     }
                 }
@@ -565,7 +565,7 @@ export class State {
                     name,
                     value
                 });
-            } catch (err) {
+            } catch {
                 // continue
             }
         }
@@ -694,7 +694,7 @@ export class State {
                                 map.set(key, set);
                             }
                         });
-                    } catch (_err) {
+                    } catch {
                         // do nothing
                     }
                 }
