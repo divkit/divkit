@@ -79,6 +79,8 @@ function createInteractiveTestCase(testCase, testPath) {
         for (const step of steps) {
             if (step.type === 'tap' || step.type === 'swipe') {
                 await this.browser.yaInteractiveGesture(step);
+            } else if (step.type === 'scroll_to') {
+                await this.browser.yaInteractiveScrollTo(step);
             } else if (step.type === 'edit_text') {
                 await this.browser.yaInteractiveEditText(step);
             } else if (step.type === 'div_action') {

@@ -1,6 +1,8 @@
 'use strict';
 
-module.exports = async function(step) {
+const queryInteractiveTarget = require('./helpers/queryInteractiveTarget');
+
+module.exports = async function(step, { clipToVisible = false } = {}) {
     const directions = {
         up: [{ x: 0.5, y: 0.9 }, { x: 0.5, y: 0.1 }],
         down: [{ x: 0.5, y: 0.1 }, { x: 0.5, y: 0.9 }],
@@ -26,46 +28,30 @@ module.exports = async function(step) {
         throw new Error('Swipe points must be different');
     }
 
-    const queryTarget = mode => this.execute((target, mode) => {
-        let elements;
-        if (target?.type === 'div_id') {
-            elements = [...document.querySelectorAll('[data-test-id]')]
-                .filter(element => element.getAttribute('data-test-id') === target.id);
-        } else if (target?.type === 'text') {
-            elements = [...document.querySelectorAll('body *')].filter(element =>
-                element.textContent === target.text &&
-                ![...element.children].some(child => child.textContent === target.text));
-        } else {
-            throw new Error(`Unsupported gesture target: ${JSON.stringify(target)}`);
-        }
-        if (mode !== 'exists') {
-            elements = elements.filter(element => {
-                const rect = element.getBoundingClientRect();
-                return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden' &&
-                    !element.closest('[aria-hidden="true"]');
-            });
-        }
-        if (mode !== 'get') {
-            return elements.length > 0;
-        }
-        if (elements.length !== 1) {
-            throw new Error(`Expected one gesture target, found ${elements.length}: ${JSON.stringify(target)}`);
-        }
-        return elements[0];
-    }, step.target, mode);
-
-    await this.waitUntil(() => queryTarget('exists'), {
+    await this.waitUntil(() => this.execute(queryInteractiveTarget, step.target, 'exists'), {
         timeout: 3000,
         timeoutMsg: `Gesture target did not appear within 3s: ${JSON.stringify(step.target)}`,
     });
-    await this.waitUntil(() => queryTarget('visible'), {
+    await this.waitUntil(() => this.execute(queryInteractiveTarget, step.target, 'visible'), {
         timeout: 3000,
         timeoutMsg: `Gesture target did not become visible within 3s: ${JSON.stringify(step.target)}`,
     });
-    const target = await queryTarget('get');
+    const target = await this.execute(queryInteractiveTarget, step.target, 'get');
 
-    const coordinates = await this.execute((element, points) => {
-        const rect = element.getBoundingClientRect();
+    const coordinates = await this.execute(async (element, points, clipToVisible) => {
+        let rect = element.getBoundingClientRect();
+        if (clipToVisible) {
+            rect = await new Promise(resolve => {
+                const observer = new IntersectionObserver(([entry]) => {
+                    observer.disconnect();
+                    resolve(entry.intersectionRect);
+                });
+                observer.observe(element);
+            });
+            if (rect.width === 0 || rect.height === 0) {
+                throw new Error('Scroll container is outside the visible area');
+            }
+        }
         return points.map(point => {
             const x = Math.round(rect.left + rect.width * point.x);
             const y = Math.round(rect.top + rect.height * point.y);
@@ -74,7 +60,7 @@ module.exports = async function(step) {
             }
             return { x, y };
         });
-    }, target, points);
+    }, target, points, clipToVisible);
 
     const actions = [
         { type: 'pointerMove', duration: 0, origin: 'viewport', ...coordinates[0] },
