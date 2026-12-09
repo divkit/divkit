@@ -20,6 +20,7 @@ version = divkitVersion.withGroovyBuilder {
 }
 
 kotlin {
+    coreLibrariesVersion = libs.versions.kotlin.core.libraries.get()
     jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
 
     explicitApi()

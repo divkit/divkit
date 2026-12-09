@@ -1,4 +1,5 @@
 kotlin {
+    coreLibrariesVersion = libs.versions.kotlin.core.libraries.get()
     jvmToolchain(libs.versions.jvm.toolchain.get().toInteger())
 }
 

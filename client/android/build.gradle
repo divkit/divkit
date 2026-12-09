@@ -1,6 +1,7 @@
 import com.yandex.div.gradle.FileExtensions
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 buildscript {
@@ -55,11 +56,15 @@ allprojects {
         }
     }
 
-    tasks.withType(KotlinCompile).configureEach {
+    tasks.withType(KotlinCompilationTask).configureEach {
         compilerOptions {
             apiVersion = KotlinVersion.KOTLIN_2_2
-            languageVersion = KotlinVersion.KOTLIN_2_2
+            languageVersion = KotlinVersion.KOTLIN_2_3
+        }
+    }
 
+    tasks.withType(KotlinCompile).configureEach {
+        compilerOptions {
             jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
 
             optIn.addAll(

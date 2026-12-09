@@ -11,6 +11,10 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+metro {
+    automaticallyAddRuntimeDependencies.set(false)
+}
+
 kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
@@ -107,8 +111,13 @@ extensions.configure<KotlinMultiplatformAndroidComponentsExtension> {
     }
 }
 
-// Android KMP has one variant: preview tooling must not enter published dependencies.
 dependencies {
+    commonMainImplementation(libs.metro.runtime) {
+        // Metro metadata also requests the compiler's stdlib in commonMain.
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+    }
+
+    // Android KMP has one variant: preview tooling must not enter published dependencies.
     add("androidRuntimeClasspath", libs.androidx.compose.ui.tooling)
 }
 
