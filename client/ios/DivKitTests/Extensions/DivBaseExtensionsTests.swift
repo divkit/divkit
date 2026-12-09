@@ -414,6 +414,46 @@ final class DivBaseExtensionsTests: XCTestCase {
     assertEqual(block, expectedBlock)
   }
 
+  func test_ItemBuilderAnimatesAppearanceAfterBeingGone() throws {
+    for divId in [nil, "template"] as [String?] {
+      let context = DivBlockModelingContext()
+      context.variablesStorage.set(
+        cardId: context.cardId,
+        variables: ["visibility": .string("gone")]
+      )
+      let div = divContainer(
+        itemBuilder: DivCollectionItemBuilder(
+          data: .value([[:]]),
+          prototypes: [
+            DivCollectionItemBuilder.Prototype(
+              div: divSeparator(
+                id: divId,
+                transitionIn: .divFadeTransition(DivFadeTransition()),
+                transitionTriggers: [.visibilityChange],
+                visibility: expression("@{visibility}")
+              ),
+              id: expression("item_@{index}")
+            ),
+          ]
+        )
+      )
+      _ = makeBlock(div, context: context)
+
+      context.variablesStorage.update(
+        cardId: context.cardId,
+        name: "visibility",
+        value: "visible"
+      )
+      let container: ContainerBlock = try makeBlock(div, context: context).child.unwrap()
+      let animation = try XCTUnwrap(
+        container.children.first?.content as? DetachableAnimationBlock,
+        "Static id: \(divId ?? "nil")"
+      )
+
+      XCTAssertEqual(animation.animationIn?.count, 1, "Static id: \(divId ?? "nil")")
+    }
+  }
+
   func test_WithVisibility_Invisible() {
     let block = makeBlock(
       divSeparator(

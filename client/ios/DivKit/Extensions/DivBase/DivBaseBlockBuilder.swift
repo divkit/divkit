@@ -322,6 +322,7 @@ final class DivBaseBlockBuilder {
   ) -> Block {
     context.stateManager.setBlockVisibility(
       statePath: statePath,
+      resolvedId: identity,
       div: div,
       isVisible: false
     )
