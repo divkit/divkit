@@ -1,4 +1,4 @@
-import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { vitePreprocess } from './tools/vite-svelte/preprocess.mjs';
 
 export default {
     preprocess: vitePreprocess(),

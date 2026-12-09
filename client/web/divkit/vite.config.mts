@@ -1,10 +1,10 @@
 /* eslint-disable no-nested-ternary */
 
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 
-import { defineConfig, type LibraryFormats, type Plugin, type PluginOption } from 'vite';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
-import pkg from './package.json';
+import { defineConfig, type LibraryFormats } from 'vite';
+import { svelte } from './tools/vite-svelte/index.mjs';
+import pkg from './package.json' with { type: 'json' };
 
 const HYDRATABLE = Boolean(process.env.HYDRATABLE);
 const DEVTOOL = Boolean(process.env.DEVTOOL);
@@ -16,38 +16,6 @@ const banner = `/*!
     @licence Apache-2.0
 */`;
 
-const BANNER_RE = /\/\*\!(?:.|\n)+?\*\//;
-
-const moveEsbuildHelpersPlugin = (): Plugin => {
-    return {
-        name: 'move-esbuild-helpers-plugin',
-        enforce: 'post',
-        generateBundle(_, bundle) {
-            // Dirty Vite fix
-            // Vite produces correct iife code in lib mode,
-            // only if exports are used and the lib.name doesn't contain a "."
-            // This is almost the same code, as the original Vite code:
-            // https://github.com/vitejs/vite/blob/a0ed4057c90a1135aa58d06305f446e232f63e2a/packages/vite/src/node/plugins/esbuild.ts#L347-L375
-            for (const key in bundle) {
-                const item = bundle[key];
-                if (!key.endsWith('.js') || item.type !== 'chunk') {
-                    continue;
-                }
-                const code = item.code;
-                const contentIndex = code.search(/\(function\s*\(\)\s*{\s*['"]use strict['"];/);
-                if (contentIndex >= 0) {
-                    const helpers = code.slice(0, contentIndex);
-                    const banner = (code.match(BANNER_RE) || [])[0] || '';
-                    item.code = banner + code
-                        .slice(contentIndex)
-                        .replace('"use strict";', () => '"use strict";' + helpers)
-                        .replace(BANNER_RE, '');
-                }
-            }
-        }
-    };
-};
-
 export default defineConfig(({ isSsrBuild, mode }) => {
     if (mode === 'test') {
         // Shared expression fixtures expect English formatting in the test workers.
@@ -57,21 +25,10 @@ export default defineConfig(({ isSsrBuild, mode }) => {
 
     const isProd = mode === 'production';
     const outputSubDir = FORMAT === 'iife' ? 'browser/' : (FORMAT === 'es' ? 'esm/' : '');
-
-    const plugins: PluginOption[] = [svelte({
-        compilerOptions: {
-            immutable: true,
-            hydratable: HYDRATABLE
-        }
-    })];
-    if (FORMAT === 'iife') {
-        plugins.push(
-            moveEsbuildHelpersPlugin()
-        );
-    }
+    const isDefaultClient = !isSsrBuild && FORMAT === 'cjs' && !HYDRATABLE && !DEVTOOL;
 
     return {
-        plugins,
+        plugins: [svelte({ hydratable: HYDRATABLE })],
         define: {
             'process.env.DEVTOOL': JSON.stringify(DEVTOOL || !isProd),
             'process.env.IS_PROD': JSON.stringify(isProd),
@@ -87,6 +44,8 @@ export default defineConfig(({ isSsrBuild, mode }) => {
         },
         build: {
             target: ['chrome67', 'safari14', 'firefox68'],
+            // All client variants share dist/client.css. Write it once during the full build.
+            emitAssets: process.env.DIVKIT_BUILD_ALL === '1' ? isDefaultClient : undefined,
             emptyOutDir: false,
             sourcemap: true,
             lib: isSsrBuild ? {
@@ -98,10 +57,10 @@ export default defineConfig(({ isSsrBuild, mode }) => {
                 name: 'unused'
             },
             minify: true,
-            rollupOptions: {
+            rolldownOptions: {
                 external: [],
                 output: {
-                    banner,
+                    postBanner: banner,
                     entryFileNames() {
                         return outputSubDir + (isSsrBuild ?
                             `server.${FORMAT === 'es' ? 'm' : ''}js` :

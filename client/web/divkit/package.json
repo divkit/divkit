@@ -71,7 +71,7 @@
     "check:svelte": "svelte-check --threshold error",
     "build:watch": "npm run build:peggy && vite",
     "build:peggy": "peggy src/expressions/expressions.peggy --allowed-start-rules start,JsonStringContents --format es",
-    "build:prod": "npm run build:peggy && rm -rf dist/ && concurrently \"npm run build:prod:*\"",
+    "build:prod": "npm run build:peggy && rm -rf dist/ && DIVKIT_BUILD_ALL=1 concurrently --max-processes 2 \"npm run build:prod:* -- --bypass-lock\"",
     "build:prod:cjs-client": "vite build",
     "build:prod:cjs-client-hydratable": "HYDRATABLE=1 vite build",
     "build:prod:cjs-client-devtool": "DEVTOOL=1 vite build",
@@ -83,7 +83,7 @@
     "build:prod:iife-client": "FORMAT=iife vite build",
     "build:prod:iife-client-hydratable": "FORMAT=iife HYDRATABLE=1 vite build",
     "build:prod:iife-client-devtool": "FORMAT=iife DEVTOOL=1 vite build",
-    "perf:expressions": "npx vite-node tests/expressions/perf.ts",
+    "perf:expressions": "vite-node tests/expressions/perf.ts",
     "prepublishOnly": "cp ../../../LICENSE ./"
   },
   "browserslist": {
@@ -106,10 +106,10 @@
     ]
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "3.1.2",
+    "@types/node": "22.20.7",
     "@typescript-eslint/eslint-plugin": "5.59.1",
     "@typescript-eslint/parser": "5.59.1",
-    "@vitest/ui": "3.2.4",
+    "@vitest/ui": "4.1.9",
     "chai": "4.3.7",
     "concurrently": "9.1.1",
     "eslint": "8.47.0",
@@ -123,8 +123,10 @@
     "peggy": "3.0.2",
     "svelte": "4.2.19",
     "svelte-check": "4.1.1",
+    "svelte-hmr": "0.16.0",
     "typescript": "5.7.2",
-    "vite": "5.4.21",
-    "vitest": "3.2.4"
+    "vite": "8.4.1",
+    "vite-node": "6.0.0",
+    "vitest": "4.1.9"
   }
 }

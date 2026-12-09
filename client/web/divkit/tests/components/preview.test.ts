@@ -14,7 +14,9 @@ let previewImage: HTMLImageElement;
 
 beforeEach(() => {
     previewImage = document.createElement('img');
-    vi.stubGlobal('Image', vi.fn(() => previewImage));
+    vi.stubGlobal('Image', function Image() {
+        return previewImage;
+    });
     target = document.createElement('div');
     document.body.append(target);
     vi.stubGlobal('ResizeObserver', class {
