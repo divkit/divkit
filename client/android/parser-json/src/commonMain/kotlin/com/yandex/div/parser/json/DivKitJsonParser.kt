@@ -2,6 +2,7 @@ package com.yandex.div.parser.json
 
 import com.yandex.div.core.annotations.ExperimentalApi
 import com.yandex.div.core.json.JsonObject
+import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivData
 import com.yandex.div.model.DivPatch
 import com.yandex.div.model.DivTemplate
@@ -38,6 +39,11 @@ public class DivKitJsonParser private constructor(
     @Throws(ParsingException::class)
     public fun serializePatch(value: DivPatch): JsonObject {
         return parserComponent.divPatchJsonEntityParser.value.serialize(context, value)
+    }
+
+    @Throws(ParsingException::class)
+    public fun deserializeAction(data: JsonObject): DivAction {
+        return parserComponent.divActionJsonEntityParser.value.deserialize(context, data)
     }
 
     public fun parseTemplates(data: JsonObject): TemplateParsingResult<DivTemplate> {

@@ -12,7 +12,9 @@ import com.yandex.div.evaluable.Evaluator
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.model.Div
+import com.yandex.div.model.DivActionTyped
 import com.yandex.div.model.DivTemplate
+import com.yandex.div.model.DivTypedValue
 import com.yandex.div.model.DivVariable
 import com.yandex.div.model.expression.MutableExpression
 import com.yandex.div.parser.json.context.DivParsingEnvironment
@@ -28,6 +30,23 @@ import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 @OptIn(ExperimentalApi::class)
 class DivKitJsonParserTest {
+    @Test
+    fun parsesStandaloneActions() {
+        val parser = DivKitJsonParser.Builder().build()
+        val urlAction = parser.deserializeAction(
+            JsonObject("""{"log_id":"open","url":"div-action://set_variable?name=x&value=1"}""")
+        )
+        assertEquals("open", urlAction.logId?.rawValue)
+        assertEquals("div-action://set_variable?name=x&value=1", urlAction.url?.rawValue.toString())
+
+        val typedAction = parser.deserializeAction(JsonObject(
+            """{"log_id":"set","typed":{"type":"set_variable","variable_name":"x","value":{"type":"integer","value":1}}}"""
+        ))
+        val setVariable = assertIs<DivActionTyped.SetVariable>(typedAction.typed).value
+        assertEquals("x", setVariable.variableName.rawValue)
+        assertEquals(1L, assertIs<DivTypedValue.Integer>(setVariable.value).value.value.rawValue)
+    }
+
     @Test
     fun retainsTemplatesForCardsAndPatches() {
         val parser = DivKitJsonParser.Builder().build()
