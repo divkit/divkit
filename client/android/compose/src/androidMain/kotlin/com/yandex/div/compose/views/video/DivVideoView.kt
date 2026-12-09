@@ -28,6 +28,7 @@ import com.yandex.div.compose.video.DivVideoPlayerConfig
 import com.yandex.div.compose.video.DivVideoResolution
 import com.yandex.div.compose.video.DivVideoSource
 import com.yandex.div.compose.video.registerPlayer
+import com.yandex.div.compose.views.tabs.LocalIsMeasurementPass
 import com.yandex.div2.DivVideo
 import com.yandex.div2.DivVideoScale
 import kotlinx.coroutines.flow.drop
@@ -50,8 +51,8 @@ internal fun DivVideoView(modifier: Modifier, data: DivVideo) {
         onDispose { player.release() }
     }
 
-    data.id?.let {
-        component.videoPlayerStorage.registerPlayer(it, player)
+    if (data.id != null && !LocalIsMeasurementPass.current) {
+        component.videoPlayerStorage.registerPlayer(data, player)
     }
 
     ObserveVideoActions(player, data)

@@ -8,10 +8,12 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.context.DivViewCoroutineScopeProvider
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.scroll.ScrollTarget
+import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.scroll.toScrollOverflow
 import com.yandex.div.render.common.scroll.DivScrollActionUtils
 import com.yandex.div2.Div
 import com.yandex.div2.DivActionScrollBy
+import com.yandex.div2.DivTabs
 import kotlin.math.sign
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -23,21 +25,27 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun BindTabsScrollActions(
-    id: String?,
+    model: DivTabs,
     items: List<Div>,
     state: DivTabsState? = null,
     animation: TabTitleAnimation? = null,
 ) {
-    if (id == null || LocalIsMeasurementPass.current) return
+    val id = model.id ?: return
+    if (LocalIsMeasurementPass.current) return
 
     val component = LocalComponent.current
     val targetStorage = component.scrollTargetStorage
     val coroutineScopeProvider = component.coroutineScopeProvider
     val reporter = component.reporter
     val currentAnimation by rememberUpdatedState(animation)
-    DisposableEffect(id, items, state) {
+    val resolver = component.expressionResolver
+    val namespace = LocalDivStatePath.current.namespace
+    DisposableEffect(items, state, model, resolver, namespace) {
         val selector = state?.let { TabSelector(it, items, coroutineScopeProvider) { currentAnimation } }
         val target = ScrollTarget(
+            model = model,
+            resolver = resolver,
+            namespace = namespace,
             items = items,
             scrollTo = { index, animated, _, duration -> selector?.selectTab(index, animated, duration) },
             scrollToOffset = { offset, _, _ -> reporter.reportOffsetIgnored(id, offset) },

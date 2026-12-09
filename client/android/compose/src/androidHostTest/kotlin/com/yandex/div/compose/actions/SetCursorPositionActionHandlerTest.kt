@@ -6,9 +6,13 @@ import com.yandex.div.compose.focus.FocusBindingStorage
 import com.yandex.div.data.Variable
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.constant
+import com.yandex.div.test.data.container
 import com.yandex.div.test.data.expression
+import com.yandex.div.test.data.input
 import com.yandex.div.test.data.intExpression
 import com.yandex.div.test.data.setCursorPositionAction
+import com.yandex.div.test.data.text
+import com.yandex.div2.Div
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import kotlin.test.BeforeTest
@@ -18,7 +22,16 @@ import kotlin.test.assertNull
 
 @RunWith(AndroidJUnit4::class)
 class SetCursorPositionActionHandlerTest {
-    private val environment = ActionHandlerEnvironment()
+    private val inputModel = input(id = "input", textVariable = "value")
+    private val duplicateInputModel = input(id = "input", textVariable = "other")
+    private val secondInputModel = input(id = "second", textVariable = "second")
+    private val nonInputModel = text(id = "text", text = "Label")
+    private val duplicateTextModel = text(id = "input", text = "Label with input ID")
+    private val environment = ActionHandlerEnvironment(
+        root = container(items = listOf(
+            inputModel, duplicateInputModel, secondInputModel, nonInputModel, duplicateTextModel,
+        )),
+    )
     private val storage = FocusBindingStorage(environment.reporter)
     private val handler = SetCursorPositionActionHandler(storage, environment.reporter)
     private val input = FakeInput(shownLength = 17)
@@ -26,7 +39,7 @@ class SetCursorPositionActionHandlerTest {
     @BeforeTest
     fun setUp() {
         environment.init(setCursorPositionActionHandler = handler)
-        storage.register("input", FocusBindingStorage.InputTarget(mock(), input))
+        registerInput(inputModel, input)
     }
 
     @Test
@@ -99,7 +112,9 @@ class SetCursorPositionActionHandlerTest {
     @Test
     fun `element that is not an input is not found`() {
         environment.reporter.failOnError = false
-        storage.register("text", FocusBindingStorage.Target(mock()))
+        storage.register("text", FocusBindingStorage.Target(
+            mock(), nonInputModel.value(), environment.expressionResolver, null,
+        ))
 
         environment.handle(action(typed = setCursorPositionAction("text", start = 0)))
 
@@ -108,7 +123,9 @@ class SetCursorPositionActionHandlerTest {
 
     @Test
     fun `input is found next to another element with its id`() {
-        storage.register("input", FocusBindingStorage.Target(mock()))
+        storage.register("input", FocusBindingStorage.Target(
+            mock(), duplicateTextModel.value(), environment.expressionResolver, null,
+        ))
 
         environment.handle(action(typed = setCursorPositionAction("input", start = 7, end = 12)))
 
@@ -118,7 +135,7 @@ class SetCursorPositionActionHandlerTest {
     @Test
     fun `two inputs with one id are ambiguous`() {
         environment.reporter.failOnError = false
-        storage.register("input", FocusBindingStorage.InputTarget(mock(), FakeInput(shownLength = 17)))
+        registerInput(duplicateInputModel, FakeInput(shownLength = 17))
 
         environment.handle(action(typed = setCursorPositionAction("input", start = 7)))
 
@@ -131,7 +148,7 @@ class SetCursorPositionActionHandlerTest {
         val target = Variable.StringVariable("target", "input")
         environment.variableController.declare(target)
         val second = FakeInput(shownLength = 17)
-        storage.register("second", FocusBindingStorage.InputTarget(mock(), second))
+        registerInput(secondInputModel, second)
         val action = action(typed = setCursorPositionAction(expression("@{target}"), constant(7L)))
 
         environment.handle(action)
@@ -155,6 +172,12 @@ class SetCursorPositionActionHandlerTest {
         environment.handle(action(typed = typed))
 
         assertEquals(TextRange(7, 12), input.selection)
+    }
+
+    private fun registerInput(model: Div, input: FakeInput) {
+        val data = model.value()
+        val target = FocusBindingStorage.InputTarget(mock(), input, data, environment.expressionResolver, null)
+        storage.register(requireNotNull(data.id), target)
     }
 
     private class FakeInput(private val shownLength: Int) : FocusBindingStorage.InputText {

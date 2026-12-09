@@ -195,7 +195,7 @@ internal fun PagerContent(
     ) {
         PagerScrollLayout(listState, itemWindow, settledPage, snapPosition, neighbourSize, selectedActionsHandler)
     }
-    BindPagerScrollActions(id = pager.id, items = items, layout = scrollLayout)
+    BindPagerScrollActions(model = pager, items = items, layout = scrollLayout)
 
     OrientedLazyList(
         isHorizontal = isHorizontal,

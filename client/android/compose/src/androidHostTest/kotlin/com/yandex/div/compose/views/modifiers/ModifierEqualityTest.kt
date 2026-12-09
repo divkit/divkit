@@ -19,6 +19,7 @@ import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.expressions.observedValue
+import com.yandex.div.compose.state.WithRootStatePath
 import com.yandex.div.compose.utils.observeInsets
 import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.data.Variable
@@ -250,11 +251,13 @@ class ModifierEqualityTest {
                 LocalDivViewContext provides viewContext,
                 LocalComponent provides viewContext.rootLocalComponent
             ) {
-                val modifier = div.modifier()
-                if (counter == 0) {
-                    initialModifier = modifier
-                } else {
-                    modifierOnRecomposition = modifier
+                WithRootStatePath(0) {
+                    val modifier = div.modifier()
+                    if (counter == 0) {
+                        initialModifier = modifier
+                    } else {
+                        modifierOnRecomposition = modifier
+                    }
                 }
             }
         }

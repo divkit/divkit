@@ -5,11 +5,12 @@ import com.yandex.div.compose.createActionHandlingContext
 import com.yandex.div.compose.createExpressionResolver
 import com.yandex.div.compose.variables.DivPropertyVariableExecutor
 import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div2.Div
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivSightAction
 import org.mockito.kotlin.mock
 
-internal class ActionHandlerEnvironment {
+internal class ActionHandlerEnvironment(root: Div? = null) {
     val reporter = TestReporter()
     val variableController = DivVariableController()
 
@@ -18,7 +19,7 @@ internal class ActionHandlerEnvironment {
         variableController = variableController
     )
 
-    val context = createActionHandlingContext(expressionResolver)
+    val context = createActionHandlingContext(expressionResolver, reporter, root = root)
 
     lateinit var actionHandler: DivActionHandler
     lateinit var propertyVariableExecutor: DivPropertyVariableExecutor

@@ -28,6 +28,12 @@ sealed class DivBlock(
     val expressionResolver: ExpressionResolver,
     val path: DivStatePath,
 ) {
+    /** A popup changes namespace for binding identity but remains below its anchor in the search tree. */
+    fun isInActionSubtreeOf(scope: DivBlock): Boolean {
+        val scopePath = path.namespace?.let(scope.path::withNamespace) ?: scope.path
+        return scopePath.isSubsetOf(path)
+    }
+
     class Image(divImage: Div.Image, expressionResolver: ExpressionResolver, path: DivStatePath)
         : DivBlock(divImage, expressionResolver, path) {
         val divValue: DivImage = divImage.value

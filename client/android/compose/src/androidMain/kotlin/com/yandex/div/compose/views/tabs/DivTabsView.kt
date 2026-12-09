@@ -46,7 +46,7 @@ internal fun DivTabsView(
 ) {
     val items = data.items
     if (items.isEmpty()) {
-        BindTabsScrollActions(id = data.id, items = emptyList())
+        BindTabsScrollActions(model = data, items = emptyList())
         Box(modifier = modifier)
         return
     }
@@ -81,7 +81,7 @@ internal fun DivTabsView(
     }
 
     BindTabsScrollActions(
-        id = data.id,
+        model = data,
         items = remember(items) { items.map { it.div } },
         state = state,
         animation = titleAnimation,

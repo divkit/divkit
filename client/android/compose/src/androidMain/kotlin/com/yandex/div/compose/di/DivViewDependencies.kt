@@ -6,6 +6,7 @@ import com.yandex.div.compose.collection.CollectionItemScopeStorage
 import com.yandex.div.compose.context.CompositionKeyStorage
 import com.yandex.div.compose.context.DivViewCoroutineScopeProvider
 import com.yandex.div.compose.focus.FocusBindingStorage
+import com.yandex.div.compose.focus.RootFocusBindingStorage
 import com.yandex.div.compose.images.ImageStateStorage
 import com.yandex.div.compose.layoutprovider.LayoutProviderStorage
 import com.yandex.div.compose.observer.DivComponentObserver
@@ -27,6 +28,7 @@ internal interface DivViewDependencies : DivContextDependencies, DivContextPlatf
     val focusBindingStorage: FocusBindingStorage
     val imageStateStorage: ImageStateStorage
     val layoutProviderStorage: LayoutProviderStorage
+    val rootFocusBindingStorage: RootFocusBindingStorage
     val scrollTargetStorage: ScrollTargetStorage
     val stateStorage: DivStateStorage
     val storedValuesStorage: DivStoredValuesStorage

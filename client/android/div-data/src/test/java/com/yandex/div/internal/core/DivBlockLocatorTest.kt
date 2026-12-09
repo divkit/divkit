@@ -29,6 +29,20 @@ class DivBlockLocatorTest {
     }
 
     @Test
+    fun `scoped searches reuse the initial action snapshot`() {
+        val scope = block(container(id = "scope"), resolver, "0/scope")
+        val target = block(text(id = "target", text = "Inside"), resolver, "0/scope/target")
+        val other = block(text(id = "target", text = "Outside"), resolver, "0/other")
+        val environment = TestSearchEnvironment(listOf(scope, target, other))
+        val locator = DivBlockLocator(environment)
+
+        assertSame(target, locator.findInActionSnapshot("target", resolver, "scope") { true }.getOrThrow())
+        assertSame(target, locator.findInActionSnapshot("target", resolver, "scope") { true }.getOrThrow())
+
+        assertEquals(1, environment.traversals)
+    }
+
+    @Test
     fun `matches filters blocks with the same id`() {
         val target = text(id = "target", text = "Target")
         val root = container(items = listOf(
@@ -270,6 +284,27 @@ class DivBlockLocatorTest {
         )
 
         assertFailure("Element with id 'target' not found", result)
+    }
+
+    @Test
+    fun `duplicate inactive scopes fall back to an active target`() {
+        val activeTarget = text(id = "target", text = "Outside the scope")
+        val root = state(id = "state", states = listOf(
+            state(stateId = "active", div = activeTarget),
+            state(stateId = "first", div = container(id = "scope")),
+            state(stateId = "second", div = container(id = "scope")),
+        ))
+
+        val warnings = mutableListOf<Throwable>()
+        val result = findTarget(
+            root = root,
+            scopeId = "scope",
+            activeStatePaths = setOf(DivStatePath.parse("0/state/active")),
+            reportWarning = warnings::add,
+        )
+
+        assertSame(activeTarget, result.getOrThrow().div)
+        assertEquals("Scope with id 'scope' not found", warnings.single().message)
     }
 
     @Test
@@ -600,9 +635,15 @@ private class TestSearchEnvironment(
     private val itemSegment: String? = null,
     private val activeStates: Set<DivStatePath> = emptySet(),
 ) : DivBlockSearchEnvironment {
+    var traversals = 0
+        private set
+
     override fun rootBlock(): DivBlock? = blocks.firstOrNull()
 
-    override fun findDescendants(root: DivBlock): Iterable<DivBlock> = blocks
+    override fun findDescendants(root: DivBlock): Iterable<DivBlock> {
+        traversals++
+        return blocks
+    }
 
     override fun activeStatesPaths(): Set<DivStatePath> = activeStates
 

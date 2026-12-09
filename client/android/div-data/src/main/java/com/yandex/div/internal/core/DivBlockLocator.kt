@@ -15,6 +15,9 @@ import com.yandex.div2.Div
 class DivBlockLocator(
     private val environment: DivBlockSearchEnvironment,
 ) {
+    // The availability and scope checks of one action share a snapshot.
+    private var actionBlocks: List<DivBlock>? = null
+
     /**
      * Finds a block matching [divId] within [scopeId], when the scope is available.
      * A null [divId] skips ID filtering and selects blocks using [matches].
@@ -30,8 +33,7 @@ class DivBlockLocator(
         matches: (DivBlock) -> Boolean,
         reportWarning: (Throwable) -> Unit = {},
     ): Result<DivBlock> {
-        val blocks = collectBlocks()
-        return createSearch(blocks, actionResolver).find(divId, scopeId, matches, reportWarning)
+        return createSearch(collectBlocks(), actionResolver).find(divId, scopeId, matches, reportWarning)
     }
 
     /**
@@ -62,6 +64,25 @@ class DivBlockLocator(
             },
         ).map { it.path }
     }
+
+    /** Checks whether the action's block snapshot contains a block matching [matches]. */
+    fun anyActionBlock(matches: (DivBlock) -> Boolean): Boolean = getActionBlocks().any(matches)
+
+    /** Finds the nearest matching block in the same model snapshot as other queries for this action. */
+    fun findInActionSnapshot(
+        divId: String?,
+        actionResolver: ExpressionResolver,
+        scopeId: String? = null,
+        reportWarning: (Throwable) -> Unit = {},
+        matches: (DivBlock) -> Boolean,
+    ): Result<DivBlock> {
+        val blocks = getActionBlocks()
+        return createSearch(blocks, actionResolver).find(divId, scopeId, matches, reportWarning) { scope ->
+            blocks.filter { it.isInActionSubtreeOf(scope) }
+        }
+    }
+
+    private fun getActionBlocks(): List<DivBlock> = actionBlocks ?: collectBlocks().also { actionBlocks = it }
 
     private fun createSearch(blocks: List<DivBlock>, resolver: ExpressionResolver): TargetSearch {
         return TargetSearch(
@@ -101,13 +122,14 @@ class DivBlockLocator(
             scopeId: String?,
             matches: (DivBlock) -> Boolean,
             reportWarning: (Throwable) -> Unit,
+            descendants: (DivBlock) -> Iterable<DivBlock> = environment::findDescendants,
         ): Result<DivBlock> {
             if (scopeId == null) {
                 return select(blocks, id, matches = matches)
             }
             val scopeResult = select(blocks, scopeId, isScope = true)
             return scopeResult.getOrNull()?.let { scope ->
-                val children = environment.findDescendants(scope).toList()
+                val children = descendants(scope).toList()
                 select(children, id, inScope = true, matches = matches)
             } ?: when (val error = scopeResult.exceptionOrNull()) {
                 is MissingTarget -> {
@@ -181,7 +203,8 @@ class DivBlockLocator(
         }
     }
 
-    private class MissingTarget(id: String?, isScope: Boolean = false, inScope: Boolean = false) :
+    /** No block matched the requested ID and predicate. */
+    class MissingTarget internal constructor(id: String?, isScope: Boolean = false, inScope: Boolean = false) :
         Exception(buildMessage(id, isScope, "not found", inScope))
 
     private class DuplicateTarget(id: String?, isScope: Boolean = false, inScope: Boolean = false) :

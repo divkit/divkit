@@ -3,42 +3,48 @@ package com.yandex.div.compose.video
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import com.yandex.div.compose.di.DivViewScope
+import com.yandex.div2.DivActionVideo
+import com.yandex.div2.DivVideo
 import dev.zacsweers.metro.Inject
 
-/**
- * Maps `div-video` ids to their [DivVideoPlayer] instances for a single
- * [com.yandex.div.compose.DivView], so that `video` actions (start / pause) can
- * control a player by its `id`.
- *
- * Players register themselves while they are in composition and unregister on
- * disposal; only the currently composed player for a given id is kept.
- */
+/** Tracks the players currently registered for each video model. */
 @DivViewScope
 @Inject
 internal class VideoPlayerStorage {
 
-    private val players = mutableMapOf<String, DivVideoPlayer>()
+    private val players = mutableMapOf<DivVideo, MutableSet<DivVideoPlayer>>()
 
-    fun register(id: String, player: DivVideoPlayer) {
-        players[id] = player
+    fun register(video: DivVideo, player: DivVideoPlayer) {
+        players.getOrPut(video) { mutableSetOf() }.add(player)
     }
 
-    fun unregister(id: String, player: DivVideoPlayer) {
-        if (players[id] === player) {
-            players.remove(id)
+    fun unregister(video: DivVideo, player: DivVideoPlayer) {
+        val currentPlayers = players[video] ?: return
+        currentPlayers.remove(player)
+        if (currentPlayers.isEmpty()) {
+            players.remove(video)
         }
     }
 
-    fun get(id: String): DivVideoPlayer? {
-        return players[id]
+    fun hasPlayer(video: DivVideo): Boolean = video in players
+
+    fun applyCommand(video: DivVideo, command: DivActionVideo.Action) {
+        players[video]?.lastOrNull()?.applyCommand(command)
+    }
+
+    private fun DivVideoPlayer.applyCommand(command: DivActionVideo.Action) {
+        when (command) {
+            DivActionVideo.Action.START -> play()
+            DivActionVideo.Action.PAUSE -> pause()
+        }
     }
 }
 
 @Suppress("ComposableNaming")
 @Composable
-internal fun VideoPlayerStorage.registerPlayer(id: String, player: DivVideoPlayer) {
-    DisposableEffect(this, id, player) {
-        register(id, player)
-        onDispose { unregister(id, player) }
+internal fun VideoPlayerStorage.registerPlayer(video: DivVideo, player: DivVideoPlayer) {
+    DisposableEffect(this, video, player) {
+        register(video, player)
+        onDispose { unregister(video, player) }
     }
 }

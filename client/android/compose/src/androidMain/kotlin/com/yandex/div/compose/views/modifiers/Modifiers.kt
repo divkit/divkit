@@ -63,7 +63,7 @@ internal fun Modifier.apply(
         // to have correct touch and animation area.
         // The actions must be applied BEFORE the background so that the action animation is applied
         // to the background.
-        .applyIfNotNull(actions) { actions(it, isFocusable = focus != null) }
+        .applyIfNotNull(actions) { actions(it, isFocusable = focus != null, actionOwner = divBase) }
         .background(background)
         .applyIfNotNull(divBase.id) { testTag(it) }
         .accessibility(divBase)

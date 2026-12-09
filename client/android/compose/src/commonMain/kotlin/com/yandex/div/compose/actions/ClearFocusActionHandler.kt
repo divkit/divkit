@@ -2,13 +2,13 @@ package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.compose.focus.FocusBindingStorage
+import com.yandex.div.compose.focus.RootFocusBindingStorage
 import dev.zacsweers.metro.Inject
 
 @DivViewScope
 @Inject
 internal class ClearFocusActionHandler(
-    private val bindingStorage: FocusBindingStorage,
+    private val bindingStorage: RootFocusBindingStorage,
     private val reporter: DivReporter,
 ) {
     fun handle() {

@@ -28,18 +28,21 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div.compose.di.handleActions
+import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.applyIfNotNull
 import com.yandex.div2.DivAction
+import com.yandex.div2.DivBase
 
 @Composable
-internal fun Modifier.actions(actions: DivActions, isFocusable: Boolean): Modifier {
+internal fun Modifier.actions(actions: DivActions, isFocusable: Boolean, actionOwner: DivBase): Modifier {
     val focusRequester = if (isFocusable) remember { FocusRequester() } else null
     var modifier = applyIfNotNull(focusRequester) { focusRequester(it) }
 
     val localComponent = LocalComponent.current
-    val handler = remember(actions, localComponent, focusRequester) {
-        GestureHandler(actions, localComponent, focusRequester)
+    val namespace = LocalDivStatePath.current.namespace
+    val handler = remember(actions, localComponent, focusRequester, actionOwner, namespace) {
+        val context = localComponent.actionHandlingContext.wrap(actionOwner = actionOwner, actionNamespace = namespace)
+        GestureHandler(actions, localComponent, focusRequester, context)
     }
     val pressState = remember { PressState() }
     modifier = modifier.hoverActions(handler, pressState)
@@ -216,6 +219,7 @@ private class GestureHandler(
     private val actions: DivActions,
     private val localComponent: DivLocalComponent,
     private val focusRequester: FocusRequester?,
+    private val actionContext: DivActionHandlingContext,
 ) {
     val onClick: (() -> Unit) = createHandler(
         actions = actions.tapActions,
@@ -269,7 +273,7 @@ private class GestureHandler(
             ) {
                 focusRequester.requestFocus()
             }
-            localComponent.handleActions(actions, source)
+            localComponent.actionHandler.handle(actionContext, actions, source)
         }
     }
 }

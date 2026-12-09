@@ -16,12 +16,14 @@ import com.yandex.div.compose.pager.mainAxisViewportSize
 import com.yandex.div.compose.pager.reachableSnapOffset
 import com.yandex.div.compose.pager.snappedItem
 import com.yandex.div.compose.scroll.ScrollTarget
+import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.scroll.toScrollOverflow
 import com.yandex.div.compose.views.tabs.LocalIsMeasurementPass
 import com.yandex.div.render.common.pager.PagerItemWindow
 import com.yandex.div.render.common.scroll.DivScrollActionUtils
 import com.yandex.div2.Div
 import com.yandex.div2.DivActionScrollBy
+import com.yandex.div2.DivPager
 import kotlin.math.abs
 import kotlin.math.sign
 import kotlinx.coroutines.Job
@@ -33,20 +35,26 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun BindPagerScrollActions(
-    id: String?,
+    model: DivPager,
     items: List<Div>,
     layout: PagerScrollLayout? = null,
 ) {
-    if (id == null || LocalIsMeasurementPass.current) return
+    val id = model.id ?: return
+    if (LocalIsMeasurementPass.current) return
 
     val component = LocalComponent.current
     val targetStorage = component.scrollTargetStorage
     val reporter = component.reporter
-    DisposableEffect(id, items, layout) {
+    val resolver = component.expressionResolver
+    val namespace = LocalDivStatePath.current.namespace
+    DisposableEffect(items, layout, model, resolver, namespace) {
         val scrolls = layout?.let {
             PagerScrolls(it, items, component.coroutineScopeProvider)
         }
         val target = ScrollTarget(
+            model = model,
+            resolver = resolver,
+            namespace = namespace,
             items = items,
             scrollTo = { index, animated, _, duration -> scrolls?.scrollTo(index, animated, duration) },
             scrollToOffset = { offset, _, _ -> reporter.reportOffsetIgnored(id, offset) },

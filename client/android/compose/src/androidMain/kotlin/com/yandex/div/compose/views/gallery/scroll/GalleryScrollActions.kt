@@ -13,10 +13,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.yandex.div.compose.context.DivViewCoroutineScopeProvider
-import com.yandex.div.compose.context.LocalDivViewContext
+import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.observer.observeGalleryScroll
 import com.yandex.div.compose.observer.rememberGalleryScrollObservation
 import com.yandex.div.compose.scroll.ScrollTarget
+import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.scroll.toScrollOverflow
 import com.yandex.div.compose.views.gallery.GalleryProperties
 import com.yandex.div.compose.views.tabs.LocalIsMeasurementPass
@@ -38,7 +39,7 @@ internal fun Modifier.galleryScrolling(
 ): Modifier {
     val observation = rememberGalleryScrollObservation(properties.id, layout)
     BindGalleryScrollActions(
-        id = properties.id,
+        model = properties.model,
         items = items,
         layout = layout,
         scrollMode = properties.scrollMode,
@@ -54,28 +55,34 @@ internal fun Modifier.galleryScrolling(
  */
 @Composable
 internal fun BindGalleryScrollActions(
-    id: String?,
+    model: DivGallery,
     items: List<Div>,
     layout: GalleryScrollLayout? = null,
     scrollMode: DivGallery.ScrollMode = DivGallery.ScrollMode.DEFAULT,
     alignment: DivGallery.ContentAlignment = DivGallery.ContentAlignment.START,
     actionRunner: GalleryScrollActionRunner? = null,
 ) {
-    if (id == null || LocalIsMeasurementPass.current) return
+    val id = model.id ?: return
+    if (LocalIsMeasurementPass.current) return
 
-    val component = LocalDivViewContext.current.component
+    val component = LocalComponent.current
     val targetStorage = component.scrollTargetStorage
     val coroutineScopeProvider = component.coroutineScopeProvider
     val density = LocalDensity.current
     val currentScrollMode by rememberUpdatedState(scrollMode)
     val currentAlignment by rememberUpdatedState(alignment)
-    DisposableEffect(id, items, layout, density, actionRunner) {
+    val resolver = component.expressionResolver
+    val namespace = LocalDivStatePath.current.namespace
+    DisposableEffect(items, layout, density, actionRunner, model, resolver, namespace) {
         val scrolls = layout?.let {
             GalleryScrolls(
                 it, items, coroutineScopeProvider, density, { currentScrollMode }, { currentAlignment }, actionRunner,
             )
         }
         val target = ScrollTarget(
+            model = model,
+            resolver = resolver,
+            namespace = namespace,
             items = items,
             scrollTo = { index, animated, toEnd, duration ->
                 scrolls?.scrollTo(GalleryScrollDestination(index, toEnd), animated, duration)

@@ -12,12 +12,10 @@ internal class SetCursorPositionActionHandler(
     private val bindingStorage: FocusBindingStorage,
     private val reporter: DivReporter,
 ) {
-    fun handle(context: DivActionHandlingContext, action: DivActionSetCursorPosition, scopeId: String?) {
+    fun handle(context: DivActionHandlingContext, action: DivActionSetCursorPosition, scopeId: String? = null) {
         val resolver = context.expressionResolver
         val id = action.id.evaluate(resolver)
-        val input = context.findInScope(id, scopeId, unscoped = { bindingStorage.findInput(id) }) {
-            bindingStorage.getTarget(id, owner = it.div.value()) as? FocusBindingStorage.InputTarget
-        } ?: return
+        val input = bindingStorage.findInput(context, id, scopeId) ?: return
 
         val length = input.text.length()
         val start = action.position.start.evaluate(resolver).let {

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -18,14 +19,30 @@ import com.yandex.div.compose.video.DivVideoPlayerConfig
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.data.Variable
+import com.yandex.div.json.expressions.Expression
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.constant
 import com.yandex.div.test.data.container
 import com.yandex.div.test.data.data
+import com.yandex.div.test.data.expression
+import com.yandex.div.test.data.fixed
+import com.yandex.div.test.data.gallery
+import com.yandex.div.test.data.itemBuilder
+import com.yandex.div.test.data.jsonArray
+import com.yandex.div.test.data.jsonObject
+import com.yandex.div.test.data.pageSize
+import com.yandex.div.test.data.pager
+import com.yandex.div.test.data.prototype
+import com.yandex.div.test.data.setStateAction
+import com.yandex.div.test.data.state
+import com.yandex.div.test.data.tabItem
+import com.yandex.div.test.data.tabs
 import com.yandex.div.test.data.text
+import com.yandex.div.test.data.variable
 import com.yandex.div.test.data.video
 import com.yandex.div.test.data.videoSource
 import com.yandex.div2.Div
+import com.yandex.div2.DivData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,6 +50,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -345,6 +363,71 @@ class DivViewWithVideoTest {
     }
 
     @Test
+    fun `video start in tabs plays only the displayed video`() {
+        val videoTab = tabItem(
+            div = video(id = "video", videoSources = listOf(videoSource())),
+            title = "Video",
+        )
+        val start = text(
+            action = action(url = "div-action://video?id=video&action=start"),
+            text = constant("Start"),
+        )
+        setContent(container(items = listOf(tabs(items = listOf(videoTab)), start)))
+
+        rule.onNodeWithText("Start").performClick()
+
+        rule.runOnIdle {
+            assertEquals(listOf(1), playerFactory.players.filter { it.wasPlaced }.map { it.playCount })
+            assertTrue(playerFactory.players.filterNot { it.wasPlaced }.all { it.playCount == 0 })
+        }
+    }
+
+    @Test
+    fun `video start in an infinite pager plays one copy of the page`() {
+        val pages = pager(
+            height = fixed(100),
+            infiniteScroll = true,
+            items = listOf(video(id = "video", videoSources = listOf(videoSource())), text(text = "Other page")),
+            layoutMode = pageSize(25.0),
+        )
+        val start = text(
+            action = action(url = "div-action://video?id=video&action=start"),
+            text = constant("Start"),
+        )
+        setContent(container(items = listOf(pages, start)))
+
+        rule.onNodeWithText("Start").performClick()
+
+        rule.runOnIdle {
+            assertEquals(1, playerFactory.players.sumOf { it.playCount })
+        }
+    }
+
+    @Test
+    fun `video start ignores an offscreen unregistered video with the same id`() {
+        val videos = gallery(
+            height = fixed(100),
+            width = fixed(200),
+            items = listOf(
+                videoPage(),
+                container(width = fixed(500)),
+                videoPage(),
+            ),
+        )
+        val start = text(
+            action = action(url = "div-action://video?id=video&action=start"),
+            text = constant("Start"),
+        )
+        setContent(container(items = listOf(videos, start)))
+
+        rule.onNodeWithText("Start").performClick()
+
+        rule.runOnIdle {
+            assertEquals(1, playerFactory.players.single().playCount)
+        }
+    }
+
+    @Test
     fun `video pause action pauses the targeted player`() {
         setContent(
             container(
@@ -365,6 +448,151 @@ class DivViewWithVideoTest {
         rule.onNodeWithText("button").performClick()
 
         assertEquals(1, player.pauseCount)
+    }
+
+    @Test
+    fun `scoped video command skips a state that has never been active`() {
+        // Arrange
+        reporter.failOnError = false
+        val deferredVideo = videosFromItems(constant(jsonArray(jsonObject("id" to "hidden"))))
+        val switch = state(
+            id = "switch",
+            states = listOf(
+                state(stateId = "initial", div = text(text = "Initial")),
+                state(stateId = "show_video", div = deferredVideo),
+            ),
+        )
+        setContent(container(items = listOf(
+            switch,
+            startVideoButton(scopeId = "hidden"),
+            text(text = "Reveal", action = action(typed = setStateAction("0/switch/show_video"))),
+        )))
+
+        // Act
+        rule.onNodeWithText("Start").performClick()
+        assertEquals("Element with id 'video' not found", reporter.lastError)
+        rule.onNodeWithText("Reveal").performClick()
+        rule.waitForIdle()
+
+        // Assert
+        assertEquals(0, requireNotNull(playerFactory.lastCreatedPlayer).playCount)
+    }
+
+    @Test
+    fun `video start before player registration is ignored`() {
+        val switch = state(id = "switch", states = listOf(
+            state(stateId = "initial", div = text(text = "Initial")),
+            state(stateId = "video", div = video(id = "video", videoSources = listOf(videoSource()))),
+        ))
+        val start = text(text = constant("Reveal and start"), actions = listOf(
+            action(typed = setStateAction("0/switch/video")),
+            action(url = "div-action://video?id=video&action=start"),
+        ))
+        setContent(container(items = listOf(switch, start)))
+
+        rule.onNodeWithText("Reveal and start").performClick()
+
+        rule.runOnIdle {
+            assertEquals(0, requireNotNull(playerFactory.lastCreatedPlayer).playCount)
+        }
+    }
+
+    @Test
+    fun `pauses the registered video when an earlier action switches its state`() {
+        val switch = state(id = "switch", states = listOf(
+            state(stateId = "video", div = video(id = "video", videoSources = listOf(videoSource()))),
+            state(stateId = "empty", div = text(text = "Empty")),
+        ))
+        val stop = text(text = constant("Leave and pause"), actions = listOf(
+            action(typed = setStateAction("0/switch/empty")),
+            action(scopeId = "switch", url = "div-action://video?id=video&action=pause"),
+        ))
+        setContent(container(items = listOf(switch, stop)))
+        rule.waitForIdle()
+        val player = requireNotNull(playerFactory.lastCreatedPlayer)
+
+        rule.onNodeWithText("Leave and pause").performClick()
+
+        assertEquals(1, player.pauseCount)
+    }
+
+    @Test
+    fun `pauses the registered video when an earlier action switches its root state`() {
+        val stop = text(text = constant("Leave and pause"), actions = listOf(
+            action(typed = setStateAction("1")),
+            action(url = "div-action://video?id=video&action=pause"),
+        ))
+        val first = container(items = listOf(video(id = "video", videoSources = listOf(videoSource())), stop))
+        rule.setContent(configuration = configuration, data = data(listOf(
+            DivData.State(stateId = 0, div = first),
+            DivData.State(stateId = 1, div = text(text = "Empty")),
+        )))
+        rule.waitForIdle()
+        val player = requireNotNull(playerFactory.lastCreatedPlayer)
+
+        rule.onNodeWithText("Leave and pause").performClick()
+
+        assertEquals(1, player.pauseCount)
+    }
+
+    @Test
+    fun `video lookup ignores scopes in inactive states`() {
+        val switch = state(id = "switch", states = listOf(
+            state(stateId = "shown", div = video(id = "video", videoSources = listOf(videoSource()))),
+            state(stateId = "first", div = container(id = "scope", items = listOf(video(id = "video")))),
+            state(stateId = "second", div = container(id = "scope", items = listOf(video(id = "video")))),
+        ))
+        setContent(container(items = listOf(switch, startVideoButton(scopeId = "scope"))))
+
+        rule.onNodeWithText("Start").performClick()
+
+        assertEquals(1, playerFactory.lastCreatedPlayer?.playCount)
+        assertEquals(listOf("Scope with id 'scope' not found"), reporter.warnings)
+    }
+
+    @Test
+    fun `missing video scope warns when the global target is unique`() {
+        setContent(container(items = listOf(
+            video(id = "video", videoSources = listOf(videoSource())),
+            startVideoButton(scopeId = "missing"),
+        )))
+
+        rule.onNodeWithText("Start").performClick()
+
+        assertEquals(1, playerFactory.lastCreatedPlayer?.playCount)
+        assertEquals(listOf("Scope with id 'missing' not found"), reporter.warnings)
+    }
+
+    @Test
+    fun `missing scope does not resolve to the nearer of two registered videos`() {
+        reporter.failOnError = false
+        val nearby = container(
+            variables = listOf(variable("local", "nearby")),
+            items = listOf(
+                video(id = "video", videoSources = listOf(videoSource())),
+                startVideoButton(scopeId = "missing"),
+            ),
+        )
+        val other = video(id = "video", videoSources = listOf(videoSource()))
+        setContent(container(items = listOf(nearby, other)))
+
+        rule.onNodeWithText("Start").performClick()
+
+        rule.runOnIdle {
+            assertEquals(listOf(0, 0), playerFactory.players.map { it.playCount })
+            assertEquals("Element with id 'video' is ambiguous", reporter.lastError)
+        }
+    }
+
+    @Test
+    fun `missing video scope does not warn when a global target is absent`() {
+        reporter.failOnError = false
+        setContent(startVideoButton(scopeId = "missing"))
+
+        rule.onNodeWithText("Start").performClick()
+
+        assertEquals(listOf("Element with id 'video' not found"), reporter.errors)
+        assertEquals(emptyList(), reporter.warnings)
     }
 
     @Test
@@ -393,6 +621,26 @@ class DivViewWithVideoTest {
         assertEquals(0, playerFactory.lastCreatedPlayer!!.playCount)
     }
 
+    private fun videoPage(): Div = container(
+        width = fixed(200),
+        items = listOf(video(id = "video", videoSources = listOf(videoSource()))),
+    )
+
+    private fun videosFromItems(items: Expression<JSONArray>): Div = container(
+        itemBuilder = itemBuilder(
+            data = items,
+            prototypes = listOf(prototype(
+                id = expression("@{getStringFromDict(it, 'id')}"),
+                div = container(items = listOf(video(id = "video", videoSources = listOf(videoSource())))),
+            )),
+        ),
+    )
+
+    private fun startVideoButton(scopeId: String): Div = text(
+        text = "Start",
+        action = action(scopeId = scopeId, url = "div-action://video?id=video&action=start"),
+    )
+
     private fun setContent(content: Div) {
         rule.setContent(
             configuration = configuration,
@@ -412,11 +660,12 @@ private class RecordingExternalActionHandler : DivExternalActionHandler {
 
 private class FakeDivVideoPlayerFactory : DivVideoPlayerFactory {
 
-    var lastCreatedPlayer: FakeDivVideoPlayer? = null
-        private set
+    private val createdPlayers = mutableListOf<FakeDivVideoPlayer>()
+    val players: List<FakeDivVideoPlayer> get() = createdPlayers
+    val lastCreatedPlayer: FakeDivVideoPlayer? get() = players.lastOrNull()
 
     override fun makePlayer(): DivVideoPlayer {
-        return FakeDivVideoPlayer().also { lastCreatedPlayer = it }
+        return FakeDivVideoPlayer().also(createdPlayers::add)
     }
 }
 
@@ -439,6 +688,8 @@ private class FakeDivVideoPlayer : DivVideoPlayer {
         private set
     var released: Boolean = false
         private set
+    var wasPlaced: Boolean = false
+        private set
     var playCount: Int = 0
         private set
     var pauseCount: Int = 0
@@ -446,6 +697,7 @@ private class FakeDivVideoPlayer : DivVideoPlayer {
 
     override fun play() {
         playCount++
+        isPlayingState.value = true
     }
 
     override fun pause() {
@@ -463,5 +715,6 @@ private class FakeDivVideoPlayer : DivVideoPlayer {
     @Composable
     override fun Content(config: DivVideoPlayerConfig, modifier: Modifier) {
         lastConfig = config
+        Box(modifier.onGloballyPositioned { wasPlaced = it.isAttached })
     }
 }

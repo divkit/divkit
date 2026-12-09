@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
+import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.test.crossplatform.IntegrationTestCase
 import com.yandex.div.test.crossplatform.IntegrationTestCaseParser
@@ -37,6 +38,7 @@ class IntegrationTest(testCaseParsingResult: ParsingResult<IntegrationTestCase>)
             baseContext = getApplicationContext(),
             configuration = divConfiguration {
                 reporter = Reporter(testCase.logger)
+                playerFactory = DivVideoPlayerFactory { IntegrationVideoPlayer() }
                 this.variableController = variableController
             }
         )
@@ -116,10 +118,7 @@ private val ignoredFiles = listOf(
     "local-triggers-tabs.json",
     "no_scope_duplicate_instance_errors.json",
     "no_scope_missing_instance_errors.json",
-    "scope_duplicate_unique_instance_errors.json",
     "scope_missing_unique_instance_error_and_fallback.json",
-    "scope_unique_duplicate_instance_errors.json",
-    "scope_unique_missing_instance_errors.json",
     "set_stored_value_scope.json",
     "submit_scope.json",
     "tooltip_scope.json",

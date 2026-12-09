@@ -2,6 +2,7 @@ package com.yandex.div.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -91,6 +92,11 @@ private fun RootStateScene(
 
 @Composable
 private fun RootStateContent(state: DivData.State, modifier: Modifier) {
+    val renderedStates = LocalComponent.current.stateStorage.renderedStates
+    DisposableEffect(renderedStates, state) {
+        val unbind = renderedStates.bindRoot(state)
+        onDispose(unbind)
+    }
     WithRootStatePath(state.stateId) {
         key(state.stateId) {
             DivBlockView(data = state.div, modifier = modifier)

@@ -4,14 +4,14 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import com.yandex.div.compose.TestReporter
-import com.yandex.div.compose.focus.FocusBindingStorage
+import com.yandex.div.compose.focus.RootFocusBindingStorage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 class ClearFocusActionHandlerTest {
     private val reporter = TestReporter()
-    private val storage = FocusBindingStorage(reporter)
+    private val storage = RootFocusBindingStorage()
     private val handler = ClearFocusActionHandler(storage, reporter)
 
     @Test
@@ -66,8 +66,8 @@ class ClearFocusActionHandlerTest {
         focusManager: FocusManager,
         keyboard: SoftwareKeyboardController?,
         hasFocus: Boolean,
-    ): FocusBindingStorage.Binding {
-        val binding = FocusBindingStorage.Binding()
+    ): RootFocusBindingStorage.Binding {
+        val binding = RootFocusBindingStorage.Binding()
         binding.hasFocus = hasFocus
         storage.register(binding, focusManager, keyboard)
         return binding

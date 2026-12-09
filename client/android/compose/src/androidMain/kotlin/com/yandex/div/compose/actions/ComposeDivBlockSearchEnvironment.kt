@@ -5,6 +5,7 @@ import com.yandex.div.compose.context.DivLocalComponentStorage
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.declaresLocalScope
 import com.yandex.div.compose.state.DivStateStorage
+import com.yandex.div.compose.state.findState
 import com.yandex.div.compose.state.pathId
 import com.yandex.div.compose.state.resolveActiveState
 import com.yandex.div.compose.tooltips.TooltipStateStorage
@@ -17,7 +18,9 @@ import com.yandex.div.internal.core.DivBlock
 import com.yandex.div.internal.core.DivBlockSearchEnvironment
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.Div
+import com.yandex.div2.DivBase
 import com.yandex.div2.DivData
+import com.yandex.div2.DivVisibility
 
 /** Supplies Compose scopes and state paths to the model target locator. */
 internal class ComposeDivBlockSearchEnvironment(
@@ -27,9 +30,13 @@ internal class ComposeDivBlockSearchEnvironment(
     private val collectionItems: CollectionItemScopeStorage,
     private val stateStorage: DivStateStorage,
     private val tooltipStateStorage: TooltipStateStorage,
+    private val useRenderedStates: Boolean = false,
+    private val actionOwner: DivBase? = null,
+    private val actionNamespace: String? = null,
 ) : DivBlockSearchEnvironment {
     private val components = mutableMapOf<DivBlock, DivLocalComponent>()
     private val resolverPaths = mutableMapOf<ExpressionResolver, MutableList<DivStatePath>>()
+    private val actionOwnerPaths = mutableMapOf<ExpressionResolver, MutableList<DivStatePath>>()
     private val activePaths = mutableSetOf<DivStatePath>()
 
     override fun rootBlock(): DivBlock? {
@@ -49,7 +56,7 @@ internal class ComposeDivBlockSearchEnvironment(
     override fun activeStatesPaths(): Set<DivStatePath> = activePaths
 
     override fun findPathsFor(resolver: ExpressionResolver): Collection<DivStatePath> =
-        resolverPaths[resolver].orEmpty()
+        actionOwnerPaths[resolver] ?: resolverPaths[resolver].orEmpty()
 
     override fun itemBuilderSegment(resolver: ExpressionResolver): String? = null
 
@@ -59,6 +66,9 @@ internal class ComposeDivBlockSearchEnvironment(
         blocks: MutableList<DivBlock>,
         tooltip: TooltipTree? = null,
     ) {
+        if (block.div.value().visibility.evaluate(block.expressionResolver) == DivVisibility.GONE) {
+            return
+        }
         blocks.add(block)
         val div = block.div
         visitShownTooltips(block, component, blocks)
@@ -87,13 +97,20 @@ internal class ComposeDivBlockSearchEnvironment(
             if (!isAnchor || !tooltipStateStorage.isShown(tooltip.id)) {
                 continue
             }
-            val path = block.path.appendDiv("tooltip:${tooltip.id}")
+            val namespace = tooltipStateNamespace(tooltip.id)
+            val path = block.path.appendDiv(namespace)
             val anchorStateCount = block.path.getStates().size
-            val content = TooltipTree(tooltipStateNamespace(tooltip.id), anchorStateCount)
-            visitChild(tooltip.div, path.appendDiv("content"), component, blocks, content)
+            val anchorStates = activePaths.filter { it.containsStateOf(block.path) }
+            // The popup has its own namespace, and its anchor is already in these active states.
+            activePaths.addAll(anchorStates.map { it.withNamespace(namespace) })
+            val content = TooltipTree(namespace, anchorStateCount)
+            visitChild(tooltip.div, path.appendDiv("content").withNamespace(namespace), component, blocks, content)
             tooltip.substrateDiv?.let {
-                val substrate = TooltipTree(tooltipSubstrateStateNamespace(tooltip.id), anchorStateCount)
-                visitChild(it, path.appendDiv("substrate"), component, blocks, substrate)
+                val substrateNamespace = tooltipSubstrateStateNamespace(tooltip.id)
+                activePaths.addAll(anchorStates.map { statePath -> statePath.withNamespace(substrateNamespace) })
+                val substrate = TooltipTree(substrateNamespace, anchorStateCount)
+                val substratePath = path.appendDiv("substrate").withNamespace(substrateNamespace)
+                visitChild(it, substratePath, component, blocks, substrate)
             }
         }
     }
@@ -136,9 +153,11 @@ internal class ComposeDivBlockSearchEnvironment(
                 states = path.getStates().drop(tooltip.anchorStateCount),
             ).withNamespace(tooltip.stateNamespace)
         }
-        val selectedState =
-            state.resolveActiveState(component.expressionResolver, stateStorage, pathInComposition)
-                ?: return
+        val resolver = component.expressionResolver
+        val renderedStateId = stateStorage.renderedStates[state, resolver].takeIf { useRenderedStates }
+        val selectedState = renderedStateId?.let(state::findState)
+            ?: state.resolveActiveState(resolver, stateStorage, pathInComposition)
+            ?: return
         val child = selectedState.div ?: return
         val childPath = path.append(state.pathId.orEmpty(), selectedState.stateId, selectedState.stateId)
         activePaths.add(childPath)
@@ -170,6 +189,9 @@ internal class ComposeDivBlockSearchEnvironment(
         val block = DivBlock.create(div, resolver, path)
         components[block] = component
         resolverPaths.getOrPut(resolver) { mutableListOf() }.add(path)
+        if (div.value() === actionOwner && path.namespace == actionNamespace) {
+            actionOwnerPaths.getOrPut(resolver) { mutableListOf() }.add(path)
+        }
         return block
     }
 }

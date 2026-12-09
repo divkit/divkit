@@ -154,7 +154,7 @@ internal class DivActionHandler(
         } else {
             null
         }
-        if (scopeId != null && untypedAction !is DivUntypedAction.SetVariable) {
+        if (scopeId != null && untypedAction?.supportsScopeId != true) {
             reporter.reportError("div-action.scope_id not supported")
         }
         if (url?.isDivAction == true) {
@@ -229,8 +229,8 @@ internal class DivActionHandler(
             is DivActionTyped.HideTooltip ->
                 tooltipActionHandler.handle(context, action.value)
 
-            is DivActionTyped.ScrollBy -> scrollActionHandler.handle(context, action.value)
-            is DivActionTyped.ScrollTo -> scrollActionHandler.handle(context, action.value)
+            is DivActionTyped.ScrollBy -> scrollActionHandler.handle(context, action.value, scopeId)
+            is DivActionTyped.ScrollTo -> scrollActionHandler.handle(context, action.value, scopeId)
             is DivActionTyped.SetCursorPosition ->
                 setCursorPositionActionHandler.handle(context, action.value, scopeId)
 
@@ -256,7 +256,7 @@ internal class DivActionHandler(
                 updateStructureActionHandler.handle(context, action.value, scopeId)
 
             is DivActionTyped.Video ->
-                videoActionHandler.handle(context, action.value)
+                videoActionHandler.handle(context, action.value, scopeId)
         }
     }
 
@@ -289,7 +289,7 @@ internal class DivActionHandler(
                 timerActionHandler.handle(action)
 
             is DivUntypedAction.Video ->
-                videoActionHandler.handle(action)
+                videoActionHandler.handle(context, action, scopeId)
         }
     }
 
@@ -340,6 +340,22 @@ private val DivActionTyped.supportsScopeId: Boolean
         is DivActionTyped.ArrayInsertValue,
         is DivActionTyped.ArrayRemoveValue,
         is DivActionTyped.ArraySetValue,
-        is DivActionTyped.UpdateStructure -> true
+        is DivActionTyped.UpdateStructure,
+        is DivActionTyped.ScrollBy,
+        is DivActionTyped.ScrollTo,
+        is DivActionTyped.Video -> true
         else -> false
+    }
+
+private val DivUntypedAction.supportsScopeId: Boolean
+    get() = when (this) {
+        is DivUntypedAction.SetVariable,
+        is DivUntypedAction.Video -> true
+
+        is DivUntypedAction.Download,
+        is DivUntypedAction.HideTooltip,
+        is DivUntypedAction.SetState,
+        is DivUntypedAction.SetStoredValue,
+        is DivUntypedAction.ShowTooltip,
+        is DivUntypedAction.Timer -> false
     }

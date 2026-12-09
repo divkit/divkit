@@ -190,6 +190,17 @@ internal class DivStateStorage(
 
     internal class RenderedStates {
         private val states = mutableStateMapOf<Key, Registration>()
+        var root: DivData.State? = null
+            private set
+
+        fun bindRoot(state: DivData.State): () -> Unit {
+            root = state
+            return {
+                if (root === state) {
+                    root = null
+                }
+            }
+        }
 
         operator fun get(div: DivState, resolver: ExpressionResolver): String? =
             states[Key(div, resolver)]?.state?.stateId
@@ -205,7 +216,10 @@ internal class DivStateStorage(
             }
         }
 
-        fun clear() = states.clear()
+        fun clear() {
+            root = null
+            states.clear()
+        }
 
         private class Registration(val state: DivState.State)
         private data class Key(val div: DivState, val resolver: ExpressionResolver)

@@ -9,6 +9,7 @@ import com.yandex.div.compose.images.transformations.TransformationFactory
 import com.yandex.div.compose.network.NetworkRestorationController
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.state.PermanentStateStorage
+import com.yandex.div.compose.tooltips.TooltipStateStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.compose.visibility.VisibilityActionTracker
@@ -16,7 +17,7 @@ import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.internal.expressions.FunctionProviderDecorator
-import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div2.Div
 import com.yandex.div2.DivData
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -81,15 +82,24 @@ internal fun mockLocalComponent(
 }
 
 internal fun createActionHandlingContext(
-    expressionResolver: ExpressionResolver,
-): DivActionHandlingContext = DivActionHandlingContext(
-    cardId = "test",
-    expressionResolver = expressionResolver,
-    reporter = mock(),
-    stateStorage = mock(),
-    tooltipStateStorage = mock(),
-    localComponentStorage = mock(),
-    collectionItemScopeStorage = mock(),
-    states = mutableStateOf(emptyList()),
-    rootLocalComponent = lazy { error("No root component in an empty card") },
-)
+    expressionResolver: DivComposeExpressionResolver,
+    reporter: DivReporter = TestReporter(),
+    tooltipStateStorage: TooltipStateStorage = mock(),
+    root: Div? = null,
+): DivActionHandlingContext {
+    val rootStates = root?.let { listOf(DivData.State(stateId = 0L, div = it)) }.orEmpty()
+    val rootComponent = mock<DivLocalComponent> {
+        on { this.expressionResolver } doReturn expressionResolver
+    }
+    return DivActionHandlingContext(
+        cardId = "test",
+        expressionResolver = expressionResolver,
+        reporter = reporter,
+        stateStorage = createStateStorage(rootStates = rootStates),
+        tooltipStateStorage = tooltipStateStorage,
+        localComponentStorage = mock(),
+        collectionItemScopeStorage = mock(),
+        states = mutableStateOf(rootStates),
+        rootLocalComponent = lazyOf(rootComponent),
+    )
+}

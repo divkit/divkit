@@ -25,8 +25,10 @@ internal data class GalleryProperties(
     val defaultItem: Int,
     val scrollMode: DivGallery.ScrollMode,
     val hasScrollbar: Boolean,
-    val id: String?,
-)
+    val model: DivGallery,
+) {
+    val id: String? get() = model.id
+}
 
 @Composable
 internal fun DivGallery.observeProperties(): GalleryProperties {
@@ -47,7 +49,7 @@ internal fun DivGallery.observeProperties(): GalleryProperties {
         defaultItem = defaultItem.observedIntValue(),
         scrollMode = mode,
         hasScrollbar = scrollbar.observedValue() != DivGallery.Scrollbar.NONE,
-        id = id,
+        model = this,
     )
 }
 

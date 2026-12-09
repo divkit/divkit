@@ -5,8 +5,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.focus.FocusBindingStorage
 import com.yandex.div.data.Variable
 import com.yandex.div.test.data.action
+import com.yandex.div.test.data.container
 import com.yandex.div.test.data.expression
 import com.yandex.div.test.data.focusElementAction
+import com.yandex.div.test.data.text
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
@@ -17,7 +19,14 @@ import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
 class FocusElementActionHandlerTest {
-    private val environment = ActionHandlerEnvironment()
+    private val firstModel = text(id = "first", text = "First")
+    private val secondModel = text(id = "second", text = "Second")
+    private val ambiguousModel = text(id = "twice", text = "First match")
+    private val otherAmbiguousModel = text(id = "twice", text = "Second match")
+    private val goneModel = text(id = "gone", text = "Removed binding")
+    private val environment = ActionHandlerEnvironment(
+        root = container(items = listOf(firstModel, secondModel, ambiguousModel, otherAmbiguousModel, goneModel)),
+    )
     private val storage = FocusBindingStorage(environment.reporter)
     private val handler = FocusElementActionHandler(storage)
     private val requester = mock<FocusRequester>()
@@ -34,8 +43,9 @@ class FocusElementActionHandlerTest {
         val target = Variable.StringVariable("target", "first")
         environment.variableController.declare(target)
         val second = mock<FocusRequester>()
-        storage.register("first", FocusBindingStorage.Target(requester))
-        storage.register("second", FocusBindingStorage.Target(second))
+        val resolver = environment.expressionResolver
+        storage.register("first", FocusBindingStorage.Target(requester, firstModel.value(), resolver, null))
+        storage.register("second", FocusBindingStorage.Target(second, secondModel.value(), resolver, null))
         val action = action(typed = focusElementAction(expression("@{target}")))
 
         environment.handle(action)
@@ -48,10 +58,11 @@ class FocusElementActionHandlerTest {
 
     @Test
     fun `element id uses the action context`() {
-        storage.register("local", FocusBindingStorage.Target(requester))
+        val localModel = text(id = "local", text = "Local target")
         environment.variableController.declare(Variable.StringVariable("target", "root"))
-        val local = ActionHandlerEnvironment()
+        val local = ActionHandlerEnvironment(root = localModel)
         local.variableController.declare(Variable.StringVariable("target", "local"))
+        storage.register("local", FocusBindingStorage.Target(requester, localModel.value(), local.expressionResolver, null))
 
         environment.actionHandler.handle(
             context = local.context,
@@ -81,8 +92,9 @@ class FocusElementActionHandlerTest {
     @Test
     fun `ambiguous target reports the requested id and focuses nothing`() {
         environment.reporter.failOnError = false
-        storage.register("twice", FocusBindingStorage.Target(requester))
-        storage.register("twice", FocusBindingStorage.Target(mock()))
+        val resolver = environment.expressionResolver
+        storage.register("twice", FocusBindingStorage.Target(requester, ambiguousModel.value(), resolver, null))
+        storage.register("twice", FocusBindingStorage.Target(mock(), otherAmbiguousModel.value(), resolver, null))
 
         environment.handle(action(typed = focusElementAction("twice")))
 
@@ -93,7 +105,7 @@ class FocusElementActionHandlerTest {
     @Test
     fun `target that left the composition is not found`() {
         environment.reporter.failOnError = false
-        val target = FocusBindingStorage.Target(requester)
+        val target = FocusBindingStorage.Target(requester, goneModel.value(), environment.expressionResolver, null)
         storage.register("gone", target)
         storage.unregister("gone", target)
 

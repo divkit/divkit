@@ -3,6 +3,7 @@ package com.yandex.div.compose.actions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestExternalActionHandler
 import com.yandex.div.compose.actionData
+import com.yandex.div.compose.createActionHandlingContext
 import com.yandex.div.compose.scroll.ScrollTarget
 import com.yandex.div.compose.scroll.ScrollTargetStorage
 import com.yandex.div.core.DivAnimationsEnabledProvider
@@ -11,8 +12,11 @@ import com.yandex.div.internal.actions.DivUntypedAction
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.clearFocusAction
 import com.yandex.div.test.data.constant
+import com.yandex.div.test.data.container
 import com.yandex.div.test.data.customAction
 import com.yandex.div.test.data.disappearAction
+import com.yandex.div.test.data.expression
+import com.yandex.div.test.data.gallery
 import com.yandex.div.test.data.intExpression
 import com.yandex.div.test.data.scrollByAction
 import com.yandex.div.test.data.scrollToAction
@@ -36,7 +40,15 @@ import org.mockito.kotlin.whenever
 
 @RunWith(AndroidJUnit4::class)
 class DivActionHandlerTest {
-    private val actionHandlerEnvironment = ActionHandlerEnvironment()
+    private val galleryItems = listOf(text(text = "First"), text(id = "second item", text = "Second"))
+    private val gallery = gallery(id = "gallery", items = galleryItems)
+    private val otherGalleryItems = listOf(text(id = "other", text = "Other"))
+    private val otherGallery = gallery(id = "gallery", items = otherGalleryItems)
+    private val duplicateItems = listOf(text(id = "repeated", text = "First"), text(id = "repeated", text = "Second"))
+    private val galleryWithDuplicateItems = gallery(id = "duplicate", items = duplicateItems)
+    private val actionHandlerEnvironment = ActionHandlerEnvironment(
+        root = container(items = listOf(gallery, otherGallery, galleryWithDuplicateItems)),
+    )
     private val externalActionHandler = TestExternalActionHandler()
     private val setStateActionHandler = mock<SetStateActionHandler>()
     private val animationsEnabledProvider = mock<DivAnimationsEnabledProvider> {
@@ -46,10 +58,13 @@ class DivActionHandlerTest {
     private val scrollToOffset = mock<(Int, Boolean, Int?) -> Unit>()
     private val scrollBy = mock<(Int, Int, DivActionScrollBy.Overflow, Boolean, Int?) -> Unit>()
     private val scrollTarget = ScrollTarget(
-        items = listOf(text(text = "First"), text(id = "second item", text = "Second")),
+        items = galleryItems,
         scrollTo = scrollTo,
         scrollToOffset = scrollToOffset,
         scrollBy = scrollBy,
+        model = gallery.value(),
+        resolver = actionHandlerEnvironment.expressionResolver,
+        namespace = null,
     )
     private val targetStorage = ScrollTargetStorage()
     private val scrollActionHandler = ScrollActionHandler(
@@ -81,15 +96,55 @@ class DivActionHandlerTest {
     }
 
     @Test
-    fun `URL converted to typed action reports unsupported scope_id`() {
-        actionHandlerEnvironment.reporter.failOnError = false
-
+    fun `scroll URL falls back to a unique target when scope is missing`() {
         handle(action(scopeId = "target", url = "div-action://scroll_to_end?id=gallery"))
 
         assertEquals(
-            listOf("div-action.scope_id not supported"),
-            actionHandlerEnvironment.reporter.errors,
+            listOf("Scope with id 'target' not found"),
+            actionHandlerEnvironment.reporter.warnings,
         )
+        verify(scrollTo).invoke(1, true, true, null)
+    }
+
+    @Test
+    fun `typed relative scroll falls back to a unique target when scope is missing`() {
+        handle(action(
+            scopeId = "target",
+            typed = scrollByAction("gallery", itemCount = 1),
+        ))
+
+        assertEquals(listOf("Scope with id 'target' not found"), actionHandlerEnvironment.reporter.warnings)
+        verify(scrollBy).invoke(1, 0, DivActionScrollBy.Overflow.CLAMP, true, null)
+    }
+
+    @Test
+    fun `scroll URL selects the gallery inside the requested scope`() {
+        val scopedGallery = gallery(id = "gallery")
+        val resolver = actionHandlerEnvironment.expressionResolver
+        val context = createActionHandlingContext(
+            resolver,
+            actionHandlerEnvironment.reporter,
+            root = container(items = listOf(container(id = "target", items = listOf(scopedGallery)), gallery)),
+        )
+        val scopedScrollTo = mock<(Int, Boolean, Boolean, Int?) -> Unit>()
+        targetStorage.register("gallery", ScrollTarget(
+            items = scrollTarget.items,
+            scrollTo = scopedScrollTo,
+            scrollToOffset = scrollToOffset,
+            scrollBy = scrollBy,
+            model = scopedGallery.value(),
+            resolver = resolver,
+            namespace = null,
+        ))
+
+        actionHandlerEnvironment.actionHandler.handle(
+            context = context,
+            action = action(scopeId = "target", url = "div-action://scroll_to_end?id=gallery"),
+            source = DivActionSource.TAP,
+        )
+
+        verify(scopedScrollTo).invoke(1, true, true, null)
+        verifyNoInteractions(scrollTo)
     }
 
     @Test
@@ -177,6 +232,19 @@ class DivActionHandlerTest {
             ),
             externalActionHandler.handledCustomAction
         )
+    }
+
+    @Test
+    fun `custom action passes the scope id evaluated in the source`() {
+        actionHandlerEnvironment.reporter.failOnError = false
+        actionHandlerEnvironment.variableController.declare(Variable.StringVariable("scope", "selected"))
+
+        handle(DivAction(
+            scopeId = expression("@{scope}"),
+            typed = customAction(),
+        ))
+
+        assertEquals("selected", externalActionHandler.handledCustomAction?.scopeId)
     }
 
     @Test
@@ -479,10 +547,13 @@ class DivActionHandlerTest {
     fun `ambiguous gallery id is reported without scrolling`() {
         actionHandlerEnvironment.reporter.failOnError = false
         targetStorage.register("gallery", ScrollTarget(
-            items = listOf(text(id = "other", text = "Other")),
+            items = otherGalleryItems,
             scrollTo = scrollTo,
             scrollToOffset = scrollToOffset,
             scrollBy = scrollBy,
+            model = otherGallery.value(),
+            resolver = actionHandlerEnvironment.expressionResolver,
+            namespace = null,
         ))
 
         handle(action(url = "div-action://set_current_item?id=gallery&item=1"))
@@ -495,10 +566,13 @@ class DivActionHandlerTest {
     fun `duplicate item id is reported without scrolling`() {
         actionHandlerEnvironment.reporter.failOnError = false
         targetStorage.register("duplicate", ScrollTarget(
-            items = listOf(text(id = "repeated", text = "First"), text(id = "repeated", text = "Second")),
+            items = duplicateItems,
             scrollTo = scrollTo,
             scrollToOffset = scrollToOffset,
             scrollBy = scrollBy,
+            model = galleryWithDuplicateItems.value(),
+            resolver = actionHandlerEnvironment.expressionResolver,
+            namespace = null,
         ))
 
         handle(action(url = "div-action://scroll_to_item_id?id=duplicate&item_id=repeated"))

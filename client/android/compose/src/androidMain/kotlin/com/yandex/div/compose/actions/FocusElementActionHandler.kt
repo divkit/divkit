@@ -12,9 +12,6 @@ internal class FocusElementActionHandler(
 ) {
     fun handle(context: DivActionHandlingContext, action: DivActionFocusElement, scopeId: String?) {
         val id = action.elementId.evaluate(context.expressionResolver)
-        val target = context.findInScope(id, scopeId, unscoped = { bindingStorage.findTarget(id) }) {
-            bindingStorage.getTarget(id, owner = it.div.value())
-        }
-        target?.focusRequester?.requestFocus()
+        bindingStorage.findTarget(context, id, scopeId)?.focusRequester?.requestFocus()
     }
 }

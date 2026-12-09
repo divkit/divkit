@@ -28,6 +28,8 @@ import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.focus.FocusBindingStorage
 import com.yandex.div.compose.focus.InputFocus
+import com.yandex.div.compose.focus.RootFocusBindingStorage
+import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.views.inheritFocusVisibility
 import com.yandex.div2.Div
@@ -36,26 +38,30 @@ import com.yandex.div2.DivFocus
 
 @Composable
 internal fun Modifier.bindRootFocus(component: DivLocalComponent): Modifier {
-    val focusBindingStorage = component.focusBindingStorage
+    val rootFocusBindingStorage = component.rootFocusBindingStorage
     val inputFocus = component.inputFocus
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val binding = remember { FocusBindingStorage.Binding() }
-    DisposableEffect(focusBindingStorage, focusManager, keyboardController) {
-        focusBindingStorage.register(binding, focusManager, keyboardController)
-        onDispose { focusBindingStorage.unregister(binding) }
+    val binding = remember { RootFocusBindingStorage.Binding() }
+    DisposableEffect(rootFocusBindingStorage, focusManager, keyboardController) {
+        rootFocusBindingStorage.register(binding, focusManager, keyboardController)
+        onDispose { rootFocusBindingStorage.unregister(binding) }
     }
     return Modifier
         .onFocusChanged { binding.hasFocus = it.hasFocus }
         .focusProperties {
-            onEnter = { if (focusBindingStorage.isClearing) cancelFocusChange() }
+            onEnter = {
+                if (rootFocusBindingStorage.isClearing) {
+                    cancelFocusChange()
+                }
+            }
         }
         .focusGroup()
         // A pointer input takes the touches of its area from the host of the card, so it is
         // there only while the card has a focus to clear.
         .applyIf(binding.hasFocus) {
-            pointerInput(focusBindingStorage, binding, inputFocus) {
-                clearInputFocusOnUnhandledTap(focusBindingStorage, binding, inputFocus)
+            pointerInput(rootFocusBindingStorage, binding, inputFocus) {
+                clearInputFocusOnUnhandledTap(rootFocusBindingStorage, binding, inputFocus)
             }
         }
         .then(this)
@@ -67,8 +73,8 @@ internal fun Modifier.bindRootFocus(component: DivLocalComponent): Modifier {
  * the input itself keeps its focus, see [InputFocus.clearOnTapOutside].
  */
 private suspend fun PointerInputScope.clearInputFocusOnUnhandledTap(
-    focusBindingStorage: FocusBindingStorage,
-    binding: FocusBindingStorage.Binding,
+    rootFocusBindingStorage: RootFocusBindingStorage,
+    binding: RootFocusBindingStorage.Binding,
     inputFocus: InputFocus,
 ) {
     awaitEachGesture {
@@ -78,12 +84,12 @@ private suspend fun PointerInputScope.clearInputFocusOnUnhandledTap(
         val isTap = (up.position - down.position).getDistance() <= viewConfiguration.touchSlop
         if (isTap && binding.hasFocus) {
             // The root must not hand the cleared focus back to its first focusable element.
-            val wasClearing = focusBindingStorage.isClearing
-            focusBindingStorage.isClearing = true
+            val wasClearing = rootFocusBindingStorage.isClearing
+            rootFocusBindingStorage.isClearing = true
             try {
                 inputFocus.clearOnTapOutside()
             } finally {
-                focusBindingStorage.isClearing = wasClearing
+                rootFocusBindingStorage.isClearing = wasClearing
             }
         }
     }
@@ -147,12 +153,15 @@ internal fun Modifier.bindFocusTarget(
 ): Modifier {
     val id = data.id ?: return focusRequester(requester)
 
-    val storage = LocalComponent.current.focusBindingStorage
-    DisposableEffect(storage, data, requester, input) {
+    val component = LocalComponent.current
+    val storage = component.focusBindingStorage
+    val resolver = component.expressionResolver
+    val namespace = LocalDivStatePath.current.namespace
+    DisposableEffect(storage, requester, input, data, resolver, namespace) {
         val target = if (input == null) {
-            FocusBindingStorage.Target(requester, owner = data)
+            FocusBindingStorage.Target(requester, data, resolver, namespace)
         } else {
-            FocusBindingStorage.InputTarget(requester, input, owner = data)
+            FocusBindingStorage.InputTarget(requester, input, data, resolver, namespace)
         }
         storage.register(id, target)
         onDispose { storage.unregister(id, target) }

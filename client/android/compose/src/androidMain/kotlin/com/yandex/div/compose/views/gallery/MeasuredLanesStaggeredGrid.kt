@@ -89,7 +89,7 @@ internal fun NonScrollableGalleryView(
     collection: VisibleCollectionItems,
     properties: GalleryProperties,
 ) {
-    BindGalleryScrollActions(properties.id, collection.items)
+    BindGalleryScrollActions(properties.model, collection.items)
     MeasuredLanesLayout(collection, properties, modifier, matchParentMaxSize = Dp.Unspecified, onItemsPositioned = null)
 }
 

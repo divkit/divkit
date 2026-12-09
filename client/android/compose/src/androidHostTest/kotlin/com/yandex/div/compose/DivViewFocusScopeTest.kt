@@ -7,6 +7,8 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.actions.DivActionSource
@@ -16,7 +18,9 @@ import com.yandex.div.test.data.data
 import com.yandex.div.test.data.focusElementAction
 import com.yandex.div.test.data.input
 import com.yandex.div.test.data.setCursorPositionAction
+import com.yandex.div.test.data.text
 import com.yandex.div.test.data.variable
+import com.yandex.div2.DivData
 import com.yandex.div2.DivActionTyped
 import com.yandex.div2.DivFocus
 import org.junit.Rule
@@ -40,16 +44,24 @@ class DivViewFocusScopeTest {
         variables = listOf(variable("local", "value")),
         items = listOf(target("near")),
     )
+    private val firstTwin = container(
+        id = "twin",
+        variables = listOf(variable("local", "first")),
+        items = listOf(input(id = "in_twin", textVariable = "value", focus = reportFocus("first_twin"))),
+    )
     private val card = data(
         container(items = listOf(
-            target("outside"),
-            branch,
+            container(id = "outer", items = listOf(target("outside"), branch)),
             input(id = "single", textVariable = "value", focus = reportFocus("single")),
             container(id = "first", items = listOf(target("first"))),
             container(id = "second", items = listOf(target("second"))),
             container(id = "pair", items = listOf(target("pair_1"), target("pair_2"))),
-            container(id = "twin", items = listOf(input(id = "in_twin", textVariable = "value"))),
-            container(id = "twin", items = listOf(input(id = "in_twin", textVariable = "value"))),
+            firstTwin,
+            container(
+                id = "twin",
+                variables = listOf(variable("local", "second")),
+                items = listOf(input(id = "in_twin", textVariable = "value")),
+            ),
         )),
         variables = listOf(variable("value", "Sample input text")),
     )
@@ -142,6 +154,61 @@ class DivViewFocusScopeTest {
         rule.onAllNodes(isFocused()).assertCountEquals(0)
     }
 
+    @Test
+    fun `focus selects the matching scope closest to the action source`() {
+        setContent()
+        val action = action(scopeId = "twin", typed = focusElementAction("in_twin"))
+
+        rule.runOnIdle {
+            val view = divContext.getViewContext(card)
+            val source = view.getOwnComponent(firstTwin.value(), view.rootLocalComponent)
+            source.actionHandler.handle(source.actionHandlingContext, action, DivActionSource.EXTERNAL)
+        }
+
+        assertEquals(listOf("first_twin"), focused())
+    }
+
+    @Test
+    fun `tap selects the nearest scope even when both branches share a resolver`() {
+        val source = text(text = "Focus near", action = action(
+            scopeId = "branch",
+            typed = focusElementAction("target"),
+        ))
+        setContent(data(container(items = listOf(
+            container(id = "branch", items = listOf(target("near"), source)),
+            container(id = "branch", items = listOf(target("far"))),
+        )), variables = listOf(variable("value", "Sample input text"))))
+
+        rule.onNodeWithText("Focus near").performClick()
+
+        assertEquals(listOf("near"), focused().filterNotNull())
+    }
+
+    @Test
+    fun `focus selects the matching input closest to the action source inside the scope`() {
+        setContent()
+        val action = action(scopeId = "outer", typed = focusElementAction("target"))
+
+        rule.runOnIdle {
+            val view = divContext.getViewContext(card)
+            val source = view.getOwnComponent(branch.value(), view.rootLocalComponent)
+            source.actionHandler.handle(source.actionHandlingContext, action, DivActionSource.EXTERNAL)
+        }
+
+        assertEquals(listOf("near"), focused())
+    }
+
+    @Test
+    fun `cursor action finds the only input when the scope is missing`() {
+        setContent()
+
+        perform(setCursorPositionAction("single", start = 1), scopeId = "missing")
+
+        assertEquals(listOf("Scope with id 'missing' not found"), reporter.warnings)
+        rule.onNode(isFocused())
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(1)))
+    }
+
     /**
      * An input with the id that the elements of the scopes share; [name] is reported on its focus.
      */
@@ -151,10 +218,10 @@ class DivViewFocusScopeTest {
 
     private fun focused(): List<String?> = rule.runOnIdle { actions.handledActions.map { it.id } }
 
-    private fun setContent() {
+    private fun setContent(data: DivData = card) {
         rule.setContent {
             CompositionLocalProvider(LocalDivContext provides divContext) {
-                DivView(card)
+                DivView(data)
             }
         }
     }
