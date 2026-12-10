@@ -524,9 +524,13 @@ private final class DecoratingView: UIControl, BlockViewProtocol, VisibleBoundsT
 
     guard let view = childView else { return }
 
+    var childFrame = bounds.inset(by: model.paddings)
+    childFrame.size.width = max(0, childFrame.size.width)
+    childFrame.size.height = max(0, childFrame.size.height)
+
     let currentTransform = view.transform
     view.transform = .identity
-    view.frame = bounds.inset(by: model.paddings)
+    view.frame = childFrame
     view.transform = currentTransform
   }
 

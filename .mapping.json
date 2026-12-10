@@ -9710,6 +9710,7 @@
   "client/ios/LayoutKit/LayoutKitTests/UI/Blocks/Array+UIViewRenderableTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/UI/Blocks/Array+UIViewRenderableTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewActionAnimationFreezeTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewActionAnimationFreezeTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewBlurTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewBlurTests.swift",
+  "client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewLayoutTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewLayoutTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewTouchForwardingTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewTouchForwardingTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewVisibilityTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DecoratingViewVisibilityTests.swift",
   "client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DetachableAnimationBlockAnimationContextTests.swift":"divkit/public/client/ios/LayoutKit/LayoutKitTests/UI/Blocks/DetachableAnimationBlockAnimationContextTests.swift",
