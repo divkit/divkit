@@ -127,6 +127,13 @@ subprojects {
         exclude group: "com.google.protobuf", module: "protobuf-lite"
         exclude group: "com.intellij", module: "annotations"
         exclude group: "io.appmetrica.analytics", module: "analytics-local-socket"
+
+        // Keep Coil's transitive stdlib from raising the version published by DivKit.
+        dependencies.withType(ExternalModuleDependency).configureEach { dependency ->
+            if (dependency.group == "io.coil-kt.coil3") {
+                dependency.exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib"
+            }
+        }
     }
 
     plugins.withId('com.android.library') {
