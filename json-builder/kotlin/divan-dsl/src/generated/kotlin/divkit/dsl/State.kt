@@ -391,9 +391,8 @@ data class State internal constructor(
              */
             val stateId: Property<String>?,
             /**
-             * Actions when swiping the state horizontally.
+             * Actions after [swiping the active content horizontally](../../states#swipe-out).
              */
-            @DeprecatedApi("Marked as deprecated in the JSON schema")
             val swipeOutActions: Property<List<Action>>?,
         ) {
             internal fun mergeWith(properties: Map<String, Any>): Map<String, Any> {
@@ -2000,7 +1999,7 @@ fun State.asList() = listOf(this)
  * @param animationOut State disappearance animation. Use `transition_out` instead.
  * @param div Contents. If the parameter is missing, the state won't be displayed.
  * @param stateId State ID. It must be unique at one hierarchy level.
- * @param swipeOutActions Actions when swiping the state horizontally.
+ * @param swipeOutActions Actions after [swiping the active content horizontally](../../states#swipe-out).
  */
 @Generated
 fun DivScope.stateItem(
@@ -2009,7 +2008,7 @@ fun DivScope.stateItem(
     @DeprecatedApi("Marked as deprecated in the JSON schema") animationOut: Animation? = null,
     div: Div? = null,
     stateId: String? = null,
-    @DeprecatedApi("Marked as deprecated in the JSON schema") swipeOutActions: List<Action>? = null,
+    swipeOutActions: List<Action>? = null,
 ): State.Item = State.Item(
     State.Item.Properties(
         animationIn = valueOrNull(animationIn),
@@ -2025,7 +2024,7 @@ fun DivScope.stateItem(
  * @param animationOut State disappearance animation. Use `transition_out` instead.
  * @param div Contents. If the parameter is missing, the state won't be displayed.
  * @param stateId State ID. It must be unique at one hierarchy level.
- * @param swipeOutActions Actions when swiping the state horizontally.
+ * @param swipeOutActions Actions after [swiping the active content horizontally](../../states#swipe-out).
  */
 @Generated
 fun DivScope.stateItemProps(
@@ -2034,7 +2033,7 @@ fun DivScope.stateItemProps(
     @DeprecatedApi("Marked as deprecated in the JSON schema") animationOut: Animation? = null,
     div: Div? = null,
     stateId: String? = null,
-    @DeprecatedApi("Marked as deprecated in the JSON schema") swipeOutActions: List<Action>? = null,
+    swipeOutActions: List<Action>? = null,
 ) = State.Item.Properties(
     animationIn = valueOrNull(animationIn),
     animationOut = valueOrNull(animationOut),
@@ -2048,7 +2047,7 @@ fun DivScope.stateItemProps(
  * @param animationOut State disappearance animation. Use `transition_out` instead.
  * @param div Contents. If the parameter is missing, the state won't be displayed.
  * @param stateId State ID. It must be unique at one hierarchy level.
- * @param swipeOutActions Actions when swiping the state horizontally.
+ * @param swipeOutActions Actions after [swiping the active content horizontally](../../states#swipe-out).
  */
 @Generated
 fun TemplateScope.stateItemRefs(
@@ -2057,7 +2056,7 @@ fun TemplateScope.stateItemRefs(
     @DeprecatedApi("Marked as deprecated in the JSON schema") animationOut: ReferenceProperty<Animation>? = null,
     div: ReferenceProperty<Div>? = null,
     stateId: ReferenceProperty<String>? = null,
-    @DeprecatedApi("Marked as deprecated in the JSON schema") swipeOutActions: ReferenceProperty<List<Action>>? = null,
+    swipeOutActions: ReferenceProperty<List<Action>>? = null,
 ) = State.Item.Properties(
     animationIn = animationIn,
     animationOut = animationOut,
@@ -2071,7 +2070,7 @@ fun TemplateScope.stateItemRefs(
  * @param animationOut State disappearance animation. Use `transition_out` instead.
  * @param div Contents. If the parameter is missing, the state won't be displayed.
  * @param stateId State ID. It must be unique at one hierarchy level.
- * @param swipeOutActions Actions when swiping the state horizontally.
+ * @param swipeOutActions Actions after [swiping the active content horizontally](../../states#swipe-out).
  */
 @Generated
 fun State.Item.override(
@@ -2080,7 +2079,7 @@ fun State.Item.override(
     @DeprecatedApi("Marked as deprecated in the JSON schema") animationOut: Animation? = null,
     div: Div? = null,
     stateId: String? = null,
-    @DeprecatedApi("Marked as deprecated in the JSON schema") swipeOutActions: List<Action>? = null,
+    swipeOutActions: List<Action>? = null,
 ): State.Item = State.Item(
     State.Item.Properties(
         animationIn = valueOrNull(animationIn) ?: properties.animationIn,
@@ -2096,7 +2095,7 @@ fun State.Item.override(
  * @param animationOut State disappearance animation. Use `transition_out` instead.
  * @param div Contents. If the parameter is missing, the state won't be displayed.
  * @param stateId State ID. It must be unique at one hierarchy level.
- * @param swipeOutActions Actions when swiping the state horizontally.
+ * @param swipeOutActions Actions after [swiping the active content horizontally](../../states#swipe-out).
  */
 @Generated
 fun State.Item.defer(
@@ -2105,7 +2104,7 @@ fun State.Item.defer(
     @DeprecatedApi("Marked as deprecated in the JSON schema") animationOut: ReferenceProperty<Animation>? = null,
     div: ReferenceProperty<Div>? = null,
     stateId: ReferenceProperty<String>? = null,
-    @DeprecatedApi("Marked as deprecated in the JSON schema") swipeOutActions: ReferenceProperty<List<Action>>? = null,
+    swipeOutActions: ReferenceProperty<List<Action>>? = null,
 ): State.Item = State.Item(
     State.Item.Properties(
         animationIn = animationIn ?: properties.animationIn,
@@ -2121,7 +2120,7 @@ fun State.Item.defer(
  * @param animationOut State disappearance animation. Use `transition_out` instead.
  * @param div Contents. If the parameter is missing, the state won't be displayed.
  * @param stateId State ID. It must be unique at one hierarchy level.
- * @param swipeOutActions Actions when swiping the state horizontally.
+ * @param swipeOutActions Actions after [swiping the active content horizontally](../../states#swipe-out).
  */
 @Generated
 fun State.Item.modify(
@@ -2130,7 +2129,7 @@ fun State.Item.modify(
     @DeprecatedApi("Marked as deprecated in the JSON schema") animationOut: Property<Animation>? = null,
     div: Property<Div>? = null,
     stateId: Property<String>? = null,
-    @DeprecatedApi("Marked as deprecated in the JSON schema") swipeOutActions: Property<List<Action>>? = null,
+    swipeOutActions: Property<List<Action>>? = null,
 ): State.Item = State.Item(
     State.Item.Properties(
         animationIn = animationIn ?: properties.animationIn,

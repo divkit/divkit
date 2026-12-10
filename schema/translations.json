@@ -2276,8 +2276,8 @@
     "ru": "Идентификатор состояния. Должен быть уникальным на одном уровне иерархии."
   },
   "div_state_div_state_swipe_out_actions": {
-    "en": "Actions when swiping the state horizontally.",
-    "ru": "Действия при смахивании состояния по горизонтали."
+    "en": "Actions after [swiping the active content horizontally](../../states#swipe-out).",
+    "ru": "Действия после [горизонтального смахивания](../../states#swipe-out) содержимого активного состояния."
   },
   "div_state_short": {
     "en": "State.",

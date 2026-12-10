@@ -679,7 +679,7 @@ class DivStateState with EquatableMixin {
   /// State ID. It must be unique at one hierarchy level.
   final String stateId;
 
-  /// Actions when swiping the state horizontally.
+  /// Actions after [swiping the active content horizontally](https://divkit.tech/docs/en/concepts/states#swipe-out).
   final Arr<DivAction>? swipeOutActions;
 
   @override

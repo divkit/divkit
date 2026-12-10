@@ -50,8 +50,7 @@
           "platforms": [
             "android",
             "ios"
-          ],
-          "deprecated": true
+          ]
         }
       },
       "required": [
