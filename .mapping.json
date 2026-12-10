@@ -4355,8 +4355,6 @@
   "client/android/div/src/test/java/com/yandex/div/core/view2/local/LocalTriggersTest.kt":"divkit/public/client/android/div/src/test/java/com/yandex/div/core/view2/local/LocalTriggersTest.kt",
   "client/android/div/src/test/java/com/yandex/div/core/view2/local/LocalVariablesTest.kt":"divkit/public/client/android/div/src/test/java/com/yandex/div/core/view2/local/LocalVariablesTest.kt",
   "client/android/div/src/test/java/com/yandex/div/core/view2/local/SetVariableForLocalVariablesTest.kt":"divkit/public/client/android/div/src/test/java/com/yandex/div/core/view2/local/SetVariableForLocalVariablesTest.kt",
-  "client/android/div/src/test/java/com/yandex/div/core/view2/prebinding/GalleryPrebindingTest.kt":"divkit/public/client/android/div/src/test/java/com/yandex/div/core/view2/prebinding/GalleryPrebindingTest.kt",
-  "client/android/div/src/test/java/com/yandex/div/core/view2/prebinding/PagerPrebindingTest.kt":"divkit/public/client/android/div/src/test/java/com/yandex/div/core/view2/prebinding/PagerPrebindingTest.kt",
   "client/android/div/src/test/java/com/yandex/div/core/view2/spannable/ImageAccessibilityClickDispatchTest.kt":"divkit/public/client/android/div/src/test/java/com/yandex/div/core/view2/spannable/ImageAccessibilityClickDispatchTest.kt",
   "client/android/div/src/test/java/com/yandex/div/core/view2/spannable/SpannedTextBuilderTest.kt":"divkit/public/client/android/div/src/test/java/com/yandex/div/core/view2/spannable/SpannedTextBuilderTest.kt",
   "client/android/div/src/test/java/com/yandex/div/core/view2/state/DivJoinedStateSwitcherTest.kt":"divkit/public/client/android/div/src/test/java/com/yandex/div/core/view2/state/DivJoinedStateSwitcherTest.kt",
