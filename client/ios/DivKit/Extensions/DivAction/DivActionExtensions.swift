@@ -4,18 +4,20 @@ import VGSL
 extension DivAction: DivActionBase {}
 
 extension DivAction {
-  public func uiAction(context: DivBlockModelingContext) -> UserInterfaceAction? {
+  public func uiAction(
+    context: DivBlockModelingContext,
+    source: UserInterfaceAction.DivActionSource = .tap
+  ) -> UserInterfaceAction? {
     let expressionResolver = context.expressionResolver
     guard resolveIsEnabled(expressionResolver) else {
       return nil
     }
-    let payload = if let menuPayload = makeMenuPayload(context: context) {
+    let payload = if source == .tap, let menuPayload = makeMenuPayload(context: context) {
       menuPayload
     } else {
-      // don't make .divAction payloads for menu actions until DivActionHandler could handle it
       makeDivActionPayload(
         path: context.path,
-        source: .tap,
+        source: source,
         localValues: context.localValues
       )
     }

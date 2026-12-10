@@ -65,7 +65,7 @@ private extension UITestLogSource {
       self = .visibility
     case .disappear:
       self = .disappear
-    case .tap, .timer, .trigger, .callback, .property:
+    case .tap, .swipe, .timer, .trigger, .callback, .property:
       return nil
     }
   }

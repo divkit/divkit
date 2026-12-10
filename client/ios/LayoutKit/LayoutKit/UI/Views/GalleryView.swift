@@ -662,6 +662,15 @@ extension GalleryView: ScrollViewTrackable {
 extension GalleryView: VisibleBoundsTrackingContainer {}
 
 extension GalleryView {
+  func horizontalPageOffsetRange(for scrollView: UIScrollView) -> ClosedRange<CGFloat>? {
+    guard scrollView === collectionView, let layout, let model,
+          model.direction.isHorizontal, !model.scrollMode.isDefault, !model.infiniteScroll
+    else { return nil }
+    let first = layout.contentOffset(pageIndex: 0)
+    let last = layout.contentOffset(pageIndex: CGFloat(max(0, layout.blockFrames.count - 1)))
+    return min(first, last)...max(first, last)
+  }
+
   private var scrollRange: CGFloat {
     model.direction.isHorizontal
       ? layout.contentSize.width - bounds.width

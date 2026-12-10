@@ -2,6 +2,7 @@
 import CoreGraphics
 import Foundation
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 import VGSL
 
 extension SwipeContainerBlock {
@@ -44,16 +45,13 @@ private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingCon
 
   private let swipeContainerView = SwipeContainerView()
 
-  private var view: BlockView? {
-    didSet {
-      swipeContainerView.child = view
-    }
-  }
-
   private var position: SwipeContainerBlock.Position?
 
-  var visibleBoundsTrackingSubviews: [VisibleBoundsTrackingView] { view.asArray() }
-  var effectiveBackgroundColor: UIColor? { view?.effectiveBackgroundColor }
+  var visibleBoundsTrackingSubviews: [VisibleBoundsTrackingView] {
+    swipeContainerView.child.asArray()
+  }
+
+  var effectiveBackgroundColor: UIColor? { swipeContainerView.child?.effectiveBackgroundColor }
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -81,12 +79,12 @@ private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingCon
     }
     position = model.position
 
-    view = model.child.reuse(
-      view,
+    swipeContainerView.child = model.child.reuse(
+      swipeContainerView.child,
       observer: observer,
       overscrollDelegate: overscrollDelegate,
       renderingDelegate: renderingDelegate,
-      superview: self
+      superview: swipeContainerView
     )
     swipeContainerView.state = model.position?.state ?? model.state
     swipeContainerView.swipeOutAction = { [weak self, weak observer] state in
@@ -97,7 +95,7 @@ private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingCon
       } else {
         observer?.elementStateChanged(state, forPath: model.path)
       }
-      model.swipeOutActions.perform(sendingFrom: self)
+      model.swipeOutActions.performSwipe(sendingFrom: self)
     }
 
     setNeedsLayout()
@@ -107,12 +105,7 @@ private final class SwipeContainerBlockView: BlockView, VisibleBoundsTrackingCon
 private final class SwipeContainerView: UIScrollView, UIScrollViewDelegate {
   var swipeOutAction: ((SwipeContainerBlock.State) -> Void)?
 
-  var child: UIView? {
-    didSet {
-      oldValue?.removeFromSuperview()
-      maybeAddSubview(child)
-    }
-  }
+  var child: BlockView?
 
   var state = SwipeContainerBlock.State.normal {
     didSet {
@@ -123,10 +116,14 @@ private final class SwipeContainerView: UIScrollView, UIScrollViewDelegate {
     }
   }
 
+  private let swipePriority = SwipePriorityPan()
   private var hasActiveGesture = false
 
   override init(frame: CGRect) {
     super.init(frame: frame)
+    swipePriority.delegate = swipePriority
+    swipePriority.cancelsTouchesInView = false
+    addGestureRecognizer(swipePriority)
     isPagingEnabled = true
     showsHorizontalScrollIndicator = false
     clipsToBounds = false
@@ -144,6 +141,20 @@ private final class SwipeContainerView: UIScrollView, UIScrollViewDelegate {
     super.layoutSubviews()
     contentSize = CGSize(width: bounds.width * 3, height: bounds.height)
     layoutChild()
+  }
+
+  override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    guard super.gestureRecognizerShouldBegin(gestureRecognizer) else { return false }
+    guard gestureRecognizer === panGestureRecognizer else { return true }
+    return swipePriority.shouldSwipe(using: panGestureRecognizer)
+  }
+
+  override func touchesShouldCancel(in view: UIView) -> Bool {
+    // A tappable gallery cell can yield a drag to its scroll view even after tracking the touch.
+    if let nested = nestedScroll(from: view) {
+      return nested.touchesShouldCancel(in: view)
+    }
+    return super.touchesShouldCancel(in: view)
   }
 
   func cancelSwipe() {
@@ -165,6 +176,18 @@ private final class SwipeContainerView: UIScrollView, UIScrollViewDelegate {
 
   func scrollViewDidEndDecelerating(_: UIScrollView) {
     finishSwipe()
+  }
+
+  fileprivate func nestedScroll(
+    from view: UIView?,
+    where matches: (UIScrollView) -> Bool = { _ in true }
+  ) -> UIScrollView? {
+    var candidate = view
+    while let child = candidate, child !== self {
+      if let scroll = child as? UIScrollView, matches(scroll) { return scroll }
+      candidate = child.superview
+    }
+    return nil
   }
 
   private func finishSwipe() {
@@ -203,6 +226,87 @@ private final class SwipeContainerView: UIScrollView, UIScrollViewDelegate {
     if !isDragging, !isDecelerating {
       updateContentOffset()
     }
+  }
+}
+
+/// Nested scroll views wait for this pan. When they can scroll, it fails and lets them begin.
+/// The scroll view's own pan handles paging when this pan succeeds.
+private final class SwipePriorityPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
+  private weak var startScroll: UIScrollView?
+  private var shouldSwipeAtStart: Bool?
+
+  override func reset() {
+    super.reset()
+    startScroll = nil
+    shouldSwipeAtStart = nil
+  }
+
+  func gestureRecognizer(_: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    guard numberOfTouches == 0 else { return false }
+    let container = view as? SwipeContainerView
+    startScroll = container?.nestedScroll(from: touch.view)
+    return container?.isScrollEnabled == true && startScroll != nil
+  }
+
+  func gestureRecognizerShouldBegin(_: UIGestureRecognizer) -> Bool {
+    shouldSwipe(using: self)
+  }
+
+  func gestureRecognizer(
+    _: UIGestureRecognizer,
+    shouldBeRequiredToFailBy other: UIGestureRecognizer
+  ) -> Bool {
+    isNestedPan(other)
+  }
+
+  func gestureRecognizer(
+    _: UIGestureRecognizer,
+    shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+  ) -> Bool {
+    !isNestedPan(other)
+  }
+
+  func shouldSwipe(using pan: UIPanGestureRecognizer) -> Bool {
+    if let shouldSwipeAtStart { return shouldSwipeAtStart }
+    guard let container = view as? SwipeContainerView,
+          container.isScrollEnabled else { return false }
+    guard let startScroll else { return true }
+    let motion = pan.initialMotion(in: container)
+    guard motion != .zero else { return false }
+    let horizontal = abs(motion.x) > abs(motion.y)
+    let shouldSwipe = horizontal && container.nestedScroll(from: startScroll) { scroll in
+      scroll.canScrollHorizontally(with: pan.initialMotion(in: scroll).x)
+    } == nil
+    shouldSwipeAtStart = shouldSwipe
+    return shouldSwipe
+  }
+
+  private func isNestedPan(_ other: UIGestureRecognizer) -> Bool {
+    guard let container = view, let scroll = other.view as? UIScrollView else { return false }
+    return other === scroll.panGestureRecognizer && scroll !== container &&
+      scroll.isDescendant(of: container)
+  }
+}
+
+extension UIScrollView {
+  fileprivate func canScrollHorizontally(with fingerMotion: CGFloat) -> Bool {
+    guard isScrollEnabled, panGestureRecognizer.isEnabled else { return false }
+    var minX = -adjustedContentInset.left
+    var maxX = contentSize.width - bounds.width + adjustedContentInset.right
+    if let pageOffsets = (superview as? GalleryView)?.horizontalPageOffsetRange(for: self) {
+      minX = max(minX, pageOffsets.lowerBound)
+      maxX = min(maxX, pageOffsets.upperBound)
+    }
+    guard (maxX - minX).roundedToScreenScale > 0 else { return false }
+    let remaining = fingerMotion > 0 ? contentOffset.x - minX : maxX - contentOffset.x
+    return remaining.roundedToScreenScale > 0
+  }
+}
+
+extension UIPanGestureRecognizer {
+  fileprivate func initialMotion(in view: UIView) -> CGPoint {
+    let displacement = translation(in: view)
+    return displacement == .zero ? velocity(in: view) : displacement
   }
 }
 #endif

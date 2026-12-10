@@ -26,10 +26,12 @@ extension XCUIElement {
       if !element.isVisible {
         throw TargetInteractionError.notVisible(target: target)
       }
+      let actualText = element.label
+      guard actualText != expectedText else { return }
       throw TargetInteractionError.textMismatch(
         target: target,
         expected: expectedText,
-        actual: element.label
+        actual: actualText
       )
     }
   }

@@ -39,6 +39,7 @@ public struct UserInterfaceAction: Equatable, Codable {
   @frozen
   public enum DivActionSource: String {
     case tap
+    case swipe
     case visibility
     case disappear
     case timer

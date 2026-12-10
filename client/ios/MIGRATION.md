@@ -1,5 +1,13 @@
 # DivKit for iOS migration guide
 
+## Migrating from 33.x to 34.0.0
+
+State `swipe_out_actions` now report `.swipe` in `DivActionInfo.source`. Add a `.swipe` case
+to exhaustive switches over `UserInterfaceAction.DivActionSource`.
+
+Direct calls to `action.uiAction(context:)` use the default source `.tap`. If you passed the
+method as a one-argument function, use a closure such as `{ action.uiAction(context: $0) }`.
+
 ## Migrating from 32.x to 33.0.0
 
 ### Migrate `DivData` resolution

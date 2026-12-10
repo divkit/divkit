@@ -27,6 +27,30 @@ struct GalleryViewTests {
   }
 
   @Test
+  func pagingGallerySwipeRangeEndsAtLastSnapOffset() {
+    let view = GalleryView(frame: CGRect(x: 0, y: 0, width: 300, height: 100))
+    let page = item(TextBlock(widthTrait: .fixed(240), text: NSAttributedString(string: "page")))
+    view.configure(
+      model: GalleryViewModel(
+        items: [page, page],
+        metrics: GalleryViewMetrics(gaps: [20, 10, 40]),
+        scrollMode: .autoPaging(inertionEnabled: true),
+        path: UIElementPath("gallery"),
+        direction: .horizontal
+      ),
+      state: GalleryViewState(contentOffset: 0, itemsCount: 2),
+      observer: nil,
+      overscrollDelegate: nil,
+      renderingDelegate: nil
+    )
+    view.layoutIfNeeded()
+
+    let scroll = view.collectionViewForTesting
+    #expect(scroll.contentSize.width - scroll.bounds.width == 250)
+    #expect(view.horizontalPageOffsetRange(for: scroll) == 0...240)
+  }
+
+  @Test
   func layoutIsSynchronousOutsideCellConfiguration() {
     let view = makeGallery()
     let collectionView = view.collectionViewForTesting

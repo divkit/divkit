@@ -24,4 +24,20 @@ public final class AnalyticsTouchEvent: AppActionEventProtocol {
     (responder as? AnalyticsTouchEventHandling)?.handle(touchEvent:from:)
   }
 }
+
+public protocol AnalyticsSwipeEventHandling {
+  func handle(swipeEvent: AnalyticsSwipeEvent, from sender: AnyObject)
+}
+
+public final class AnalyticsSwipeEvent: AppActionEventProtocol {
+  public let path: UIElementPath
+
+  public init(path: UIElementPath) {
+    self.path = path
+  }
+
+  public func makeHandler(responder: UIResponder) -> Handler? {
+    (responder as? AnalyticsSwipeEventHandling)?.handle(swipeEvent:from:)
+  }
+}
 #endif

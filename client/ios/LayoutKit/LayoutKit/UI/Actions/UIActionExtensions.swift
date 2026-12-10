@@ -31,7 +31,18 @@ extension [UserInterfaceAction] {
       AnalyticsTouchEvent(touchType: .click, path: $0.path).sendFrom(sender)
     }
 
-    map { UIActionEvent(uiAction: $0, originalSender: sender) }.sendFrom(sender)
+    sendActions(from: sender)
     #endif
   }
+
+  #if os(iOS)
+  func performSwipe(sendingFrom sender: UIResponder) {
+    forEach { AnalyticsSwipeEvent(path: $0.path).sendFrom(sender) }
+    sendActions(from: sender)
+  }
+
+  private func sendActions(from sender: UIResponder) {
+    map { UIActionEvent(uiAction: $0, originalSender: sender) }.sendFrom(sender)
+  }
+  #endif
 }

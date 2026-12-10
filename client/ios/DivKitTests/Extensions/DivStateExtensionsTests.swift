@@ -114,6 +114,98 @@ final class DivStateExtensionsTests: XCTestCase {
     ])
   }
 
+  @MainActor
+  func test_swipeAndTapReportDistinctActionOriginsAndAnalytics() async throws {
+    let action = divAction(logId: "action")
+    let div = divState(divId: nil, id: "mystate", states: [
+      makeSwipeState("active", actions: [action]),
+    ])
+    let reporter = MockReporter()
+    let view = DivView(divKitComponents: DivKitComponents(reporter: reporter))
+    let analytics = SwipeAnalyticsRecorder()
+    analytics.addSubview(view)
+    view.frame = CGRect(x: 0, y: 0, width: 100, height: 100)
+    await view.setSource(.init(kind: .divData(divData(div, logId: "card")), cardId: "card"))
+    view.layoutIfNeeded()
+
+    let scroll = try XCTUnwrap(findScrollView(in: view))
+    let delegate = try XCTUnwrap(scroll.delegate)
+    delegate.scrollViewWillBeginDragging?(scroll)
+    scroll.contentOffset = .zero
+    delegate.scrollViewDidEndDragging?(scroll, willDecelerate: false)
+
+    let path = UIElementPath("card") + "action"
+    XCTAssertEqual(reporter.lastActionInfo?.source, .swipe)
+    XCTAssertEqual(analytics.swipePaths, [path])
+    XCTAssertTrue(analytics.touches.isEmpty)
+
+    let context = DivBlockModelingContext().modifying(cardLogId: "card")
+    [action].uiActions(context: context).perform(sendingFrom: scroll)
+
+    XCTAssertEqual(reporter.lastActionInfo?.source, .tap)
+    XCTAssertEqual(analytics.swipePaths, [path])
+    XCTAssertEqual(analytics.touches.map(\.touchType), [.click])
+    XCTAssertEqual(analytics.touches.map(\.path), [path])
+  }
+
+  @MainActor
+  func test_swipeWithMenuItemsRunsStateURLOnlyIfEnabledAtDispatch() async throws {
+    let cardId = DivBlockModelingContext.testCardId
+    let statePath = DivStatePath.makeDivStatePath(from: "0/mystate")
+    let card = divData(divState(divId: nil, id: "mystate", states: [
+      makeSwipeState("shown", actions: [stateActionWithMenu()]),
+      makeSwipeState("dismissed", actions: nil),
+    ]))
+
+    for enabledAtSwipe in [true, false] {
+      let reporter = MenuActionReporter()
+      let components = DivKitComponents(reporter: reporter)
+      components.variablesStorage.set(cardId: cardId, variables: ["enabled": .bool(true)])
+      let view = DivView(divKitComponents: components)
+      let presenter = MenuPresentationRecorder()
+      presenter.view = view
+      view.frame = CGRect(x: 0, y: 0, width: 100, height: 100)
+      await view.setSource(.init(kind: .divData(card), cardId: cardId))
+      view.layoutIfNeeded()
+      let scroll = try XCTUnwrap(findScrollView(in: view))
+      let stateManager = components.stateManagement.getStateManagerForCard(cardId: cardId)
+      XCTAssertEqual(stateManager.items[statePath]?.currentStateID, "shown")
+
+      components.variablesStorage.set(
+        cardId: cardId, variables: ["enabled": .bool(enabledAtSwipe)], triggerUpdate: false
+      )
+      let delegate = try XCTUnwrap(scroll.delegate)
+      delegate.scrollViewWillBeginDragging?(scroll)
+      scroll.contentOffset = .zero
+      delegate.scrollViewDidEndDragging?(scroll, willDecelerate: false)
+
+      XCTAssertNil(presenter.alert)
+      XCTAssertEqual(
+        stateManager.items[statePath]?.currentStateID, enabledAtSwipe ? "dismissed" : "shown"
+      )
+      XCTAssertEqual(reporter.actions.map(\.logId), enabledAtSwipe ? ["dismiss"] : [])
+      XCTAssertEqual(reporter.actions.map(\.source), enabledAtSwipe ? [.swipe] : [])
+    }
+  }
+
+  @MainActor
+  func test_tappingTheSameActionPresentsItsMenu() throws {
+    let cardId = DivBlockModelingContext.testCardId
+    let components = DivKitComponents()
+    components.variablesStorage.set(cardId: cardId, variables: ["enabled": .bool(true)])
+    let context = components.makeContext(cardId: cardId, cachedImageHolders: [])
+    let action = try XCTUnwrap(stateActionWithMenu().uiAction(context: context))
+    let presenter = MenuPresentationRecorder()
+    let view = DivView(divKitComponents: components)
+    presenter.view = view
+    let sender = UIView()
+    view.addSubview(sender)
+
+    action.perform(sendingFrom: sender)
+
+    XCTAssertEqual(presenter.alert?.actions.map(\.title), ["Select"])
+  }
+
   func test_swipeIsDisabledWhenActiveStateHasNoActions() throws {
     let noActions: [(name: String, actions: [DivAction]?)] = [("missing", nil), ("empty", [])]
     for (name, actions) in noActions {
@@ -176,17 +268,6 @@ final class DivStateExtensionsTests: XCTestCase {
     view.frame = CGRect(origin: .zero, size: size)
     view.layoutIfNeeded()
 
-    func findScrollView(in view: UIView) -> UIScrollView? {
-      if let scrollView = view as? UIScrollView {
-        return scrollView
-      }
-      for child in view.subviews {
-        if let scrollView = findScrollView(in: child) {
-          return scrollView
-        }
-      }
-      return nil
-    }
     let scrollView = try XCTUnwrap(findScrollView(in: view))
     scrollView.layoutIfNeeded()
 
@@ -509,6 +590,64 @@ final class DivStateExtensionsTests: XCTestCase {
 
     XCTAssertEqual(expectedItems, context.stateManager.items)
   }
+}
+
+private func stateActionWithMenu() -> DivAction {
+  DivAction(
+    isEnabled: expression("@{enabled}"),
+    logId: .value("dismiss"),
+    menuItems: [.init(actions: [divAction(logId: "select_item")], text: .value("Select"))],
+    url: .value(url("div-action://set_state?state_id=0/mystate/dismissed&temporary=true"))
+  )
+}
+
+private final class MenuPresentationRecorder: UIViewController {
+  var alert: UIAlertController?
+
+  override func present(
+    _ viewControllerToPresent: UIViewController,
+    animated _: Bool,
+    completion _: (() -> Void)? = nil
+  ) {
+    alert = viewControllerToPresent as? UIAlertController
+  }
+}
+
+private final class MenuActionReporter: DivReporter {
+  var actions: [DivActionInfo] = []
+
+  func reportAction(cardId _: DivCardID, info: DivActionInfo) {
+    actions.append(info)
+  }
+
+  func reportError(cardId _: DivCardID, error _: DivError) {}
+}
+
+private final class SwipeAnalyticsRecorder: UIView, AnalyticsTouchEventHandling,
+  AnalyticsSwipeEventHandling {
+  var swipePaths: [UIElementPath] = []
+  var touches: [AnalyticsTouchEvent] = []
+
+  func handle(swipeEvent: AnalyticsSwipeEvent, from _: AnyObject) {
+    swipePaths.append(swipeEvent.path)
+  }
+
+  func handle(touchEvent: AnalyticsTouchEvent, from _: AnyObject) {
+    touches.append(touchEvent)
+  }
+}
+
+@MainActor
+private func findScrollView(in view: UIView) -> UIScrollView? {
+  if let scrollView = view as? UIScrollView {
+    return scrollView
+  }
+  for child in view.subviews {
+    if let scrollView = findScrollView(in: child) {
+      return scrollView
+    }
+  }
+  return nil
 }
 
 @MainActor

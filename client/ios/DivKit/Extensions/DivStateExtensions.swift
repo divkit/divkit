@@ -156,7 +156,9 @@ extension DivState: DivBlockModeling {
       child: child,
       position: position,
       path: context.path,
-      swipeOutActions: isOutgoing ? [] : actions.uiActions(context: context)
+      swipeOutActions: isOutgoing ? [] : actions.compactMap {
+        $0.uiAction(context: context, source: .swipe)
+      }
     )
   }
 

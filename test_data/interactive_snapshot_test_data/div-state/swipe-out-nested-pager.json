@@ -1,0 +1,125 @@
+{
+  "description": "The first swipe turns the nested pager to its last page. The next swipe dismisses the state.",
+  "platforms": [
+    "ios"
+  ],
+  "div_data": {
+    "card": {
+      "log_id": "nested_pager_swipe",
+      "states": [
+        {
+          "state_id": 0,
+          "div": {
+            "type": "state",
+            "id": "swipe_state",
+            "width": {
+              "type": "fixed",
+              "value": 280
+            },
+            "states": [
+              {
+                "state_id": "visible",
+                "swipe_out_actions": [
+                  {
+                    "url": "div-action://set_state?state_id=0/swipe_state/dismissed"
+                  }
+                ],
+                "div": {
+                  "type": "pager",
+                  "height": {
+                    "type": "fixed",
+                    "value": 100
+                  },
+                  "layout_mode": {
+                    "type": "fixed",
+                    "neighbour_page_width": {
+                      "type": "fixed",
+                      "value": 30
+                    }
+                  },
+                  "paddings": {
+                    "right": 24
+                  },
+                  "page_transformation": {
+                    "type": "overlap"
+                  },
+                  "items": [
+                    {
+                      "type": "text",
+                      "text": "First",
+                      "height": {
+                        "type": "fixed",
+                        "value": 100
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": "Last",
+                      "height": {
+                        "type": "fixed",
+                        "value": 100
+                      },
+                      "visibility_actions": [
+                        {
+                          "log_id": "last_fully_visible",
+                          "visibility_percentage": 95,
+                          "visibility_duration": 0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "state_id": "dismissed",
+                "div": {
+                  "type": "text",
+                  "id": "result",
+                  "text": "Dismissed"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "verify_log",
+      "source": "visibility",
+      "id": "last_fully_visible",
+      "count": 0
+    },
+    {
+      "type": "swipe",
+      "target": {
+        "type": "div_id",
+        "id": "swipe_state"
+      },
+      "direction": "left"
+    },
+    {
+      "type": "verify_log",
+      "source": "visibility",
+      "id": "last_fully_visible",
+      "count": 1
+    },
+    {
+      "type": "swipe",
+      "target": {
+        "type": "div_id",
+        "id": "swipe_state"
+      },
+      "direction": "left"
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "result"
+      },
+      "text": "Dismissed"
+    }
+  ]
+}
