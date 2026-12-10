@@ -1,3 +1,3 @@
 public enum DivKitInfo {
-  public static let version = "33.15.0"
+  public static let version = "34.0.0"
 }

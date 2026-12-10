@@ -119,10 +119,12 @@ data class Gallery internal constructor(
         val border: Property<Border>?,
         /**
          * Number of columns for block layout.
+         * Default value: `1`.
          */
         val columnCount: Property<Int>?,
         /**
          * Merges cells in a column of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val columnSpan: Property<Int>?,
         /**
@@ -205,6 +207,7 @@ data class Gallery internal constructor(
         val reuseId: Property<String>?,
         /**
          * Merges cells in a string of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val rowSpan: Property<Int>?,
         /**

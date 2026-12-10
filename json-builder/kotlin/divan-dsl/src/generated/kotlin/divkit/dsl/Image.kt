@@ -154,6 +154,7 @@ data class Image internal constructor(
         val captureFocusOnAction: Property<Boolean>?,
         /**
          * Merges cells in a column of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val columnSpan: Property<Int>?,
         /**
@@ -248,7 +249,7 @@ data class Image internal constructor(
          */
         val pressStartActions: Property<List<Action>>?,
         /**
-         * Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+         * Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
          */
         val preview: Property<String>?,
         /**
@@ -257,6 +258,7 @@ data class Image internal constructor(
         val reuseId: Property<String>?,
         /**
          * Merges cells in a string of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val rowSpan: Property<Int>?,
         /**
@@ -433,7 +435,7 @@ data class Image internal constructor(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -611,7 +613,7 @@ fun DivScope.image(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -787,7 +789,7 @@ fun DivScope.imageProps(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -963,7 +965,7 @@ fun TemplateScope.imageRefs(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1141,7 +1143,7 @@ fun Image.override(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1319,7 +1321,7 @@ fun Image.defer(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1472,7 +1474,7 @@ fun Image.modify(
  * @param highPriorityPreviewShow It sets the priority of displaying the preview — the preview is decoded in the main stream and displayed as the first frame. Use the parameter carefully — it will worsen the preview display time and can worsen the application launch time.
  * @param placeholderColor Placeholder background before the image is loaded.
  * @param preloadRequired Background image must be loaded before the display.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1599,7 +1601,7 @@ fun Image.evaluate(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1778,7 +1780,7 @@ fun Component<Image>.override(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1932,7 +1934,7 @@ fun Component<Image>.defer(
  * @param highPriorityPreviewShow It sets the priority of displaying the preview — the preview is decoded in the main stream and displayed as the first frame. Use the parameter carefully — it will worsen the preview display time and can worsen the application launch time.
  * @param placeholderColor Placeholder background before the image is loaded.
  * @param preloadRequired Background image must be loaded before the display.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -2060,7 +2062,7 @@ fun Component<Image>.evaluate(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>

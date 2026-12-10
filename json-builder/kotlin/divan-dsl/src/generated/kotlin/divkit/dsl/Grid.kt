@@ -137,6 +137,7 @@ data class Grid internal constructor(
         val columnCount: Property<Int>?,
         /**
          * Merges cells in a column of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val columnSpan: Property<Int>?,
         /**
@@ -220,6 +221,7 @@ data class Grid internal constructor(
         val reuseId: Property<String>?,
         /**
          * Merges cells in a string of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val rowSpan: Property<Int>?,
         /**

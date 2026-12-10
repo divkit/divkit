@@ -130,6 +130,7 @@ data class Video internal constructor(
         val bufferingActions: Property<List<Action>>?,
         /**
          * Merges cells in a column of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val columnSpan: Property<Int>?,
         /**
@@ -206,7 +207,7 @@ data class Video internal constructor(
         @DeprecatedApi("Marked as deprecated in the JSON schema")
         val preloadRequired: Property<Boolean>?,
         /**
-         * Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+         * Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
          */
         val preview: Property<String>?,
         /**
@@ -224,6 +225,7 @@ data class Video internal constructor(
         val reuseId: Property<String>?,
         /**
          * Merges cells in a string of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val rowSpan: Property<Int>?,
         /**
@@ -380,7 +382,7 @@ data class Video internal constructor(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -537,7 +539,7 @@ fun DivScope.video(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -692,7 +694,7 @@ fun DivScope.videoProps(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -847,7 +849,7 @@ fun TemplateScope.videoRefs(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -1004,7 +1006,7 @@ fun Video.override(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -1161,7 +1163,7 @@ fun Video.defer(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -1298,7 +1300,7 @@ fun Video.modify(
  * @param muted This option mutes video.
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
@@ -1405,7 +1407,7 @@ fun Video.evaluate(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -1563,7 +1565,7 @@ fun Component<Video>.override(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -1701,7 +1703,7 @@ fun Component<Video>.defer(
  * @param muted This option mutes video.
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
@@ -1809,7 +1811,7 @@ fun Component<Video>.evaluate(
  * @param playbackSpeed Playback speed as a multiplier of the normal rate. For example, `1.0` is normal speed, `2.0` is twice as fast, and `0.5` is half speed. Must be a positive number.
  * @param playerSettingsPayload Additional information that can be used in the player.
  * @param preloadRequired Enables video preloading.
- * @param preview Video preview encoded in `base64`. Will be shown until the video is ready to play. `Data url` format: `data:[;base64],<data>`
+ * @param preview Preview image shown until the video is ready to play. Specify a Base64 string or a data URL such as `data:image/png;base64,<data>`. The Android Compose, iOS, and Web renderers also accept an absolute image URL.
  * @param repeatable This option turns on video repeat.
  * @param resumeActions Actions performed when video playback resumes.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).

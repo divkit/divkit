@@ -142,6 +142,7 @@ data class GifImage internal constructor(
         val captureFocusOnAction: Property<Boolean>?,
         /**
          * Merges cells in a column of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val columnSpan: Property<Int>?,
         /**
@@ -231,12 +232,13 @@ data class GifImage internal constructor(
          */
         val pressStartActions: Property<List<Action>>?,
         /**
-         * Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
+         * Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
          */
         val preview: Property<String>?,
         /**
-         * Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+         * Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
          */
+        @DeprecatedApi("Marked as deprecated in the JSON schema")
         val previewUrl: Property<Url>?,
         /**
          * ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
@@ -244,6 +246,7 @@ data class GifImage internal constructor(
         val reuseId: Property<String>?,
         /**
          * Merges cells in a string of the [grid](div-grid.md) element.
+         * Default value: `1`.
          */
         val rowSpan: Property<Int>?,
         /**
@@ -404,8 +407,8 @@ data class GifImage internal constructor(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -461,7 +464,7 @@ fun DivScope.gifImage(
     pressEndActions: List<Action>? = null,
     pressStartActions: List<Action>? = null,
     preview: String? = null,
-    previewUrl: Url? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: Url? = null,
     reuseId: String? = null,
     rowSpan: Int? = null,
     scale: ImageScale? = null,
@@ -570,8 +573,8 @@ fun DivScope.gifImage(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -627,7 +630,7 @@ fun DivScope.gifImageProps(
     pressEndActions: List<Action>? = null,
     pressStartActions: List<Action>? = null,
     preview: String? = null,
-    previewUrl: Url? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: Url? = null,
     reuseId: String? = null,
     rowSpan: Int? = null,
     scale: ImageScale? = null,
@@ -734,8 +737,8 @@ fun DivScope.gifImageProps(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -791,7 +794,7 @@ fun TemplateScope.gifImageRefs(
     pressEndActions: ReferenceProperty<List<Action>>? = null,
     pressStartActions: ReferenceProperty<List<Action>>? = null,
     preview: ReferenceProperty<String>? = null,
-    previewUrl: ReferenceProperty<Url>? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: ReferenceProperty<Url>? = null,
     reuseId: ReferenceProperty<String>? = null,
     rowSpan: ReferenceProperty<Int>? = null,
     scale: ReferenceProperty<ImageScale>? = null,
@@ -898,8 +901,8 @@ fun TemplateScope.gifImageRefs(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -955,7 +958,7 @@ fun GifImage.override(
     pressEndActions: List<Action>? = null,
     pressStartActions: List<Action>? = null,
     preview: String? = null,
-    previewUrl: Url? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: Url? = null,
     reuseId: String? = null,
     rowSpan: Int? = null,
     scale: ImageScale? = null,
@@ -1064,8 +1067,8 @@ fun GifImage.override(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1121,7 +1124,7 @@ fun GifImage.defer(
     pressEndActions: ReferenceProperty<List<Action>>? = null,
     pressStartActions: ReferenceProperty<List<Action>>? = null,
     preview: ReferenceProperty<String>? = null,
-    previewUrl: ReferenceProperty<Url>? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: ReferenceProperty<Url>? = null,
     reuseId: ReferenceProperty<String>? = null,
     rowSpan: ReferenceProperty<Int>? = null,
     scale: ReferenceProperty<ImageScale>? = null,
@@ -1230,8 +1233,8 @@ fun GifImage.defer(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1287,7 +1290,7 @@ fun GifImage.modify(
     pressEndActions: Property<List<Action>>? = null,
     pressStartActions: Property<List<Action>>? = null,
     preview: Property<String>? = null,
-    previewUrl: Property<Url>? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: Property<Url>? = null,
     reuseId: Property<String>? = null,
     rowSpan: Property<Int>? = null,
     scale: Property<ImageScale>? = null,
@@ -1373,8 +1376,8 @@ fun GifImage.modify(
  * @param gifUrl Direct URL to a GIF image.
  * @param placeholderColor Placeholder background before the image is loaded.
  * @param preloadRequired Background image must be loaded before the display.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1394,7 +1397,7 @@ fun GifImage.evaluate(
     placeholderColor: ExpressionProperty<Color>? = null,
     @DeprecatedApi("Marked as deprecated in the JSON schema") preloadRequired: ExpressionProperty<Boolean>? = null,
     preview: ExpressionProperty<String>? = null,
-    previewUrl: ExpressionProperty<Url>? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: ExpressionProperty<Url>? = null,
     reuseId: ExpressionProperty<String>? = null,
     rowSpan: ExpressionProperty<Int>? = null,
     scale: ExpressionProperty<ImageScale>? = null,
@@ -1490,8 +1493,8 @@ fun GifImage.evaluate(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1547,7 +1550,7 @@ fun Component<GifImage>.override(
     pressEndActions: List<Action>? = null,
     pressStartActions: List<Action>? = null,
     preview: String? = null,
-    previewUrl: Url? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: Url? = null,
     reuseId: String? = null,
     rowSpan: Int? = null,
     scale: ImageScale? = null,
@@ -1657,8 +1660,8 @@ fun Component<GifImage>.override(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1714,7 +1717,7 @@ fun Component<GifImage>.defer(
     pressEndActions: ReferenceProperty<List<Action>>? = null,
     pressStartActions: ReferenceProperty<List<Action>>? = null,
     preview: ReferenceProperty<String>? = null,
-    previewUrl: ReferenceProperty<Url>? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: ReferenceProperty<Url>? = null,
     reuseId: ReferenceProperty<String>? = null,
     rowSpan: ReferenceProperty<Int>? = null,
     scale: ReferenceProperty<ImageScale>? = null,
@@ -1801,8 +1804,8 @@ fun Component<GifImage>.defer(
  * @param gifUrl Direct URL to a GIF image.
  * @param placeholderColor Placeholder background before the image is loaded.
  * @param preloadRequired Background image must be loaded before the display.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1822,7 +1825,7 @@ fun Component<GifImage>.evaluate(
     placeholderColor: ExpressionProperty<Color>? = null,
     @DeprecatedApi("Marked as deprecated in the JSON schema") preloadRequired: ExpressionProperty<Boolean>? = null,
     preview: ExpressionProperty<String>? = null,
-    previewUrl: ExpressionProperty<Url>? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: ExpressionProperty<Url>? = null,
     reuseId: ExpressionProperty<String>? = null,
     rowSpan: ExpressionProperty<Int>? = null,
     scale: ExpressionProperty<ImageScale>? = null,
@@ -1919,8 +1922,8 @@ fun Component<GifImage>.evaluate(
  * @param preloadRequired Background image must be loaded before the display.
  * @param pressEndActions Actions performed after clicking/tapping an element.
  * @param pressStartActions Actions performed at the start of a click/tap on an element.
- * @param preview Image preview encoded in `base64`. It will be shown instead of `placeholder_color` before the image is loaded. Format `data url`: `data:[;base64],<data>`
- * @param previewUrl Direct URL to an image for loading preview. When both `preview` and `preview_url` are used, `preview` will be used.
+ * @param preview Preview shown in place of `placeholder_color` while the main image loads. Specify an absolute image URL, a Base64 string, or a data URL such as `data:image/png;base64,<data>`.
+ * @param previewUrl Direct URL to a preview image. Use `preview` instead. If both properties are set, `preview` takes precedence.
  * @param reuseId ID for the div object structure. Used to optimize block reuse. See [block reuse](../../reuse/reuse.md).
  * @param rowSpan Merges cells in a string of the [grid](div-grid.md) element.
  * @param scale Image scaling:<li>`fit` places the entire image into the element (free space is filled with background);</li><li>`fill` scales the image to the element size and cuts off the excess.</li>
@@ -1976,7 +1979,7 @@ fun Component<GifImage>.modify(
     pressEndActions: Property<List<Action>>? = null,
     pressStartActions: Property<List<Action>>? = null,
     preview: Property<String>? = null,
-    previewUrl: Property<Url>? = null,
+    @DeprecatedApi("Marked as deprecated in the JSON schema") previewUrl: Property<Url>? = null,
     reuseId: Property<String>? = null,
     rowSpan: Property<Int>? = null,
     scale: Property<ImageScale>? = null,

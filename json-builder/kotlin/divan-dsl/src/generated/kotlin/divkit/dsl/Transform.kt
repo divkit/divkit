@@ -50,6 +50,7 @@ data class Transform internal constructor(
         val pivotY: Property<Pivot>?,
         /**
          * Degrees of the element rotation. Positive values used for clockwise rotation.
+         * Default value: `0`.
          */
         val rotation: Property<Double>?,
     ) {
