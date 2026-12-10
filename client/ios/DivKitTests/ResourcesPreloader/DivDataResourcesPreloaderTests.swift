@@ -7,6 +7,31 @@ import VGSL
 @MainActor
 @Suite
 struct DivDataResourcesPreloaderTests {
+  enum CollectionType: CaseIterable {
+    case container, gallery, pager
+
+    func makeDiv(itemBuilder: DivCollectionItemBuilder) -> Div {
+      switch self {
+      case .container:
+        divContainer(itemBuilder: itemBuilder)
+      case .gallery:
+        divGallery(items: [], itemBuilder: itemBuilder)
+      case .pager:
+        .divPager(try! DivPager(
+          dictionary: [
+            "type": "pager",
+            "item_builder": itemBuilder.toDictionary(),
+            "layout_mode": [
+              "type": "fixed",
+              "neighbour_page_width": ["type": "fixed", "value": 16],
+            ],
+          ],
+          context: .init()
+        ))
+      }
+    }
+  }
+
   private let expressionResolver = DivBlockModelingContext.default.expressionResolver
   private let mockRequester = MockURLResourceRequester()
   private let preloader: DivDataResourcesPreloader
@@ -153,9 +178,11 @@ struct DivDataResourcesPreloaderTests {
     #expect(mockRequester.requestedURLs == [mockExtensionHandler.preloadURL])
   }
 
-  @Test
-  func whenContainerHasNestedItemBuilders_WithAllFilter_PreloadsAllResources() async {
-    let divData = createDivDataWithNestedItemBuilders()
+  @Test(arguments: CollectionType.allCases)
+  func whenCollectionHasNestedItemBuilders_WithAllFilter_PreloadsAllResources(
+    _ collection: CollectionType
+  ) async {
+    let divData = createDivDataWithNestedItemBuilders(collection: collection)
 
     await downloadResources(for: divData, using: preloader)
 
@@ -191,9 +218,11 @@ struct DivDataResourcesPreloaderTests {
     )
   }
 
-  @Test
-  func whenContainerHasItemBuilder_WithRequiredFilter_OnlyDownloadsRequiredResources() async {
-    let divData = createDivDataWithMixedItemBuilderResources()
+  @Test(arguments: CollectionType.allCases)
+  func whenCollectionHasItemBuilder_WithRequiredFilter_OnlyDownloadsRequiredResources(
+    _ collection: CollectionType
+  ) async {
+    let divData = createDivDataWithMixedItemBuilderResources(collection: collection)
 
     await downloadResources(for: divData, using: preloader, filter: .onlyRequired)
 
@@ -203,9 +232,11 @@ struct DivDataResourcesPreloaderTests {
     )
   }
 
-  @Test
-  func whenContainerHasItemBuilder_WithAllFilter_DownloadsAllResources() async {
-    let divData = createDivDataWithMixedItemBuilderResources()
+  @Test(arguments: CollectionType.allCases)
+  func whenCollectionHasItemBuilder_WithAllFilter_DownloadsAllResources(
+    _ collection: CollectionType
+  ) async {
+    let divData = createDivDataWithMixedItemBuilderResources(collection: collection)
 
     await downloadResources(for: divData, using: preloader)
 
@@ -271,7 +302,7 @@ struct DivDataResourcesPreloaderTests {
     }
   }
 
-  private func createDivDataWithNestedItemBuilders() -> DivData {
+  private func createDivDataWithNestedItemBuilders(collection: CollectionType) -> DivData {
     let outerData: [Any] = [
       [
         "type": "container",
@@ -314,10 +345,7 @@ struct DivDataResourcesPreloaderTests {
     )
 
     let containerPrototype = DivCollectionItemBuilder.Prototype(
-      div: divContainer(
-        id: "container_from_item_builder",
-        itemBuilder: innerItemBuilder
-      ),
+      div: collection.makeDiv(itemBuilder: innerItemBuilder),
       selector: expression("@{getStringFromDict(item, 'type') == 'container'}")
     )
 
@@ -336,12 +364,7 @@ struct DivDataResourcesPreloaderTests {
       prototypes: [containerPrototype, imagePrototype]
     )
 
-    let container = divContainer(
-      id: "container_with_nested_item_builders",
-      itemBuilder: outerItemBuilder
-    )
-
-    return divData(container)
+    return divData(collection.makeDiv(itemBuilder: outerItemBuilder))
   }
 
   private func createDivDataWithVariables() -> DivData {
@@ -373,7 +396,7 @@ struct DivDataResourcesPreloaderTests {
     return divData(container)
   }
 
-  private func createDivDataWithMixedItemBuilderResources() -> DivData {
+  private func createDivDataWithMixedItemBuilderResources(collection: CollectionType) -> DivData {
     let data: [[String: Any]] = [
       ["type": "image", "url": requiredImageURL, "preload_required": true],
       ["type": "image", "url": optionalImageURL, "preload_required": false],
@@ -409,12 +432,7 @@ struct DivDataResourcesPreloaderTests {
       prototypes: [videoPrototype, imagePrototype]
     )
 
-    let container = divContainer(
-      id: "container_with_item_builder",
-      itemBuilder: itemBuilder
-    )
-
-    return divData(container)
+    return divData(collection.makeDiv(itemBuilder: itemBuilder))
   }
 }
 

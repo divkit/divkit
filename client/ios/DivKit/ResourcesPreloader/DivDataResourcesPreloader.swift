@@ -97,7 +97,9 @@ extension DivData {
       div.value.setupContextWithVariablesAndFunctions(context: divContext)
       result.append(transform(div, divContext))
 
-      if let container = div.value as? DivContainer, let itemBuilder = container.itemBuilder {
+      let itemBuilder = (div.value as? DivContainer)?.itemBuilder
+        ?? (div.value as? DivGalleryProtocol)?.itemBuilder
+      if let itemBuilder {
         for (div, itemContext) in itemBuilder.makeItemDivAndContexts(context: divContext) {
           traverse(div: div, divContext: itemContext)
         }
