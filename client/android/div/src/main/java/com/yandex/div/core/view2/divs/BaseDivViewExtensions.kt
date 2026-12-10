@@ -31,6 +31,7 @@ import com.yandex.div.core.view2.DivViewCreator
 import com.yandex.div.core.view2.animations.asTouchListener
 import com.yandex.div.core.view2.animations.cancelTouchAnimation
 import com.yandex.div.core.view2.animations.disposeTouchAnimationBinding
+import com.yandex.div.core.view2.divs.pager.DivPagerPageLayout
 import com.yandex.div.core.view2.divs.widgets.DivBorderSupports
 import com.yandex.div.core.view2.divs.widgets.DivHolderView
 import com.yandex.div.core.view2.divs.widgets.DivStateLayout
@@ -189,7 +190,9 @@ internal fun View.applyAlignment(
     horizontal: DivAlignmentHorizontal?,
     vertical: DivAlignmentVertical?
 ) {
-    applyGravity(evaluateGravity(horizontal, vertical))
+    val gravity = (parent as? DivPagerPageLayout)?.getChildGravity(horizontal, vertical)
+        ?: evaluateGravity(horizontal, vertical)
+    applyGravity(gravity)
     applyBaselineAlignment(vertical == DivAlignmentVertical.BASELINE)
 }
 

@@ -3,6 +3,7 @@ package com.yandex.div.core.view2.divs.pager
 import android.util.SparseArray
 import android.view.ViewGroup
 import androidx.annotation.IntRange
+import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
 import com.yandex.div.core.Disposable
 import com.yandex.div.core.view2.divs.CollectionItemBinding
@@ -10,6 +11,7 @@ import com.yandex.div.core.view2.divs.DivCollectionAdapter
 import com.yandex.div.core.view2.divs.widgets.DivPagerView
 import com.yandex.div.internal.core.DivBlock
 import com.yandex.div.render.common.pager.normalizePagerIndex
+import com.yandex.div2.DivPager
 
 internal class DivPagerAdapter(
     items: List<DivBlock>,
@@ -111,6 +113,24 @@ internal class DivPagerAdapter(
     override fun onBindViewHolder(holder: DivPagerViewHolder, position: Int) {
         itemBinding.bind(holder, itemsToShow[position], position)
         pageTranslations[position]?.let { holder.applyTranslation(it) }
+    }
+
+    override fun onViewAttachedToWindow(holder: DivPagerViewHolder) {
+        super.onViewAttachedToWindow(holder)
+        holder.refreshPageAlignment()
+    }
+
+    fun updatePageAlignment(orientation: Int, alignment: DivPager.ItemAlignment) {
+        if (pagerView.orientation == orientation && pagerView.crossAxisAlignment == alignment) {
+            return
+        }
+        pagerView.orientation = orientation
+        pagerView.crossAxisAlignment = alignment
+
+        val recyclerView = pagerView.getRecyclerView() ?: return
+        recyclerView.children.forEach { page ->
+            (recyclerView.getChildViewHolder(page) as? DivPagerViewHolder)?.refreshPageAlignment()
+        }
     }
 
     private var removedItems = 0

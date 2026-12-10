@@ -95,9 +95,14 @@ internal class DivPagerBinder @Inject constructor(
         notifyItemsUpdated(div, resolver, adapter, errorCollector)
         clipToPage = divView.div2Component.isPagerPageClipEnabled
 
-        orientation =
-            if (div.isHorizontal(resolver)) ViewPager2.ORIENTATION_HORIZONTAL else ViewPager2.ORIENTATION_VERTICAL
-        crossAxisAlignment = div.crossAxisAlignment.evaluate(resolver)
+        adapter.updatePageAlignment(
+            if (div.isHorizontal(resolver)) {
+                ViewPager2.ORIENTATION_HORIZONTAL
+            } else {
+                ViewPager2.ORIENTATION_VERTICAL
+            },
+            div.crossAxisAlignment.evaluate(resolver),
+        )
 
         val reusableObserver = { _: Any -> applyDecorations(div, resolver, pageTranslations, adapter) }
 
@@ -301,8 +306,14 @@ internal class DivPagerBinder @Inject constructor(
         val recyclerView = getRecyclerView() ?: return
 
         val isHorizontal = div.isHorizontal(resolver)
-        orientation = if (isHorizontal) ViewPager2.ORIENTATION_HORIZONTAL else ViewPager2.ORIENTATION_VERTICAL
-        crossAxisAlignment = div.crossAxisAlignment.evaluate(resolver)
+        adapter.updatePageAlignment(
+            if (isHorizontal) {
+                ViewPager2.ORIENTATION_HORIZONTAL
+            } else {
+                ViewPager2.ORIENTATION_VERTICAL
+            },
+            div.crossAxisAlignment.evaluate(resolver),
+        )
 
         val metrics = resources.displayMetrics
         val parentSize = measuredParentSize ?: if (isHorizontal) viewPager.width else viewPager.height

@@ -27,12 +27,17 @@ internal class PagerItemBinding(
         val binding = DefaultCollectionItemBinding(
             createHolder = {
                 DivPagerViewHolder(
-                    DivPagerPageLayout(divView.context, isHorizontal),
+                    DivPagerPageLayout(
+                        divView.context,
+                        isHorizontal,
+                        pagerView::isWrapContentAlongCrossAxis,
+                        { pagerView.crossAxisAlignment },
+                    ),
                     divBinder,
                     viewCreator,
                     divView,
                     isHorizontal,
-                ) { pagerView.crossAxisAlignment }
+                )
             },
             bindHolder = { holder, block, position -> holder.bind(block, createdAdapter.realItemPosition(position)) },
         )
