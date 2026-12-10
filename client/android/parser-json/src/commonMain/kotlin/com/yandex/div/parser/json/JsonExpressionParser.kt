@@ -4,6 +4,8 @@ package com.yandex.div.parser.json
 
 import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.type.Color
+import com.yandex.div.core.type.Url
 import com.yandex.div.model.expression.ConstantExpression
 import com.yandex.div.model.expression.ConstantExpressionList
 import com.yandex.div.model.expression.Expression
@@ -12,16 +14,27 @@ import com.yandex.div.model.expression.MutableExpression
 import com.yandex.div.model.expression.MutableExpressionList
 import com.yandex.div.model.expression.StringConstantExpression
 import com.yandex.div.model.expression.getRawExpressions
+import com.yandex.div.model.value.ExpressionValueConversion
 import com.yandex.div.model.value.ListValidator
 import com.yandex.div.model.value.TYPE_HELPER_STRING
 import com.yandex.div.model.value.TypeHelper
 import com.yandex.div.model.value.ValueValidator
 import com.yandex.div.model.value.doNotConvert
+import com.yandex.div.model.value.json.ANY_TO_URL_REFERENCE
+import com.yandex.div.model.value.json.TYPE_HELPER_URL_REFERENCE
 import com.yandex.div.parser.json.context.ParsingContext
 import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import kotlin.jvm.JvmStatic
+import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 internal object JsonExpressionParser {
+
+    private val expressionValueConversion = ExpressionValueConversion(
+        urlConverter = ANY_TO_URL_REFERENCE,
+        urlTypeHelper = TYPE_HELPER_URL_REFERENCE,
+        colorTypeHelper = TypeHelper.from(Color.create(0)) { it is Color },
+        propertyUrlParser = { Url.createUnchecked(EvaluableUrl.from(it).value) },
+    )
 
     @JvmStatic
     fun <V : Any> readExpression(
@@ -68,7 +81,7 @@ internal object JsonExpressionParser {
         if (intermediate is String && "@{" in intermediate) {
             return MutableExpression(
                 key, intermediate, transform, validator, typeHelper,
-                isFromJson = true,
+                valueConversion = expressionValueConversion,
                 evaluationErrorHandler = context.logger::logError,
             )
         }
@@ -188,7 +201,7 @@ internal object JsonExpressionParser {
         if (intermediate is String && "@{" in intermediate) {
             return MutableExpression(
                 key, intermediate, transform, validator, typeHelper, defaultValue,
-                isFromJson = true,
+                valueConversion = expressionValueConversion,
                 evaluationErrorHandler = context.logger::logError,
             )
         }
@@ -397,7 +410,7 @@ internal object JsonExpressionParser {
                 containsExpressions = true
                 items.add(MutableExpression(
                     "$key[$i]", intermediate, transform, itemValidator, typeHelper,
-                    isFromJson = true,
+                    valueConversion = expressionValueConversion,
                     evaluationErrorHandler = logger::logError,
                 ))
                 continue

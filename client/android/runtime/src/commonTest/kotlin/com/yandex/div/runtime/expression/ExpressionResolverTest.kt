@@ -1,5 +1,6 @@
 package com.yandex.div.runtime.expression
 
+import com.yandex.div.core.type.Url
 import com.yandex.div.evaluable.function.DateTime
 import com.yandex.div.model.DivEvaluableType
 import com.yandex.div.model.DivFunction
@@ -7,8 +8,12 @@ import com.yandex.div.model.DivFunctionArgument
 import com.yandex.div.model.PropertyVariable
 import com.yandex.div.model.expression.Expression
 import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.ExpressionValueConversion
+import com.yandex.div.model.value.TYPE_HELPER_COLOR
 import com.yandex.div.model.value.TYPE_HELPER_STRING
 import com.yandex.div.model.value.alwaysValid
+import com.yandex.div.model.value.json.ANY_TO_URL_REFERENCE
+import com.yandex.div.model.value.json.TYPE_HELPER_URL_REFERENCE
 import com.yandex.div.runtime.variable.PropertyDelegate
 import com.yandex.div.runtime.variable.PropertyVariableExecutor
 import com.yandex.div.runtime.variable.Variable
@@ -122,6 +127,36 @@ class ExpressionResolverTest {
 
             assertNull(expression)
             assertEquals("Property variable 'property' has cycle in 'get' expression.", errors.single().message)
+        }
+    }
+
+    @Test
+    fun `URL property getter passes the evaluator value to a plain converter`() {
+        val relativeUrl = Url.createUnchecked("details")
+        val variables = ScopeTestVariables().apply {
+            declare(Variable.UrlVariable("destination", relativeUrl))
+        }
+        val property = PropertyVariable(
+            get = MutableExpression<String, String>(
+                expressionKey = "get",
+                rawExpression = "@{destination}",
+                converter = null,
+                validator = alwaysValid(),
+                typeHelper = TYPE_HELPER_STRING,
+                valueConversion = ExpressionValueConversion(
+                    urlConverter = { ANY_TO_URL_REFERENCE(it) },
+                    urlTypeHelper = TYPE_HELPER_URL_REFERENCE,
+                    colorTypeHelper = TYPE_HELPER_COLOR,
+                    propertyUrlParser = Url::create,
+                ),
+            ),
+            name = "property",
+            valueType = DivEvaluableType.URL,
+        )
+        variables.resolver().use { resolver ->
+            val getter = assertNotNull(property.parseGet(resolver, variables, EvaluationErrorLogger.LOG))
+
+            assertEquals(relativeUrl, getter.evaluate(resolver))
         }
     }
 

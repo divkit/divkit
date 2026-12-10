@@ -27,7 +27,7 @@ public class PropertyDelegate internal constructor(
         setActions: List<DivAction>?,
         newValueVarName: String,
         executor: PropertyVariableExecutor,
-    ) : this(variableName, valueType, getExpression, setActions, newValueVarName, executor, String::parseAsUrl)
+    ) : this(variableName, valueType, getExpression, setActions, newValueVarName, executor, Url::create)
 
     private var subscription: AutoCloseable? = null
 
@@ -70,7 +70,7 @@ public class PropertyDelegate internal constructor(
             DivEvaluableType.INTEGER -> value.parseAsLong()
             DivEvaluableType.NUMBER -> value.parseAsDouble()
             DivEvaluableType.BOOLEAN -> value.parseAsBoolean()
-            DivEvaluableType.URL -> urlParser(value)
+            DivEvaluableType.URL -> value.parseAsUrl(urlParser)
             DivEvaluableType.COLOR -> value.parseAsColor()
             DivEvaluableType.DICT -> value.parseAsJsonObject()
             DivEvaluableType.ARRAY -> value.parseAsJsonArray()

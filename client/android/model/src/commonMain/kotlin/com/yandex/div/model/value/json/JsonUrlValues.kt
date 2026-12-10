@@ -7,12 +7,16 @@ import com.yandex.div.model.value.TypeHelper
 import kotlin.jvm.JvmField
 import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
-/** Uses the empty URL as the fallback for expressions read from DivKit JSON. */
+/**
+ * Uses the empty URL as the fallback for expressions read from DivKit JSON.
+ */
 @InternalApi
 @JvmField
 public val TYPE_HELPER_URL_REFERENCE: TypeHelper<Url> = TypeHelper.from(Url.createUnchecked("")) { it is Url }
 
-/** Preserves the URL string used by DivKit JSON fields. */
+/**
+ * Preserves the URL string used by DivKit JSON fields.
+ */
 @InternalApi
 @JvmField
 public val ANY_TO_URL_REFERENCE: EvaluableValueConverter<Any, Url> = EvaluableValueConverter { value ->

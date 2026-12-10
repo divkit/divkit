@@ -7270,6 +7270,7 @@
   "client/android/model/src/commonMain/kotlin/com/yandex/div/model/expression/MutableExpressionList.kt":"divkit/public/client/android/model/src/commonMain/kotlin/com/yandex/div/model/expression/MutableExpressionList.kt",
   "client/android/model/src/commonMain/kotlin/com/yandex/div/model/expression/StringConstantExpression.kt":"divkit/public/client/android/model/src/commonMain/kotlin/com/yandex/div/model/expression/StringConstantExpression.kt",
   "client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/Converters.kt":"divkit/public/client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/Converters.kt",
+  "client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/ExpressionValueConversion.kt":"divkit/public/client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/ExpressionValueConversion.kt",
   "client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/TypeHelper.kt":"divkit/public/client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/TypeHelper.kt",
   "client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/Validators.kt":"divkit/public/client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/Validators.kt",
   "client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/json/JsonUrlValues.kt":"divkit/public/client/android/model/src/commonMain/kotlin/com/yandex/div/model/value/json/JsonUrlValues.kt",

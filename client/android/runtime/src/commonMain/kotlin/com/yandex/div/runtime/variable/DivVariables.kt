@@ -5,6 +5,7 @@ import com.yandex.div.model.DivVariable
 import com.yandex.div.model.PropertyVariable
 import com.yandex.div.model.expression.Expression
 import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.ExpressionValueConversion
 import com.yandex.div.runtime.expression.EvaluationException
 import com.yandex.div.runtime.expression.ExpressionResolver
 import com.yandex.div.runtime.expression.EvaluationErrorLogger
@@ -51,7 +52,7 @@ public fun PropertyVariable.parseGet(
             get.rawValue as String,
             PROPERTY_VARIABLE_GET_KEY,
             valueType,
-            isFromJson = isGetterFromJson,
+            valueConversion = valueConversion,
         )
     } catch (e: EvaluationException) {
         logger.logError(e)
@@ -99,13 +100,13 @@ private fun PropertyVariable.toVariable(
         set,
         newValueVariableName,
         propertyVariableExecutor,
-        urlParser = if (isGetterFromJson) String::parseAsJsonPropertyUrl else String::parseAsUrl,
+        urlParser = valueConversion.propertyUrlParser,
     )
     return Variable.PropertyVariable(name, valueType, delegate)
 }
 
-private val PropertyVariable.isGetterFromJson: Boolean
-    get() = (get as? MutableExpression<*, *>)?.isFromJson == true
+private val PropertyVariable.valueConversion: ExpressionValueConversion
+    get() = (get as? MutableExpression<*, *>)?.valueConversion ?: ExpressionValueConversion.DEFAULT
 
 private fun Expression<*>.hasCycle(
     propertyName: String,

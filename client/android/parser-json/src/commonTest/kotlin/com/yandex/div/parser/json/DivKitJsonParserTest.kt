@@ -7,18 +7,20 @@ import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
 import com.yandex.div.core.type.Url
-import com.yandex.div.evaluable.EvaluationContext
-import com.yandex.div.evaluable.Evaluator
 import com.yandex.div.evaluable.ScopedStoredValueProvider
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivActionTyped
 import com.yandex.div.model.DivTemplate
 import com.yandex.div.model.DivTypedValue
 import com.yandex.div.model.DivVariable
+import com.yandex.div.model.expression.Expression
 import com.yandex.div.model.expression.MutableExpression
 import com.yandex.div.parser.json.context.DivParsingEnvironment
 import com.yandex.div.parser.json.logger.ParsingErrorLogger
+import com.yandex.div.runtime.expression.EvaluationErrorLogger
+import com.yandex.div.runtime.expression.ExpressionResolverImpl
+import com.yandex.div.runtime.expression.ExpressionScope
+import com.yandex.div.runtime.variable.DivVariableController
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -28,7 +30,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
-@OptIn(ExperimentalApi::class)
+@OptIn(ExperimentalApi::class, InternalApi::class)
 class DivKitJsonParserTest {
     @Test
     fun parsesStandaloneActions() {
@@ -75,7 +77,6 @@ class DivKitJsonParserTest {
         assertEquals(serializedPatch.toString(), parser.serializePatch(parser.deserializePatch(serializedPatch)).toString())
     }
 
-    @OptIn(InternalApi::class)
     @Test
     fun recordsRecoverableErrorsOnTheCard() {
         val errors = mutableListOf<Exception>()
@@ -146,23 +147,19 @@ class DivKitJsonParserTest {
     @Test
     fun convertsItemBuilderDataFromDictKeys() {
         val source = DataObject.of(mapOf("a" to 1))
-        val evaluator = collectionEvaluator(source)
         val parser = DivKitJsonParser.Builder().build()
         val data = parser.deserializeData(card("""
             {
                 "type": "container",
                 "item_builder": {
-                    "data": "@{getDictKeys(source)}",
+                    "data": "@{getDictKeys(getStoredDictValue('source', 'card'))}",
                     "prototypes": [{"div": {"type": "text", "text": "@{it}"}}]
                 }
             }
         """.trimIndent()))
         val container = assertIs<Div.Container>(data.states.single().div).value
-        val expression = assertIs<MutableExpression<Any, JsonArray>>(container.itemBuilder?.data)
-        val evaluated = evaluator.eval<DataArray>(expression.evaluable)
-        val convert = assertNotNull(expression.converter)
-
-        val converted = assertNotNull(convert(evaluated))
+        val expression = assertNotNull(container.itemBuilder?.data)
+        val converted = evaluateWithStoredValues(expression, mapOf("source" to source))
 
         assertEquals(JsonArray("""["a"]""").asKtxJsonArray(), converted.asKtxJsonArray())
     }
@@ -178,17 +175,14 @@ class DivKitJsonParserTest {
             )),
             "null_value" to null,
         ))
-        val evaluator = collectionEvaluator(source)
         val parser = DivKitJsonParser.Builder().build()
         val input = card("""{"type":"text","text":"Hello"}""").modify {
-            put("variables", JsonArray("""[{"type":"dict","name":"result","value":"@{source}"}]"""))
+            put("variables", JsonArray("""
+                [{"type":"dict","name":"result","value":"@{getStoredDictValue('source', 'card')}"}]
+            """.trimIndent()))
         }
         val variable = assertIs<DivVariable.Dict>(parser.deserializeData(input).variables?.single()).value
-        val expression = assertIs<MutableExpression<Any, JsonObject>>(variable.value)
-        val evaluated = evaluator.eval<DataObject>(expression.evaluable)
-        val convert = assertNotNull(expression.converter)
-
-        val converted = assertNotNull(convert(evaluated))
+        val converted = evaluateWithStoredValues(variable.value, mapOf("source" to source))
 
         val expected = JsonObject("""
             {"nested":[{"large":9007199254740993,"flag":true},null,2.5,["existing"]],"null_value":null}
@@ -295,7 +289,6 @@ class DivKitJsonParserTest {
         assertTrue(errors.isEmpty(), errors.toString())
     }
 
-    @OptIn(InternalApi::class)
     @Test
     fun preservesStoredJsonInterpolatedIntoActionQuery() {
         val values = mapOf(
@@ -304,34 +297,28 @@ class DivKitJsonParserTest {
                 """{"boolean":true,"integer":1,"number":1.0,"string":"typed_card_dict"}"""
             ),
         )
-        val evaluator = Evaluator(
-            EvaluationContext(
-                variableProvider = { null },
-                storedValueProvider = object : ScopedStoredValueProvider {
-                    override fun get(name: String, scope: String): Any? =
-                        if (scope == ScopedStoredValueProvider.CARD) values[name] else null
-                },
-                functionProvider = GeneratedBuiltinFunctionProvider,
-                warningSender = { _, message -> error(message) },
-            )
-        )
         val parser = DivKitJsonParser.Builder().build()
-        val expressions = mapOf(
-            "stored_set_array_card" to
-                "name=result_array_card&value=@{getStoredArrayValue('stored_set_array_card', 'card')}",
-            "stored_set_dict_card" to
-                "name=result_dict_card&value=@{getStoredDictValue('stored_set_dict_card', 'card')}",
+        val cases = listOf(
+            Triple(
+                "result_array_card",
+                "getStoredArrayValue('stored_set_array_card', 'card')",
+                """[true,1,1.0,"typed_card_array"]""",
+            ),
+            Triple(
+                "result_dict_card",
+                "getStoredDictValue('stored_set_dict_card', 'card')",
+                """{"boolean":true,"integer":1,"number":1.0,"string":"typed_card_dict"}""",
+            ),
         )
 
-        for ((key, query) in expressions) {
-            val data = parser.deserializeData(cardWithAction("div-action://set_variable?$query"))
+        for ((name, valueExpression, expectedValue) in cases) {
+            val actionPrefix = "div-action://set_variable?name=$name&value="
+            val data = parser.deserializeData(cardWithAction("$actionPrefix@{$valueExpression}"))
             val text = assertIs<Div.Text>(data.states.single().div).value
-            val expression = assertIs<MutableExpression<Any, Url>>(text.actions?.single()?.url)
-            val evaluated = evaluator.eval<String>(expression.evaluable)
-            val convert = assertNotNull(expression.converter)
-            val url = assertNotNull(convert(evaluated))
-            assertEquals(evaluated, url.toString())
-            assertEquals(values.getValue(key).toString(), url.getQueryParameter("value"))
+            val expression = assertNotNull(text.actions?.single()?.url)
+            val url = evaluateWithStoredValues(expression, values)
+            assertEquals("$actionPrefix$expectedValue", url.toString())
+            assertEquals(expectedValue, url.getQueryParameter("value"))
         }
     }
 
@@ -358,14 +345,15 @@ class DivKitJsonParserTest {
         assertTrue(errors.isEmpty(), errors.toString())
     }
 
-    private fun collectionEvaluator(source: DataObject) = Evaluator(
-        EvaluationContext(
-            variableProvider = { name -> source.takeIf { name == "source" } },
-            storedValueProvider = { null },
-            functionProvider = GeneratedBuiltinFunctionProvider,
-            warningSender = { _, message -> error(message) },
-        )
-    )
+    private fun <T : Any> evaluateWithStoredValues(expression: Expression<T>, values: Map<String, Any>): T =
+        ExpressionResolverImpl(
+            ExpressionScope(
+                DivVariableController().variableSource,
+                storedValues = { name, scope -> if (scope == ScopedStoredValueProvider.CARD) values[name] else null },
+                logger = EvaluationErrorLogger { throw it },
+                reportWarning = { _, message -> error(message) },
+            )
+        ).use { it.evaluate(expression) }
 
     private fun cardWithAction(url: String): JsonObject {
         val action = JsonObject.builder().apply {

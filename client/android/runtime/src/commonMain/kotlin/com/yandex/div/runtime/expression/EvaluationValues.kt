@@ -10,6 +10,7 @@ import com.yandex.div.core.type.Url
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.StoredValueProvider
+import com.yandex.div.model.value.Converter
 import com.yandex.div.model.value.TypeHelper
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -44,8 +45,11 @@ internal fun Any.toEvaluableValue(): Any = when (this) {
     else -> this
 }
 
-internal fun Any.evaluableValueToFieldValue(fieldType: TypeHelper<*>, isFromJson: Boolean): Any = when (this) {
-    is EvaluableUrl if isFromJson && fieldType.typeDefault is String -> Url.createUnchecked(value)
+internal fun Any.evaluableValueToFieldValue(
+    fieldType: TypeHelper<*>,
+    urlConverter: Converter<Any, Url>,
+): Any = when (this) {
+    is EvaluableUrl if fieldType.typeDefault is String -> urlConverter(this)
     is EvaluableUrl -> Url.create(value)
     is DataObject if fieldType.typeDefault is JsonObject ->
         this as? JsonObject ?: JsonObject(toKtxObject())

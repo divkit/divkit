@@ -20,7 +20,9 @@ import com.yandex.div.model.value.alwaysValid
 import com.yandex.div.model.value.json.ANY_TO_URL_REFERENCE
 import com.yandex.div.model.value.json.TYPE_HELPER_URL_REFERENCE
 import com.yandex.div.parser.json.context.DivParsingEnvironment
+import com.yandex.div.parser.json.context.ParsingContext
 import com.yandex.div.parser.json.logger.ParsingErrorLogger
+import com.yandex.div.parser.json.template.TemplateProvider
 import com.yandex.div.runtime.expression.EvaluationErrorLogger
 import com.yandex.div.runtime.expression.ExpressionResolverImpl
 import com.yandex.div.runtime.expression.ExpressionScope
@@ -205,17 +207,30 @@ class ParserRuntimeTest {
         val parsed = assertIs<DivVariable.Url>(environment.parseVariable(
             JsonObject("""{"type":"url","name":"parsed","value":"$initialUrl"}"""),
         )).value
-        val parsedCopy = DivVariable.Url(parsed.copy(value = Expression.constant(initialUrl)))
+        val prototype = builtInParserComponent.divVariableJsonTemplateParser.value.deserialize(
+            context = environment,
+            data = JsonObject("""{"type":"url","name":"templated","value":"$initialUrl"}"""),
+        )
+        val templateContext = object : ParsingContext {
+            override val templates = TemplateProvider.wrap(mapOf("url_prototype" to prototype))
+            override val logger = environment.logger
+        }
+        val templated = assertIs<DivVariable.Url>(templateContext.parseVariable(
+            JsonObject("""{"type":"url_prototype"}"""),
+        )).value
         val programmatic = DivVariable.Url(ModelUrlVariable("programmatic", parsed.value))
         val source = DivVariableController().variableSource
         val logger = EvaluationErrorLogger.LOG
 
         ExpressionResolverImpl(ExpressionScope(source, logger = logger)).use { resolver ->
-            val parsedVariable = assertNotNull(
-                parsedCopy.toVariable(resolver, source, PropertyVariableExecutor.STUB, logger)
-            )
-            parsedVariable.set("details")
-            assertEquals("details", parsedVariable.getValue().toString())
+            for (variable in listOf(parsed, templated)) {
+                val copy = DivVariable.Url(variable.copy(value = Expression.constant(initialUrl)))
+                val runtimeVariable = assertNotNull(
+                    copy.toVariable(resolver, source, PropertyVariableExecutor.STUB, logger)
+                )
+                runtimeVariable.set("details")
+                assertEquals("details", runtimeVariable.getValue().toString())
+            }
 
             val programmaticVariable = assertNotNull(
                 programmatic.toVariable(resolver, source, PropertyVariableExecutor.STUB, logger)

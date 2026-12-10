@@ -156,7 +156,7 @@ private fun <R, T : Any> MutableExpression<R, T>.convertResult(result: Any): T {
 
 private fun MutableExpression<*, *>.adaptEvaluableValue(value: Any): Any {
     return try {
-        value.evaluableValueToFieldValue(typeHelper, isFromJson)
+        value.evaluableValueToFieldValue(typeHelper, valueConversion.urlConverter)
     } catch (e: IllegalArgumentException) {
         throw invalidValue(expressionKey, rawExpression, value, e)
     }

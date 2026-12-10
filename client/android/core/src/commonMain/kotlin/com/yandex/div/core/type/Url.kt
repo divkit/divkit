@@ -41,7 +41,9 @@ public value class Url private constructor(
 
     public companion object {
 
-        /** Creates a URL after validating its syntax. */
+        /**
+         * Creates a URL after validating its syntax.
+         */
         public fun create(urlString: String): Url {
             val result = UrlValidator.validate(urlString)
             if (result.isSuccess) {

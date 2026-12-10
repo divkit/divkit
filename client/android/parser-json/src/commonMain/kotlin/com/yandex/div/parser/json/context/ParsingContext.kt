@@ -5,13 +5,19 @@ import com.yandex.div.model.entity.EntityTemplate
 import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import com.yandex.div.parser.json.template.TemplateProvider
 
-/** Context used by DivKit JSON parsers when reading cards and templates. */
+/**
+ * Context used by DivKit JSON parsers when reading cards and templates.
+ */
 @ExperimentalApi
 public interface ParsingContext {
-    /** Looks up parsed templates by ID for inheritance and instantiation. */
+    /**
+     * Looks up parsed templates by ID for inheritance and instantiation.
+     */
     public val templates: TemplateProvider<EntityTemplate<*>>
 
-    /** Receives parsing errors and errors reported by parsed expressions. */
+    /**
+     * Receives parsing errors and errors reported by parsed expressions.
+     */
     public val logger: ParsingErrorLogger
 
     /**

@@ -127,6 +127,15 @@ def test_multiplatform_reads_values(multiplatform_files):
 def test_multiplatform_validates_url_schemes(multiplatform_files):
     parser = multiplatform_files['EntityWithPropertyWithDefaultValueJsonParser.kt']
     assert parser.count('ValueValidator<Url> { it.scheme in listOf<String>("https") }') == 2
+    readers = (
+        ('JsonExpressionParser.readOptionalExpression', ', URL_VALIDATOR, URL_DEFAULT_VALUE)'),
+        ('JsonFieldParser.readOptionalFieldWithExpression', ', URL_VALIDATOR)'),
+        ('JsonFieldResolver.resolveOptionalExpression', ', URL_VALIDATOR, URL_DEFAULT_VALUE)'),
+    )
+    for reader, validator_argument in readers:
+        calls = [line for line in parser.splitlines() if line.lstrip().startswith(f'url = {reader}(')]
+        assert len(calls) == 2, reader
+        assert all(validator_argument in call for call in calls), calls
 
 
 def test_multiplatform_reads_nested_entities(multiplatform_files):
