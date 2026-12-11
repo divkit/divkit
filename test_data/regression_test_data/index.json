@@ -1307,7 +1307,8 @@
         "On iOS, touching the image focuses Card 1 and outlines the entire card body. Touching the ellipsis focuses only Menu 1.",
         "Last action shows card_1, menu_1, card_2 and menu_2 after the corresponding activations."
       ],
-      "file": "accessibility/group_children.json"
+      "file": "accessibility/group_children.json",
+      "case_id": 543
     },
     {
       "title": "Actions on tap",
@@ -4024,7 +4025,8 @@
         "Each tooltip is fully visible on the opposite side of its owner without covering it",
         "The repeated tap increments the owner counter and does not increment the tooltip counter"
       ],
-      "file": "tooltips/tooltip-position-fallback.json"
+      "file": "tooltips/tooltip-position-fallback.json",
+      "case_id": 544
     },
     {
       "title": "Tooltip with bring to top view",
