@@ -5,11 +5,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val composeVersion: String get() = libs.versions.compose.multiplatform.get()
-
-// The Compose Multiplatform demo: the UI is here, the hosts only show MainView.
-// - Android: :compose-demo-android;
-// - iOS: the Xcode project in ../compose-demo-ios links the framework built here.
 kotlin {
     jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
 
@@ -17,8 +12,11 @@ kotlin {
         namespace = "com.yandex.div.compose.demo"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
+        // Packs the Compose resources of this module into the host application.
+        androidResources.enable = true
     }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        // The Xcode project in ../compose-demo-ios links this framework.
         target.binaries.framework {
             baseName = "DivKitComposeDemo"
             isStatic = true
@@ -27,7 +25,32 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.compose.components.resources)
             implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.kotlinx.serialization.json)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
         }
     }
+}
+
+// The index of regression scenarios is bundled from the shared test data and is not copied into
+// the module, so the resources of the module are merged with it into one directory.
+val demoResources = tasks.register<Sync>("syncDemoResources") {
+    from("src/commonMain/composeResources")
+    from("../../../test_data/regression_test_data") {
+        include("index.json")
+        into("files/regression")
+    }
+    into(layout.buildDirectory.dir("generated/demoResources"))
+}
+
+compose.resources {
+    packageOfResClass = "com.yandex.div.compose.demo.resources"
+    customDirectory(
+        sourceSetName = "commonMain",
+        directoryProvider = demoResources.map { layout.buildDirectory.dir("generated/demoResources").get() },
+    )
 }

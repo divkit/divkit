@@ -1,9 +1,11 @@
 # Compose demo for iOS
 
-The iOS host of the Compose Multiplatform demo. The demo is an empty shell for now: it shows one
-Compose screen and does not render DivKit cards yet. Cards will be rendered with the Kotlin
-Multiplatform Compose renderer (`public/client/android/compose`) once it has an entry point in
-common code.
+The iOS host of the Compose Multiplatform demo. The demo starts with the main menu, which opens its
+sections. The "Testing" section shows the catalog of regression scenarios from
+`public/test_data/regression_test_data` for the platform it runs on: a list with a search and a
+scenario screen, where the steps and the expected result open from the round button. DivKit cards
+are not rendered yet. They will be rendered with the Kotlin Multiplatform Compose renderer
+(`public/client/android/compose`) once it has an entry point in common code.
 
 Everything the app shows lives in the Kotlin module `public/client/android/compose-demo-common` and is
 shared with the Android host `public/client/android/compose-demo-android`:

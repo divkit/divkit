@@ -7,7 +7,6 @@ kotlin {
     jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
 }
 
-// Android host of the Compose Multiplatform demo: everything it shows comes from :compose-demo-common.
 android {
     namespace = "com.yandex.div.compose.demo.app"
 
@@ -25,5 +24,5 @@ android {
 dependencies {
     implementation(project(":compose-demo-common"))
 
-    implementation("androidx.activity:activity-compose:${libs.versions.androidx.activity.get()}")
+    implementation(libs.androidx.activity.compose)
 }

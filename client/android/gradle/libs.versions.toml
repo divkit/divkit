@@ -11,6 +11,7 @@ androidsvg = "1.4"
 appmetrica = "8.6.0"
 appmetrica-plugin = "2.1.0"
 coil = "3.6.3"
+compose-material3 = "1.9.0"
 compose-multiplatform = "1.11.1"
 detekt = "2.0.0-alpha.7"
 festReflect = "1.4.1"
@@ -83,6 +84,7 @@ allure-commons = { module = "io.qameta.allure:allure-kotlin-commons", version.re
 allure-report-plugin = { module = "io.qameta.allure.gradle.report:allure-report-plugin", version.ref = "allure-plugin" }
 
 androidx-activity = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "androidx-annotation" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidx-benchmark" }
@@ -108,7 +110,9 @@ androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-mani
 androidx-compose-ui-text = { module = "androidx.compose.ui:ui-text" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-foundation-layout = { module = "androidx.compose.foundation:foundation-layout" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
 
 androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-espresso" }
 androidx-espresso-contrib = { module = "androidx.test.espresso:espresso-contrib", version.ref = "androidx-espresso" }
