@@ -1,5 +1,6 @@
 package com.yandex.div.evaluable.function
 
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.core.util.currentTimeMillis
 import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.EvaluationContext
@@ -7,7 +8,6 @@ import com.yandex.div.evaluable.ExpressionContext
 import com.yandex.div.evaluable.Function
 import com.yandex.div.evaluable.FunctionArgument
 import com.yandex.div.evaluable.throwExceptionOnFunctionEvaluationFailed
-import com.yandex.div.evaluable.types.DateTime
 
 internal object ParseUnixTime : Function() {
 
@@ -24,7 +24,7 @@ internal object ParseUnixTime : Function() {
     ): Any {
         val first = args.first()
         val timestampInSeconds = first as Long
-        return DateTime(timestampInSeconds * MILLIS_PER_SECOND, isLocal = false)
+        return DateTime.create(timestampInSeconds * MILLIS_PER_SECOND)
     }
 }
 
@@ -43,7 +43,7 @@ internal object ParseUnixTimeAsLocal : Function() {
     ): Any {
         val first = args.first()
         val timestampInSeconds = first as Long
-        return DateTime(timestampInSeconds * MILLIS_PER_SECOND, isLocal = true)
+        return DateTime.createLocal(timestampInSeconds * MILLIS_PER_SECOND)
     }
 }
 
@@ -60,7 +60,7 @@ internal object NowLocal : Function() {
         expressionContext: ExpressionContext,
         args: List<Any>
     ): Any {
-        return DateTime(currentTimeMillis(), isLocal = true)
+        return DateTime.createLocal(currentTimeMillis())
     }
 }
 
@@ -83,7 +83,7 @@ internal object AddMillis : Function() {
         val datetime = args[0] as DateTime
         val millis = args[1] as Long
 
-        return datetime.withTimestampMillis(datetime.timestampMillis + millis)
+        return datetime.withEpochMillis(datetime.epochMillis + millis)
     }
 }
 
@@ -109,7 +109,7 @@ internal object SetYear : Function() {
         val calendar = Calendar(datetime)
         calendar.set(Calendar.Field.YEAR, value.toInt())
 
-        return datetime.withTimestampMillis(calendar.timeInMillis)
+        return datetime.withEpochMillis(calendar.timeInMillis)
     }
 }
 
@@ -138,7 +138,7 @@ internal object SetMonth : Function() {
         val calendar = Calendar(datetime)
         calendar.set(Calendar.Field.MONTH, (value - 1).toInt())
 
-        return datetime.withTimestampMillis(calendar.timeInMillis)
+        return datetime.withEpochMillis(calendar.timeInMillis)
     }
 }
 
@@ -169,7 +169,7 @@ internal object SetDay : Function() {
             else -> throwExceptionOnFunctionEvaluationFailed(name, args, "Unable to set day $value for date $datetime.")
         }
 
-        return datetime.withTimestampMillis(calendar.timeInMillis)
+        return datetime.withEpochMillis(calendar.timeInMillis)
     }
 }
 
@@ -196,10 +196,9 @@ internal object SetHours : Function() {
             throwExceptionOnFunctionEvaluationFailed(name, args, "Expecting hours in [0..23], instead got $value.")
         }
         val calendar = Calendar(datetime)
-        calendar.timeInMillis = datetime.timestampMillis
         calendar.set(Calendar.Field.HOUR_OF_DAY, value.toInt())
 
-        return datetime.withTimestampMillis(calendar.timeInMillis)
+        return datetime.withEpochMillis(calendar.timeInMillis)
     }
 }
 
@@ -228,7 +227,7 @@ internal object SetMinutes : Function() {
         val calendar = Calendar(datetime)
         calendar.set(Calendar.Field.MINUTE, value.toInt())
 
-        return datetime.withTimestampMillis(calendar.timeInMillis)
+        return datetime.withEpochMillis(calendar.timeInMillis)
     }
 }
 
@@ -257,7 +256,7 @@ internal object SetSeconds : Function() {
         val calendar = Calendar(datetime)
         calendar.set(Calendar.Field.SECOND, value.toInt())
 
-        return datetime.withTimestampMillis(calendar.timeInMillis)
+        return datetime.withEpochMillis(calendar.timeInMillis)
     }
 }
 
@@ -287,7 +286,7 @@ internal object SetMillis : Function() {
         val calendar = Calendar(datetime)
         calendar.set(Calendar.Field.MILLISECOND, value.toInt())
 
-        return datetime.withTimestampMillis(calendar.timeInMillis)
+        return datetime.withEpochMillis(calendar.timeInMillis)
     }
 }
 
@@ -493,7 +492,7 @@ internal object GetTimestamp : Function() {
         args: List<Any>
     ): Any {
         val datetime = args[0] as DateTime
-        return datetime.timestampMillis
+        return datetime.epochMillis
     }
 }
 

@@ -1,8 +1,10 @@
 package com.yandex.div.evaluable.function
 
-import com.yandex.div.evaluable.types.DateTime
+import com.yandex.div.core.datetime.TimeZone
+import com.yandex.div.core.type.DateTime
 import java.util.GregorianCalendar
 import java.util.Calendar as JavaCalendar
+import java.util.TimeZone as JavaTimeZone
 
 internal actual class Calendar actual constructor(
     dateTime: DateTime
@@ -41,9 +43,9 @@ internal actual class Calendar actual constructor(
 }
 
 private fun DateTime.toCalendar(): JavaCalendar {
-    val calendar = GregorianCalendar.getInstance()
-    calendar.timeZone = timezone
-    calendar.timeInMillis = timestampMillis
+    val timeZone = JavaTimeZone.getTimeZone(timeZone.gmtOffsetId())
+    val calendar = GregorianCalendar.getInstance(timeZone)
+    calendar.timeInMillis = epochMillis
     return calendar
 }
 
@@ -56,4 +58,8 @@ private fun Calendar.Field.toJavaCalendarField(): Int = when (this) {
    Calendar.Field.MINUTE -> JavaCalendar.MINUTE
    Calendar.Field.SECOND -> JavaCalendar.SECOND
    Calendar.Field.MILLISECOND -> JavaCalendar.MILLISECOND
+}
+
+private fun TimeZone.gmtOffsetId(): String {
+    return if (id.startsWith('+') || id.startsWith('-')) "GMT$id" else id
 }

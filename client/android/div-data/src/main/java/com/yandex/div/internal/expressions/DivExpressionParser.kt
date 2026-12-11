@@ -3,7 +3,7 @@ package com.yandex.div.internal.expressions
 import android.net.Uri
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.type.Color
-import com.yandex.div.evaluable.types.DateTime
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.parser.ANY_TO_BOOLEAN
 import com.yandex.div.internal.parser.Converter
@@ -22,7 +22,6 @@ import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div.json.typeMismatch
 import com.yandex.div2.DivEvaluableType
-import java.util.TimeZone
 
 @InternalApi
 object DivExpressionParser {
@@ -81,7 +80,7 @@ object DivExpressionParser {
     }
 
     private val TYPE_HELPER_DATETIME = object : TypeHelper<DateTime> {
-        override val typeDefault = DateTime(0, TimeZone.getDefault())
+        override val typeDefault = DateTime.createLocal(0)
         override fun isTypeValid(value: Any) = value is DateTime
     }
 

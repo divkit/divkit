@@ -1,5 +1,6 @@
 package com.yandex.div.evaluable.repl
 
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.evaluable.Evaluable
 import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.EvaluationContext
@@ -9,13 +10,11 @@ import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.evaluable.internal.Parser
 import com.yandex.div.evaluable.internal.Token
 import com.yandex.div.evaluable.internal.Tokenizer
-import com.yandex.div.evaluable.types.DateTime
 import com.yandex.div.evaluable.withEvaluator
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 
 internal object EvaluableReplRuntime {
     private val variableProvider = VariableProvider { variableName -> variableList[variableName] }
@@ -155,8 +154,5 @@ internal object EvaluableReplRuntime {
 private fun parseDateTime(utcString: String): DateTime {
     val dateFormat = SimpleDateFormat("yyyy-MM-dd hh:mm:ss", Locale.getDefault())
     val date: Date = dateFormat.parse(utcString)!!
-    return DateTime(
-        timestampMillis = date.time + Calendar.getInstance().timeZone.rawOffset,
-        timezone = TimeZone.getTimeZone("UTC"),
-    )
+    return DateTime.create(date.time + Calendar.getInstance().timeZone.rawOffset)
 }

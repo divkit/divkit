@@ -6,9 +6,9 @@ import com.yandex.div.core.expression.local.ExpressionsRuntimeProvider
 import com.yandex.div.core.expression.local.RuntimeStore
 import com.yandex.div.core.expression.storedvalues.StoredValuesController
 import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.core.view2.errors.ErrorCollector
 import com.yandex.div.data.Variable
-import com.yandex.div.evaluable.types.DateTime
 import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.util.UiThreadHandler
 import com.yandex.div.json.ParsingErrorLogger
@@ -21,7 +21,6 @@ import org.junit.Assert
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-import java.util.TimeZone
 
 /**
  * Tests for [JSONObjectEvaluator].
@@ -170,7 +169,7 @@ class JSONObjectEvaluatorTest {
             "Expecting Datetime type, instead got '${value?.javaClass?.simpleName}'",
             value is DateTime
         )
-        Assert.assertEquals(DateTime(0L, TimeZone.getDefault()), value as DateTime)
+        Assert.assertEquals(DateTime.createLocal(0L), value as DateTime)
     }
 
     @Test

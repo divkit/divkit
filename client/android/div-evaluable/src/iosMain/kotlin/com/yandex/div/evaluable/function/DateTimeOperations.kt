@@ -2,8 +2,7 @@
 
 package com.yandex.div.evaluable.function
 
-import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.evaluable.types.DateTime
+import com.yandex.div.core.type.DateTime
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
@@ -17,20 +16,13 @@ import platform.Foundation.timeZoneForSecondsFromGMT
 private fun timeZone(isLocal: Boolean): NSTimeZone =
     if (isLocal) NSTimeZone.localTimeZone else NSTimeZone.timeZoneForSecondsFromGMT(0)
 
-@InternalApi
-public actual fun DateTime(timestampMillis: Long, isLocal: Boolean): DateTime =
-    DateTime(timestampMillis, timeZone(isLocal))
-
-internal actual fun DateTime.withTimestampMillis(timestampMillis: Long): DateTime =
-    DateTime(timestampMillis, timeZone)
-
 internal actual fun formatDateTime(dateTime: DateTime, pattern: String, local: Boolean, localeTag: String?): String {
     val formatter = NSDateFormatter().apply {
         timeZone = timeZone(local)
         if (localeTag != null) locale = NSLocale(localeIdentifier = localeTag)
         dateFormat = pattern.withZeroPaddedDayFields(locale)
     }
-    return formatter.stringFromDate(dateTime.timestampMillis.toNativeDate())
+    return formatter.stringFromDate(dateTime.epochMillis.toNativeDate())
 }
 
 internal fun Long.toNativeDate(): NSDate =

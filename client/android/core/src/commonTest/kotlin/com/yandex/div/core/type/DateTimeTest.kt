@@ -1,8 +1,7 @@
 package com.yandex.div.core.type
 
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.UtcOffset
-import kotlinx.datetime.asTimeZone
+import com.yandex.div.core.datetime.TimeZone
+import com.yandex.div.core.datetime.of
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -105,11 +104,11 @@ class DateTimeTest {
     fun `string chooses calendar by local date`() {
         val beforeCutoverInUtc = DateTime.create(
             epochMillis = GREGORIAN_CUTOVER_MILLIS - 1,
-            timeZone = UtcOffset(hours = 3).asTimeZone(),
+            timeZone = TimeZone.of("GMT+03:00"),
         )
         val afterCutoverInUtc = DateTime.create(
             epochMillis = GREGORIAN_CUTOVER_MILLIS,
-            timeZone = UtcOffset(hours = -5).asTimeZone(),
+            timeZone = TimeZone.of("GMT-05:00"),
         )
 
         assertEquals("1582-10-15 02:59:59", beforeCutoverInUtc.toString())

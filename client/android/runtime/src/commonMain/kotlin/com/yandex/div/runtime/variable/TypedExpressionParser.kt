@@ -1,7 +1,6 @@
 package com.yandex.div.runtime.variable
 
-import com.yandex.div.evaluable.function.DateTime
-import com.yandex.div.evaluable.types.DateTime
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.model.DivEvaluableType
 import com.yandex.div.model.expression.Expression
 import com.yandex.div.model.expression.MutableExpression
@@ -67,7 +66,7 @@ internal fun readTypedExpression(
 
 private val TYPE_HELPER_DATETIME = object : TypeHelper<DateTime> {
 
-    override val typeDefault: DateTime by lazy { DateTime(0L) }
+    override val typeDefault: DateTime by lazy { DateTime.createLocal(0L) }
 
     override fun isTypeValid(value: Any): Boolean = value is DateTime
 }

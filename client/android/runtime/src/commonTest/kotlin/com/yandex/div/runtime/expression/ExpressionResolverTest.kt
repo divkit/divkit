@@ -1,7 +1,7 @@
 package com.yandex.div.runtime.expression
 
 import com.yandex.div.core.type.Url
-import com.yandex.div.evaluable.function.DateTime
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.model.DivEvaluableType
 import com.yandex.div.model.DivFunction
 import com.yandex.div.model.DivFunctionArgument
@@ -171,7 +171,7 @@ class ExpressionResolverTest {
         variables.resolver().use { resolver ->
             val expression = assertNotNull(property.parseGet(resolver, variables, EvaluationErrorLogger.LOG))
 
-            assertEquals(DateTime(0L), expression.evaluate(resolver))
+            assertEquals(DateTime.createLocal(0L), expression.evaluate(resolver))
         }
     }
 

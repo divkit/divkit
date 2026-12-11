@@ -1,13 +1,19 @@
 package com.yandex.div.core.type
 
-import kotlinx.datetime.TimeZone
-import kotlin.jvm.JvmOverloads
+import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.datetime.DateTimeFormatter
+import com.yandex.div.core.datetime.TimeZone
+import com.yandex.div.core.datetime.local
+import com.yandex.div.core.datetime.utc
 import kotlin.jvm.JvmStatic
 
 public class DateTime private constructor(
     public val epochMillis: Long,
     public val timeZone: TimeZone,
 ) : Comparable<DateTime> {
+
+    @InternalApi
+    public fun withEpochMillis(epochMillis: Long): DateTime = DateTime(epochMillis, timeZone)
 
     override fun toString(): String {
         return DateTimeFormatter.format(epochMillis, timeZone)
@@ -36,9 +42,12 @@ public class DateTime private constructor(
     public companion object {
 
         @JvmStatic
-        @JvmOverloads
-        public fun create(epochMillis: Long, timeZone: TimeZone = TimeZone.UTC): DateTime {
-            return DateTime(epochMillis, timeZone)
-        }
+        public fun create(epochMillis: Long): DateTime = DateTime(epochMillis, TimeZone.utc())
+
+        @JvmStatic
+        public fun create(epochMillis: Long, timeZone: TimeZone): DateTime = DateTime(epochMillis, timeZone)
+
+        @InternalApi
+        public fun createLocal(epochMillis: Long): DateTime = DateTime(epochMillis, TimeZone.local())
     }
 }

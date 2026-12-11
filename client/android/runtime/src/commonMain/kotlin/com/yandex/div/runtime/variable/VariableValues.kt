@@ -4,8 +4,8 @@ import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.core.type.Url
-import com.yandex.div.evaluable.types.DateTime
 import com.yandex.div.model.DivEvaluableType
 
 @InternalApi

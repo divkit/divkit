@@ -2,7 +2,8 @@
 
 package com.yandex.div.evaluable.types
 
-import kotlinx.datetime.TimeZone
+import com.yandex.div.core.datetime.TimeZone
+import com.yandex.div.core.datetime.of
 import platform.Foundation.NSTimeZone
 import com.yandex.div.core.type.DateTime as CoreDateTime
 

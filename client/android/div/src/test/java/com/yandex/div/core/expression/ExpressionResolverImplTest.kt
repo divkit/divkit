@@ -2,6 +2,7 @@ package com.yandex.div.core.expression
 
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.expression.variables.VariableControllerImpl
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.core.util.EnableAssertsRule
 import com.yandex.div.data.Variable
 import com.yandex.div.evaluable.EvaluableType
@@ -10,7 +11,6 @@ import com.yandex.div.evaluable.Evaluator
 import com.yandex.div.evaluable.Function
 import com.yandex.div.evaluable.FunctionProvider
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
-import com.yandex.div.evaluable.types.DateTime
 import com.yandex.div.internal.expressions.FunctionProviderDecorator
 import com.yandex.div.internal.parser.Converter
 import com.yandex.div.internal.parser.NUMBER_TO_DOUBLE
@@ -37,7 +37,6 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
-import java.util.TimeZone
 
 /**
  * Tests for [ExpressionResolverImpl].
@@ -302,7 +301,7 @@ class ExpressionResolverImplTest {
         var counter = 0
         val expression = mutableExpression(
             rawExpression = "@{nowLocal()}",
-            typeHelper = TypeHelper.from(DateTime(0, TimeZone.getDefault())) {
+            typeHelper = TypeHelper.from(DateTime.createLocal(0)) {
                 it is DateTime
             }
         )

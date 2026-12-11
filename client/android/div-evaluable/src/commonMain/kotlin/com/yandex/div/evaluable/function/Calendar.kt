@@ -1,6 +1,6 @@
 package com.yandex.div.evaluable.function
 
-import com.yandex.div.evaluable.types.DateTime
+import com.yandex.div.core.type.DateTime
 
 internal expect class Calendar(dateTime: DateTime) {
 

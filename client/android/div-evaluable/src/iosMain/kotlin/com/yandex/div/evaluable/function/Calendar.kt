@@ -2,8 +2,10 @@
 
 package com.yandex.div.evaluable.function
 
-import com.yandex.div.evaluable.types.DateTime
+import com.yandex.div.core.type.DateTime
 import kotlinx.cinterop.useContents
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toNSTimeZone
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSCalendarUnit
@@ -24,10 +26,10 @@ import kotlin.math.roundToLong
 internal actual class Calendar actual constructor(dateTime: DateTime) {
 
     private val calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian).apply {
-        timeZone = dateTime.timeZone
+        timeZone = TimeZone.of(dateTime.timeZone.id).toNSTimeZone()
     }
 
-    actual var timeInMillis: Long = dateTime.timestampMillis
+    actual var timeInMillis: Long = dateTime.epochMillis
 
     actual fun get(field: Field): Int {
         if (field == Field.MILLISECOND) return milliseconds.toInt()

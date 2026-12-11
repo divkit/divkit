@@ -15,6 +15,8 @@ kotlin {
     android {
         // '.kmp' suffix used to resolve conflict with :div-core module.
         namespace = "com.yandex.div.core.kmp"
+
+        withHostTest {}
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
@@ -38,6 +40,10 @@ kotlin {
         }
         getByName("jvmAndAndroidMain").dependencies {
             compileOnly(libs.json)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.robolectric)
         }
         jvmMain.dependencies {
             api(libs.json)

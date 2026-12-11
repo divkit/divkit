@@ -5,9 +5,9 @@ import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
+import com.yandex.div.core.type.DateTime
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.evaluable.internal.LiteralsEscaper
-import com.yandex.div.evaluable.types.DateTime
 import com.yandex.div.evaluable.types.Url
 import kotlin.test.Test
 import kotlin.test.assertEquals
