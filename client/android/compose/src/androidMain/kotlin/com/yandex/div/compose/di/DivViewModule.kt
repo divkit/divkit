@@ -3,11 +3,13 @@ package com.yandex.div.compose.di
 import android.view.View
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import com.yandex.div.compose.actions.TimerCommandExecutor
 import com.yandex.div.compose.context.RootFunctions
 import com.yandex.div.compose.patch.AndroidPatchLayoutObserver
 import com.yandex.div.compose.patch.PatchLayoutObserver
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.storedvalues.LazyStoredValuesStorage
+import com.yandex.div.compose.timers.TimerStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.evaluable.ScopedStoredValueProvider
@@ -27,6 +29,9 @@ internal interface DivViewModule {
 
     @Binds
     fun bindStoredValueProvider(impl: LazyStoredValuesStorage): ScopedStoredValueProvider
+
+    @Binds
+    fun bindTimerCommandExecutor(impl: TimerStorage): TimerCommandExecutor
 
     companion object {
 

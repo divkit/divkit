@@ -27,7 +27,7 @@ class TimerActionHandlerTest {
         actionHandlerEnvironment.init(
             timerActionHandler = TimerActionHandler(
                 reporter = reporter,
-                timerStorage = timerStorage
+                timerCommandExecutor = timerStorage
             )
         )
     }

@@ -9,6 +9,7 @@ import com.yandex.div.internal.actions.isDivAction
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivActionExtensionAction
+import com.yandex.div2.DivActionTimer
 import com.yandex.div2.DivActionTyped
 import com.yandex.div2.DivDisappearAction
 import com.yandex.div2.DivDownloadCallbacks
@@ -249,8 +250,14 @@ internal class DivActionHandler(
             is DivActionTyped.Submit ->
                 submitActionHandler.handle(context, action.value)
 
-            is DivActionTyped.Timer ->
-                timerActionHandler.handle(context, action.value)
+            is DivActionTyped.Timer -> {
+                val resolver = context.expressionResolver
+                val timer = action.value
+                timerActionHandler.handle(
+                    timer.id.evaluate(resolver),
+                    DivActionTimer.Action.toString(timer.action.evaluate(resolver)),
+                )
+            }
 
             is DivActionTyped.UpdateStructure ->
                 updateStructureActionHandler.handle(context, action.value, scopeId)
@@ -286,7 +293,7 @@ internal class DivActionHandler(
                 tooltipActionHandler.handle(action)
 
             is DivUntypedAction.Timer ->
-                timerActionHandler.handle(action)
+                timerActionHandler.handle(action.id, action.action)
 
             is DivUntypedAction.Video ->
                 videoActionHandler.handle(context, action, scopeId)

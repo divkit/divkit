@@ -33,6 +33,7 @@ kotlin {
             api(project(":core"))
 
             implementation(project(":div-evaluable"))
+            implementation(project(":model"))
             implementation(project(":render-common"))
             implementation(libs.compose.foundation)
             implementation(libs.coil.compose.core)
@@ -43,7 +44,6 @@ kotlin {
 
         androidMain.dependencies {
             api(project(":div-data"))
-            implementation(project(":model"))
 
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.foundation)
