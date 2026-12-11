@@ -107,7 +107,7 @@ tasks.register("checkJvmApi") {
 extensions.configure<KotlinMultiplatformAndroidComponentsExtension> {
     onVariants { variant ->
         variant.hostTests.values.forEach { test ->
-            test.sources.assets?.addStaticSourceDirectory("../test-utils/src/main/res/font")
+            test.sources.assets?.addStaticSourceDirectory("../test-utils/src/androidMain/res/font")
         }
     }
 }

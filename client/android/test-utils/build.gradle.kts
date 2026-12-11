@@ -1,17 +1,24 @@
 plugins {
-    alias(libs.plugins.android.library)
+    id("divkit.convention.library-kmp-ios")
 }
 
-apply(from = "../div-library.gradle")
+kotlin {
+    jvm()
 
-android {
-    namespace = "com.yandex.div.test"
-}
+    android {
+        namespace = "com.yandex.div.test"
+        androidResources.enable = true
+    }
 
-dependencies {
-    implementation(project(":div-data"))
-    implementation(project(":div-evaluable"))
-
-    implementation(libs.androidx.core)
-    implementation(libs.kotlin.test)
+    sourceSets {
+        commonMain.dependencies {
+            api(project(":model"))
+        }
+        androidMain.dependencies {
+            implementation(project(":div-data"))
+            implementation(project(":div-evaluable"))
+            implementation(libs.androidx.core)
+            implementation(libs.kotlin.test)
+        }
+    }
 }
