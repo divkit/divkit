@@ -2,7 +2,7 @@ package com.yandex.div.core.actions
 
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivActionTimer
+import com.yandex.div.model.DivActionTimer
 import com.yandex.div2.DivActionTyped
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -17,20 +17,11 @@ internal class DivActionTypedTimerHandler @Inject constructor()
         resolver: ExpressionResolver
     ): Boolean = when(action) {
         is DivActionTyped.Timer -> {
-            handleTimerAction(action.value, view, resolver)
+            val id = action.value.id.evaluate(resolver)
+            val command = DivActionTimer.Action.valueOf(action.value.action.evaluate(resolver).name)
+            view.applyTimerCommand(id, DivActionTimer.Action.toString(command))
             true
         }
         else -> false
     }
-
-    private fun handleTimerAction(
-        action: DivActionTimer,
-        view: Div2View,
-        resolver: ExpressionResolver
-    ) {
-        val id = action.id.evaluate(resolver)
-        val command = DivActionTimer.Action.toString(action.action.evaluate(resolver))
-        view.applyTimerCommand(id, command)
-    }
-
 }

@@ -43,6 +43,7 @@ kotlin {
 
         androidMain.dependencies {
             api(project(":div-data"))
+            implementation(project(":model"))
 
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.foundation)
