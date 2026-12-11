@@ -11,11 +11,13 @@ import com.yandex.div.core.actions.doubleValue
 import com.yandex.div.core.actions.longValue
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.util.androidInterpolator
-import com.yandex.div.core.util.isAlternated
-import com.yandex.div.core.util.isReversed
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.data.Variable
 import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.model.DivAnimationDirection
+import com.yandex.div.render.common.animation.isAlternated
+import com.yandex.div.render.common.animation.isReversed
+import com.yandex.div.render.common.animation.lastAnimationIteration
 import com.yandex.div2.DivActionAnimatorStart
 import com.yandex.div2.DivAnimator
 import com.yandex.div2.DivAnimatorBase
@@ -125,13 +127,15 @@ internal object DivVariableAnimatorBuilder {
         startAction: DivActionAnimatorStart,
         resolver: ExpressionResolver
     ): ObjectAnimator {
-        val direction = startAction.direction?.evaluate(resolver) ?: animator.direction.evaluate(resolver)
+        val direction = DivAnimationDirection.valueOf(
+            (startAction.direction?.evaluate(resolver) ?: animator.direction.evaluate(resolver)).name
+        )
         duration = startAction.duration?.evaluate(resolver) ?: animator.duration.evaluate(resolver)
         startDelay = startAction.startDelay?.evaluate(resolver) ?: animator.startDelay.evaluate(resolver)
         interpolator = (startAction.interpolator?.evaluate(resolver) ?: animator.interpolator.evaluate(resolver))
             .androidInterpolator(reverse = direction.isReversed)
         repeatCount = when (val count = startAction.repeatCount ?: animator.repeatCount) {
-            is DivCount.Fixed -> (count.value.value.evaluate(resolver).toInt() - 1).coerceAtLeast(0)
+            is DivCount.Fixed -> lastAnimationIteration(count.value.value.evaluate(resolver)).toInt().coerceAtLeast(0)
             is DivCount.Infinity -> ValueAnimator.INFINITE
         }
         repeatMode = if (direction.isAlternated) ValueAnimator.REVERSE else ValueAnimator.RESTART

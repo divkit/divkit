@@ -4,7 +4,6 @@ import android.view.animation.Interpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import com.yandex.div.core.animation.reversed
-import com.yandex.div2.DivAnimationDirection
 import com.yandex.div2.DivAnimationInterpolator
 
 private val linearInterpolator = LinearInterpolator()
@@ -30,19 +29,3 @@ internal fun DivAnimationInterpolator.androidInterpolator(reverse: Boolean): Int
         androidInterpolator
     }
 }
-
-internal val DivAnimationDirection.isReversed: Boolean
-    get() {
-        return when (this) {
-            DivAnimationDirection.REVERSE, DivAnimationDirection.ALTERNATE_REVERSE -> true
-            else -> false
-        }
-    }
-
-internal val DivAnimationDirection.isAlternated: Boolean
-    get() {
-        return when (this) {
-            DivAnimationDirection.ALTERNATE, DivAnimationDirection.ALTERNATE_REVERSE -> true
-            else -> false
-        }
-    }

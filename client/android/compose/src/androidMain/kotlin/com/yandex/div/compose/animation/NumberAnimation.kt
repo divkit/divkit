@@ -10,8 +10,11 @@ import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.utils.toEasing
 import com.yandex.div.data.Variable
 import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.model.DivAnimationDirection
+import com.yandex.div.render.common.animation.isAlternated
+import com.yandex.div.render.common.animation.isReversed
+import com.yandex.div.render.common.animation.lastAnimationIteration
 import com.yandex.div2.DivActionAnimatorStart
-import com.yandex.div2.DivAnimationDirection
 import com.yandex.div2.DivAnimatorBase
 import com.yandex.div2.DivCount
 import com.yandex.div2.DivNumberAnimator
@@ -39,7 +42,7 @@ internal class NumberAnimation(
 
         // Timing is resolved after the start value is written: it may depend on the variable.
         val resolver = localComponent.expressionResolver
-        direction = (action.direction ?: animator.direction).evaluate(resolver)
+        direction = DivAnimationDirection.valueOf((action.direction ?: animator.direction).evaluate(resolver).name)
         easing = (action.interpolator ?: animator.interpolator).evaluate(resolver).toEasing()
         fixedIterations = (action.repeatCount ?: animator.repeatCount).fixedIterations(resolver)
         scaledDurationMillis =
@@ -80,7 +83,7 @@ internal class NumberAnimation(
             val animationMillis = elapsedMillis - scaledStartDelayMillis
             val iterations = fixedIterations
             if (iterations != null && animationMillis >= scaledDurationMillis * iterations) {
-                applyProgress(iterations - 1, 1f)
+                applyProgress(lastAnimationIteration(iterations), 1f)
                 return
             }
 
@@ -106,7 +109,7 @@ internal class NumberAnimation(
 
     fun end() {
         isCancelled = true
-        val terminalIteration = fixedIterations?.minus(1) ?: 0L
+        val terminalIteration = fixedIterations?.let(::lastAnimationIteration) ?: 0L
         applyProgress(terminalIteration, 1f)
         complete()
     }
@@ -275,17 +278,5 @@ private fun DivTypedValue.doubleValue(resolver: ExpressionResolver): Double? = w
     is DivTypedValue.Str,
     is DivTypedValue.Url -> null
 }
-
-private val DivAnimationDirection.isAlternated: Boolean
-    get() = when (this) {
-        DivAnimationDirection.ALTERNATE, DivAnimationDirection.ALTERNATE_REVERSE -> true
-        DivAnimationDirection.NORMAL, DivAnimationDirection.REVERSE -> false
-    }
-
-private val DivAnimationDirection.isReversed: Boolean
-    get() = when (this) {
-        DivAnimationDirection.ALTERNATE_REVERSE, DivAnimationDirection.REVERSE -> true
-        DivAnimationDirection.ALTERNATE, DivAnimationDirection.NORMAL -> false
-    }
 
 private const val NANOS_PER_MILLISECOND = 1_000_000.0

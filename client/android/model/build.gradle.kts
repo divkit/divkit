@@ -1,5 +1,6 @@
 plugins {
     id("divkit.convention.library-kmp-ios")
+    id("divkit.convention.jvm-api-check")
     id("divkit.convention.publishing-module-kmp")
     alias(libs.plugins.apiGenerator)
 }
