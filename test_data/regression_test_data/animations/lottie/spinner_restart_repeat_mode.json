@@ -28,7 +28,6 @@
               "alignment_horizontal": "center",
               "alignment_vertical": "center",
               "placeholder_color": "#2C3E50",
-              "gif_url": "https://none",
               "extensions": [
                 {
                   "id": "lottie",
