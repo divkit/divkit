@@ -275,15 +275,23 @@ class DivViewFocusTest {
     }
 
     @Test
-    fun `touching slider under invisible parent preserves input focus`() {
+    fun `touching invisible slider area clears input focus`() {
         setContent(
             container(
                 items = listOf(
                     input(textVariable = "input", focus = focus),
                     container(
-                        visibility = constant(DivVisibility.INVISIBLE),
+                        id = "slider_area",
                         items = listOf(
-                            slider(id = "slider", focus = focus),
+                            container(
+                                visibility = constant(DivVisibility.INVISIBLE),
+                                items = listOf(
+                                    slider(
+                                        focus = focus,
+                                        pressStartActions = listOf(action(id = "slider_press")),
+                                    ),
+                                )
+                            ),
                         )
                     ),
                 )
@@ -292,10 +300,13 @@ class DivViewFocusTest {
         rule.onNode(hasSetTextAction()).performSemanticsAction(SemanticsActions.RequestFocus)
         actionHandler.reset()
 
-        rule.onNodeWithTag("slider").performTouchInput { click() }
+        rule.onNodeWithTag("slider_area").performTouchInput { click() }
 
-        rule.onNode(hasSetTextAction()).assertIsFocused()
-        assertEquals(emptyList(), actionHandler.handledActions)
+        rule.onNode(hasSetTextAction()).assertIsNotFocused()
+        assertEquals(
+            listOf(actionData(id = "blur", source = DivActionSource.BLUR)),
+            actionHandler.handledActions
+        )
     }
 
     @Test

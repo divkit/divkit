@@ -21,6 +21,7 @@ import com.yandex.div.compose.utils.observeInsets
 import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.compose.views.background.background
 import com.yandex.div.compose.views.divVisibility
+import com.yandex.div.compose.views.transition.RetainUnplacedContent
 import com.yandex.div.compose.views.transition.StateChangeTransitionModifier
 import com.yandex.div.compose.visibility.visibilityActions
 import com.yandex.div.internal.util.isConstantlyEmpty
@@ -48,6 +49,7 @@ internal fun Modifier.apply(
     return this
         .tooltipBringToTop(divBase.id)
         .divVisibility(visibility)
+        .applyIf(visibility == DivVisibility.INVISIBLE) { then(RetainUnplacedContent) }
         .applyIfNotNull(margins) { padding(it) }
         .then(stateChangeTransition.boundsSizeModifier)
         .size(div, layoutParams, margins)

@@ -325,6 +325,50 @@ class DivVisibilityTransitionTest {
     }
 
     @Test
+    fun `invisible container passes taps through its child and restores them when visible`() {
+        setContent(container(
+            id = "overlap",
+            orientation = DivContainer.Orientation.OVERLAP,
+            items = listOf(
+                text(
+                    text = constant("Underlying"),
+                    width = fixed(100),
+                    height = fixed(30),
+                    actions = tapAction("underlying_clicked"),
+                ),
+                container(
+                    visibility = visibilityExpression("@{visibility}"),
+                    width = fixed(100),
+                    items = listOf(text(
+                        text = constant("Header"),
+                        height = fixed(40),
+                        actions = tapAction("clicked"),
+                    )),
+                ),
+            ),
+        ))
+        val tapPosition = rule.onNodeWithText("Header").fetchSemanticsNode().boundsInRoot.center
+        tapAt(tapPosition)
+        assertTrue(clicked.getValue() as Boolean)
+        assertFalse(underlyingClicked.getValue() as Boolean)
+        rule.runOnIdle { clicked.set(false) }
+
+        setVisibility("invisible")
+        tapAt(tapPosition)
+
+        assertFalse(clicked.getValue() as Boolean, "Underlying: ${underlyingClicked.getValue()}")
+        assertTrue(underlyingClicked.getValue() as Boolean)
+        rule.onNodeWithTag("overlap").assertHeightIsEqualTo(40.dp)
+        rule.runOnIdle { underlyingClicked.set(false) }
+
+        setVisibility("visible")
+        tapAt(tapPosition)
+
+        assertTrue(clicked.getValue() as Boolean)
+        assertFalse(underlyingClicked.getValue() as Boolean)
+    }
+
+    @Test
     fun `transparent exiting text does not fire range action`() {
         setContent(text(
             id = "exiting",

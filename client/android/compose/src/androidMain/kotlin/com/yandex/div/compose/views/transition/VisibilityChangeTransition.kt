@@ -61,8 +61,8 @@ internal fun StateChangeTransitionModifier.withVisibilityTransition(
     )
 }
 
-// Keep the exit's layout and animation lifetime without intercepting taps behind invisible content.
-private val RetainUnplacedContent = Modifier.layout { measurable, constraints ->
+// Keep content measured without placing it or intercepting taps behind it.
+internal val RetainUnplacedContent = Modifier.layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     layout(placeable.width, placeable.height) {}
 }

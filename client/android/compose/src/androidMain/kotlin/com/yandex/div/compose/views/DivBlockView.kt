@@ -85,9 +85,12 @@ internal fun VisibleDivBlockView(
 ) {
     val divBase = data.value()
     val focusState = rememberFocusState(divBase)
-    // Content that is animating out is drawn, but the user can no longer interact with it.
     val isExiting = visibilityTransition?.isExiting == true
-    val actions = if (isExiting) null else data.observedActions()
+    val actions = if (visibility == DivVisibility.VISIBLE && !isExiting) {
+        data.observedActions()
+    } else {
+        null
+    }
     val margins = divBase.margins?.observeInsets()
     val menuOffset = DpOffset(
         x = 0.dp,
