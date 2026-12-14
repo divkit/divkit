@@ -22,6 +22,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.android)
         }
         commonTest.dependencies {
+            implementation(project(":test-utils"))
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
         }
