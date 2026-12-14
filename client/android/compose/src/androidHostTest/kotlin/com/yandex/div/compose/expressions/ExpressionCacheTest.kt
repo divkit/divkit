@@ -22,9 +22,11 @@ class ExpressionCacheTest {
         variableController = variableController
     )
 
-    private val cache = ExpressionCache(
-        expressionResolver = expressionResolver
-    )
+    private val cache = ExpressionCache(AndroidExpressionCacheResolver(expressionResolver))
+
+    private inline fun <reified T : Any> ExpressionCache.getOrCreate(
+        expression: Expression<T>,
+    ): ExpressionCacheRef<T> = getOrCreate(expression, T::class)
 
     @Test
     fun `getOrCreate() returns ref with initial variable value`() {

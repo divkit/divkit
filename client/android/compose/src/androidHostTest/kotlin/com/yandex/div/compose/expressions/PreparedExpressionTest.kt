@@ -42,7 +42,8 @@ class PreparedExpressionTest {
         val prepared = PreparedExpression(plan.rawExpression, 15L, snapshot)
         assertEquals(1, resolver.installPrepared(prepared))
 
-        val ref = ExpressionCache(resolver).getOrCreate(intExpression("@{counter * 2}"))
+        val ref = ExpressionCache(AndroidExpressionCacheResolver(resolver))
+            .getOrCreate(intExpression("@{counter * 2}"), Long::class)
         ref.onRemembered()
         assertEquals(15L, ref.value)
         variable.set(9)

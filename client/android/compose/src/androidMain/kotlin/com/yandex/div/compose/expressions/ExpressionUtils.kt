@@ -22,7 +22,7 @@ internal fun <T : Any> Expression<T>?.observedValue(
     return when (this) {
         null -> defaultValue
         is Expression.ConstantExpression -> evaluate(LocalComponent.current.expressionResolver)
-        else -> cachedObservedValue(this, valueType, LocalComponent.current.expressionCache)
+        else -> cachedObservedValue(this, valueType, LocalComponent.current)
     }
 }
 
@@ -47,7 +47,7 @@ internal fun <T : Any> Expression<T>.observedValue(valueType: KClass<T>): T {
     val component = LocalComponent.current
     return when (this) {
         is Expression.ConstantExpression -> evaluate(component.expressionResolver)
-        else -> cachedObservedValue(this, valueType, component.expressionCache)
+        else -> cachedObservedValue(this, valueType, component)
     }
 }
 
@@ -78,20 +78,8 @@ internal inline fun <reified T : Any, R> Expression<T>.observedValue(
             }
 
         else -> {
-            val value = cachedObservedValue(this, T::class, component.expressionCache)
+            val value = cachedObservedValue(this, T::class, component)
             remember(value) { transform(value) }
         }
     }
-}
-
-@Composable
-internal fun <T : Any> cachedObservedValue(
-    expression: Expression<T>,
-    valueType: KClass<T>,
-    cache: ExpressionCache
-): T {
-    val ref = remember(expression, cache) {
-        cache.getOrCreate(expression, valueType)
-    }
-    return ref.value
 }

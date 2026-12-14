@@ -1,39 +1,31 @@
 package com.yandex.div.compose.expressions
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.mutableStateOf
-import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivLocalScope
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.json.expressions.ExpressionResolver
 import dev.zacsweers.metro.Inject
-import kotlin.reflect.KClass
 
 /**
- * Shares [MutableState] instances for the same expression string and value type within a
- * [DivLocalScope], reducing the number of [Expression.observe] subscriptions.
- * A subscription starts when an entry is created and is kept while any pending or remembered
- * reference remains.
- *
- * [Expression.ConstantExpression] never reaches the cache — it is fast-pathed in [ExpressionUtils].
- *
- * Cache access and expression updates are confined to the main thread.
+ * Shares an observed value within one resolver scope. Each key must identify both the expression
+ * and its result type. A subscription stays active while any pending or remembered reference
+ * remains. Cache access and updates are confined to the UI thread.
  */
 @DivLocalScope
 @Inject
-internal class ExpressionCache(
-    private val expressionResolver: ExpressionResolver
-) {
+internal class ExpressionCache(private val resolver: Resolver) {
 
-    data class Key(
-        val rawExpression: String,
-        val valueType: KClass<*>
-    )
+    interface Resolver {
+        fun <T : Any> evaluate(key: Key<T>): T
+
+        fun <T : Any> observe(key: Key<T>, onChange: (T) -> Unit): AutoCloseable
+    }
+
+    /** Identifies an expression in the resolver bound to this cache. */
+    interface Key<T : Any>
 
     class Entry<T : Any>(
-        val key: Key,
+        val key: Key<T>,
         initialValue: T
     ) {
         val state: MutableState<T> = mutableStateOf(initialValue)
@@ -42,24 +34,16 @@ internal class ExpressionCache(
         var refCount: Int = 0
     }
 
-    private val entries = HashMap<Key, Entry<*>>()
-
-    inline fun <reified T : Any> getOrCreate(expression: Expression<T>): ExpressionCacheRef<T> {
-        return getOrCreate(expression, T::class)
-    }
+    private val entries = HashMap<Key<*>, Entry<*>>()
 
     @Suppress("UNCHECKED_CAST")
-    fun <T : Any> getOrCreate(
-        expression: Expression<T>,
-        valueType: KClass<T>
-    ): ExpressionCacheRef<T> {
-        val key = Key(expression.rawValue.toString(), valueType)
+    fun <T : Any> getOrCreate(key: Key<T>): ExpressionCacheRef<T> {
         val entry = entries.getOrPut(key) {
             Entry(
                 key = key,
-                initialValue = expression.evaluate(expressionResolver)
+                initialValue = resolver.evaluate(key),
             ).also { entry ->
-                entry.subscription = expression.observe(expressionResolver) { value ->
+                entry.subscription = resolver.observe(key) { value ->
                     entry.state.value = value
                 }
             }
@@ -112,7 +96,7 @@ internal class ExpressionCache(
  */
 internal class ExpressionCacheRef<T : Any>(
     private val cache: ExpressionCache,
-    private val entry: ExpressionCache.Entry<T>
+    private val entry: ExpressionCache.Entry<T>,
 ) : RememberObserver {
 
     val value: T get() = entry.state.value
@@ -127,26 +111,5 @@ internal class ExpressionCacheRef<T : Any>(
 
     override fun onAbandoned() {
         cache.abandon(entry)
-    }
-}
-
-/**
- * Observes the expression in the scope of the given [component] instead of the current
- * composition local — for reads made on behalf of a child element from its parent's composition,
- * e.g. the container layout pre-pass over collection items.
- */
-@Composable
-internal inline fun <reified T : Any> Expression<T>.observedValue(component: DivLocalComponent): T {
-    return observedValue(component, T::class)
-}
-
-@Composable
-internal fun <T : Any> Expression<T>.observedValue(
-    component: DivLocalComponent,
-    valueType: KClass<T>
-): T {
-    return when (this) {
-        is Expression.ConstantExpression -> evaluate(component.expressionResolver)
-        else -> cachedObservedValue(this, valueType, component.expressionCache)
     }
 }
