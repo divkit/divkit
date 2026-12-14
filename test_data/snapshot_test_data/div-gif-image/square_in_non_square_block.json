@@ -1,0 +1,56 @@
+{
+  "description": "Square gif in a non-square block: fill crops both sides equally, fit leaves equal gaps above and below",
+  "platforms": [
+    "android",
+    "ios",
+    "web"
+  ],
+  "card": {
+    "log_id": "snapshot_test_card",
+    "states": [
+      {
+        "state_id": 0,
+        "div": {
+          "type": "container",
+          "items": [
+            {
+              "type": "gif",
+              "gif_url": "https://yastatic.net/s3/home/divkit/chess.png",
+              "width": {
+                "type": "fixed",
+                "value": 260
+              },
+              "height": {
+                "type": "fixed",
+                "value": 280
+              },
+              "scale": "fill",
+              "margins": {
+                "bottom": 16
+              }
+            },
+            {
+              "type": "gif",
+              "gif_url": "https://yastatic.net/s3/home/divkit/chess.png",
+              "width": {
+                "type": "fixed",
+                "value": 260
+              },
+              "height": {
+                "type": "fixed",
+                "value": 280
+              },
+              "scale": "fit",
+              "background": [
+                {
+                  "type": "solid",
+                  "color": "#FF0077FF"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

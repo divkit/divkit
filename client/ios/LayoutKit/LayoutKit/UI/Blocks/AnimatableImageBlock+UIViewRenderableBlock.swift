@@ -27,7 +27,7 @@ extension AnimatableImageBlock {
   }
 }
 
-private class AnimatableImageContainer: UIStackView, BlockViewProtocol, VisibleBoundsTrackingLeaf {
+private class AnimatableImageContainer: UIView, BlockViewProtocol, VisibleBoundsTrackingLeaf {
   var imageRequest: Cancellable?
   var imageContentMode = ImageContentMode.default {
     didSet {
@@ -54,12 +54,24 @@ private class AnimatableImageContainer: UIStackView, BlockViewProtocol, VisibleB
     super.init(frame: frame)
     isUserInteractionEnabled = false
     layer.masksToBounds = true
-    addArrangedSubview(imageView)
+    addSubview(imageView)
   }
 
   @available(*, unavailable)
-  required init(coder _: NSCoder) {
+  required init?(coder _: NSCoder) {
     fatalError("init(coder:) has not been implemented")
+  }
+
+  public override func layoutSubviews() {
+    super.layoutSubviews()
+    CATransaction.performWithoutAnimations {
+      imageView.frame = ImageLayerLayout(
+        contentMode: imageContentMode,
+        contentSize: imageView.image?.size ?? .zero,
+        boundsSize: bounds.size,
+        capInsets: imageView.image?.capInsets ?? .zero
+      ).frame
+    }
   }
 
   public func setImageHolder(_ imageHolder: ImageHolder, completion: @escaping () -> Void) {
@@ -78,6 +90,7 @@ private class AnimatableImageContainer: UIStackView, BlockViewProtocol, VisibleB
       }
       self.imageView.image = image
       self.backgroundModel = nil
+      self.setNeedsLayout()
 
       completion()
     }
@@ -94,6 +107,7 @@ private class AnimatableImageView: UIImageView {
     didSet {
       updateGravity()
       animatableImageLayer?.updateAllowed = false
+      setNeedsLayout()
     }
   }
 
@@ -122,7 +136,16 @@ private class AnimatableImageView: UIImageView {
 
   public override func layoutSubviews() {
     super.layoutSubviews()
-    updateFramePosition()
+    let layout = ImageLayerLayout(
+      contentMode: imageContentMode,
+      contentSize: image?.size ?? .zero,
+      boundsSize: bounds.size,
+      capInsets: image?.capInsets ?? .zero
+    )
+    CATransaction.performWithoutAnimations {
+      layer.contentsRect = layout.contentRect
+      layer.contentsCenter = layout.contentCenter
+    }
   }
 
   private func updateGravity() {
@@ -135,20 +158,6 @@ private class AnimatableImageView: UIImageView {
       layer.contentsGravity = gravity
     }
     setNeedsLayout()
-  }
-
-  private func updateFramePosition() {
-    CATransaction.performWithoutAnimations {
-      let layout = ImageLayerLayout(
-        contentMode: imageContentMode,
-        contentSize: image?.size ?? .zero,
-        boundsSize: bounds.size,
-        capInsets: image?.capInsets ?? .zero
-      )
-      layer.frame = layout.frame
-      layer.contentsRect = layout.contentRect
-      layer.contentsCenter = layout.contentCenter
-    }
   }
 }
 
