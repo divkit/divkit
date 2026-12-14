@@ -18844,6 +18844,7 @@
   "visual-editor/package-lock.json":"divkit/public/visual-editor/package-lock.json",
   "visual-editor/package.json":"divkit/public/visual-editor/package.json",
   "visual-editor/playwright.config.ts":"divkit/public/visual-editor/playwright.config.ts",
+  "visual-editor/playwright/e2e/editor.pw.ts":"divkit/public/visual-editor/playwright/e2e/editor.pw.ts",
   "visual-editor/playwright/gallery/Gallery.svelte":"divkit/public/visual-editor/playwright/gallery/Gallery.svelte",
   "visual-editor/playwright/gallery/index.html":"divkit/public/visual-editor/playwright/gallery/index.html",
   "visual-editor/rollup-typings.config.ts":"divkit/public/visual-editor/rollup-typings.config.ts",

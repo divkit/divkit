@@ -25,6 +25,7 @@
     "src/**/*.svelte",
     "rollup-typings.config.ts",
     "playwright.config.ts",
+    "playwright/e2e/**/*.ts",
     "playwright/gallery/**/*.svelte"
   ],
   "references": [{ "path": "./tsconfig.node.json" }]

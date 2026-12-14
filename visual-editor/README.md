@@ -37,6 +37,11 @@ const instance = DivProEditor.init({
 instance.getValue();
 ```
 
+### End-to-end tests
+
+Run `npm ci`, then `npx playwright install chromium --only-shell`. Run
+`npm run test:e2e` to start the editor and test it in headless Chromium.
+
 ### Component tests
 
 Run `npm ci`, then `npx playwright install chromium --only-shell`. Open the

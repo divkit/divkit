@@ -30,6 +30,7 @@
     "check:svelte": "npm run build:grammar && svelte-check --threshold error",
     "test:unit": "vitest",
     "prepublishOnly": "cp ../LICENSE ./ && npm run build-lib && npm run build-typings",
+    "test:e2e": "playwright test --project=e2e",
     "test:components": "playwright test --project=components",
     "storybook": "vite --open /playwright/gallery/"
   },

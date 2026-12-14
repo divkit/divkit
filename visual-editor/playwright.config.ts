@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const gallery = 'http://127.0.0.1:4175/playwright/gallery/';
+const baseURL = 'http://127.0.0.1:4175';
+const gallery = `${baseURL}/playwright/gallery/`;
 
 export default defineConfig({
     projects: [{
@@ -13,6 +14,14 @@ export default defineConfig({
             baseURL: gallery,
             serviceWorkers: 'block',
             reuseContext: true
+        }
+    }, {
+        name: 'e2e',
+        testDir: './playwright/e2e',
+        testMatch: '**/*.pw.ts',
+        use: {
+            ...devices['Desktop Chrome'],
+            baseURL
         }
     }],
     webServer: {
