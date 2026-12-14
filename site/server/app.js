@@ -1,5 +1,7 @@
 // const fs = require('fs');
 
+const {randomUUID} = require('node:crypto');
+
 const WebSocket = require('ws');
 
 const Koa = require('koa');
@@ -8,8 +10,6 @@ const bodyParser = require('koa-bodyparser');
 const staticCache = require('koa-static-cache');
 const compress = require('koa-compress');
 const cors = require('@koa/cors');
-
-const { v4: uuidv4 } = require('uuid');
 
 const {connectMongo, setMongo, getMongo} = require('./src/mongo');
 const ONE_HOUR_IN_MS = 1000 * 60 * 60;
@@ -45,8 +45,8 @@ function checkSourceData(lang, source, json) {
 }
 
 router.post('/api/share', async ctx => {
-    const uuid = uuidv4();
-    const writeKey = uuidv4();
+    const uuid = randomUUID();
+    const writeKey = randomUUID();
 
     ctx.set('Cache-Control', 'no-cache,no-store,max-age=0,must-revalidate');
 
@@ -244,7 +244,9 @@ app.use(staticCache(__dirname + '/dist', {
 }));
 
 if (process.env.NODE_ENV !== 'production') {
-    app.use(cors());
+    app.use(cors({
+        origin: ctx => ctx.get('Origin')
+    }));
 }
 app.use(bodyParser({
     jsonLimit: '10mb'

@@ -20,7 +20,7 @@ const TIME_TO_CLEANUP = 60 * 60 * 24; // 24 hours in seconds
 let url;
 if (isProd) {
     url = util.format(
-        'mongodb://%s:%s@%s/?replicaSet=%s&authSource=%s&ssl=true',
+        'mongodb://%s:%s@%s/?replicaSet=%s&authSource=%s&tls=true',
         process.env.DIVVIEW_MONGO_USER || 'divviewuser',
         process.env.DIVVIEW_MONGO_PASSWORD,
         process.env.DIVVIEW_MONGO_CONNECT,
@@ -41,7 +41,7 @@ function connectMongo() {
 
     promise = Promise.resolve().then(() => {
         client = new MongoClient(url, {
-            sslCA: cert,
+            ...(isProd ? {tlsCAFile: cert} : {}),
             readPreference: 'primaryPreferred'
         });
 
