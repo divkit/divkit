@@ -1,5 +1,5 @@
 {
-  "description": "Tap, long tap and double tap invoke the corresponding button actions; a tap in the outer spacing around Button 7 invokes its outer action, and a long tap invokes the container action.",
+  "description": "Checks single, long, and double tap actions, including which element handles a tap in a nested layout.",
   "platforms": [
     "android",
     "ios"
@@ -187,6 +187,7 @@
                 "items": [
                   {
                     "type": "button",
+                    "id": "button_7_inner",
                     "text": "Button 7",
                     "width": {
                       "type": "wrap_content"
@@ -400,6 +401,21 @@
         "id": "last_action"
       },
       "text": "Button 7 outer part tapped"
+    },
+    {
+      "type": "tap",
+      "target": {
+        "type": "div_id",
+        "id": "button_7_inner"
+      }
+    },
+    {
+      "type": "verify_text",
+      "target": {
+        "type": "div_id",
+        "id": "last_action"
+      },
+      "text": "Button 7 inner part tapped"
     }
   ]
 }
