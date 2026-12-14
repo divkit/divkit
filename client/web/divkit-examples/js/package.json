@@ -13,7 +13,6 @@
   "devDependencies": {
     "@divkitframework/divkit": "24.3.0",
     "css-loader": "6.7.3",
-    "html-webpack-plugin": "5.5.1",
     "mini-css-extract-plugin": "2.7.5",
     "webpack": "5.104.1",
     "webpack-cli": "6.0.1"

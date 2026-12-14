@@ -1,5 +1,4 @@
 const path = require('path');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 module.exports = {
@@ -11,6 +10,13 @@ module.exports = {
     module: {
         rules: [
             {
+                test: /\.html$/i,
+                type: 'asset/resource',
+                generator: {
+                    filename: '[name][ext]'
+                }
+            },
+            {
                 test: /\.css$/i,
                 use: [
                     MiniCssExtractPlugin.loader,
@@ -20,12 +26,12 @@ module.exports = {
         ]
     },
     plugins: [
-        new MiniCssExtractPlugin(),
-        new HtmlWebpackPlugin({
-            template: path.resolve(__dirname, 'index.html')
-        })
+        new MiniCssExtractPlugin()
     ],
     entry: {
-        main: path.resolve(__dirname, 'src/main.js')
+        main: [
+            path.resolve(__dirname, 'index.html'),
+            path.resolve(__dirname, 'src/main.js')
+        ]
     }
 };

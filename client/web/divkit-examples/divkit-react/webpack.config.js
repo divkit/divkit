@@ -1,6 +1,5 @@
 const path = require('path');
 const webpack = require('webpack');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 
 const common = (isServer) => {
@@ -12,6 +11,13 @@ const common = (isServer) => {
         },
         module: {
             rules: [
+                {
+                    test: /\.html$/i,
+                    type: 'asset/resource',
+                    generator: {
+                        filename: '[name][ext]'
+                    }
+                },
                 {
                     test: /\.css$/i,
                     use: [
@@ -38,20 +44,20 @@ const common = (isServer) => {
         },
         plugins: [
             new MiniCssExtractPlugin(),
-            !isServer && new HtmlWebpackPlugin({
-                template: path.resolve(__dirname, 'index.html')
-            }),
             new webpack.DefinePlugin({
                 'process.env.IS_SERVER': JSON.stringify(isServer),
             })
-        ].filter(Boolean)
+        ]
     };
 };
 
 module.exports = [{
     ...common(false),
     entry: {
-        client: path.resolve(__dirname, 'src/client.tsx')
+        client: [
+            path.resolve(__dirname, 'index.html'),
+            path.resolve(__dirname, 'src/client.tsx')
+        ]
     }
 }, {
     ...common(true),
