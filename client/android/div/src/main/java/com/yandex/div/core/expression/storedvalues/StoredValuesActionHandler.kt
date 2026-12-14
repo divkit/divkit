@@ -35,7 +35,7 @@ internal object StoredValuesActionHandler {
         val type = uri.getParam(forName = PARAM_TYPE)
             ?.run { StoredValue.Type.fromString(this) }
             ?: return
-        val scope = uri.getParam(forName = PARAM_SCOPE)?.let { scope ->
+        val scope = uri.getQueryParameter(PARAM_SCOPE)?.let { scope ->
             DivActionSetStoredValue.Scope.fromString(scope) ?: run {
                 div2View.logError(
                     RuntimeException(
