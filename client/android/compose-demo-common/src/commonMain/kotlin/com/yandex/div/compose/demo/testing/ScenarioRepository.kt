@@ -1,4 +1,4 @@
-package com.yandex.div.compose.demo.regression
+package com.yandex.div.compose.demo.testing
 
 import com.yandex.div.compose.demo.hostPlatform
 import com.yandex.div.compose.demo.resources.Res
@@ -9,11 +9,14 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/**
- * The index comes from the shared test data, see `syncDemoResources` in `build.gradle.kts`.
- */
-internal suspend fun loadBundledScenarios(): List<RegressionScenario> = withContext(Dispatchers.Default) {
-    parseRegressionIndex(Res.readBytes("files/regression/index.json").decodeToString(), hostPlatform)
+internal class ScenarioRepository {
+    /**
+     * Loads the scenarios of the index, which comes from the shared test data, see `syncDemoResources`
+     * in `build.gradle.kts`.
+     */
+    suspend fun load(): List<TestingScenario> = withContext(Dispatchers.Default) {
+        parseScenarioIndex(Res.readBytes("files/regression/index.json").decodeToString(), hostPlatform)
+    }
 }
 
 /**
@@ -25,9 +28,9 @@ internal suspend fun loadBundledScenarios(): List<RegressionScenario> = withCont
  *
  * @throws IllegalArgumentException if the index is not valid.
  */
-internal fun parseRegressionIndex(json: String, platform: String): List<RegressionScenario> {
+internal fun parseScenarioIndex(json: String, platform: String): List<TestingScenario> {
     val tests = (Json.parseToJsonElement(json) as? JsonObject)?.get("tests") as? JsonArray
-        ?: throw IllegalArgumentException("The regression index has no 'tests' array")
+        ?: throw IllegalArgumentException("The index of scenarios has no 'tests' array")
     return tests
         .mapIndexed { position, test ->
             test as? JsonObject ?: throw IllegalArgumentException("Scenario #$position is not an object")
@@ -38,9 +41,9 @@ internal fun parseRegressionIndex(json: String, platform: String): List<Regressi
         .sortedBy { it.title.lowercase() }
 }
 
-private fun JsonObject.toScenario(): RegressionScenario {
+private fun JsonObject.toScenario(): TestingScenario {
     val title = string("title") ?: throw IllegalArgumentException("A scenario has no title")
-    return RegressionScenario(
+    return TestingScenario(
         title = title,
         file = string("file") ?: throw IllegalArgumentException("Scenario '$title' has no file"),
         steps = strings("steps"),

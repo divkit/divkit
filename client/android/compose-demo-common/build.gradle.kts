@@ -27,6 +27,7 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.compose.components.resources)
             implementation(libs.compose.foundation)
+            implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.compose.material3)
             implementation(libs.kotlinx.serialization.json)
         }

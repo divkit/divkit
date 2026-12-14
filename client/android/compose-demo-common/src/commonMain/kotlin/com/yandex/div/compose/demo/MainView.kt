@@ -12,24 +12,35 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.yandex.div.compose.demo.regression.RegressionSection
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yandex.div.compose.demo.settings.SettingsScreen
+import com.yandex.div.compose.demo.settings.SettingsViewModel
+import com.yandex.div.compose.demo.testing.TestingScreen
+import com.yandex.div.compose.demo.testing.TestingViewModel
 import com.yandex.div.compose.demo.ui.DemoTheme
 import com.yandex.div.compose.demo.ui.ListItem
 import com.yandex.div.compose.demo.ui.Screen
 import com.yandex.div.compose.demo.ui.ScreenTransition
 
 @Composable
-fun MainView(modifier: Modifier = Modifier) {
+fun MainView(dependencies: DemoDependencies, modifier: Modifier = Modifier) {
+    val settingsViewModel = viewModel { SettingsViewModel(dependencies.settingsRepository) }
     var opened by rememberSaveable { mutableStateOf<Section?>(null) }
     val close = { opened = null }
 
-    DemoTheme {
+    DemoTheme(settingsViewModel.settings.theme) {
         // Outside the transition: a section that is being closed must not take the next back action.
         if (opened != null) BackHandler(close)
         ScreenTransition(opened, modifier.fillMaxSize()) { section ->
             when (section) {
                 null -> MenuScreen(onOpen = { opened = it })
-                Section.Regression -> RegressionSection(onClose = close)
+                Section.Testing -> TestingScreen(
+                    viewModel = viewModel {
+                        TestingViewModel(dependencies.scenarioRepository, dependencies.settingsRepository)
+                    },
+                    onBack = close,
+                )
+                Section.Settings -> SettingsScreen(settingsViewModel, onBack = close)
             }
         }
     }

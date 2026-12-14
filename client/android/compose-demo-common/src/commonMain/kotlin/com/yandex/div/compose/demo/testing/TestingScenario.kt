@@ -1,6 +1,6 @@
-package com.yandex.div.compose.demo.regression
+package com.yandex.div.compose.demo.testing
 
-internal data class RegressionScenario(
+internal data class TestingScenario(
     val title: String,
     /**
      * The path of the card JSON relative to `regression_test_data`.
