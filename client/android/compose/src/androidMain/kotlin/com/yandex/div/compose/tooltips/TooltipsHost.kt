@@ -6,6 +6,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.context.LocalDivViewContext
 
 /**
@@ -16,6 +17,8 @@ import com.yandex.div.compose.context.LocalDivViewContext
 internal fun TooltipsHost() {
     val component = LocalDivViewContext.current.component
     val tooltipController = component.tooltipController
+    val contextTooltipController = LocalDivContext.current.tooltipController
+    val cardId = component.data.logId
     val tooltipStateStorage = component.tooltipStateStorage
     val shownIds = tooltipStateStorage.shownTooltipIds()
 
@@ -42,7 +45,10 @@ internal fun TooltipsHost() {
             TooltipPopup(
                 anchorEntry = anchorEntry,
                 isVisible = id in shownIds,
-                onShown = { tooltipController.onShown(id) },
+                onShown = {
+                    tooltipController.onShown(id)
+                    contextTooltipController.onShown(cardId, id)
+                },
                 onDismissRequested = { tooltipStateStorage.hide(id) },
                 onHidden = { displayedIds.remove(id) },
                 onDismissed = {
@@ -51,6 +57,7 @@ internal fun TooltipsHost() {
                         displayedIds.remove(id)
                     }
                     tooltipController.onDismissed(id)
+                    contextTooltipController.onDismissed(cardId, id)
                 },
             )
         }

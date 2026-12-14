@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.geometry.Rect
 import com.yandex.div.compose.di.DivLocalComponent
@@ -15,6 +16,7 @@ import com.yandex.div.compose.di.Names
 import com.yandex.div2.DivTooltip
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
+import kotlinx.coroutines.flow.first
 
 /**
  * Tracks tooltips currently requested to be shown for a given [com.yandex.div.compose.DivView].
@@ -31,6 +33,7 @@ internal class TooltipStateStorage(
     private val tooltipRestrictor: DivTooltipRestrictor,
 ) {
     private val anchors = mutableStateMapOf<String, TooltipAnchorEntry>()
+    private val pendingShows = mutableStateMapOf<String, PendingShow>()
     private val shownTooltips = mutableStateSetOf<String>()
     private val shownTooltipHistory = mutableSetOf<String>()
     private val bringToTopEntries = mutableStateListOf<BringToTopEntry>()
@@ -55,15 +58,36 @@ internal class TooltipStateStorage(
         return true
     }
 
+    suspend fun showWhenLaidOut(id: String, multiple: Boolean): Boolean {
+        val anchor = getAnchor(id) ?: return false
+        if (anchor.bounds.value != null) return show(id, multiple)
+
+        val pending = pendingShows.getOrPut(id, ::PendingShow)
+        pending.waiters++
+        try {
+            snapshotFlow {
+                pendingShows[id] !== pending || anchor.bounds.value != null
+            }.first { it }
+            return pendingShows[id] === pending && show(id, multiple)
+        } finally {
+            pending.waiters--
+            if (pending.waiters == 0 && pendingShows[id] === pending) {
+                pendingShows.remove(id)
+            }
+        }
+    }
+
     fun onShown(id: String) {
         shownTooltipHistory.add(id)
     }
 
     fun hide(id: String): Boolean {
-        return shownTooltips.remove(id)
+        val cancelled = pendingShows.remove(id) != null
+        return shownTooltips.remove(id) || cancelled
     }
 
     fun cancelAll() {
+        pendingShows.clear()
         shownTooltips.clear()
     }
 
@@ -76,12 +100,18 @@ internal class TooltipStateStorage(
     }
 
     fun register(entry: TooltipAnchorEntry) {
-        anchors[entry.tooltip.id] = entry
+        val id = entry.tooltip.id
+        val previous = anchors.put(id, entry)
+        if (previous !== entry) {
+            pendingShows.remove(id)
+        }
     }
 
     fun unregister(entry: TooltipAnchorEntry) {
-        if (anchors[entry.tooltip.id] === entry) {
-            anchors.remove(entry.tooltip.id)
+        val id = entry.tooltip.id
+        if (anchors[id] === entry) {
+            anchors.remove(id)
+            pendingShows.remove(id)
         }
     }
 
@@ -109,6 +139,10 @@ internal class TooltipStateStorage(
 
     fun getBringToTopEntry(id: String): BringToTopEntry? =
         bringToTopEntries.firstOrNull { it.id == id }
+
+    private class PendingShow {
+        var waiters = 0
+    }
 }
 
 internal data class TooltipAnchorEntry(
