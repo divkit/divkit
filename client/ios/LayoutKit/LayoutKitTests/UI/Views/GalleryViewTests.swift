@@ -27,6 +27,29 @@ struct GalleryViewTests {
   }
 
   @Test
+  func appliesLatestPositionWhenGalleryGainsHeight() {
+    let view = GalleryView(frame: .zero)
+    func configure(items: [GalleryViewModel.Item], index: CGFloat) {
+      view.configure(
+        model: model(items: items),
+        state: GalleryViewState(contentPageIndex: index, itemsCount: items.count, animated: false),
+        observer: nil,
+        overscrollDelegate: nil,
+        renderingDelegate: nil
+      )
+    }
+
+    configure(items: [], index: 0)
+    view.frame.size.width = bounds.width
+    view.layoutIfNeeded()
+    configure(items: [item(block), item(block)], index: 1)
+    view.frame = bounds
+    view.layoutIfNeeded()
+
+    #expect(view.collectionViewForTesting.contentOffset.x == bounds.width)
+  }
+
+  @Test
   func pagingGallerySwipeRangeEndsAtLastSnapOffset() {
     let view = GalleryView(frame: CGRect(x: 0, y: 0, width: 300, height: 100))
     let page = item(TextBlock(widthTrait: .fixed(240), text: NSAttributedString(string: "page")))
@@ -152,11 +175,6 @@ private func makeGalleryWithNestedGallery(
 }
 
 private let bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
-private let metrics = GalleryViewMetrics(
-  axialInsetMode: .fixed(values: .zero),
-  spacings: [],
-  crossSpacing: 0
-)
 private let block = TextBlock(
   widthTrait: .fixed(100),
   text: NSAttributedString(string: "item")
@@ -169,7 +187,11 @@ private func item(_ content: Block) -> GalleryViewModel.Item {
 private func model(items: [GalleryViewModel.Item]) -> GalleryViewModel {
   GalleryViewModel(
     items: items,
-    metrics: metrics,
+    metrics: GalleryViewMetrics(
+      axialInsetMode: .fixed(values: .zero),
+      spacings: Array(repeating: 0, times: UInt(max(0, items.count - 1))),
+      crossSpacing: 0
+    ),
     scrollMode: .default,
     path: UIElementPath("gallery"),
     direction: .horizontal

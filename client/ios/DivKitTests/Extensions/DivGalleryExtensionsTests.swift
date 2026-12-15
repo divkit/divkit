@@ -23,6 +23,32 @@ final class DivGalleryExtensionsTests: XCTestCase {
     XCTAssertEqual(gallery?.state, expectedState)
   }
 
+  func test_ItemBuilder_AppliesDefaultItemOnLoadAndRestoresScrollPositionOnUpdate() throws {
+    let variables = DivVariableStorage()
+    variables.put(name: "items", value: .array([]))
+    let context = DivBlockModelingContext(variableStorage: variables)
+    let gallery = try DivGallery(dictionary: [
+      "type": "gallery",
+      "default_item": 1,
+      "item_builder": [
+        "data": "@{items}",
+        "prototypes": [["div": ["type": "text", "text": "Item @{index}"]]],
+      ],
+    ], context: .init())
+
+    _ = try gallery.makeBlock(context: context)
+    variables.put(name: "items", value: .array(["first", "second"]))
+    let loaded = try XCTUnwrap(findGalleryBlock(in: gallery.makeBlock(context: context)))
+    XCTAssertEqual(loaded.state.contentPosition, .paging(index: 1))
+
+    let scrolledState = GalleryViewState(contentOffset: 16, itemsCount: loaded.model.items.count)
+    context.blockStateStorage.setState(path: loaded.model.path, state: scrolledState)
+    variables.put(name: "items", value: .array(["first", "second", "third"]))
+    let updated = try XCTUnwrap(findGalleryBlock(in: gallery.makeBlock(context: context)))
+
+    XCTAssertEqual(updated.state.contentPosition, scrolledState.contentPosition)
+  }
+
   func test_WhenContextContainsGalleryStateWithInconsistentScrollMode_IgnoresIt() throws {
     let blockStateStorage = DivBlockStateStorage()
     blockStateStorage.setState(

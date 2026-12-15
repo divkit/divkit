@@ -46,12 +46,15 @@ extension DivGallery: DivBlockModeling, DivGalleryProtocol {
     let storage = context.blockStateStorage
     let path = context.path
 
-    let sourceState: GalleryViewState? = if let pending = storage
-      .takePendingState(path) as? GalleryViewState {
-      pending
-    } else {
-      storage.getState(path)
-    }
+    let sourceState: GalleryViewState? =
+      if let pending = storage.takePendingState(path) as? GalleryViewState {
+        pending
+      } else if let saved: GalleryViewState = storage.getState(path),
+                itemBuilder == nil || saved.itemsCount > 0 {
+        saved
+      } else {
+        nil
+      }
 
     let index: CGFloat
     let scrollRange: CGFloat?

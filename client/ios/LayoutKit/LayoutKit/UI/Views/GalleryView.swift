@@ -417,7 +417,7 @@ public final class GalleryView: BlockView {
     navigationDirection: ScrollNavigationDirection,
     isNewScrollRequest: Bool
   ) {
-    if frame.size == .zero {
+    if bounds.isEmpty {
       pendingLayoutState = self.state
     } else {
       scrollHandler.handlePositionChange(
