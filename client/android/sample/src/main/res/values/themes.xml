@@ -1,6 +1,0 @@
-<resources>
-
-    <style name="Theme.Mobilealicelibraryandroid.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-
-    <style name="Theme.Mobilealicelibraryandroid.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
-</resources>

@@ -20,10 +20,6 @@ Use `divkit-demo-app` configuration to build and launch our demo app.
 
 Use JDK 21 to build DivKit. Published Android and JVM libraries target Java 17.
 
-## Sample Project
-
-`sample` – sample project with a very simple DivKit integration
-
 ---
 
 [Documentation](https://divkit.tech/doc). [Medium tutorial](https://medium.com/p/cad519252f0f). [Habr tutorial](https://habr.com/ru/company/yandex/blog/683886/).

@@ -102,7 +102,7 @@ def fileLengthRules = files(layout.projectDirectory.file('build-logic/build/libs
 
 def fileLengthExcludedModules = [
         'api-generator-test', 'buildSrc', 'lint-rules',
-        'test-utils', 'ui-test-common', 'screenshot-test-runtime', 'sample',
+        'test-utils', 'ui-test-common', 'screenshot-test-runtime',
         'divkit-demo-app', 'divkit-benchmark-app', 'divkit-perftests',
         'divkit-regression-testing', 'macrobenchmark',
         'div-video-sample-app', 'divkit-libssl-sample-app',
