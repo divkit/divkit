@@ -636,8 +636,8 @@
     "ru": "Пользовательские функции."
   },
   "div_base_height": {
-    "en": "Element height. For Android: if there is text in this or in a child element, specify height in `sp` to scale the element together with the text. To learn more about units of size measurement, see [Layout inside the card](../../layout).",
-    "ru": "Высота элемента. Для Android: если в этом или в дочернем элементе есть текст, укажите высоту в `sp`, чтобы элемент масштабировался вместе с текстом. Подробнее о единицах измерения размера в разделе [Верстка внутри карточки](../../layout)."
+    "en": "Element height. Use `wrap_content` to let the element grow with its text. If a fixed height is required, set it in `sp` so that it also scales with the system text size. This works automatically on Android and requires the app to enable text scaling on iOS. To learn more about units of size measurement, see [Layout inside the card](../../layout).",
+    "ru": "Высота элемента. Используйте `wrap_content`, чтобы высота подстраивалась под текст. Если нужна фиксированная высота, задайте её в `sp`, чтобы она тоже зависела от системного размера текста. На Android это работает автоматически. На iOS приложение должно включить масштабирование. Подробнее о единицах измерения размера в разделе [Верстка внутри карточки](../../layout)."
   },
   "div_base_id": {
     "en": "Element ID. It must be unique within the root element. It is used as `accessibilityIdentifier` on iOS.",
@@ -1144,8 +1144,8 @@
     "ru": "Размер шрифта."
   },
   "div_font_size_unit": {
-    "en": "Unit of measurement:<li>`px` — a physical pixel.</li><li>`dp` — a logical pixel that doesn't depend on screen density.</li><li>`sp` — a logical pixel that depends on the font size on a device. Specify height in `sp`. Only available on Android.</li>",
-    "ru": "Единица измерения:<li>`px` — физический пиксель.</li><li>`dp` — логический пиксель, который не зависит от плотности экрана.</li><li>`sp` — логический пиксель, который зависит от размера шрифта на устройстве. Указывайте в `sp` высоту. Доступен только на Android.</li>"
+    "en": "Unit of measurement:<li>`px` — a physical pixel.</li><li>`dp` — a logical pixel that doesn't depend on screen density.</li><li>`sp` — a logical pixel that depends on the font size on a device. Available on Android and iOS. On iOS, the app can enable scaling. The built-in curve is based on system text styles and is capped at XXXL.</li>",
+    "ru": "Единица измерения:<li>`px` — физический пиксель.</li><li>`dp` — логический пиксель, который не зависит от плотности экрана.</li><li>`sp` — логический пиксель, который зависит от размера шрифта на устройстве. Доступен на Android и iOS. На iOS приложение может включить масштабирование. Встроенная кривая основана на системных стилях текста и ограничена категорией XXXL.</li>"
   },
   "div_font_variation_settings": {
     "en": "List of TrueType/OpenType font features. The object is constructed from pairs of axis tag and style values. The axis tag must contain four ASCII characters.",
@@ -2136,8 +2136,8 @@
     "ru": "Минимальный размер элемента."
   },
   "div_size_unit": {
-    "en": "Unit of measurement:<li>`px` — a physical pixel.</li><li>`dp` — a logical pixel that doesn't depend on screen density.</li><li>`sp` — a logical pixel that depends on the font size on a device. Specify height in `sp`. Only available on Android.</li>",
-    "ru": "Единица измерения:<li>`px` — физический пиксель.</li><li>`dp` — логический пиксель, который не зависит от плотности экрана.</li><li>`sp` — логический пиксель, который зависит от размера шрифта на устройстве. Указывайте в `sp` высоту. Доступен только на Android.</li>"
+    "en": "Unit of measurement:<li>`px` — a physical pixel.</li><li>`dp` — a logical pixel that doesn't depend on screen density.</li><li>`sp` — a logical pixel that depends on the font size on a device. Available on Android and iOS. On iOS, the app can enable scaling. The built-in curve is based on system text styles and is capped at XXXL.</li>",
+    "ru": "Единица измерения:<li>`px` — физический пиксель.</li><li>`dp` — логический пиксель, который не зависит от плотности экрана.</li><li>`sp` — логический пиксель, который зависит от размера шрифта на устройстве. Доступен на Android и iOS. На iOS приложение может включить масштабирование. Встроенная кривая основана на системных стилях текста и ограничена категорией XXXL.</li>"
   },
   "div_size_wrap_content": {
     "en": "The size that adjusts to the element contents.",

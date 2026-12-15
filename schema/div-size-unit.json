@@ -11,6 +11,6 @@
     "ios"
   ],
   "unsupported_platforms": {
-    "web": "All sizes are set in dp or sp, controlled by integration code. There is no concept of device px."
+    "web": "All sizes are set in dp or sp, controlled by integration code. There is no concept of device px. The Web renderer uses CSS sizes and does not scale sp separately with the system font size."
   }
 }

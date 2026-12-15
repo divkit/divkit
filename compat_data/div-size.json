@@ -21,6 +21,20 @@
           "version_added": "32.59.0"
         }
       }
+    },
+    {
+      "id": "sp_scaling",
+      "name": "Font scaling for text and layout sizes in <code>sp</code>",
+      "compat": {
+        "android": {
+          "version_added": "1.0.0",
+          "notes": "DivKit 28.0.0 added support for non-linear font scaling on Android 14 and later."
+        },
+        "ios": {
+          "version_added": "33.15.0",
+          "notes": "Requires a text scale provider in <code>DivKitComponents</code>. The built-in provider caps the text size category at XXXL."
+        }
+      }
     }
   ]
 }
