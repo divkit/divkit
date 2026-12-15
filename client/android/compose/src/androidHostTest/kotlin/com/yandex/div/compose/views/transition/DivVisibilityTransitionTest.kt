@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.DivView
@@ -58,6 +59,7 @@ import com.yandex.div2.DivTooltip
 import com.yandex.div2.DivTransitionTrigger
 import com.yandex.div2.DivVisibility
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -659,7 +661,13 @@ class DivVisibilityTransitionTest {
         ))
         rule.mainClock.autoAdvance = true
         rule.runOnIdle {
-            assertTrue(requireNotNull(divContext.getTooltipController(card.logId)).showTooltip("tooltip", false))
+            rule.activity.lifecycleScope.launch {
+                assertTrue(divContext.tooltipController.showTooltip(
+                    cardId = card.logId,
+                    tooltipId = "tooltip",
+                    multiple = false,
+                ))
+            }
         }
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false

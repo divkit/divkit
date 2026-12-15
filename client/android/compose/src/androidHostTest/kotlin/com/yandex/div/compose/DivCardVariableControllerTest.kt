@@ -189,7 +189,7 @@ class DivCardVariableControllerTest {
         rule.runOnIdle { controller(divContext).set("counter", "42") }
 
         rule.onNodeWithText("second = 42").assertIsDisplayed()
-        assertNotNull(divContext.getTooltipController(CARD_ID))
+        assertNotNull(divContext.getVariableController(CARD_ID))
     }
 
     @Test
@@ -211,7 +211,7 @@ class DivCardVariableControllerTest {
         rule.runOnIdle { controller(divContext).set("counter", "42") }
 
         rule.onNodeWithText("first = 42").assertIsDisplayed()
-        assertNotNull(divContext.getTooltipController(CARD_ID))
+        assertNotNull(divContext.getVariableController(CARD_ID))
     }
 
     @Test

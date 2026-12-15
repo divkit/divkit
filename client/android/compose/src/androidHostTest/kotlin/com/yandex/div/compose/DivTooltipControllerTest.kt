@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.compose.actions.DivActionSource
+import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.tooltips.DivTooltipController
 import com.yandex.div.compose.tooltips.DivTooltipEvent
 import com.yandex.div.compose.tooltips.DivTooltipRestrictor
@@ -24,6 +26,7 @@ import com.yandex.div.data.Variable
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.constant
 import com.yandex.div.test.data.data
+import com.yandex.div.test.data.hideTooltipAction
 import com.yandex.div.test.data.showTooltipAction
 import com.yandex.div.test.data.text
 import com.yandex.div.test.data.visibilityExpression
@@ -43,7 +46,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
@@ -55,36 +58,34 @@ class DivTooltipControllerTest {
     private val activity: ComponentActivity
         get() = rule.activity
 
-    private val eventScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     @AfterTest
     fun tearDown() {
-        eventScope.cancel()
+        mainScope.cancel()
     }
 
     @Test
-    fun `controller is unavailable before card context exists`() {
-        val divContext = DivContext(
-            activity,
-            divConfiguration { reporter = TestReporter() },
-        )
+    fun `commands reject an unknown card`() {
+        val divContext = DivContext(activity, divConfiguration { reporter = TestReporter() })
+        val controller = divContext.tooltipController
 
-        assertNull(divContext.getTooltipController(CARD_ID))
+        assertFalse(controller.hasTooltip(CARD_ID, TOOLTIP_ID))
+        assertFalse(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
+        assertFalse(controller.hideTooltip(CARD_ID, TOOLTIP_ID))
+        assertFalse(controller.cancelTooltips(CARD_ID))
     }
 
     @Test
-    fun `availability contains laid out anchor`() {
+    fun `hasTooltip finds composed anchor`() {
         val divContext = setControlledContent(data(anchor()))
         rule.onNodeWithText("Anchor").assertIsDisplayed()
 
-        assertEquals(
-            setOf(TOOLTIP_ID),
-            controller(divContext).availableTooltips.value,
-        )
+        assertTrue(divContext.tooltipController.hasTooltip(CARD_ID, TOOLTIP_ID))
     }
 
     @Test
-    fun `availability is card local`() {
+    fun `hasTooltip is card local`() {
         val firstCard = data(
             anchor(
                 label = "First anchor",
@@ -102,21 +103,16 @@ class DivTooltipControllerTest {
         val divContext = setControlledContent(firstCard, secondCard)
         rule.onNodeWithText("First anchor").assertIsDisplayed()
         rule.onNodeWithText("Second anchor").assertIsDisplayed()
+        val controller = divContext.tooltipController
 
-        assertEquals(
-            listOf(
-                setOf(FIRST_TOOLTIP_ID),
-                setOf(SECOND_TOOLTIP_ID),
-            ),
-            listOf(
-                controller(divContext, FIRST_CARD_ID).availableTooltips.value,
-                controller(divContext, SECOND_CARD_ID).availableTooltips.value,
-            ),
-        )
+        assertTrue(controller.hasTooltip(FIRST_CARD_ID, FIRST_TOOLTIP_ID))
+        assertFalse(controller.hasTooltip(FIRST_CARD_ID, SECOND_TOOLTIP_ID))
+        assertTrue(controller.hasTooltip(SECOND_CARD_ID, SECOND_TOOLTIP_ID))
+        assertFalse(controller.hasTooltip(SECOND_CARD_ID, FIRST_TOOLTIP_ID))
     }
 
     @Test
-    fun `availability is removed after card disposal`() {
+    fun `hasTooltip is false after card disposal`() {
         val isComposed = mutableStateOf(true)
         val card = data(anchor())
         val divContext = setControlledContent {
@@ -125,18 +121,18 @@ class DivTooltipControllerTest {
             }
         }
         rule.onNodeWithText("Anchor").assertIsDisplayed()
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
 
         rule.runOnIdle {
             isComposed.value = false
         }
         rule.onNodeWithText("Anchor").assertDoesNotExist()
 
-        assertEquals(emptySet(), controller.availableTooltips.value)
+        assertFalse(controller.hasTooltip(CARD_ID, TOOLTIP_ID))
     }
 
     @Test
-    fun `availability removes anchor when it leaves composition`() {
+    fun `hasTooltip is false when anchor leaves composition`() {
         val variableController = DivVariableController()
         val visibility = Variable.StringVariable("visibility", "visible")
         variableController.declare(visibility)
@@ -165,42 +161,30 @@ class DivTooltipControllerTest {
             }
         )
         rule.onNodeWithText("Anchor").assertIsDisplayed()
-        assertEquals(
-            setOf(TOOLTIP_ID),
-            controller(divContext).availableTooltips.value,
-        )
+        assertTrue(divContext.tooltipController.hasTooltip(CARD_ID, TOOLTIP_ID))
 
         visibility.set("gone")
         rule.onNodeWithText("Anchor").assertDoesNotExist()
 
-        assertEquals(emptySet(), controller(divContext).availableTooltips.value)
+        assertFalse(divContext.tooltipController.hasTooltip(CARD_ID, TOOLTIP_ID))
     }
 
     @Test
-    fun `pre-layout tooltip is unavailable for existing card`() {
-        var result: List<Boolean>? = null
-        val divContext = DivContext(activity, divConfiguration { reporter = TestReporter() })
-        activity.setContentView(
-            ComposeView(divContext.component.baseContext).apply {
-                setContent {
-                    CompositionLocalProvider(LocalDivContext provides divContext) {
-                        DivView(data(anchor()))
-                        DisposableEffect(Unit) {
-                            val controller = requireNotNull(divContext.getTooltipController(CARD_ID))
-                            result = listOf(
-                                controller.showTooltip(TOOLTIP_ID, multiple = false),
-                                controller.cancelTooltips(),
-                            )
-                            onDispose { }
-                        }
-                    }
-                }
+    fun `cancel cancels a show before anchor layout`() {
+        val card = data(anchor())
+        var shown: Boolean? = null
+        withTooltipBeforeLayout(card) { divContext ->
+            val controller = divContext.tooltipController
+            val show = mainScope.launch {
+                shown = controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false)
             }
-        )
-
-        rule.runOnIdle {
-            assertEquals(listOf(false, true), result)
+            assertTrue(show.isActive)
+            assertTrue(controller.hasTooltip(CARD_ID, TOOLTIP_ID))
+            assertTrue(controller.cancelTooltips(CARD_ID))
         }
+
+        rule.onNodeWithText("Tooltip text").assertDoesNotExist()
+        rule.runOnIdle { assertFalse(assertNotNull(shown)) }
     }
 
     @Test
@@ -208,37 +192,18 @@ class DivTooltipControllerTest {
         val divContext = setControlledContent(data(anchor()))
         rule.onNodeWithText("Anchor").assertIsDisplayed()
 
-        val controller = controller(divContext)
-        assertTrue(controller.showTooltip(TOOLTIP_ID, multiple = false))
-        assertFalse(controller.showTooltip("missing", multiple = false))
-    }
-
-    @Test
-    fun `show accepts multiple true`() {
-        val divContext = setControlledContent(data(anchor()))
-        rule.onNodeWithText("Anchor").assertIsDisplayed()
-
-        assertTrue(controller(divContext).showTooltip(TOOLTIP_ID, multiple = true))
-    }
-
-    @Test
-    fun `show reports success when already requested`() {
-        val divContext = setControlledContent(data(anchor()))
-        rule.onNodeWithText("Anchor").assertIsDisplayed()
-
-        val controller = controller(divContext)
-        controller.showTooltip(TOOLTIP_ID, multiple = false)
-
-        assertTrue(controller.showTooltip(TOOLTIP_ID, multiple = false))
+        val controller = divContext.tooltipController
+        assertTrue(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
+        assertFalse(onMain { controller.showTooltip(CARD_ID, "missing", multiple = false) })
     }
 
     @Test
     fun `multiple false rejects a tooltip after it was shown and hidden`() {
         val divContext = setControlledContent(data(anchor()))
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
         showAndHideTooltip(controller)
 
-        assertFalse(controller.showTooltip(TOOLTIP_ID, multiple = false))
+        assertFalse(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
 
         rule.onNodeWithText("Tooltip text").assertDoesNotExist()
     }
@@ -246,10 +211,10 @@ class DivTooltipControllerTest {
     @Test
     fun `multiple true shows a tooltip after it was shown and hidden`() {
         val divContext = setControlledContent(data(anchor()))
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
         showAndHideTooltip(controller)
 
-        assertTrue(controller.showTooltip(TOOLTIP_ID, multiple = true))
+        assertTrue(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = true) })
 
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
     }
@@ -257,20 +222,20 @@ class DivTooltipControllerTest {
     @Test
     fun `multiple false rejects a tooltip previously shown with multiple true`() {
         val divContext = setControlledContent(data(anchor()))
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
         showAndHideTooltip(controller, multiple = true)
 
-        assertFalse(controller.showTooltip(TOOLTIP_ID, multiple = false))
+        assertFalse(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
     }
 
     @Test
     fun `showing an active one-time tooltip is accepted without duplication`() {
         val divContext = setControlledContent(data(anchor()))
-        val controller = controller(divContext)
-        controller.showTooltip(TOOLTIP_ID, multiple = false)
+        val controller = divContext.tooltipController
+        onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
 
-        assertTrue(controller.showTooltip(TOOLTIP_ID, multiple = false))
+        assertTrue(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
 
         rule.onAllNodesWithText("Tooltip text").assertCountEquals(1)
     }
@@ -278,26 +243,28 @@ class DivTooltipControllerTest {
     @Test
     fun `cancel does not allow another one-time show`() {
         val divContext = setControlledContent(data(anchor()))
-        val controller = controller(divContext)
-        controller.showTooltip(TOOLTIP_ID, multiple = false)
+        val controller = divContext.tooltipController
+        onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
-        controller.cancelTooltips()
+        onMain { controller.cancelTooltips(CARD_ID) }
         rule.onNodeWithText("Tooltip text").assertDoesNotExist()
 
-        assertFalse(controller.showTooltip(TOOLTIP_ID, multiple = false))
+        assertFalse(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
     }
 
     @Test
     fun `request hidden before display does not consume one-time show`() {
         val divContext = setControlledContent(data(anchor()))
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
         rule.runOnIdle {
-            controller.showTooltip(TOOLTIP_ID, multiple = false)
-            controller.hideTooltip(TOOLTIP_ID)
+            mainScope.launch {
+                controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false)
+                controller.hideTooltip(CARD_ID, TOOLTIP_ID)
+            }
         }
         rule.waitForIdle()
 
-        assertTrue(controller.showTooltip(TOOLTIP_ID, multiple = false))
+        assertTrue(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
 
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
     }
@@ -307,9 +274,11 @@ class DivTooltipControllerTest {
         val firstCard = data(anchor(), logId = FIRST_CARD_ID)
         val secondCard = data(anchor(), logId = SECOND_CARD_ID)
         val divContext = setControlledContent(firstCard, secondCard)
-        showAndHideTooltip(controller(divContext, FIRST_CARD_ID))
+        showAndHideTooltip(divContext.tooltipController, cardId = FIRST_CARD_ID)
 
-        assertTrue(controller(divContext, SECOND_CARD_ID).showTooltip(TOOLTIP_ID, multiple = false))
+        assertTrue(onMain {
+            divContext.tooltipController.showTooltip(SECOND_CARD_ID, TOOLTIP_ID, multiple = false)
+        })
 
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
     }
@@ -317,14 +286,14 @@ class DivTooltipControllerTest {
     @Test
     fun `multiple true keeps tooltip visible when requested during exit`() {
         val divContext = setControlledContent(data(anchor()))
-        val controller = controller(divContext)
-        controller.showTooltip(TOOLTIP_ID, multiple = false)
+        val controller = divContext.tooltipController
+        onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
         rule.mainClock.autoAdvance = false
-        controller.hideTooltip(TOOLTIP_ID)
+        onMain { controller.hideTooltip(CARD_ID, TOOLTIP_ID) }
         rule.mainClock.advanceTimeByFrame()
 
-        controller.showTooltip(TOOLTIP_ID, multiple = true)
+        onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = true) }
         rule.mainClock.advanceTimeBy(1000)
         rule.mainClock.autoAdvance = true
 
@@ -341,7 +310,7 @@ class DivTooltipControllerTest {
                 DivView(card)
             }
         }
-        controller(divContext).showTooltip(TOOLTIP_ID, multiple = false)
+        onMain { divContext.tooltipController.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
         rule.runOnIdle { isComposed.value = false }
         rule.onNodeWithText("Tooltip text").assertDoesNotExist()
@@ -375,7 +344,7 @@ class DivTooltipControllerTest {
             }
         })
         rule.onNodeWithText("Anchor").assertIsDisplayed()
-        controller(divContext).showTooltip(TOOLTIP_ID, multiple = false)
+        onMain { divContext.tooltipController.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
         visibility.set("gone")
         rule.onNodeWithText("Tooltip text").assertDoesNotExist()
@@ -406,7 +375,9 @@ class DivTooltipControllerTest {
         rule.onNodeWithText("First anchor").assertIsDisplayed()
         rule.onNodeWithText("Second anchor").assertIsDisplayed()
 
-        controller(divContext, FIRST_CARD_ID).showTooltip(TOOLTIP_ID, multiple = false)
+        onMain {
+            divContext.tooltipController.showTooltip(FIRST_CARD_ID, TOOLTIP_ID, multiple = false)
+        }
 
         rule.onNodeWithText("First tooltip").assertIsDisplayed()
         rule.onNodeWithText("Second tooltip").assertDoesNotExist()
@@ -416,10 +387,10 @@ class DivTooltipControllerTest {
     fun `hide removes requested tooltip`() {
         val divContext = setControlledContent(data(anchor()))
         rule.onNodeWithText("Anchor").assertIsDisplayed()
-        controller(divContext).showTooltip(TOOLTIP_ID, multiple = false)
+        onMain { divContext.tooltipController.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
 
-        controller(divContext).hideTooltip(TOOLTIP_ID)
+        onMain { divContext.tooltipController.hideTooltip(CARD_ID, TOOLTIP_ID) }
 
         rule.onNodeWithText("Tooltip text").assertDoesNotExist()
     }
@@ -429,11 +400,11 @@ class DivTooltipControllerTest {
         val divContext = setControlledContent(data(anchor()))
         rule.onNodeWithText("Anchor").assertIsDisplayed()
 
-        val controller = controller(divContext)
-        controller.showTooltip(TOOLTIP_ID, multiple = false)
+        val controller = divContext.tooltipController
+        onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
 
-        assertTrue(controller.hideTooltip(TOOLTIP_ID))
-        assertFalse(controller.hideTooltip(TOOLTIP_ID))
+        assertTrue(onMain { controller.hideTooltip(CARD_ID, TOOLTIP_ID) })
+        assertFalse(onMain { controller.hideTooltip(CARD_ID, TOOLTIP_ID) })
     }
 
     @Test
@@ -449,23 +420,23 @@ class DivTooltipControllerTest {
             )
         )
         rule.onNodeWithText("Anchor").assertIsDisplayed()
-        controller(divContext).showTooltip("first", multiple = true)
-        controller(divContext).showTooltip("second", multiple = true)
+        onMain { divContext.tooltipController.showTooltip(CARD_ID, "first", multiple = true) }
+        onMain { divContext.tooltipController.showTooltip(CARD_ID, "second", multiple = true) }
         rule.onNodeWithText("First tooltip").assertIsDisplayed()
         rule.onNodeWithText("Second tooltip").assertIsDisplayed()
 
-        controller(divContext).cancelTooltips()
+        onMain { divContext.tooltipController.cancelTooltips(CARD_ID) }
 
         rule.onNodeWithText("First tooltip").assertDoesNotExist()
         rule.onNodeWithText("Second tooltip").assertDoesNotExist()
     }
 
     @Test
-    fun `cancel is accepted for existing card controller`() {
+    fun `cancel is accepted for a composed card`() {
         val divContext = setControlledContent(data(anchor()))
         rule.onNodeWithText("Anchor").assertIsDisplayed()
 
-        assertTrue(controller(divContext).cancelTooltips())
+        assertTrue(onMain { divContext.tooltipController.cancelTooltips(CARD_ID) })
     }
 
     @Test
@@ -478,59 +449,48 @@ class DivTooltipControllerTest {
             }
         }
         rule.onNodeWithText("Anchor").assertIsDisplayed()
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
 
         rule.runOnIdle {
             isComposed.value = false
         }
         rule.onNodeWithText("Anchor").assertDoesNotExist()
 
-        assertFalse(controller.showTooltip(TOOLTIP_ID, multiple = false))
+        assertFalse(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
     }
 
     @Test
-    fun `controller is removed and emptied after view context is cleared`() {
+    fun `commands reject a card after its view context is cleared`() {
+        val isComposed = mutableStateOf(true)
         val card = data(anchor())
-        val divContext = setControlledContent(card)
+        val divContext = setControlledContent {
+            if (isComposed.value) {
+                DivView(card)
+            }
+        }
         rule.onNodeWithText("Anchor").assertIsDisplayed()
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
+        rule.runOnIdle { isComposed.value = false }
+        rule.onNodeWithText("Anchor").assertDoesNotExist()
 
-        divContext.clearViewContext(card)
+        rule.runOnIdle { divContext.clearViewContext(card) }
 
-        assertNull(divContext.getTooltipController(CARD_ID))
-        assertEquals(emptySet(), controller.availableTooltips.value)
-    }
-
-    @Test
-    fun `shown event is emitted for internal action`() {
-        val divContext = setControlledContent(
-            data(
-                anchor(
-                    label = "Show tooltip",
-                    action = action(typed = showTooltipAction(id = TOOLTIP_ID)),
-                )
-            )
-        )
-        rule.onNodeWithText("Show tooltip").assertIsDisplayed()
-        val controller = controller(divContext)
-        val events = collectEvents(controller)
-
-        rule.onNodeWithText("Show tooltip").performClick()
-        rule.waitForIdle()
-
-        assertEquals(listOf(DivTooltipEvent.Shown(CARD_ID, TOOLTIP_ID)), events)
+        assertFalse(controller.hasTooltip(CARD_ID, TOOLTIP_ID))
+        assertFalse(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
+        assertFalse(controller.hideTooltip(CARD_ID, TOOLTIP_ID))
+        assertFalse(controller.cancelTooltips(CARD_ID))
     }
 
     @Test
     fun `dismissed event is emitted when controller hides tooltip`() {
         val divContext = setControlledContent(data(anchor()))
         rule.onNodeWithText("Anchor").assertIsDisplayed()
-        val controller = controller(divContext)
-        controller.showTooltip(TOOLTIP_ID, multiple = false)
+        val controller = divContext.tooltipController
+        onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
         val events = collectEvents(controller)
 
-        controller.hideTooltip(TOOLTIP_ID)
+        onMain { controller.hideTooltip(CARD_ID, TOOLTIP_ID) }
         rule.waitForIdle()
 
         assertEquals(listOf(DivTooltipEvent.Dismissed(CARD_ID, TOOLTIP_ID)), events)
@@ -545,10 +505,10 @@ class DivTooltipControllerTest {
             }
         }
         val divContext = setControlledContent(configuration) { DivView(data(anchor())) }
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
         val events = collectEvents(controller)
 
-        assertFalse(controller.showTooltip(TOOLTIP_ID, multiple = false))
+        assertFalse(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) })
 
         rule.onNodeWithText("Tooltip text").assertDoesNotExist()
         assertEquals(emptyList(), events)
@@ -565,10 +525,10 @@ class DivTooltipControllerTest {
             }
         }
         val divContext = setControlledContent(configuration) { DivView(data(anchor())) }
-        val controller = controller(divContext)
+        val controller = divContext.tooltipController
         val events = collectEvents(controller)
 
-        assertTrue(controller.showTooltip(TOOLTIP_ID, multiple = true))
+        assertTrue(onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = true) })
 
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
         val params = requests.single()
@@ -578,11 +538,177 @@ class DivTooltipControllerTest {
         assertEquals(listOf(DivTooltipEvent.Shown(CARD_ID, TOOLTIP_ID)), events)
     }
 
-    private fun showAndHideTooltip(controller: DivTooltipController, multiple: Boolean = false) {
-        controller.showTooltip(TOOLTIP_ID, multiple)
+    @Test
+    fun `observes show and dismissal for a card mounted after subscribing`() {
+        val isComposed = mutableStateOf(false)
+        val card = data(anchor(action = action(typed = showTooltipAction(id = TOOLTIP_ID))))
+        val tooltips = setControlledContent {
+            if (isComposed.value) {
+                DivView(card)
+            }
+        }.tooltipController
+        val events = mutableListOf<DivTooltipEvent>()
+        rule.runOnIdle {
+            mainScope.launch {
+                tooltips.events.collect { events.add(it) }
+            }
+            isComposed.value = true
+        }
+
+        rule.onNodeWithText("Anchor").performClick()
         rule.onNodeWithText("Tooltip text").assertIsDisplayed()
-        controller.hideTooltip(TOOLTIP_ID)
+        rule.runOnIdle { isComposed.value = false }
+        rule.waitForIdle()
+
+        assertEquals(
+            listOf(
+                DivTooltipEvent.Shown(CARD_ID, TOOLTIP_ID),
+                DivTooltipEvent.Dismissed(CARD_ID, TOOLTIP_ID),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `show waits for the layout of a composed anchor`() {
+        val card = data(anchor())
+        setControlledContent {
+            val tooltips = LocalDivContext.current.tooltipController
+            DivView(card)
+            DisposableEffect(Unit) {
+                val show = mainScope.launch {
+                    assertTrue(tooltips.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false))
+                }
+                assertTrue(show.isActive)
+                onDispose { show.cancel() }
+            }
+        }
+
+        rule.onNodeWithText("Tooltip text").assertIsDisplayed()
+    }
+
+    @Test
+    fun `show completes immediately when the anchor is missing`() {
+        val card = data(anchor(tooltips = emptyList()))
+        val tooltips = setControlledContent { DivView(card) }.tooltipController
+        var shown: Boolean? = null
+
+        rule.runOnIdle {
+            mainScope.launch {
+                shown = tooltips.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false)
+            }
+            assertFalse(assertNotNull(shown))
+        }
+    }
+
+    @Test
+    fun `hide cancels a show before anchor layout`() {
+        val card = data(anchor())
+        var shown: Boolean? = null
+        setControlledContent {
+            val tooltips = LocalDivContext.current.tooltipController
+            DivView(card)
+            DisposableEffect(Unit) {
+                val show = mainScope.launch {
+                    shown = tooltips.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false)
+                }
+                assertTrue(tooltips.hideTooltip(CARD_ID, TOOLTIP_ID))
+                onDispose { show.cancel() }
+            }
+        }
+
         rule.onNodeWithText("Tooltip text").assertDoesNotExist()
+        rule.runOnIdle { assertFalse(assertNotNull(shown)) }
+    }
+
+    @Test
+    fun `hide tooltip action cancels a show before anchor layout`() {
+        val card = data(anchor())
+        val hide = action(typed = hideTooltipAction(TOOLTIP_ID))
+        var shown: Boolean? = null
+        withTooltipBeforeLayout(card) { divContext ->
+            val controller = divContext.tooltipController
+            val show = mainScope.launch {
+                shown = controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false)
+            }
+            assertTrue(show.isActive)
+            divContext.getViewContext(card).rootLocalComponent.handleActions(
+                listOf(hide),
+                source = DivActionSource.TRIGGER,
+            )
+        }
+
+        rule.onNodeWithText("Tooltip text").assertDoesNotExist()
+        rule.runOnIdle { assertFalse(assertNotNull(shown)) }
+    }
+
+    @Test
+    fun `cancelling a repeated show keeps the first request before anchor layout`() {
+        val card = data(anchor())
+        var shown: Boolean? = null
+        withTooltipBeforeLayout(card) { divContext ->
+            val tooltips = divContext.tooltipController
+            val first = mainScope.launch {
+                shown = tooltips.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false)
+            }
+            assertTrue(first.isActive)
+            val second = mainScope.launch {
+                tooltips.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false)
+            }
+            assertTrue(second.isActive)
+
+            second.cancel()
+        }
+
+        rule.onNodeWithText("Tooltip text").assertIsDisplayed()
+        rule.runOnIdle { assertTrue(assertNotNull(shown)) }
+    }
+
+    @Test
+    fun `cancel accepts a card context after its view leaves composition`() {
+        val isComposed = mutableStateOf(true)
+        val card = data(anchor())
+        val tooltips = setControlledContent {
+            if (isComposed.value) {
+                DivView(card)
+            }
+        }.tooltipController
+        rule.onNodeWithText("Anchor").assertIsDisplayed()
+
+        rule.runOnIdle { isComposed.value = false }
+        rule.onNodeWithText("Anchor").assertDoesNotExist()
+
+        assertTrue(rule.runOnIdle { tooltips.cancelTooltips(CARD_ID) })
+    }
+
+    private fun withTooltipBeforeLayout(card: DivData, action: (DivContext) -> Unit) {
+        setControlledContent {
+            val divContext = LocalDivContext.current
+            DivView(card)
+            DisposableEffect(Unit) {
+                action(divContext)
+                onDispose { }
+            }
+        }
+    }
+
+    private fun showAndHideTooltip(
+        controller: DivTooltipController,
+        multiple: Boolean = false,
+        cardId: String = CARD_ID,
+    ) {
+        onMain { controller.showTooltip(cardId, TOOLTIP_ID, multiple) }
+        rule.onNodeWithText("Tooltip text").assertIsDisplayed()
+        onMain { controller.hideTooltip(cardId, TOOLTIP_ID) }
+        rule.onNodeWithText("Tooltip text").assertDoesNotExist()
+    }
+
+    private fun onMain(action: suspend () -> Boolean): Boolean = rule.runOnIdle {
+        var result: Boolean? = null
+        mainScope.launch {
+            result = action()
+        }
+        assertNotNull(result)
     }
 
     private fun setControlledContent(vararg data: DivData): DivContext {
@@ -609,15 +735,10 @@ class DivTooltipControllerTest {
         return divContext
     }
 
-    private fun controller(
-        divContext: DivContext,
-        cardId: String = CARD_ID,
-    ): DivTooltipController = requireNotNull(divContext.getTooltipController(cardId))
-
     private fun collectEvents(controller: DivTooltipController): List<DivTooltipEvent> {
         val events = mutableListOf<DivTooltipEvent>()
         rule.runOnIdle {
-            eventScope.launch {
+            mainScope.launch {
                 controller.events.collect { events.add(it) }
             }
         }

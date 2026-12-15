@@ -1,106 +1,67 @@
+// Copyright 2026 Yandex LLC. All rights reserved.
+
 package com.yandex.div.compose.tooltips
 
-import androidx.compose.runtime.snapshotFlow
-import com.yandex.div.compose.DivView
-import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.compose.di.Names
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.Named
+import com.yandex.div.compose.DivContext
+import com.yandex.div.compose.context.DivViewContextStorage
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/**
- * Controls tooltips rendered by a single [DivView].
- *
- * Showing a tooltip requires its anchor to be currently composed and laid out. Android View
- * attachment is not tracked separately.
- */
-@DivViewScope
-@Inject
+/** Controls tooltips in the cards composed in a [DivContext]. */
 public class DivTooltipController internal constructor(
-    @param:Named(Names.CARD_ID)
-    private val cardId: String,
-    @param:Named(Names.MAIN_COROUTINE_SCOPE)
+    private val cards: DivViewContextStorage,
     private val coroutineScope: CoroutineScope,
-    private val tooltipStateStorage: TooltipStateStorage,
 ) {
     private val mutableEvents = MutableSharedFlow<DivTooltipEvent>()
-    private val mutableAvailableTooltips = MutableStateFlow<Set<String>>(emptySet())
-    private val availabilityCollectionJob: Job = coroutineScope.launch {
-        snapshotFlow { tooltipStateStorage.availableTooltipIds() }.collect {
-            mutableAvailableTooltips.value = it
-        }
-    }
 
-    /** Popup content composition lifecycle events from both Div actions and controller commands. */
+    /** Popup lifecycle events from Div actions and commands. Collect before composing the cards. */
     public val events: SharedFlow<DivTooltipEvent> = mutableEvents.asSharedFlow()
 
-    /** Tooltips whose anchors are currently composed and laid out in this card. */
-    public val availableTooltips: StateFlow<Set<String>> = mutableAvailableTooltips.asStateFlow()
+    /** Returns whether the tooltip's anchor is composed, including while it waits for layout. */
+    public fun hasTooltip(cardId: String, tooltipId: String): Boolean =
+        cards.get(cardId)?.component?.tooltipStateStorage?.getAnchor(tooltipId) != null
 
     /**
-     * Shows a tooltip if its anchor is currently composed and laid out. Android View attachment is
-     * not tracked separately.
+     * Shows a tooltip once its composed anchor has been laid out.
      *
-     * [multiple] allows a tooltip to be shown again after its content has left composition.
-     * Otherwise each tooltip can be shown once for this card's view context. Already requested
-     * tooltips are not duplicated, and different tooltips are independent.
+     * [multiple] allows the tooltip to be shown again after dismissal.
      *
-     * @return `true` when the request is accepted, including when the tooltip is already requested;
-     * `false` when the card's [DivView] is not currently composed, or the tooltip anchor is not
-     * currently composed or not laid out, or the tooltip was already shown and [multiple] is false,
-     * or the configured [DivTooltipRestrictor] vetoes the show.
-     * Popup content composition lifecycle is reported separately through [events].
+     * @return `true` when the request is accepted, including when it is already requested.
+     * Returns `false` if the anchor is missing, the request is cancelled while waiting for layout,
+     * the tooltip has already been shown and [multiple] is false, or the configured
+     * [DivTooltipRestrictor] vetoes the show. Observe [events] for actual shows and dismissals.
      */
-    public fun showTooltip(
-        tooltipId: String,
-        multiple: Boolean,
-    ): Boolean {
-        if (!tooltipStateStorage.isAvailable(tooltipId)) return false
-
-        return tooltipStateStorage.show(tooltipId, multiple = multiple)
-    }
+    public suspend fun showTooltip(cardId: String, tooltipId: String, multiple: Boolean): Boolean =
+        cards.get(cardId)?.component?.tooltipStateStorage?.showWhenLaidOut(tooltipId, multiple)
+            ?: false
 
     /**
-     * Hides a requested tooltip.
-     *
-     * @return `true` when a request was removed; `false` when the tooltip was not requested. Popup
-     * content leaving composition is reported separately through [events].
+     * @return `true` if a tooltip request was removed, including one waiting for layout.
      */
-    public fun hideTooltip(tooltipId: String): Boolean {
-        return tooltipStateStorage.hide(tooltipId)
-    }
+    public fun hideTooltip(cardId: String, tooltipId: String): Boolean =
+        cards.get(cardId)?.component?.tooltipStateStorage?.hide(tooltipId) ?: false
 
     /**
-     * Cancels all requested tooltips for this card.
+     * Cancels requested tooltips for the card, including shows waiting for layout.
      *
-     * @return `true` when the command was accepted, including when the card had no requested
-     * tooltips. Popup content leaving composition is reported separately through [events].
+     * @return `true` when a context is bound to [cardId], including after its view leaves
+     * composition and until [DivContext.clearViewContext] removes it.
      */
-    public fun cancelTooltips(): Boolean {
-        tooltipStateStorage.cancelAll()
+    public fun cancelTooltips(cardId: String): Boolean {
+        val storage = cards.get(cardId)?.component?.tooltipStateStorage ?: return false
+        storage.cancelAll()
         return true
     }
 
-    internal fun onShown(tooltipId: String) {
-        tooltipStateStorage.onShown(tooltipId)
+    internal fun onShown(cardId: String, tooltipId: String) {
         publish(DivTooltipEvent.Shown(cardId, tooltipId))
     }
 
-    internal fun onDismissed(tooltipId: String) {
+    internal fun onDismissed(cardId: String, tooltipId: String) {
         publish(DivTooltipEvent.Dismissed(cardId, tooltipId))
-    }
-
-    internal fun dispose() {
-        availabilityCollectionJob.cancel()
-        mutableAvailableTooltips.value = emptySet()
     }
 
     private fun publish(event: DivTooltipEvent) {

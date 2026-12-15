@@ -274,7 +274,7 @@ class AsyncDivViewTest {
         val prepared = assertNotNull(context.component.viewContextFactory.prepare(card))
         DivRenderPreparation.prepare(context, card, prepared)
 
-        composeRule.runOnIdle { assertNull(context.getTooltipController(card.logId)) }
+        composeRule.runOnIdle { assertNull(context.getVariableController(card.logId)) }
         composeRule.setContent {
             CompositionLocalProvider(LocalDivContext provides context) { DivView(card, Modifier, prepared) }
         }
@@ -570,7 +570,7 @@ class AsyncDivViewTest {
 
         context.component.viewContextFactory.prepare(card)
 
-        composeRule.runOnIdle { assertNull(context.getTooltipController("prepare-only")) }
+        composeRule.runOnIdle { assertNull(context.getVariableController("prepare-only")) }
     }
 
     @Test

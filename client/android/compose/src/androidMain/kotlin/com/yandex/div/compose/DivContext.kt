@@ -13,7 +13,6 @@ import com.yandex.div.compose.internal.DivDebugFeatures
 import com.yandex.div.compose.patch.DivPatcher
 import com.yandex.div.compose.preload.PreloadResult
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
-import com.yandex.div.compose.tooltips.DivContextTooltipController
 import com.yandex.div.compose.tooltips.DivTooltipController
 import com.yandex.div.compose.variables.DivCardVariableController
 import com.yandex.div.core.annotations.ExperimentalApi
@@ -67,24 +66,13 @@ public actual class DivContext private actual constructor(
         get() = component.patcher
 
     /** Exposes tooltip controls and lifecycle events for all cards composed in this [DivContext]. */
-    public val tooltipController: DivContextTooltipController by lazy {
-        DivContextTooltipController(component.viewContextStorage, component.mainCoroutineScope)
+    public val tooltipController: DivTooltipController by lazy {
+        DivTooltipController(component.viewContextStorage, component.mainCoroutineScope)
     }
 
     /** Returns a stored-values storage bound to [cardId]. */
     public fun getStoredValuesStorage(cardId: String): DivStoredValuesStorage =
         component.storedValuesStorageFactory.create(cardId)
-
-    /**
-     * Returns the tooltip controller for an existing [DivView] context bound to [cardId], or
-     * `null` when that card's context does not exist.
-     *
-     * A context is bound to [cardId] when it enters a composition. When several cards with the
-     * same [cardId] exist, the controller of the most recently composed one is returned.
-     */
-    @Deprecated("Use tooltipController on DivContext to control and observe tooltips.")
-    public fun getTooltipController(cardId: String): DivTooltipController? =
-        component.viewContextStorage.get(cardId)?.component?.tooltipController
 
     /**
      * Returns the variable controller for an existing [DivView] context bound to [cardId], or

@@ -115,14 +115,6 @@ internal class TooltipStateStorage(
         }
     }
 
-    internal fun availableTooltipIds(): Set<String> = anchors.values
-        .filter { it.bounds.value != null }
-        .mapTo(mutableSetOf()) { it.tooltip.id }
-
-    fun isAvailable(id: String): Boolean {
-        return getAnchor(id)?.bounds?.value != null
-    }
-
     fun getAnchor(id: String): TooltipAnchorEntry? {
         return anchors[id]
     }

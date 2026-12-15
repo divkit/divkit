@@ -50,7 +50,6 @@ internal class DivViewContextStorage {
                 composedByCardId.remove(data.logId)
             }
         }
-        context.component.tooltipController.dispose()
         context.component.cardVariableController.release()
     }
 }

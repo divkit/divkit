@@ -16,8 +16,7 @@ import com.yandex.div.compose.context.LocalDivViewContext
 @Composable
 internal fun TooltipsHost() {
     val component = LocalDivViewContext.current.component
-    val tooltipController = component.tooltipController
-    val contextTooltipController = LocalDivContext.current.tooltipController
+    val tooltipController = LocalDivContext.current.tooltipController
     val cardId = component.data.logId
     val tooltipStateStorage = component.tooltipStateStorage
     val shownIds = tooltipStateStorage.shownTooltipIds()
@@ -46,8 +45,8 @@ internal fun TooltipsHost() {
                 anchorEntry = anchorEntry,
                 isVisible = id in shownIds,
                 onShown = {
-                    tooltipController.onShown(id)
-                    contextTooltipController.onShown(cardId, id)
+                    tooltipStateStorage.onShown(id)
+                    tooltipController.onShown(cardId, id)
                 },
                 onDismissRequested = { tooltipStateStorage.hide(id) },
                 onHidden = { displayedIds.remove(id) },
@@ -56,8 +55,7 @@ internal fun TooltipsHost() {
                         tooltipStateStorage.hide(id)
                         displayedIds.remove(id)
                     }
-                    tooltipController.onDismissed(id)
-                    contextTooltipController.onDismissed(cardId, id)
+                    tooltipController.onDismissed(cardId, id)
                 },
             )
         }
