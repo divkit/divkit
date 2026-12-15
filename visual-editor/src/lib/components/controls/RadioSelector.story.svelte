@@ -19,12 +19,23 @@
         { text: 'Fill', value: 'fill', iconLight: fillLight, iconDark: fillDark },
         { text: 'Fit', value: 'fit', iconLight: fitLight, iconDark: fitDark }
     ];
-    let value: string | undefined;
+    export let externalValue: string | undefined = undefined;
+    $: value = externalValue;
+    let changes = 0;
 </script>
 
 <div class="divkit-editor-theme" class:app_dark={theme === 'dark'}>
-    <RadioSelector name="scale" theme={variant} {options} {disabled} defaultValue="fit" bind:value />
+    <RadioSelector
+        name="scale"
+        theme={variant}
+        {options}
+        defaultValue="fit"
+        {disabled}
+        bind:value
+        on:change={() => changes++}
+    />
 </div>
+<input type="hidden" data-testid="changes" value={changes} />
 <input type="hidden" data-testid="scale" value={value ?? ''} />
 
 <style>

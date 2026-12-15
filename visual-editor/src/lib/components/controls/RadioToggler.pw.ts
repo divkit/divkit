@@ -26,4 +26,18 @@ test.describe('RadioToggler', () => {
         await expect(ltr).toBeDisabled();
         await expect(rtl).toBeDisabled();
     });
+
+    test('reports only user changes when an explicit value overrides the default', async({ mount }) => {
+        const component = await mount('lib/components/controls/RadioToggler', { externalValue: 'rtl' });
+        const option = component.locator('input[type="radio"][value="rtl"]');
+        const changes = component.getByTestId('changes');
+
+        await expect(option).toBeChecked();
+        await component.update({ externalValue: 'ltr' });
+        await expect(component.locator('input[type="radio"][value="ltr"]')).toBeChecked();
+        await expect(changes).toHaveValue('0');
+        await option.check();
+        await expect(component.getByTestId('direction')).toHaveValue('rtl');
+        await expect(changes).toHaveValue('1');
+    });
 });

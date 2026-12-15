@@ -27,4 +27,21 @@ test.describe('Checkbox', () => {
         await page.mouse.up();
         await expect(checkbox).toBeChecked();
     });
+
+    for (const label of ['Show grid', '']) {
+        test(`reports each toggle once ${label ? 'with' : 'without'} a label`, async({ mount }) => {
+            const component = await mount('lib/components/controls/Checkbox', { label });
+            const checkbox = component.getByRole('checkbox');
+            const value = component.getByTestId('bound-value');
+            const changes = component.getByTestId('changes');
+
+            await checkbox.click();
+            await expect(value).toHaveValue('true');
+            const first = await changes.inputValue();
+            await checkbox.click();
+            await expect(value).toHaveValue('false');
+            const second = await changes.inputValue();
+            expect([first, second]).toEqual(['true', 'true,false']);
+        });
+    }
 });

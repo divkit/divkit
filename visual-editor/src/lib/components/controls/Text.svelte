@@ -69,7 +69,7 @@
     let customButtonsWidth = 0;
 
     function validateValue(value: string | number | undefined): void {
-        requiredError = !value && required;
+        requiredError = required && !value && value !== 0;
 
         filterError = !checkStringValue(value, filter);
     }
@@ -83,10 +83,9 @@
             return;
         }
 
-        if (subtype === 'percent') {
-            internalValue = Math.round(Number(value || defaultValue || 0) * 100);
-        } else if (subtype === 'integer' || subtype === 'number' || subtype === 'angle') {
-            internalValue = Number(value || defaultValue || 0);
+        if (subtype === 'percent' || subtype === 'integer' || subtype === 'number' || subtype === 'angle') {
+            const numericValue = Number(value === '' || value === undefined ? defaultValue || 0 : value);
+            internalValue = subtype === 'percent' ? Math.round(numericValue * 100) : numericValue;
         } else if (subtype === 'dict' || subtype === 'array') {
             internalValue = typeof value === 'string' ? value : JSON.stringify(value);
         } else {

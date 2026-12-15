@@ -7,6 +7,7 @@
 
     export let theme: 'light' | 'dark' = 'light';
     export let paletteId = 'accent';
+    export let color: string | undefined = undefined;
     const previewThemeStore = writable(theme);
     const palette = readable([
         { id: 'surface', name: 'Surface', light: '#ffffff', dark: '#000000' },
@@ -16,7 +17,7 @@
     $: previewThemeStore.set(theme);
 </script>
 
-<ColorPreview color={paletteIdToValue(paletteId)} mix="swatch" />
+<ColorPreview color={color ?? paletteIdToValue(paletteId)} mix="swatch" />
 
 <style>
     :global(.swatch) {

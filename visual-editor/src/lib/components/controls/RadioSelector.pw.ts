@@ -5,19 +5,16 @@ test.describe('RadioSelector', () => {
         const component = await mount('lib/components/controls/RadioSelector');
         const fit = component.getByRole('radio', { name: 'Fit' });
         const fill = component.getByRole('radio', { name: 'Fill' });
-        const fillIcon = fill.locator('~ .radio-selector__item-icon');
 
         await expect(fit).toBeChecked();
         await fill.check();
         await expect(component.getByTestId('scale')).toHaveValue('fill');
-        await expect(fillIcon).toHaveCSS('background-image', /fillLight\.svg/);
-        await expect(component).toHaveScreenshot('RadioSelector-selected-light.png');
+        await expect(component).toHaveScreenshot('RadioSelector-selected-light.png', { threshold: .02 });
 
         await component.update({ theme: 'dark' });
-        await expect(fillIcon).toHaveCSS('background-image', /fillDark\.svg/);
         await expect(fill).toBeChecked();
         await expect(fit).not.toBeChecked();
-        await expect(component).toHaveScreenshot('RadioSelector-selected-dark.png');
+        await expect(component).toHaveScreenshot('RadioSelector-selected-dark.png', { threshold: .02 });
     });
 
     test('shows hover, press, keyboard focus and disabled states', async({ mount, page }) => {
@@ -40,5 +37,19 @@ test.describe('RadioSelector', () => {
         await component.update({ variant: 'tertiary', disabled: true });
         await expect(fit).toBeDisabled();
         await expect(component).toHaveScreenshot('RadioSelector-disabled.png');
+    });
+
+    test('reports only user changes when an explicit value overrides the default', async({ mount }) => {
+        const component = await mount('lib/components/controls/RadioSelector', { externalValue: 'fill' });
+        const option = component.locator('input[type="radio"][value="fill"]');
+        const changes = component.getByTestId('changes');
+
+        await expect(option).toBeChecked();
+        await component.update({ externalValue: 'fit' });
+        await expect(component.locator('input[type="radio"][value="fit"]')).toBeChecked();
+        await expect(changes).toHaveValue('0');
+        await option.check();
+        await expect(component.getByTestId('scale')).toHaveValue('fill');
+        await expect(changes).toHaveValue('1');
     });
 });

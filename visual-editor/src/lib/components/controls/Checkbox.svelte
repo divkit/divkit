@@ -27,7 +27,7 @@
                     {id}
                     disabled={disabled}
                     bind:checked={value}
-                    on:input={onChange}
+                    on:change={onChange}
                 >
                 <div class="checkbox__bg"></div>
             </div>

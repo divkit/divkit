@@ -73,9 +73,9 @@
             move(-1);
         } else if (suggestDown.isPressed(event)) {
             move(1);
-        } else if (suggestFirst.isPressed(event)) {
+        } else if (valueItems.length && suggestFirst.isPressed(event)) {
             selectValue(valueItems[0].value);
-        } else if (suggestLast.isPressed(event)) {
+        } else if (valueItems.length && suggestLast.isPressed(event)) {
             selectValue(valueItems[valueItems.length - 1].value);
         } else if (submit.isPressed(event)) {
             toggled = !toggled;

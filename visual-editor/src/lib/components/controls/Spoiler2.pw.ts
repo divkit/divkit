@@ -26,4 +26,17 @@ test.describe('Spoiler2', () => {
         await expect(details).not.toHaveAttribute('open');
         await expect(content).toBeHidden();
     });
+
+    test('keeps content open after an interrupted close', async({ mount }) => {
+        const component = await mount('lib/components/controls/Spoiler2', { open: true });
+        const details = component.locator('details');
+        const content = component.getByText('Layout settings');
+
+        await content.click();
+        await expect(details).toHaveAttribute('open');
+        await component.locator('summary').dblclick();
+        await expect(details).not.toHaveClass(/spoiler2_animated/);
+        await expect(details).toHaveAttribute('open');
+        await expect(content).toBeVisible();
+    });
 });

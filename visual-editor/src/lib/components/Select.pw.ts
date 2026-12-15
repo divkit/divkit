@@ -73,4 +73,66 @@ test.describe('Select', () => {
         await expect(select).toHaveText('Choose alignment');
         await expect(component).toHaveScreenshot('Select-required-empty.png');
     });
+
+    test('selects the first and last options across separators', async({ mount }) => {
+        const component = await mount('lib/components/Select', {
+            value: 'center',
+            items: [
+                { type: 'separator' },
+                { value: 'left', text: 'Left' },
+                { value: 'center', text: 'Center' },
+                { value: 'right', text: 'Right' },
+                { type: 'separator' }
+            ]
+        });
+        const select = component.getByRole('combobox');
+
+        await select.press('Home');
+        await expect(select).toHaveText('Left');
+        await select.press('End');
+        await expect(select).toHaveText('Right');
+        await expect(component.getByTestId('changes')).toHaveValue('left,right');
+    });
+
+    test('dismisses the list without changing the selection', async({ mount, page }) => {
+        const component = await mount('lib/components/Select');
+        const select = component.getByRole('combobox');
+        const list = component.getByRole('list');
+
+        await select.press('Enter');
+        await expect(list).toBeVisible();
+        await select.press('Escape');
+        await expect(list).toBeHidden();
+        await select.press('Enter');
+        await expect(list).toBeVisible();
+        await page.mouse.click(1, 1);
+        await expect(list).toBeHidden();
+        await expect(select).toHaveText('Left');
+        await expect(component.getByTestId('changes')).toHaveValue('');
+    });
+
+    test('ignores keyboard input when disabled', async({ mount }) => {
+        const component = await mount('lib/components/Select', { disabled: true });
+        const select = component.getByRole('combobox');
+
+        await select.press('Enter');
+        await select.press('ArrowDown');
+        await expect(component.getByRole('list')).toBeHidden();
+        await expect(select).toHaveText('Left');
+        await expect(component.getByTestId('changes')).toHaveValue('');
+    });
+
+    for (const items of [[], [{ type: 'separator' }]] as const) {
+        test(`ignores Home and End with ${items.length ? 'only separators' : 'no items'}`, async({ mount, page }) => {
+            const errors: Error[] = [];
+            page.on('pageerror', error => errors.push(error));
+            const component = await mount('lib/components/Select', { items: [...items] });
+            const select = component.getByRole('combobox');
+
+            await select.press('Home');
+            await select.press('End');
+            await expect(component.getByTestId('changes')).toHaveValue('');
+            expect(errors).toEqual([]);
+        });
+    }
 });

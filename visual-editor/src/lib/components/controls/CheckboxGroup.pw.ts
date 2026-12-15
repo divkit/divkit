@@ -21,4 +21,16 @@ test.describe('CheckboxGroup', () => {
         await expect(strike).toBeDisabled();
         await expect(component).toHaveScreenshot('CheckboxGroup-disabled.png');
     });
+
+    test('clears underline without clearing strike', async({ mount }) => {
+        const component = await mount('lib/components/controls/CheckboxGroup');
+        const underline = component.locator('input[data-custom-tooltip="Underline"]');
+        const strike = component.locator('input[data-custom-tooltip="Strike"]');
+
+        await strike.click();
+        await underline.click();
+        await expect(component.getByTestId('last-change')).toHaveValue('underline=false');
+        await expect(underline).not.toBeChecked();
+        await expect(strike).toBeChecked();
+    });
 });

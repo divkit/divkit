@@ -94,6 +94,10 @@
         const gap = boxes.length > 1 ? boxes[1].top - boxes[0].bottom : 0;
 
         function pointermove(event: PointerEvent): void {
+            if (readOnly) {
+                pointerup(event);
+                return;
+            }
             event.preventDefault();
 
             let bestIndex = 0;
@@ -178,7 +182,7 @@
                 {readOnly}
                 isMoving={isMoving && !moveEnded}
                 isReoderInProgress={movedItem && !moveEnded}
-                canBeMoved={list && list.length >= 2}
+                canBeMoved={!readOnly && list && list.length >= 2}
                 {additionalProps}
                 on:change={onItemChange}
                 on:delete={() => deleteAction(item.__key)}
