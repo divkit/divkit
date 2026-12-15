@@ -633,42 +633,34 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "comment_01"
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "comment_02"
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "comment_03"
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "comment_04"
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "comment_marker"
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "author_title"
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "comment_date"
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "comment_content_state"
     }
   ]

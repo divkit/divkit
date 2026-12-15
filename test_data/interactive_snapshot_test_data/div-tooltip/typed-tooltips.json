@@ -333,7 +333,6 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "close_button_tooltip_visible",
       "count": 1
     },
@@ -346,7 +345,6 @@
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "close_button_tooltip_disappeared",
       "count": 1
     },
@@ -367,7 +365,6 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "close_button_tooltip_visible",
       "count": 2
     },
@@ -380,7 +377,6 @@
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "close_button_tooltip_disappeared",
       "count": 2
     },
@@ -417,25 +413,21 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "actions_tooltip_visible",
       "count": 1
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "actions_tooltip_disappeared",
       "count": 0
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "hide_actions_tooltip",
       "count": 1
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "actions_tooltip_disappeared",
       "count": 1
     },

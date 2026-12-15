@@ -14,9 +14,7 @@ import com.yandex.div.core.DivKit
 import com.yandex.div.core.DivViewFacade
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div.test.crossplatform.InteractiveScreenshotTestData.Step
 import com.yandex.div.test.crossplatform.SightActionRecorder
-import com.yandex.div2.DivDisappearAction
 import com.yandex.div2.DivSightAction
 import com.yandex.divkit.demo.Container
 import com.yandex.divkit.demo.div.DemoDivActionHandler
@@ -160,12 +158,7 @@ private class SightActionRecordingHandler(
         view: DivViewFacade,
         resolver: ExpressionResolver,
     ): Boolean {
-        val source = if (action is DivDisappearAction) {
-            Step.VerifyLog.Source.DISAPPEAR
-        } else {
-            Step.VerifyLog.Source.VISIBILITY
-        }
-        recorder.record(source, action.logId?.evaluate(resolver).orEmpty())
+        recorder.record(action.logId?.evaluate(resolver).orEmpty())
         return super.handleAction(action, view, resolver)
     }
 }

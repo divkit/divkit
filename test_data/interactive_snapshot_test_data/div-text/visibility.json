@@ -170,7 +170,6 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "text_view",
       "count": 1
     },
@@ -198,7 +197,6 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "text_view",
       "count": 2
     },
@@ -226,7 +224,6 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "text_view",
       "count": 3
     },

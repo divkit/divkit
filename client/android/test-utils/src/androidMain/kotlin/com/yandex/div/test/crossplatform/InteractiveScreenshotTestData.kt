@@ -70,17 +70,7 @@ public class InteractiveScreenshotTestData(
 
         public class VerifyFocus(public val target: Target, public val focused: Boolean) : Step()
 
-        public class VerifyLog(
-            public val source: Source,
-            public val id: String,
-            public val count: Int?,
-        ) : Step() {
-            public enum class Source {
-                VISIBILITY, DISAPPEAR;
-
-                override fun toString(): String = name.lowercase()
-            }
-        }
+        public class VerifyLog(public val id: String, public val count: Int?) : Step()
     }
 
     public sealed class Target {
@@ -184,7 +174,6 @@ public class InteractiveScreenshotTestData(
         }
 
         private fun parseVerifyLog(step: JSONObject): Step.VerifyLog {
-            val source = parseLogSource(step)
             val id = step.getString("id")
             if (id.isEmpty()) {
                 throw JSONException("verify_log id must not be empty")
@@ -193,15 +182,7 @@ public class InteractiveScreenshotTestData(
             if (count != null && count < 0) {
                 throw JSONException("verify_log count must be nonnegative, got: $count")
             }
-            return Step.VerifyLog(source, id, count)
-        }
-
-        private fun parseLogSource(step: JSONObject): Step.VerifyLog.Source {
-            return when (val source = step.getString("source")) {
-                "visibility" -> Step.VerifyLog.Source.VISIBILITY
-                "disappear" -> Step.VerifyLog.Source.DISAPPEAR
-                else -> throw JSONException("Unsupported verify_log source: $source")
-            }
+            return Step.VerifyLog(id, count)
         }
 
         private const val SWIPE_DIRECTION = "direction"

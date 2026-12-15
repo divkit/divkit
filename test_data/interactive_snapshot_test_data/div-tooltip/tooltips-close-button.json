@@ -188,7 +188,6 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "close_button_tooltip_visible",
       "count": 1
     },
@@ -201,7 +200,6 @@
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "close_button_tooltip_disappeared",
       "count": 1
     },

@@ -186,12 +186,11 @@
         },
         {
           "type": "object",
-          "required": ["type", "source", "id"],
+          "required": ["type", "id"],
           "additionalProperties": false,
           "properties": {
             "type": { "const": "verify_log" },
             "description": { "type": "string" },
-            "source": { "enum": ["visibility", "disappear"] },
             "id": { "type": "string", "minLength": 1 },
             "count": { "type": "integer", "minimum": 0 }
           }

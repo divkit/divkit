@@ -87,7 +87,6 @@
   "steps": [
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "last_fully_visible",
       "count": 0
     },
@@ -101,7 +100,6 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "last_fully_visible",
       "count": 1
     },

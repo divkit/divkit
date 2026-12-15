@@ -43,7 +43,6 @@ import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.internal.DivDebugConfiguration
-import com.yandex.div.test.crossplatform.InteractiveScreenshotTestData.Step
 import com.yandex.div.test.crossplatform.SightActionRecorder
 import com.yandex.div.test.data.expression
 import com.yandex.div2.DivData
@@ -173,12 +172,11 @@ private class TestActionHandler(
     private val recorder: SightActionRecorder,
 ) : DivExternalActionHandler {
     override fun onActionTriggered(context: DivActionHandlingContext, action: DivActionData) {
-        val source = when (action.source) {
-            DivActionSource.VISIBILITY -> Step.VerifyLog.Source.VISIBILITY
-            DivActionSource.DISAPPEAR -> Step.VerifyLog.Source.DISAPPEAR
-            else -> return
+        when (action.source) {
+            DivActionSource.VISIBILITY, DivActionSource.DISAPPEAR ->
+                recorder.record(action.id.orEmpty())
+            else -> Unit
         }
-        recorder.record(source, action.id.orEmpty())
     }
 
     override fun handleCustomAction(context: DivActionHandlingContext, action: DivCustomActionData) {

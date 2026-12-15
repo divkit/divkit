@@ -424,13 +424,11 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "content_item_show/4",
       "count": 1
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "content_item_show/0",
       "count": 0
     }

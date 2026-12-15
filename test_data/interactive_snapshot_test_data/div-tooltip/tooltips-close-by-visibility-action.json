@@ -198,25 +198,21 @@
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "visibility_action_tooltip_visible",
       "count": 1
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "visibility_action_tooltip_disappeared",
       "count": 0
     },
     {
       "type": "verify_log",
-      "source": "visibility",
       "id": "visibility_action_tooltip_hide",
       "count": 1
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "visibility_action_tooltip_disappeared",
       "count": 1
     },

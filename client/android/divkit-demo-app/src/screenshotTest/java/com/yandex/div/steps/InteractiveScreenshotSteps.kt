@@ -178,7 +178,7 @@ internal class InteractiveScreenshotSteps {
         scenario: ActivityScenario<DivScreenshotActivity>,
         verification: Step.VerifyLog
     ) = step(
-        "Verify log ${verification.source} '${verification.id}' " +
+        "Verify log '${verification.id}' " +
             (verification.count?.let { "count=$it" } ?: "at least once")
     ) {
         // Actions are recorded on the main thread; delayed ones are awaited like verify_text.

@@ -8,10 +8,10 @@ import com.yandex.div.test.crossplatform.InteractiveScreenshotTestData.Step
  */
 public class SightActionRecorder {
 
-    private val actions = mutableListOf<Action>()
+    private val actions = mutableListOf<String>()
 
-    public fun record(source: Step.VerifyLog.Source, logId: String) {
-        actions += Action(source, logId)
+    public fun record(logId: String) {
+        actions += logId
     }
 
     /** Whether waiting longer cannot change the result: `count: 0` is checked at once. */
@@ -25,16 +25,11 @@ public class SightActionRecorder {
         }
         throw AssertionError(
             "verify_log expected ${expected?.let { "exactly $it" } ?: "at least one"} event(s) " +
-                "with source=${step.source}, id=${step.id}; observed $actual; recorded: $actions"
+                "with id=${step.id}; observed $actual; recorded: $actions"
         )
     }
 
-    private fun countOf(step: Step.VerifyLog) =
-        actions.count { it.source == step.source && it.logId == step.id }
-
-    private class Action(val source: Step.VerifyLog.Source, val logId: String) {
-        override fun toString() = "$source '$logId'"
-    }
+    private fun countOf(step: Step.VerifyLog) = actions.count { it == step.id }
 
     public companion object {
         // Longer than the longest action delay in the shared scenarios, 4000 ms.

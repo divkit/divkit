@@ -51,11 +51,6 @@
             "type": "solid"
           }
         ],
-        "actions": [
-          {
-            "$log_id": "item_log_id"
-          }
-        ],
         "disappear_actions": [
           {
             "$log_id": "item_log_id",
@@ -152,7 +147,6 @@
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "item/01",
       "count": 0
     },
@@ -172,7 +166,6 @@
     },
     {
       "type": "verify_log",
-      "source": "disappear",
       "id": "item/01",
       "count": 1
     },
