@@ -9,7 +9,6 @@ import com.yandex.div.model.value.TYPE_HELPER_URL
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 /** Tests for [MutableExpression] and [MutableExpressionList] fallbacks. */
 class MutableExpressionTest {
@@ -70,7 +69,7 @@ class MutableExpressionTest {
         val scope = ExpressionScope(ScopeTestVariables(), TestExpressionConstants(values))
         ExpressionResolverImpl(scope).use { resolver ->
             assertEquals(initialValue, expression.evaluate(resolver))
-            values["url"] = EvaluableUrl("https://")
+            values["url"] = Url.createUnchecked("https://")
             assertEquals(initialValue, expression.evaluate(resolver))
         }
     }

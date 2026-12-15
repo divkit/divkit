@@ -4,9 +4,9 @@ import android.net.Uri
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DateTime
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.Variable
 import com.yandex.div.data.VariableMutationException
-import com.yandex.div.evaluable.types.Url
 import com.yandex.div2.DivEvaluableType
 import org.json.JSONArray
 import org.json.JSONObject
@@ -54,7 +54,9 @@ private fun Variable.PropertyVariable.checkValueAndCast(value: Any): Any {
         DivEvaluableType.INTEGER -> checkValueAndCast<Long>(variableName = name, value = value)
         DivEvaluableType.NUMBER -> checkValueAndCast<Double>(variableName = name, value = value)
         DivEvaluableType.STRING -> checkValueAndCast<String>(variableName = name, value = value)
-        DivEvaluableType.URL -> Url(checkValueAndCast<Uri>(variableName = name, value = value).toString())
+        DivEvaluableType.URL -> Url.createUnchecked(
+            checkValueAndCast<Uri>(variableName = name, value = value).toString()
+        )
     }
 }
 

@@ -1,13 +1,9 @@
 package com.yandex.div.internal.storedvalues
 
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.core.type.Color
 import com.yandex.div.data.StoredValue
-import com.yandex.div.data.StoredValue.*
-import com.yandex.div.evaluable.types.Url
-import com.yandex.div.internal.util.toBoolean
-import kotlin.text.toBooleanStrictOrNull
-import kotlin.text.toLong
+import com.yandex.div.data.VariableMutationException
+import com.yandex.div.internal.util.ParsingValueUtils
 
 @InternalApi
 class StoredValueParser(
@@ -15,66 +11,32 @@ class StoredValueParser(
 ) {
 
     fun parse(
-        type: Type,
+        type: StoredValue.Type,
         name: String,
         value: String,
     ): StoredValue? {
-        return when (type) {
-            Type.STRING -> StringStoredValue(name, value)
-
-            Type.BOOLEAN -> {
-                val booleanValue = try {
-                    value.toBooleanStrictOrNull() ?: value.toInt().toBoolean()
-                } catch (_: NumberFormatException) {
-                    null
-                }
-                if (booleanValue == null) {
-                    reportError("Failed to parse stored value: $value")
-                    null
-                } else {
-                    BooleanStoredValue(name, booleanValue)
-                }
-            }
-
-            Type.COLOR ->
-                try {
-                    ColorStoredValue(name, Color.parse(value))
-                } catch (_: IllegalArgumentException) {
-                    reportError("Failed to parse stored value: $value")
-                    null
-                }
-
-            Type.INTEGER -> {
-                try {
-                    IntegerStoredValue(name, value.toLong())
-                } catch (_: NumberFormatException) {
-                    reportError("Failed to parse stored value: $value")
-                    null
+        val parsed = try {
+            with(ParsingValueUtils) {
+                when (type) {
+                    StoredValue.Type.STRING -> StoredValue.StringStoredValue(name, value)
+                    StoredValue.Type.BOOLEAN ->
+                        StoredValue.BooleanStoredValue(name, value.parseAsBoolean())
+                    StoredValue.Type.COLOR ->
+                        StoredValue.ColorStoredValue(name, value.parseAsColor())
+                    StoredValue.Type.INTEGER ->
+                        StoredValue.IntegerStoredValue(name, value.parseAsLong())
+                    StoredValue.Type.NUMBER ->
+                        StoredValue.DoubleStoredValue(name, value.parseAsDouble())
+                    StoredValue.Type.URL ->
+                        StoredValue.UrlStoredValue(name, value.parseAsUrl())
+                    StoredValue.Type.ARRAY, StoredValue.Type.DICT -> null
                 }
             }
-
-            Type.NUMBER -> {
-                try {
-                    DoubleStoredValue(name, value.toDouble())
-                } catch (_: NumberFormatException) {
-                    reportError("Failed to parse stored value: $value")
-                    null
-                }
-            }
-
-            Type.URL -> {
-                try {
-                    UrlStoredValue(name, Url.from(value))
-                } catch (_: IllegalArgumentException) {
-                    reportError("Failed to parse stored value: $value")
-                    null
-                }
-            }
-
-            Type.ARRAY, Type.DICT -> {
-                reportError("Invalid stored value type: $type")
-                null
-            }
+        } catch (_: VariableMutationException) {
+            reportError("Failed to parse stored value: $value")
+            return null
         }
+        if (parsed == null) reportError("Invalid stored value type: $type")
+        return parsed
     }
 }

@@ -6,6 +6,7 @@ import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
+import com.yandex.div.evaluable.types.createForExpression
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivBackground
@@ -13,6 +14,7 @@ import com.yandex.div.model.DivText
 import com.yandex.div.model.DivVariable
 import com.yandex.div.model.expression.Expression
 import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.ANY_TO_URL
 import com.yandex.div.model.value.TYPE_HELPER_STRING
 import com.yandex.div.model.value.TYPE_HELPER_URL
 import com.yandex.div.model.value.ValueValidator
@@ -45,7 +47,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import com.yandex.div.evaluable.types.Url as EvaluableUrl
 import com.yandex.div.model.UrlVariable as ModelUrlVariable
 
 @OptIn(ExperimentalApi::class, ExperimentalCoroutinesApi::class, InternalApi::class)
@@ -296,7 +297,7 @@ class ParserRuntimeTest {
             val scopedUrl = "https://[fe80::a%25en0]/"
             val expectedWrites = mutableListOf<String>()
             // The evaluator's URL validator uses the target platform's URL implementation.
-            if (runCatching { EvaluableUrl.from(scopedUrl) }.isSuccess) {
+            if (runCatching { Url.createForExpression(scopedUrl) }.isSuccess) {
                 property.set(scopedUrl)
                 expectedWrites.add(scopedUrl)
                 assertUrl(scopedUrl)
@@ -332,7 +333,10 @@ class ParserRuntimeTest {
         val errors = mutableListOf<Exception>()
         val logger = EvaluationErrorLogger { errors.add(it) }
         val controller = DivVariableController()
-        controller.declare(Variable.UrlVariable("destination", Url.createUnchecked("details")))
+        val reference = Url.createUnchecked("details")
+        assertFailsWith<IllegalArgumentException> { ANY_TO_URL(reference) }
+        assertEquals(reference, ANY_TO_URL_REFERENCE(reference))
+        controller.declare(Variable.UrlVariable("destination", reference))
         val url = MutableExpression<Url, Url>(
             expressionKey = "strict_url",
             rawExpression = "@{destination}",

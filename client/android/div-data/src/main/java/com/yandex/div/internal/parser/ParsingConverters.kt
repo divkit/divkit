@@ -5,7 +5,7 @@ package com.yandex.div.internal.parser
 import android.net.Uri
 import androidx.core.net.toUri
 import com.yandex.div.core.type.Color
-import com.yandex.div.evaluable.types.Url
+import com.yandex.div.core.type.Url
 import com.yandex.div.internal.util.toBoolean
 
 typealias Converter<T, R> = (T) -> R
@@ -54,10 +54,10 @@ val STRING_TO_URI: Converter<String, Uri> = { value -> value.toUri() }
 fun getSTRING_TO_URI() = STRING_TO_URI
 
 @JvmField
-val ANY_TO_URI: Converter<Any, Uri> = { value -> 
-    when(value) {
+val ANY_TO_URI: Converter<Any, Uri> = { value ->
+    when (value) {
         is String -> value.toUri()
-        is Url -> value.value.toUri()
+        is Url -> value.toString().toUri()
         else -> throw ClassCastException("Received value of wrong type")
     }
 }

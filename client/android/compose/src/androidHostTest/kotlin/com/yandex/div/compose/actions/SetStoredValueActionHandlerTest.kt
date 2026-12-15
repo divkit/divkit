@@ -5,9 +5,11 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.storedvalues.LazyStoredValuesStorage
 import com.yandex.div.compose.storedvalues.TestStoredValuesRepository
 import com.yandex.div.core.type.Color
+import com.yandex.div.core.type.Url
 import com.yandex.div.internal.storedvalues.StoredValueScope
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.setStoredValueAction
+import com.yandex.div.test.data.typedUriValue
 import com.yandex.div.test.data.typedValue
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivActionSetStoredValue.Scope
@@ -78,6 +80,21 @@ class SetStoredValueActionHandlerTest {
         )
 
         assertNull(storedValuesStorage.getValue("value", StoredValueScope.Global))
+    }
+
+    @Test
+    fun `typed action preserves URL references`() {
+        for (url in listOf("details/item", "div-action://set_state?state_id=0")) {
+            val typed = setStoredValueAction(
+                name = "destination",
+                value = typedUriValue(url),
+                lifetime = ONE_HOUR,
+            )
+
+            handle(action(typed = typed))
+
+            assertEquals(Url.createUnchecked(url), getValue("destination"))
+        }
     }
 
     @Test

@@ -20,8 +20,10 @@ import com.yandex.div.compose.custom.DivCustomViewFactory
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.StoredValue
 import com.yandex.div.data.StoredValue.StringStoredValue
+import com.yandex.div.data.StoredValue.UrlStoredValue
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.constant
 import com.yandex.div.test.data.container
@@ -107,6 +109,24 @@ class DivStoredValuesStorageIntegrationTest {
             StringStoredValue(valueName, "stored by action"),
             storage.getStoredValue(valueName, DivStoredValueScope.Card),
         )
+    }
+
+    @Test
+    fun `stored action URL can be read and used in an expression`() {
+        val valueName = uniqueName("url")
+        val uri = "div-action://set_state?state_id=0"
+        val storedValue = UrlStoredValue(valueName, Url.create(uri))
+        val card = data(content = text(text = expression(
+            "@{toString(getStoredUrlValue('$valueName', 'card', 'https://example.org/'))}",
+        ))).copy(logId = uniqueName("card"))
+        val divContext = createContext()
+        val storage = divContext.getStoredValuesStorage(card.logId)
+        storage.setValue(storedValue, DivStoredValueScope.Card, ONE_HOUR)
+
+        assertEquals(storedValue, storage.getStoredValue(valueName, DivStoredValueScope.Card))
+
+        setContent(divContext, card)
+        rule.onNodeWithText(uri).assertIsDisplayed()
     }
 
     @Test

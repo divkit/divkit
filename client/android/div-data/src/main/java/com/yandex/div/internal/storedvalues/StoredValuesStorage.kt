@@ -5,6 +5,7 @@ import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.type.Color
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.StoredValue
 import com.yandex.div.data.StoredValue.ArrayStoredValue
 import com.yandex.div.data.StoredValue.BooleanStoredValue
@@ -15,7 +16,6 @@ import com.yandex.div.data.StoredValue.IntegerStoredValue
 import com.yandex.div.data.StoredValue.StringStoredValue
 import com.yandex.div.data.StoredValue.Type.Converter
 import com.yandex.div.data.StoredValue.UrlStoredValue
-import com.yandex.div.evaluable.types.Url
 import com.yandex.div.storage.StoredValueEnvelopeStorage
 import com.yandex.div.storage.StoredValuesRepository
 import org.json.JSONException
@@ -103,7 +103,11 @@ private fun JSONObject.toStoredValue(type: StoredValue.Type, name: String): Stor
         StoredValue.Type.INTEGER -> IntegerStoredValue(name, getLong(KEY_VALUE))
         StoredValue.Type.NUMBER -> DoubleStoredValue(name, getDouble(KEY_VALUE))
         StoredValue.Type.STRING -> StringStoredValue(name, getString(KEY_VALUE))
-        StoredValue.Type.URL -> UrlStoredValue(name, Url.from(getString(KEY_VALUE)))
+        StoredValue.Type.URL -> {
+            val url = get(KEY_VALUE) as? String
+                ?: throw StoredValueException("Expected a string for stored URL: $name")
+            UrlStoredValue(name, Url.createUnchecked(url))
+        }
     }
 }
 

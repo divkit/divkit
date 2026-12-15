@@ -6,9 +6,9 @@ import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
 import com.yandex.div.core.type.DateTime
+import com.yandex.div.core.type.Url
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.evaluable.internal.LiteralsEscaper
-import com.yandex.div.evaluable.types.Url
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -130,7 +130,7 @@ class EvaluableCorpusTest {
             else -> error("Unsupported boolean fixture value: $value")
         }
         "color" -> Color.parse(getString("value"))
-        "url" -> Url(getString("value"))
+        "url" -> Url.createUnchecked(getString("value"))
         "array" -> getArray("value")
         "dict" -> getObject("value")
         else -> error("Unsupported expression fixture type: $type")

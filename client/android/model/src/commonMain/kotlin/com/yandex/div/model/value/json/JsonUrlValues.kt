@@ -5,7 +5,6 @@ import com.yandex.div.core.type.Url
 import com.yandex.div.model.value.EvaluableValueConverter
 import com.yandex.div.model.value.TypeHelper
 import kotlin.jvm.JvmField
-import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 /**
  * Uses the empty URL as the fallback for expressions read from DivKit JSON.
@@ -23,7 +22,6 @@ public val ANY_TO_URL_REFERENCE: EvaluableValueConverter<Any, Url> = EvaluableVa
     when (value) {
         is String -> Url.createUnchecked(value)
         is Url -> value
-        is EvaluableUrl -> Url.createUnchecked(value.value)
         else -> throw ClassCastException("Expected a URL")
     }
 }

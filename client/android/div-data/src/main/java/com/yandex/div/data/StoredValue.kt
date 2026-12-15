@@ -1,7 +1,7 @@
 package com.yandex.div.data
 
 import com.yandex.div.core.type.Color
-import com.yandex.div.evaluable.types.Url
+import com.yandex.div.core.type.Url
 import org.json.JSONArray
 import org.json.JSONObject
 

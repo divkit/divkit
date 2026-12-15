@@ -3,12 +3,12 @@ package com.yandex.div.evaluable.function
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
+import com.yandex.div.core.type.Url
 import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.ExpressionContext
 import com.yandex.div.evaluable.Function
 import com.yandex.div.evaluable.FunctionArgument
-import com.yandex.div.evaluable.types.Url
 
 private const val FUNCTION_NAME = "toString"
 private const val HEX_RADIX = 16

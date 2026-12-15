@@ -3,3 +3,13 @@ AddedSubclassToSealedClass: com.yandex.div2.DivActionTyped:
     Added a subclass to a sealed class that can be exhaustively matched
 AddedSubclassToSealedClass: com.yandex.div2.DivActionTypedTemplate:
     Added a subclass to a sealed class that can be exhaustively matched
+
+
+ChangedType: com.yandex.div.data.StoredValue.UrlStoredValue#component2():
+    Source breaking change: Method com.yandex.div.data.StoredValue.UrlStoredValue.component2 has changed return type from com.yandex.div.evaluable.types.Url to com.yandex.div.core.type.Url
+
+
+RemovedMethod: com.yandex.div.data.StoredValue.UrlStoredValue#UrlStoredValue(String, com.yandex.div.evaluable.types.Url):
+    Source breaking change: Removed constructor com.yandex.div.data.StoredValue.UrlStoredValue(String,com.yandex.div.evaluable.types.Url)
+RemovedMethod: com.yandex.div.data.StoredValue.UrlStoredValue#copy(String, com.yandex.div.evaluable.types.Url):
+    Source breaking change: Removed method com.yandex.div.data.StoredValue.UrlStoredValue.copy(String,com.yandex.div.evaluable.types.Url)

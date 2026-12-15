@@ -2,8 +2,8 @@ package com.yandex.div.internal.storedvalues
 
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.type.Color
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.StoredValue
-import com.yandex.div.evaluable.types.Url
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivTypedValue
 
@@ -31,7 +31,7 @@ fun DivTypedValue.toStoredValue(
         is DivTypedValue.Url ->
             StoredValue.UrlStoredValue(
                 name,
-                Url.from(value.value.evaluate(expressionResolver).toString())
+                Url.createUnchecked(value.value.evaluate(expressionResolver).toString())
             )
 
         is DivTypedValue.Array ->

@@ -3,6 +3,7 @@ package com.yandex.div.evaluable.function
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
+import com.yandex.div.core.type.Url
 import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.ExpressionContext
@@ -12,7 +13,6 @@ import com.yandex.div.evaluable.REASON_CONVERT_TO_COLOR
 import com.yandex.div.evaluable.REASON_CONVERT_TO_URL
 import com.yandex.div.evaluable.throwExceptionOnEvaluationFailed
 import com.yandex.div.evaluable.toMessageFormat
-import com.yandex.div.evaluable.types.Url
 import kotlin.math.roundToLong
 
 internal abstract class DictInteger : Function() {

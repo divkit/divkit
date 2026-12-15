@@ -7,9 +7,9 @@ import com.yandex.div.core.expression.local.RuntimeStore
 import com.yandex.div.core.expression.storedvalues.StoredValuesController
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.type.DateTime
+import com.yandex.div.core.type.Url
 import com.yandex.div.core.view2.errors.ErrorCollector
 import com.yandex.div.data.Variable
-import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.util.UiThreadHandler
 import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div2.DivData
@@ -190,7 +190,7 @@ class JSONObjectEvaluatorTest {
             "Expecting Url type, instead got '${value?.javaClass?.simpleName}'",
             value is Url
         )
-        Assert.assertEquals(Url("https://wikipedia.org"), value as Url)
+        Assert.assertEquals(Url.create("https://wikipedia.org"), value as Url)
     }
 
     private fun createSUT(

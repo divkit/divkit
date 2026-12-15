@@ -84,6 +84,9 @@ kotlin {
 }
 
 metalava {
+    // DivKit 34 replaces the old Url and DateTime classes with their core counterparts.
+    arguments.add("--baseline:compatibility:released=metalava-compatibility-baseline.txt")
+
     // Android API must resolve the JVM actuals, even when iOS publishes the same common types.
     excludedSourceSets.from(kotlin.sourceSets.named("iosMain").map { it.kotlin.srcDirs })
 }

@@ -74,6 +74,26 @@ class StoredValuesStorageTest {
     }
 
     @Test
+    fun `relative URL survives a round trip`() {
+        val value = StoredValue.UrlStoredValue("url", Url.createUnchecked("details/item?from=feed"))
+
+        underTest.setValue(value, lifetime = 60, StoredValueScope.Global, cardId = "")
+
+        assertEquals(value, underTest.getValue("url", StoredValueScope.Global, cardId = ""))
+    }
+
+    @Test
+    fun `non-string URL values are rejected`() {
+        for (value in listOf("true", "42", "null", "{}", "[]")) {
+            repository.put("stored_value_url", JsonObject("""{"type":"url","value":$value}"""))
+
+            assertFailsWith<StoredValueException>("value = $value") {
+                underTest.getValue("url", StoredValueScope.Global, cardId = "")
+            }
+        }
+    }
+
+    @Test
     fun `card scoped value is not visible to other cards`() {
         underTest.setValue(
             StoredValue.StringStoredValue("name", "value"),

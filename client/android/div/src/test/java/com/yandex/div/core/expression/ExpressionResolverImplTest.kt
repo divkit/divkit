@@ -1,8 +1,10 @@
 package com.yandex.div.core.expression
 
+import android.net.Uri
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.expression.variables.VariableControllerImpl
 import com.yandex.div.core.type.DateTime
+import com.yandex.div.core.type.Url
 import com.yandex.div.core.util.EnableAssertsRule
 import com.yandex.div.data.Variable
 import com.yandex.div.evaluable.EvaluableType
@@ -18,6 +20,7 @@ import com.yandex.div.internal.parser.TYPE_HELPER_BOOLEAN
 import com.yandex.div.internal.parser.TYPE_HELPER_DOUBLE
 import com.yandex.div.internal.parser.TYPE_HELPER_INT
 import com.yandex.div.internal.parser.TYPE_HELPER_STRING
+import com.yandex.div.internal.parser.TYPE_HELPER_URI
 import com.yandex.div.internal.parser.TypeHelper
 import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.json.ParsingException
@@ -128,6 +131,20 @@ class ExpressionResolverImplTest {
     @Before
     fun updateSubscriptions() {
         underTest.subscribeOnVariables()
+    }
+
+    @Test
+    fun `URI converter receives core URL`() {
+        val expression = Expression.MutableExpression<Any, Uri>(
+            expressionKey = "url",
+            rawExpression = "@{toUrl('https://example.org/')}",
+            converter = { (it as? Url)?.toString()?.let(Uri::parse) },
+            validator = { true },
+            logger = failFastLogger,
+            typeHelper = TYPE_HELPER_URI,
+        )
+
+        assertEquals(Uri.parse("https://example.org/"), expression.evaluate(underTest))
     }
 
     @Test

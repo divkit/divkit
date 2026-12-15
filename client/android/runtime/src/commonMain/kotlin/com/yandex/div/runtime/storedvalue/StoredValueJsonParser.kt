@@ -32,7 +32,10 @@ internal object StoredValueJsonParser {
             StoredValue.Type.INTEGER -> IntegerStoredValue(name, jsonObject.getLong(KEY_VALUE))
             StoredValue.Type.NUMBER -> DoubleStoredValue(name, jsonObject.getDouble(KEY_VALUE))
             StoredValue.Type.STRING -> StringStoredValue(name, jsonObject.getString(KEY_VALUE))
-            StoredValue.Type.URL -> UrlStoredValue(name, Url.create(jsonObject.getString(KEY_VALUE)))
+            StoredValue.Type.URL -> {
+                val url = jsonObject.get(KEY_VALUE) as String
+                UrlStoredValue(name, Url.createUnchecked(url))
+            }
         }
     }
 

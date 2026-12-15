@@ -4,8 +4,9 @@ import android.net.Uri
 import androidx.core.net.toUri
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.type.Color
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.VariableMutationException
-import com.yandex.div.evaluable.types.Url
+import com.yandex.div.evaluable.types.createForExpression
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -60,7 +61,7 @@ object ParsingValueUtils {
 
     fun String.parseAsUrl(): Url {
         return try {
-            Url.from(this)
+            Url.createForExpression(this)
         } catch (e: IllegalArgumentException) {
             throw VariableMutationException(cause = e)
         }

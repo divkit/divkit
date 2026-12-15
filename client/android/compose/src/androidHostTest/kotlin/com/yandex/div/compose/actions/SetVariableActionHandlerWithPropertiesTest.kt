@@ -4,6 +4,7 @@ import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.Variable
 import com.yandex.div.internal.variables.toVariable
 import com.yandex.div.test.data.action
@@ -23,6 +24,7 @@ import org.junit.runner.RunWith
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 @RunWith(AndroidJUnit4::class)
 class SetVariableActionHandlerWithPropertiesTest {
@@ -124,6 +126,10 @@ class SetVariableActionHandlerWithPropertiesTest {
         )
 
         assertEquals("https://example.com/updated".toUri(), variable.getValue())
+        val propertyVariable = assertNotNull(
+            actionHandlerEnvironment.expressionResolver.getVariable("property"),
+        )
+        assertEquals(Url.create("https://example.com/updated"), propertyVariable.getValue())
     }
 
     @Test

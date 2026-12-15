@@ -25,7 +25,7 @@ public class ExpressionResolverImpl(
     scope: ExpressionScope,
 ) : ExpressionResolver, AutoCloseable {
 
-    private val evaluator = Evaluator(scope.createEvaluationContext().withModelValues())
+    private val evaluator = Evaluator(scope.createEvaluationContext())
     private val logger = scope.logger::logError
     private val scopedSubscriptions = ExpressionSubscriptions(scope)
     private val subscriptions = mutableSetOf<AutoCloseable>()

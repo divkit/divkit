@@ -1,5 +1,6 @@
 package com.yandex.div.compose.expressions
 
+import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.createExpressionResolver
@@ -7,11 +8,14 @@ import com.yandex.div.compose.rootVariableProvider
 import com.yandex.div.compose.variables.DivPropertyVariableExecutor
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.Variable
 import com.yandex.div.evaluable.ScopedStoredValueProvider
+import com.yandex.div.internal.parser.TYPE_HELPER_URI
 import com.yandex.div.internal.variables.DeclarationObserver
 import com.yandex.div.internal.variables.VariableSource
 import com.yandex.div.internal.variables.toVariable
+import com.yandex.div.json.expressions.Expression
 import com.yandex.div.test.data.arrayExpression
 import com.yandex.div.test.data.dataArray
 import com.yandex.div.test.data.dataObject
@@ -53,6 +57,20 @@ class DivComposeExpressionResolverTest {
         actionHandlingContext = mock(),
         expressionResolver = expressionResolver
     )
+
+    @Test
+    fun `URI converter receives core URL`() {
+        val expression = Expression.MutableExpression<Any, Uri>(
+            expressionKey = "url",
+            rawExpression = "@{toUrl('https://example.org/')}",
+            converter = { (it as? Url)?.toString()?.let(Uri::parse) },
+            validator = { true },
+            logger = throwingErrorLogger,
+            typeHelper = TYPE_HELPER_URI,
+        )
+
+        assertEquals(Uri.parse("https://example.org/"), expression.evaluate(expressionResolver))
+    }
 
     @Test
     fun `expression with string function`() {

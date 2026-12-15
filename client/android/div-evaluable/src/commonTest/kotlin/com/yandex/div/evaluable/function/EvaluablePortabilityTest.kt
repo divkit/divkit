@@ -1,14 +1,21 @@
 package com.yandex.div.evaluable.function
 
+import com.yandex.div.core.type.Url
 import com.yandex.div.evaluable.Evaluable
 import com.yandex.div.evaluable.EvaluableException
+import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.Evaluator
+import com.yandex.div.evaluable.ExpressionContext
+import com.yandex.div.evaluable.Function
+import com.yandex.div.evaluable.FunctionArgument
+import com.yandex.div.evaluable.FunctionProvider
 import com.yandex.div.evaluable.ScopedStoredValueProvider
-import com.yandex.div.evaluable.types.Url
+import com.yandex.div.evaluable.types.createForExpression
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 
 class EvaluablePortabilityTest {
 
@@ -42,9 +49,67 @@ class EvaluablePortabilityTest {
 
     @Test
     fun validatesAbsoluteUrls() {
-        assertEquals("https://ya.ru", Url.from("https://ya.ru").toString())
-        assertFailsWith<IllegalArgumentException> { Url.from("relative/path") }
-        assertFailsWith<IllegalArgumentException> { Url.from("") }
+        assertEquals("https://ya.ru", Url.createForExpression("https://ya.ru").toString())
+        assertFailsWith<IllegalArgumentException> { Url.createForExpression("relative/path") }
+        assertFailsWith<IllegalArgumentException> { Url.createForExpression("") }
+    }
+
+    @Test
+    fun variableKeepsItsUrlType() {
+        val destination = Url.create("https://example.org/destination")
+        val evaluator = createEvaluator(variable = destination)
+        val expressions = listOf(
+            Evaluable.prepare("@{destination}"),
+            Evaluable.lazy("@{destination}"),
+            Evaluable.prepare("@{true ? destination : other}"),
+            Evaluable.prepare("@{missing !: destination}"),
+        )
+
+        for (expression in expressions) {
+            assertEquals(destination, evaluator.eval<Url>(expression), expression.rawExpr)
+        }
+    }
+
+    @Test
+    fun urlFromVariableReachesCustomFunction() {
+        val variable = Url.create("https://example.org/variable")
+        val echoUrl = object : Function() {
+            override val name = "echoUrl"
+            override val declaredArgs = listOf(FunctionArgument(type = EvaluableType.URL))
+            override val resultType = EvaluableType.URL
+            override val isPure = true
+
+            override fun evaluate(
+                evaluationContext: EvaluationContext,
+                expressionContext: ExpressionContext,
+                args: List<Any>,
+            ): Any = assertIs<Url>(args.single())
+        }
+        val functions = object : FunctionProvider by GeneratedBuiltinFunctionProvider {
+            override fun get(name: String, args: List<EvaluableType>): Function =
+                if (name == echoUrl.name) {
+                    echoUrl
+                } else {
+                    GeneratedBuiltinFunctionProvider.get(name, args)
+                }
+        }
+        val evaluator = createEvaluator(variable = variable, functions = functions)
+        val expression = Evaluable.prepare(
+            "@{echoUrl(getUrlValue('destination', toUrl('https://example.org/fallback')))}"
+        )
+
+        assertEquals(variable, evaluator.eval<Url>(expression))
+    }
+
+    @Test
+    fun storedUrlTakesPrecedenceOverFallback() {
+        val stored = Url.create("https://example.org/stored")
+        val evaluator = createEvaluator(stored = stored)
+        val expression = Evaluable.prepare(
+            "@{getStoredUrlValue('saved', 'global', toUrl('https://example.org/fallback'))}"
+        )
+
+        assertEquals(stored, evaluator.eval<Url>(expression))
     }
 
     @Test
@@ -61,15 +126,23 @@ class EvaluablePortabilityTest {
         assertEquals("123.4", evaluate("123.4.decimalFormat('.#', 'en-US')"))
     }
 
-    private fun evaluate(expression: String): String {
+    private fun evaluate(expression: String): String =
+        createEvaluator().eval(Evaluable.prepare("@{$expression}"))
+
+    private fun createEvaluator(
+        variable: Url? = null,
+        stored: Url? = null,
+        functions: FunctionProvider = GeneratedBuiltinFunctionProvider,
+    ): Evaluator {
         val context = EvaluationContext(
-            variableProvider = { null },
+            variableProvider = { if (it == "destination") variable else null },
             storedValueProvider = object : ScopedStoredValueProvider {
-                override fun get(name: String, scope: String): Any? = null
+                override fun get(name: String, scope: String): Any? =
+                    if (name == "saved" && scope == "global") stored else null
             },
-            functionProvider = GeneratedBuiltinFunctionProvider,
+            functionProvider = functions,
             warningSender = { _, _ -> },
         )
-        return Evaluator(context).eval(Evaluable.prepare("@{$expression}"))
+        return Evaluator(context)
     }
 }

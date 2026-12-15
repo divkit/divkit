@@ -1,8 +1,11 @@
 package com.yandex.div.evaluable.types
 
-import org.junit.Assert
-import org.junit.Test
-import java.util.TimeZone
+import com.yandex.div.core.datetime.TimeZone
+import com.yandex.div.core.datetime.local
+import com.yandex.div.core.datetime.of
+import com.yandex.div.core.type.DateTime
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * Tests for [DateTime].
@@ -10,21 +13,22 @@ import java.util.TimeZone
 class DateTimeTest {
     @Test
     fun `dates compared by timestamp in UTC timezone`() {
-        val utcPlus2 = DateTime(timestampMillis = 0, TimeZone.getTimeZone("GMT+2"))
-        val utcPlus1 = DateTime(timestampMillis = 0, TimeZone.getTimeZone("GMT+1"))
-        Assert.assertEquals(0, utcPlus2.compareTo(utcPlus1))
+        val utcPlus2 = DateTime.create(0, TimeZone.of("GMT+02:00"))
+        val utcPlus1 = DateTime.create(0, TimeZone.of("GMT+01:00"))
+        assertEquals(0, utcPlus2.compareTo(utcPlus1))
     }
 
     @Test
     fun `dates equality`() {
-        Assert.assertEquals(
-            DateTime(timestampMillis = 101010, TimeZone.getDefault()),
-            DateTime(timestampMillis = 101010, TimeZone.getDefault()))
+        assertEquals(
+            DateTime.create(101010, TimeZone.local()),
+            DateTime.create(101010, TimeZone.local()),
+        )
     }
 
     @Test
     fun `string representation does not include timezone in it`() {
-        val dateTime = DateTime(timestampMillis = 5000, TimeZone.getTimeZone("UTC"))
-        Assert.assertEquals("1970-01-01 00:00:05", dateTime.toString())
+        val dateTime = DateTime.create(epochMillis = 5000)
+        assertEquals("1970-01-01 00:00:05", dateTime.toString())
     }
 }

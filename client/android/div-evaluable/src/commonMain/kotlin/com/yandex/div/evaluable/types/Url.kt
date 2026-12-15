@@ -1,20 +1,16 @@
 package com.yandex.div.evaluable.types
 
-import kotlin.jvm.JvmInline
+import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.type.Url
 
-@JvmInline
-public value class Url(public val value: String) {
-
-    override fun toString(): String = value
-
-    public companion object {
-
-        @Throws(IllegalArgumentException::class)
-        public fun from(urlString: String): Url {
-            if (isValidUrl(urlString)) return Url(urlString)
-            throw IllegalArgumentException("Invalid url $urlString")
-        }
-    }
+/**
+ * Preserves platform-specific URL validation for expressions and property setters.
+ */
+@InternalApi
+@Throws(IllegalArgumentException::class)
+public fun Url.Companion.createForExpression(urlString: String): Url {
+    if (isValidUrl(urlString)) return createUnchecked(urlString)
+    throw IllegalArgumentException("Invalid url $urlString")
 }
 
 internal expect fun isValidUrl(urlString: String): Boolean

@@ -4,7 +4,6 @@ import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
 import kotlin.jvm.JvmField
-import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 /**
  * Converts an evaluated value to the type of the field.
@@ -46,8 +45,7 @@ public val ANY_TO_BOOLEAN: Converter<Any, Boolean> = { value ->
 public val ANY_TO_URL: Converter<Any, Url> = { value ->
     when (value) {
         is String -> Url.create(value)
-        is Url -> value
-        is EvaluableUrl -> Url.create(value.value)
+        is Url -> Url.create(value.toString())
         else -> throw ClassCastException("Received value of wrong type")
     }
 }

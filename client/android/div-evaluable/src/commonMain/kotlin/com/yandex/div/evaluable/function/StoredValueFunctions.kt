@@ -3,6 +3,7 @@ package com.yandex.div.evaluable.function
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
+import com.yandex.div.core.type.Url
 import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.ExpressionContext
@@ -11,7 +12,6 @@ import com.yandex.div.evaluable.FunctionArgument
 import com.yandex.div.evaluable.REASON_CONVERT_TO_URL
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.throwExceptionOnFunctionEvaluationFailed
-import com.yandex.div.evaluable.types.Url
 
 internal abstract class GetStoredIntegerValueBase : GetStoredValue<Long>() {
     override val name = "getStoredIntegerValue"

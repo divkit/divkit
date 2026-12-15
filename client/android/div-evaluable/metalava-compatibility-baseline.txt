@@ -1,0 +1,3 @@
+// Baseline format: 1.0
+RemovedPackage: com.yandex.div.evaluable.types:
+    Binary breaking change: Removed package com.yandex.div.evaluable.types

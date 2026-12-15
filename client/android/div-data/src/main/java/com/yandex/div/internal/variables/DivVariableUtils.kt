@@ -8,8 +8,8 @@ import com.yandex.div.core.json.asOrgJsonArray
 import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.Variable
-import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.data.PropertyDelegate
 import com.yandex.div.internal.data.PropertyVariableExecutor
 import com.yandex.div.internal.expressions.DivExpressionParser.readTypedExpression
@@ -105,7 +105,7 @@ val DivVariable.name: String
 @InternalApi
 fun Any?.variableValueToEvaluableValue(): Any? {
     return when(this) {
-        is Uri -> Url(toString())
+        is Uri -> Url.createUnchecked(toString())
         is JSONObject -> JsonObject(this)
         is JSONArray -> JsonArray(this)
         else -> this

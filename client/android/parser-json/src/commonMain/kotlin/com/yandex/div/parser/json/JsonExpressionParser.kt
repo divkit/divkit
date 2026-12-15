@@ -6,6 +6,7 @@ import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
+import com.yandex.div.evaluable.types.createForExpression
 import com.yandex.div.model.expression.ConstantExpression
 import com.yandex.div.model.expression.ConstantExpressionList
 import com.yandex.div.model.expression.Expression
@@ -25,7 +26,6 @@ import com.yandex.div.model.value.json.TYPE_HELPER_URL_REFERENCE
 import com.yandex.div.parser.json.context.ParsingContext
 import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import kotlin.jvm.JvmStatic
-import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 internal object JsonExpressionParser {
 
@@ -33,7 +33,7 @@ internal object JsonExpressionParser {
         urlConverter = ANY_TO_URL_REFERENCE,
         urlTypeHelper = TYPE_HELPER_URL_REFERENCE,
         colorTypeHelper = TypeHelper.from(Color.create(0)) { it is Color },
-        propertyUrlParser = { Url.createUnchecked(EvaluableUrl.from(it).value) },
+        propertyUrlParser = Url::createForExpression,
     )
 
     @JvmStatic

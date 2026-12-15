@@ -4,7 +4,7 @@ import android.net.Uri
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DateTime
-import com.yandex.div.evaluable.types.Url
+import com.yandex.div.core.type.Url
 import com.yandex.div.internal.parser.ANY_TO_BOOLEAN
 import com.yandex.div.internal.parser.Converter
 import com.yandex.div.internal.parser.JsonParsers.alwaysValid
@@ -70,7 +70,7 @@ object DivExpressionParser {
     }
 
     private val TYPE_HELPER_URL = object : TypeHelper<Url> {
-        override val typeDefault = Url("")
+        override val typeDefault = Url.createUnchecked("")
         override fun isTypeValid(value: Any) = value is Url
     }
 
@@ -86,9 +86,8 @@ object DivExpressionParser {
 
     private val ANY_TO_URL: Converter<Any, Url> = { value ->
         when (value) {
-            is String -> Url(value)
             is Url -> value
-            is Uri -> Url(value.toString())
+            is String, is Uri -> Url.createUnchecked(value.toString())
             else -> throw ClassCastException("Received value of wrong type")
         }
     }

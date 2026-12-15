@@ -1,9 +1,9 @@
 package com.yandex.div.core.expression
 
 import com.yandex.div.core.type.Color
+import com.yandex.div.core.type.Url
 import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.evaluable.EvaluableException
-import com.yandex.div.evaluable.types.Url
 import com.yandex.div.internal.parser.ANY_TO_BOOLEAN
 import com.yandex.div.internal.util.map
 import com.yandex.div.json.ParsingErrorLogger
@@ -92,7 +92,7 @@ object ExpressionTestCaseUtils {
     private fun JSONObject.getValue(): Any {
         val value: Any = when (type) {
             VALUE_TYPE_STRING -> getString(VALUE_FIELD)
-            VALUE_TYPE_URL -> Url(getString(VALUE_FIELD))
+            VALUE_TYPE_URL -> Url.createUnchecked(getString(VALUE_FIELD))
             VALUE_TYPE_COLOR -> Color.parse(getString(VALUE_FIELD))
             VALUE_TYPE_INTEGER -> getLong(VALUE_FIELD)
             VALUE_TYPE_DECIMAL -> getDouble(VALUE_FIELD)

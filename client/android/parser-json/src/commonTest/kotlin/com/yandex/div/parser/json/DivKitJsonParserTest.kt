@@ -28,7 +28,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import com.yandex.div.evaluable.types.Url as EvaluableUrl
 
 @OptIn(ExperimentalApi::class, InternalApi::class)
 class DivKitJsonParserTest {
@@ -141,7 +140,7 @@ class DivKitJsonParserTest {
         val convert = assertNotNull(expression.converter)
 
         assertEquals("", expression.typeHelper.typeDefault.toString())
-        assertEquals("details", convert(EvaluableUrl("details")).toString())
+        assertEquals("details", convert(Url.createUnchecked("details")).toString())
     }
 
     @Test

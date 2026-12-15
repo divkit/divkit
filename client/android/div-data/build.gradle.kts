@@ -13,8 +13,7 @@ android {
 }
 
 metalava {
-    // The extension action adds one variant to each generated sealed action model.
-    // Keep only these two intentional exhaustiveness changes in the compatibility baseline.
+    // Intentional API changes: extension action variants and the DivKit 34 UrlStoredValue type.
     arguments.add("--baseline:compatibility:released=metalava-compatibility-baseline.txt")
 }
 
