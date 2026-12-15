@@ -1,5 +1,6 @@
 package com.yandex.div.histogram
 
+import com.yandex.div.histogram.HistogramFilter
 import com.yandex.div.histogram.reporter.HistogramReporter
 import com.yandex.div.histogram.util.HistogramUtils
 import com.yandex.div.internal.util.Clock

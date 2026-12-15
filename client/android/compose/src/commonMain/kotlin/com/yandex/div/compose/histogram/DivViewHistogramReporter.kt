@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.histogram.HistogramFilter
+import com.yandex.div.core.histogram.HistogramFilter
 import dev.zacsweers.metro.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds

@@ -1,7 +1,7 @@
 package com.yandex.div.compose.histogram
 
 import com.yandex.div.core.histogram.HistogramBridge
-import com.yandex.div.histogram.HistogramFilter
+import com.yandex.div.core.histogram.HistogramFilter
 
 /**
  * Configuration for [com.yandex.div.compose.DivView] performance histograms reporting.

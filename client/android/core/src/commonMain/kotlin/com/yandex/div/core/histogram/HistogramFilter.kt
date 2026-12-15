@@ -1,4 +1,4 @@
-package com.yandex.div.histogram
+package com.yandex.div.core.histogram
 
 /**
  * Filter for reporting histogram.

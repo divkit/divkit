@@ -26,8 +26,8 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContentWithDivContext
 import com.yandex.div.core.histogram.HistogramBridge
+import com.yandex.div.core.histogram.HistogramFilter
 import com.yandex.div.core.histogram.NoOpHistogramBridge
-import com.yandex.div.histogram.HistogramFilter
 import com.yandex.div.test.data.data
 import com.yandex.div.test.data.text
 import org.junit.Rule
