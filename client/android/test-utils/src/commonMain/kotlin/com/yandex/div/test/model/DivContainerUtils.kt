@@ -21,24 +21,16 @@ import com.yandex.div.model.DivFixedSize
 import com.yandex.div.model.DivFocus
 import com.yandex.div.model.DivFunction
 import com.yandex.div.model.DivLayoutProvider
-import com.yandex.div.model.DivMatchParentSize
 import com.yandex.div.model.DivRoundedRectangleShape
 import com.yandex.div.model.DivShape
 import com.yandex.div.model.DivShapeDrawable
 import com.yandex.div.model.DivSize
 import com.yandex.div.model.DivVariable
 import com.yandex.div.model.DivVisibility
-import com.yandex.div.model.DivWrapContentSize
 import com.yandex.div.model.expression.Expression
-import com.yandex.div.model.expression.Expression.Companion.constant
 
-public fun container(
-    id: String? = null,
-    vararg items: Div
-): Div.Container = container(
-    id = id,
-    items = items.toList()
-)
+public fun container(id: String? = null, vararg items: Div): Div.Container =
+    container(id = id, items = items.toList())
 
 public fun container(
     accessibility: DivAccessibility? = null,
@@ -53,7 +45,7 @@ public fun container(
     extensions: List<DivExtension>? = null,
     focus: DivFocus? = null,
     functions: List<DivFunction>? = null,
-    height: DivSize = DivSize.WrapContent(DivWrapContentSize()),
+    height: DivSize = wrapContent(),
     id: String? = null,
     itemBuilder: DivCollectionItemBuilder? = null,
     itemSpacing: Long = 0,
@@ -69,7 +61,7 @@ public fun container(
     transitionOut: DivAppearanceTransition? = null,
     variables: List<DivVariable>? = null,
     visibility: Expression<DivVisibility> = constant(DivVisibility.VISIBLE),
-    width: DivSize = DivSize.MatchParent(DivMatchParentSize()),
+    width: DivSize = matchParent(),
     transitionChange: DivChangeTransition? = null,
 ): Div.Container {
     return Div.Container(

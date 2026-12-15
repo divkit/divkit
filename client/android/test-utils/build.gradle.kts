@@ -14,6 +14,9 @@ kotlin {
         commonMain.dependencies {
             api(project(":model"))
         }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
         androidMain.dependencies {
             implementation(project(":div-data"))
             implementation(project(":div-evaluable"))
