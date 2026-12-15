@@ -9,7 +9,6 @@ import com.yandex.div.compose.font.LineMetricsCache
 import com.yandex.div.compose.images.ImagePreviewDecoder
 import com.yandex.div.compose.images.ImageRequestFactory
 import com.yandex.div.compose.internal.DivDebugConfiguration
-import com.yandex.div.compose.views.slider.SliderTextPainterFactory
 
 internal interface DivContextDependencies {
 
@@ -22,5 +21,4 @@ internal interface DivContextDependencies {
     val inputFocus: InputFocus
     val lineMetricsCache: LineMetricsCache
     val reporter: DivReporter
-    val sliderTextPainterFactory: SliderTextPainterFactory
 }

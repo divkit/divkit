@@ -15,8 +15,6 @@ import com.yandex.div.compose.images.AndroidImageLoaderConfiguration
 import com.yandex.div.compose.images.PlatformImageLoaderConfiguration
 import com.yandex.div.compose.tooltips.AndroidTooltipDrawObserverFactory
 import com.yandex.div.compose.tooltips.TooltipDrawObserverFactory
-import com.yandex.div.compose.views.slider.AndroidSliderTextPainterFactory
-import com.yandex.div.compose.views.slider.SliderTextPainterFactory
 import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.render.common.animation.SystemAnimationConfiguration
 import com.yandex.div.storage.StoredValuesRepository
@@ -36,11 +34,6 @@ internal interface DivContextPlatformModule {
 
     @Binds
     fun bindLineMetricsMeasurer(impl: AndroidLineMetricsMeasurer): LineMetricsMeasurer
-
-    @Binds
-    fun bindSliderTextPainterFactory(
-        impl: AndroidSliderTextPainterFactory
-    ): SliderTextPainterFactory
 
     @Binds
     fun bindImageLoaderConfiguration(

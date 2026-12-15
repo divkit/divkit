@@ -1,10 +1,7 @@
 package com.yandex.div.compose.views.slider
 
-import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.max
 import kotlin.math.min
 
@@ -92,17 +89,6 @@ internal class SliderStroke(
     val color: Color,
     val width: Float,
     val pathEffect: PathEffect?,
-)
-
-@Immutable
-internal data class SliderTextStyle(
-    val fontSize: Float,
-    val letterSpacing: Float,
-    val fontFamily: FontFamily,
-    val fontWeight: FontWeight,
-    val offsetX: Float,
-    val offsetY: Float,
-    val color: Int,
 )
 
 internal class SliderVisualRange(

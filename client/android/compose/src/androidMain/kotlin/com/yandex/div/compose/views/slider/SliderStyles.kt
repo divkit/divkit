@@ -1,21 +1,24 @@
 package com.yandex.div.compose.views.slider
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.text.FontParams
+import com.yandex.div.compose.text.letterSpacing
 import com.yandex.div.compose.text.rememberFontFamily
 import com.yandex.div.compose.utils.observeHorizontalInsets
 import com.yandex.div.compose.utils.observedPxValue
 import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.utils.toPx
+import com.yandex.div.compose.utils.toTextUnit
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.DivCircleShape
 import com.yandex.div2.DivDrawable
@@ -151,15 +154,20 @@ private fun DivSlider.TextStyle.rememberTextPainter(): SliderTextPainter {
         weightValue = fontWeightValue?.observedIntValue(),
         variationSettings = fontVariationSettings?.observedValue(),
     )
-    val style = SliderTextStyle(
-        fontSize = fontSize.observedPxValue(fontSizeUnit),
-        letterSpacing = letterSpacing.observedFloatValue() / fontSize.observedValue()
-            .coerceAtLeast(1L),
-        fontFamily = rememberFontFamily(fontParams),
+    val fontSizeValue = fontSize.observedIntValue()
+    val style = TextStyle(
+        color = textColor.observedColorValue(),
+        fontSize = fontSizeValue.toTextUnit(fontSizeUnit.observedValue()),
         fontWeight = fontParams.weight ?: FontWeight.Normal,
-        offsetX = offset?.x?.observedPxValue() ?: 0f,
-        offsetY = offset?.y?.observedPxValue() ?: 0f,
-        color = textColor.observedValue()
+        fontFamily = rememberFontFamily(fontParams),
+        letterSpacing = letterSpacing(
+            letterSpacing.observedFloatValue(),
+            fontSizeValue.coerceAtLeast(1)
+        ),
     )
-    return LocalComponent.current.sliderTextPainterFactory.rememberPainter(style)
+    val offset = Offset(
+        x = offset?.x?.observedPxValue() ?: 0f,
+        y = offset?.y?.observedPxValue() ?: 0f,
+    )
+    return rememberSliderTextPainter(style, offset)
 }
