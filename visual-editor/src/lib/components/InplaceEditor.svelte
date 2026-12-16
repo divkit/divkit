@@ -14,7 +14,6 @@
     import { rangeStyle, type FontWeight, type TextImage, type TextRange, type TextStyles, type TextVerticalAlignment } from '../utils/range';
     import { LANGUAGE_CTX, type LanguageContext } from '../ctx/languageContext';
     import { APP_CTX, type AppContext } from '../ctx/appContext';
-    import { copyValue } from '../utils/copyValue';
     import { divkitColorToCss } from '../utils/colors';
     import type { TreeLeaf } from '../ctx/tree';
     import { isPaletteColor, paletteIdToValue, valueToPaletteId } from '../data/palette';
@@ -550,13 +549,11 @@
         }
 
         const index = Number(target.dataset.rangeIndex);
-        let range = ranges[index];
+        const range = ranges[index];
         const actions = range?.actions;
         if (!range || !actions || !actions[0]) {
             return;
         }
-
-        range = copyValue(range);
 
         link2Dialog().show({
             target: actionsButton,
@@ -565,8 +562,10 @@
             callback(val) {
                 ranges = [...ranges];
                 if (val) {
-                    actions[0].url = val;
-                    ranges[index] = range;
+                    ranges[index] = {
+                        ...range,
+                        actions: [{ ...actions[0], url: val }, ...actions.slice(1)]
+                    };
                 } else {
                     ranges.length = index;
                 }
@@ -766,8 +765,10 @@
 
     function onKeydown(event: KeyboardEvent): void {
         if (undo.isPressed(event)) {
+            event.preventDefault();
             undoAction();
         } else if (redo.isPressed(event)) {
+            event.preventDefault();
             redoAction();
         } else if (multilineSubmit.isPressed(event)) {
             dispatch('close');

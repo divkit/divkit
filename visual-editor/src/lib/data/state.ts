@@ -219,6 +219,8 @@ export class State {
         });
 
         this.tree.subscribe(root => {
+            this.updateUsages();
+
             const prevSelected = get(this.selectedLeaf);
             if (prevSelected) {
                 const newSelected = findLeaf(root, prevSelected.id);
@@ -911,8 +913,6 @@ export class State {
     }
 
     private refreshGlobalChecks(): void {
-        this.updateUsages();
-
         const fileSizeErrors: Record<string, ViewerError[]> = {};
         const promises: Promise<void>[] = [];
         walk(get(this.tree), leaf => {

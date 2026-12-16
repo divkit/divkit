@@ -1,4 +1,8 @@
-export function getTankerKeyRaw(value: string): string | undefined {
+export function getTankerKeyRaw(value: unknown): string | undefined {
+    if (typeof value !== 'string') {
+        return undefined;
+    }
+
     // variable value = `#{tanker/${key}}`;
     // value = `@{key}`;
     const match = value.match(/^\@\{(.+)\}$/);

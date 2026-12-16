@@ -3,6 +3,7 @@ import { getTankerKeyRaw, tankerKeyToVariableName } from './tanker';
 
 describe('tanker', () => {
     test('getTankerKeyRaw', () => {
+        expect(getTankerKeyRaw(16)).toEqual(undefined);
         expect(getTankerKeyRaw('')).toEqual(undefined);
         expect(getTankerKeyRaw('@{}')).toEqual(undefined);
         expect(getTankerKeyRaw('@{tanker/key}')).toEqual('tanker/key');
