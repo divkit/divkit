@@ -18,6 +18,8 @@ import com.yandex.div.runtime.variable.PropertyDelegate
 import com.yandex.div.runtime.variable.PropertyVariableExecutor
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.runtime.variable.parseGet
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.expression
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -45,7 +47,7 @@ class ExpressionResolverTest {
         val variables = ScopeTestVariables()
         val received = mutableListOf<String>()
         variables.resolver().use { resolver ->
-            expression("@{name}").observe(resolver) { received += it }.use {
+            expression("@{name}", failOnError = false).observe(resolver) { received += it }.use {
                 variables["name"] = "first"
                 variables["name"] = null
                 variables["name"] = "second"
@@ -117,7 +119,7 @@ class ExpressionResolverTest {
     fun `property getter rejects a dynamically resolved self-reference`() {
         val variables = ScopeTestVariables().apply { this["selector"] = "property" }
         val property = PropertyVariable(
-            get = Expression.constant("@{getStringValue(selector, '')}"),
+            get = constant("@{getStringValue(selector, '')}"),
             name = "property",
             valueType = DivEvaluableType.STRING,
         )
@@ -164,7 +166,7 @@ class ExpressionResolverTest {
     fun `unresolved datetime property defaults to the local Unix epoch`() {
         val variables = ScopeTestVariables()
         val property = PropertyVariable(
-            get = Expression.constant("@{missing}"),
+            get = constant("@{missing}"),
             name = "property",
             valueType = DivEvaluableType.DATETIME,
         )
@@ -207,17 +209,9 @@ class ExpressionResolverTest {
         val errors = mutableListOf<Exception>()
         val scope = ExpressionScope(variables, functions = listOf(function), logger = EvaluationErrorLogger(errors::add))
         ExpressionResolverImpl(scope).use { resolver ->
-            assertEquals("", expression("@{readTitle()}").evaluate(resolver))
+            assertEquals("", expression("@{readTitle()}", failOnError = false).evaluate(resolver))
             assertEquals(1, errors.size)
             assertTrue(variables.requests.isEmpty())
         }
     }
-
-    private fun expression(raw: String) = MutableExpression<String, String>(
-        expressionKey = "text",
-        rawExpression = raw,
-        converter = null,
-        validator = alwaysValid(),
-        typeHelper = TYPE_HELPER_STRING,
-    )
 }

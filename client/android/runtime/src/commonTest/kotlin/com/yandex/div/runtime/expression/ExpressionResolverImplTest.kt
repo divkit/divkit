@@ -1,19 +1,19 @@
 package com.yandex.div.runtime.expression
 
-import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
 import com.yandex.div.core.type.Url
 import com.yandex.div.model.expression.ConstantExpressionList
-import com.yandex.div.model.expression.Expression
 import com.yandex.div.model.expression.MutableExpression
 import com.yandex.div.model.expression.MutableExpressionList
 import com.yandex.div.model.expression.StringConstantExpression
 import com.yandex.div.model.value.TYPE_HELPER_COLOR
-import com.yandex.div.model.value.TYPE_HELPER_DICT
 import com.yandex.div.model.value.TYPE_HELPER_STRING
 import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.dictExpression
+import com.yandex.div.test.model.expression
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -61,7 +61,7 @@ class ExpressionResolverImplTest {
     fun `constant strings retain escapes and string literals process them`() {
         val text = "\\@{name}"
         ScopeTestVariables().resolver().use { resolver ->
-            assertEquals(text, Expression.constant(text).evaluate(resolver))
+            assertEquals(text, constant(text).evaluate(resolver))
             assertEquals(listOf(text), ConstantExpressionList(listOf(text)).evaluate(resolver))
             assertEquals("@{name}", StringConstantExpression(text).evaluate(resolver))
         }
@@ -96,13 +96,7 @@ class ExpressionResolverImplTest {
             mapOf("items" to DataArray.of(listOf("item", null)), "missing" to null)
         )
         val scope = ExpressionScope(ScopeTestVariables(), TestExpressionConstants(mapOf("data" to data)))
-        val expression = MutableExpression<Any, JsonObject>(
-            expressionKey = "data",
-            rawExpression = "@{data}",
-            converter = null,
-            validator = { true },
-            typeHelper = TYPE_HELPER_DICT,
-        )
+        val expression = dictExpression("@{data}")
         ExpressionResolverImpl(scope).use { resolver ->
             assertEquals("""{"items":["item",null],"missing":null}""", expression.evaluate(resolver).toString())
         }
@@ -125,7 +119,7 @@ class ExpressionResolverImplTest {
         val variables = ScopeTestVariables()
         val received = mutableListOf<String>()
         variables.resolver().use { resolver ->
-            expression("@{name}").observeWithInitialValue(resolver) { received += it }.use {
+            expression("@{name}", failOnError = false).observeWithInitialValue(resolver) { received += it }.use {
                 variables["name"] = "first"
                 variables["name"] = null
                 variables["name"] = "second"
@@ -249,7 +243,7 @@ class ExpressionResolverImplTest {
         val variables = ScopeTestVariables().apply { this["name"] = "first" }
         val list = MutableExpressionList(
             "items",
-            listOf(Expression.constant("fixed"), expression("@{name}")),
+            listOf(constant("fixed"), expression("@{name}")),
         ) { true }
         val received = mutableListOf<List<String>>()
         variables.resolver().use { resolver ->
@@ -279,12 +273,4 @@ class ExpressionResolverImplTest {
         assertEquals(listOf(listOf("valid")), receivedLists)
         assertEquals(listOf("still invalid", "valid"), receivedItems)
     }
-
-    private fun expression(rawExpression: String) = MutableExpression<Any, String>(
-        expressionKey = "text",
-        rawExpression = rawExpression,
-        converter = null,
-        validator = { true },
-        typeHelper = TYPE_HELPER_STRING,
-    )
 }

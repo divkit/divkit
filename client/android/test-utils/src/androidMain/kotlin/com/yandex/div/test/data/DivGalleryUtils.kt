@@ -19,7 +19,7 @@ public fun gallery(
     id: String? = null,
     itemBuilder: DivCollectionItemBuilder? = null,
     itemSpacing: Expression<Long> = constant(8L),
-    items: List<Div> = emptyList(),
+    items: List<Div>? = emptyList(),
     orientation: Expression<DivGallery.Orientation> = constant(DivGallery.Orientation.HORIZONTAL),
     paddings: DivEdgeInsets? = null,
     scrollContentAlignment: Expression<DivGallery.ContentAlignment>? = null,

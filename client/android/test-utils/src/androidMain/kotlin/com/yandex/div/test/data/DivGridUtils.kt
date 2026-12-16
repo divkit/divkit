@@ -9,7 +9,7 @@ public fun grid(
     columnCount: Expression<Long>,
     height: DivSize = wrapContent(),
     id: String? = null,
-    items: List<Div> = emptyList(),
+    items: List<Div>? = emptyList(),
     width: DivSize = matchParent(),
 ): Div = Div.Grid(
     DivGrid(

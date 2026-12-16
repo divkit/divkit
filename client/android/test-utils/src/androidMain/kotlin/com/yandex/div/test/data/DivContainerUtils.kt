@@ -46,7 +46,7 @@ public fun container(
     id: String? = null,
     itemBuilder: DivCollectionItemBuilder? = null,
     itemSpacing: Long = 0,
-    items: List<Div> = emptyList(),
+    items: List<Div>? = emptyList(),
     layoutMode: DivContainer.LayoutMode = DivContainer.LayoutMode.NO_WRAP,
     layoutProvider: DivLayoutProvider? = null,
     longTapActions: List<DivAction>? = null,
