@@ -18891,6 +18891,7 @@
   "visual-editor/.eslintrc.cjs":"divkit/public/visual-editor/.eslintrc.cjs",
   "visual-editor/.gitignore":"divkit/public/visual-editor/.gitignore",
   "visual-editor/.npmrc":"divkit/public/visual-editor/.npmrc",
+  "visual-editor/.nvmrc":"divkit/public/visual-editor/.nvmrc",
   "visual-editor/CHANGELOG.md":"divkit/public/visual-editor/CHANGELOG.md",
   "visual-editor/README.md":"divkit/public/visual-editor/README.md",
   "visual-editor/index.html":"divkit/public/visual-editor/index.html",

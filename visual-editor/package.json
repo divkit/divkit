@@ -29,6 +29,7 @@
     "check:eslint": "eslint --quiet .",
     "check:svelte": "npm run build:grammar && svelte-check --threshold error",
     "test:unit": "vitest",
+    "release:publish": "node ./ci/auth.cjs && npm publish --registry=https://registry.npmjs.org --access=public",
     "prepublishOnly": "cp ../LICENSE ./ && npm run build-lib && npm run build-typings",
     "test:e2e": "playwright test --project=e2e",
     "test:components": "playwright test --project=components",

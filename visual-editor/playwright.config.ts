@@ -4,6 +4,11 @@ const baseURL = 'http://127.0.0.1:4175';
 const gallery = `${baseURL}/playwright/gallery/`;
 
 export default defineConfig({
+    reporter: [
+        ['dot'],
+        ['html', { open: 'never' }],
+        ['json', { outputFile: 'test-results/results.json' }]
+    ],
     projects: [{
         name: 'components',
         testDir: './src/lib/components',
