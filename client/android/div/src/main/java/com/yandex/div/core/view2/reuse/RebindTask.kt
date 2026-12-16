@@ -7,7 +7,6 @@ import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.core.view2.DivBinder
 import com.yandex.div.core.view2.animations.DivComparator
-import com.yandex.div.core.view2.divs.divBlock
 import com.yandex.div.core.view2.reuse.util.combineTokens
 import com.yandex.div.internal.core.toBlock
 import com.yandex.div.json.expressions.ExpressionResolver
@@ -91,8 +90,10 @@ internal class RebindTaskImpl(
         rebindInProgress = false
         tokenList.clear()
         bindingPoints.clear()
+        idsToBind.clear()
         aloneExisting.clear()
         aloneNew.clear()
+        aloneIds.clear()
     }
 
     private fun calculateDiff(
@@ -235,15 +236,13 @@ internal class RebindTaskImpl(
         bindingPoints.forEach {
             if (bindingPoints.contains(it.parentToken)) return@forEach
 
-            val divBlock = it.view.divBlock ?: return@forEach
-            divBinder.bind(it.view, divBlock, div2View)
+            divBinder.bind(it.view, it.item, div2View)
         }
 
         idsToBind.forEach {
             if (bindingPoints.contains(it.parentToken)) return@forEach
 
-            val divBlock = it.view.divBlock ?: return@forEach
-            divBinder.bind(it.view, divBlock, div2View)
+            divBinder.bind(it.view, it.item, div2View)
         }
 
         clear()
