@@ -4,8 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
-import com.yandex.div.compose.context.LocalDivViewContext
+import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedFloatValue
+import com.yandex.div.compose.images.rememberState
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.utils.applyIfNotNull
 import com.yandex.div2.DivBase
@@ -26,7 +27,9 @@ internal fun Modifier.appearance(
         0f
     }
     if (data is DivImage && data.appearanceAnimation != null && visibility == DivVisibility.VISIBLE) {
-        val animation = LocalDivViewContext.current.component.imageStateStorage.getAppearanceAnimation(data)
+        val animation = LocalComponent.current.imageStateStorage
+            .rememberState(data)
+            .appearanceAnimation
         return applyIfNotNull(border) { borderShadow(it) { animation.alpha(alpha) } }
             .graphicsLayer {
                 this.alpha = animation.alpha(alpha)

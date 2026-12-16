@@ -18,16 +18,15 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import com.yandex.div.compose.actions.DivActionSource
-import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
+import com.yandex.div.compose.images.rememberState
 import com.yandex.div.compose.views.DivVisibilityState
 import com.yandex.div.compose.views.observeDivVisibility
 import com.yandex.div.internal.extensions.ShineExtensionParams
-import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.render.common.shine.ShineGeometry
 import com.yandex.div2.Div
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,8 +54,9 @@ public class ShineExtensionHandler(
             content(modifier)
             return
         }
-        val hasContent = LocalDivViewContext.current.component.imageStateStorage
-            .hasContent(data.value)
+        val hasContent = LocalComponent.current.imageStateStorage
+            .rememberState(data.value)
+            .hasContent
         content(modifier.shine(environment, hasContent))
     }
 
@@ -68,7 +68,7 @@ public class ShineExtensionHandler(
         val paramsJson = environment.extension.params
         val params = remember(paramsJson) {
             ShineExtensionParams.fromJson(
-                ParsingErrorLogger { environment.reporter.reportError(it) },
+                { environment.reporter.reportError(it) },
                 paramsJson,
             )
         }

@@ -18,11 +18,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
-import com.yandex.div.compose.context.LocalDivViewContext
+import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
+import com.yandex.div.compose.images.rememberState
 import com.yandex.div.compose.utils.toPx
 import com.yandex.div.internal.extensions.ShimmerExtensionParams
 import com.yandex.div.json.expressions.Expression
@@ -49,13 +50,14 @@ public class ShimmerExtensionHandler : DivExtensionHandler {
         environment: DivExtensionEnvironment,
         content: @Composable (modifier: Modifier) -> Unit
     ) {
-        val isImageLoaded = LocalDivViewContext.current.component.imageStateStorage
-            .isLoaded(environment.data.value())
         val params = environment.extension.params
-        val modifier = if (isImageLoaded || params == null) {
-            modifier
-        } else {
+        val showShimmer = params != null && !LocalComponent.current.imageStateStorage
+            .rememberState(environment.data.value())
+            .isLoaded
+        val modifier = if (showShimmer) {
             modifier.shimmer(params, environment.animationsEnabled)
+        } else {
+            modifier
         }
         content(modifier)
     }

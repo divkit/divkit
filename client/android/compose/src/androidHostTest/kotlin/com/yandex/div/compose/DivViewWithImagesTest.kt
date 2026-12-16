@@ -16,14 +16,21 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.images.ImageLoaderConfiguration
+import com.yandex.div.compose.images.rememberState
+import com.yandex.div.compose.views.image.DivImageView
+import com.yandex.div.compose.views.image.observedImageModel
+import com.yandex.div.compose.views.image.observedParams
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.data.Variable
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div.test.data.data
+import com.yandex.div.test.data.gifImage
 import com.yandex.div.test.data.image
 import com.yandex.div.test.data.uriExpression
+import com.yandex.div2.Div
 import com.yandex.div2.DivData
+import com.yandex.div2.DivImage
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -40,9 +47,8 @@ class DivViewWithImagesTest {
 
     private val variableController = DivVariableController()
     private val requests = mutableListOf<ImageRequest>()
-    private val replacementLoaded = CompletableDeferred<Unit>()
+    private val blockedRequests = mutableMapOf<String, CompletableDeferred<Unit>>()
 
-    private var blockedUrl: String? = null
     private var observedImageId: String? = null
     private var imageLoaded = false
 
@@ -51,7 +57,7 @@ class DivViewWithImagesTest {
             builder.add { chain ->
                 val request = chain.request
                 requests.add(request)
-                if (request.data.toString() == blockedUrl) replacementLoaded.await()
+                blockedRequests[request.data.toString()]?.await()
                 SuccessResult(image = createBitmap(1, 1).asImage(), request = request)
             }
         }
@@ -65,10 +71,10 @@ class DivViewWithImagesTest {
             content: @Composable (Modifier) -> Unit,
         ) {
             val image = environment.data.value()
-            val loaded = LocalComponent.current.imageStateStorage.isLoaded(image)
+            val isLoaded = LocalComponent.current.imageStateStorage.rememberState(image).isLoaded
             SideEffect {
                 observedImageId = image.id
-                imageLoaded = loaded
+                imageLoaded = isLoaded
             }
             content(modifier)
         }
@@ -79,6 +85,59 @@ class DivViewWithImagesTest {
         reporter = TestReporter()
         variableController = this@DivViewWithImagesTest.variableController
         wildcardExtensionHandlers = mapOf("image_state" to imageStateObserver)
+    }
+
+    @Test
+    fun `loading an image recomposes only its own model`() {
+        val firstLoaded = blockRequest(IMAGE_URL)
+        val secondLoaded = blockRequest(REPLACEMENT_URL)
+        val first = (image(imageUrl = IMAGE_URL) as Div.Image).value
+        val second = (image(imageUrl = REPLACEMENT_URL) as Div.Image).value
+        val composed = mutableListOf<String>()
+        rule.setContentWithDivContext(configuration) {
+            ObserveImageModel(first) { composed.add("first") }
+            ObserveImageModel(second) { composed.add("second") }
+        }
+        assertEquals(listOf("first", "second"), composed)
+        composed.clear()
+
+        firstLoaded.complete(Unit)
+        rule.waitForIdle()
+        assertEquals(listOf("first"), composed)
+
+        secondLoaded.complete(Unit)
+        rule.waitForIdle()
+        assertEquals(listOf("first", "second"), composed)
+    }
+
+    @Test
+    fun `loading a second copy does not recompose a loaded image without preview`() {
+        val image = (image(imageUrl = IMAGE_URL) as Div.Image).value
+        val showCopy = mutableStateOf(false)
+        var compositions = 0
+        rule.setContentWithDivContext(configuration) {
+            ObserveImageModel(image) { compositions++ }
+            if (showCopy.value) DivImageView(Modifier, image)
+        }
+        val copyLoaded = blockRequest(IMAGE_URL)
+        showCopy.value = true
+        rule.waitForIdle()
+        assertEquals(2, requests.size)
+        val beforeLoad = compositions
+
+        copyLoaded.complete(Unit)
+        rule.waitForIdle()
+
+        assertEquals(beforeLoad, compositions)
+    }
+
+    @Test
+    fun `gif loads preview URL when preview is absent`() {
+        val card = data(gifImage(previewUrl = PREVIEW_URL))
+
+        rule.setContent(configuration, data = card)
+
+        assertEquals(listOf(PREVIEW_URL), requests.map { it.data.toString() })
     }
 
     @Test
@@ -107,7 +166,7 @@ class DivViewWithImagesTest {
     fun `replacement shows preview until its own request succeeds`() {
         val url = Variable.StringVariable("url", IMAGE_URL)
         variableController.declare(url)
-        blockedUrl = REPLACEMENT_URL
+        val replacementLoaded = blockRequest(REPLACEMENT_URL)
         var previewEvaluatedBeforeRequest: Boolean? = null
         val preview = object : Expression.ConstantExpression<String>(PREVIEW_URL) {
             override fun evaluate(resolver: ExpressionResolver): String {
@@ -139,6 +198,16 @@ class DivViewWithImagesTest {
         }
         rule.runOnIdle { replacementLoaded.complete(Unit) }
         rule.runOnIdle { assertTrue(imageLoaded) }
+    }
+
+    private fun blockRequest(url: String): CompletableDeferred<Unit> {
+        return CompletableDeferred<Unit>().also { blockedRequests[url] = it }
+    }
+
+    @Composable
+    private fun ObserveImageModel(image: DivImage, onComposed: () -> Unit) {
+        observedImageModel(image, image.observedParams())
+        SideEffect(onComposed)
     }
 
     private fun setContent(data: State<DivData>) {

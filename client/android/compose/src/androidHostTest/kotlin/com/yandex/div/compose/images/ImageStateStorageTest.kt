@@ -1,6 +1,7 @@
 package com.yandex.div.compose.images
 
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.request.ImageRequest
@@ -10,6 +11,7 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -20,57 +22,176 @@ class ImageStateStorageTest {
     val rule = createComposeRule()
 
     private val data = (text(text = "Image") as Div.Text).value
+    private val other = (text(text = "Other") as Div.Text).value
     private val storage = ImageStateStorage()
+    private lateinit var image: ImageState
+    private lateinit var otherImage: ImageState
 
     @Test
     fun `reset by stale owner keeps latest loaded state`() {
         val staleOwner = mock<ImageRequest>()
         val currentOwner = mock<ImageRequest>()
-        storage.markLoaded(data, staleOwner)
-        storage.markLoaded(data, currentOwner)
+        val state = ImageState()
+        state.markLoaded(staleOwner)
+        state.markLoaded(currentOwner)
 
-        storage.reset(data, staleOwner)
+        state.reset(staleOwner)
 
-        assertTrue(storage.isLoaded(data))
-        storage.reset(data, currentOwner)
-        assertFalse(storage.isLoaded(data))
+        assertTrue(state.isLoaded)
+        state.reset(currentOwner)
+        assertFalse(state.isLoaded)
     }
 
     @Test
     fun `loaded state matches current owner`() {
         val staleOwner = mock<ImageRequest>()
         val currentOwner = mock<ImageRequest>()
+        val state = ImageState()
 
-        storage.markLoaded(data, staleOwner)
-        assertTrue(storage.isLoaded(data, staleOwner))
-        assertFalse(storage.isLoaded(data, currentOwner))
+        state.markLoaded(staleOwner)
+        assertTrue(state.isLoaded(staleOwner))
+        assertFalse(state.isLoaded(currentOwner))
 
-        storage.markLoaded(data, currentOwner)
-        assertFalse(storage.isLoaded(data, staleOwner))
-        assertTrue(storage.isLoaded(data, currentOwner))
+        state.markLoaded(currentOwner)
+        assertFalse(state.isLoaded(staleOwner))
+        assertTrue(state.isLoaded(currentOwner))
+    }
+
+    @Test
+    fun `only the remaining copy owns the loaded state for equal requests`() {
+        val first = ImageRequest.Builder(imageRequestTestContext())
+            .data("https://divkit.tech/image.png")
+            .build()
+        val second = first.newBuilder().build()
+        val third = first.newBuilder().build()
+        val state = ImageState()
+        state.markLoaded(first)
+        state.markLoaded(second)
+        state.markLoaded(third)
+
+        state.reset(second)
+        state.reset(third)
+
+        assertTrue(state.isLoaded(first))
+        assertFalse(state.isLoaded(second))
+        assertFalse(state.isLoaded(third))
     }
 
     @Test
     fun `loaded state is reactive`() {
         val owner = mock<ImageRequest>()
-        var observedLoaded: Boolean? = null
+        val observations = observeImage { it.isLoaded }
+
+        applyChangesSeparately({ image.markLoaded(owner) }, { image.reset(owner) })
+
+        assertEquals(listOf(false, true, false), observations)
+    }
+
+    @Test
+    fun `loading another image does not recompose the observed image`() {
+        val owner = mock<ImageRequest>()
+        val observations = observeImage { it.isLoaded(owner) }
+
+        applyChangesSeparately(
+            { otherImage.markLoaded(owner) },
+            { otherImage.reset(owner) },
+            { image.markLoaded(owner) },
+            { image.reset(owner) },
+            { image.markLoaded(owner) },
+        )
+
+        assertEquals(listOf(false, true, false, true), observations)
+    }
+
+    @Test
+    fun `content changes recompose only the image that gained content`() {
+        val observations = observeImage { it.hasContent }
+
+        applyChangesSeparately(otherImage::addContent)
+        assertEquals(listOf(false), observations)
+
+        applyChangesSeparately(image::addContent)
+        assertEquals(listOf(false, true), observations)
+    }
+
+    @Test
+    fun `content stays visible until the last copy is removed`() {
+        val observations = observeImage { it.hasContent }
+
+        applyChangesSeparately(
+            image::addContent,
+            image::addContent,
+            image::removeContent,
+        )
+        assertEquals(listOf(false, true), observations)
+
+        applyChangesSeparately(
+            image::removeContent,
+            image::addContent,
+        )
+
+        assertEquals(listOf(false, true, false, true), observations)
+    }
+
+    @Test
+    fun `new reader sees loaded image while another reader remains`() {
+        val showCopy = mutableStateOf(true)
+        var copyLoaded = false
         rule.setContent {
-            val isLoaded = storage.isLoaded(data)
-            SideEffect {
-                observedLoaded = isLoaded
+            val original = storage.rememberState(data)
+            SideEffect { image = original }
+            if (showCopy.value) {
+                val loaded = storage.rememberState(data).isLoaded
+                SideEffect { copyLoaded = loaded }
             }
         }
 
-        rule.runOnIdle {
-            assertFalse(observedLoaded!!)
-            storage.markLoaded(data, owner)
+        applyChangesSeparately(
+            { showCopy.value = false },
+            {
+                image.markLoaded(mock())
+                showCopy.value = true
+            },
+        )
+
+        assertTrue(copyLoaded)
+    }
+
+    @Test
+    fun `image starts unloaded after the last reader leaves`() {
+        val visible = mutableStateOf(true)
+        rule.setContent {
+            if (visible.value) {
+                val state = storage.rememberState(data)
+                SideEffect { image = state }
+            }
         }
-        rule.runOnIdle {
-            assertTrue(observedLoaded!!)
-            storage.reset(data, owner)
+
+        image.markLoaded(mock())
+        applyChangesSeparately({ visible.value = false }, { visible.value = true })
+
+        assertFalse(image.isLoaded)
+    }
+
+    private fun observeImage(read: (ImageState) -> Boolean): List<Boolean> {
+        val observations = mutableListOf<Boolean>()
+        rule.setContent {
+            val state = storage.rememberState(data)
+            val otherState = storage.rememberState(other)
+            val value = read(state)
+            SideEffect {
+                image = state
+                otherImage = otherState
+                observations.add(value)
+            }
         }
-        rule.runOnIdle {
-            assertFalse(observedLoaded!!)
+        return observations
+    }
+
+    private fun applyChangesSeparately(vararg changes: () -> Unit) {
+        for (change in changes) {
+            change()
+            rule.waitForIdle()
         }
     }
 }

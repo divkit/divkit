@@ -1,66 +1,120 @@
 package com.yandex.div.compose.images
 
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.RememberObserver
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.referentialEqualityPolicy
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import coil3.request.ImageRequest
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div2.DivBase
 import dev.zacsweers.metro.Inject
 
 /**
- * Snapshot-backed storage that tracks per-image loading state inside a single
- * `DivView`. Each image element in the tree (a `DivImage` or `DivGifImage`)
- * reports whether its content has finished loading, keyed by its [DivBase] instance.
- *
- * Reads happen during composition via [isLoaded] and are reactive: when an entry
- * flips from `false` to `true`, any composable that previously read it will be
- * invalidated and recomposed.
- *
- * Also holds the [ImageAppearanceAnimation] of each `DivImage` with `appearance_animation`,
- * shared by the element modifiers and the image content.
+ * Shares state between the copies of an image and their extensions in one `DivView`.
+ * Only the state of the observed image participates in snapshot reads.
  */
 @DivViewScope
 @Inject
 internal class ImageStateStorage {
-    private val loadedElements = mutableStateMapOf<DivBase, ImageRequest>()
-    private val contentCounts = mutableStateMapOf<DivBase, Int>()
-    private val appearanceAnimations = mutableMapOf<DivBase, ImageAppearanceAnimation>()
+    private val states = mutableMapOf<DivBase, Entry>()
 
-    fun isLoaded(data: DivBase): Boolean {
-        return loadedElements.containsKey(data)
+    fun acquire(data: DivBase): ImageState {
+        val entry = states.getOrPut(data) { Entry() }
+        entry.references++
+        return entry.state
     }
 
-    fun isLoaded(data: DivBase, owner: ImageRequest): Boolean {
-        return loadedElements[data] === owner
-    }
-
-    fun markLoaded(data: DivBase, owner: ImageRequest) {
-        loadedElements[data] = owner
-    }
-
-    fun reset(data: DivBase, owner: ImageRequest) {
-        if (loadedElements[data] === owner) {
-            loadedElements.remove(data)
+    fun release(data: DivBase) {
+        val entry = states.getValue(data)
+        entry.references--
+        if (entry.references == 0) {
+            states.remove(data)
         }
     }
 
-    fun hasContent(data: DivBase): Boolean {
-        return contentCounts.containsKey(data)
+    private class Entry {
+        val state = ImageState()
+        var references = 0
+    }
+}
+
+@Composable
+internal fun ImageStateStorage.rememberState(data: DivBase): ImageState {
+    return remember(data) { StateReference(this, data) }.state
+}
+
+private class StateReference(
+    private val storage: ImageStateStorage,
+    private val data: DivBase,
+) : RememberObserver {
+    // Reserve the entry before Compose forgets any previous copy in the same update.
+    val state = storage.acquire(data)
+
+    override fun onRemembered() = Unit
+
+    override fun onForgotten() = storage.release(data)
+
+    override fun onAbandoned() = storage.release(data)
+}
+
+internal class ImageState {
+    private var loadedBy by mutableStateOf<ImageRequest?>(null, referentialEqualityPolicy())
+    private var otherLoadedCopies: MutableList<ImageRequest>? = null
+    private var contentCount = 0
+
+    val appearanceAnimation by lazy(LazyThreadSafetyMode.NONE) { ImageAppearanceAnimation() }
+
+    val isLoaded: Boolean get() = loadedBy != null
+
+    var hasContent by mutableStateOf(false)
+        private set
+
+    fun isLoaded(owner: ImageRequest): Boolean {
+        return loadedBy === owner
     }
 
-    fun addContent(data: DivBase) {
-        contentCounts[data] = (contentCounts[data] ?: 0) + 1
+    fun markLoaded(owner: ImageRequest) {
+        val previous = loadedBy
+        if (previous === owner) return
+        if (previous != null) {
+            // Copies can have equal Coil requests but leave composition independently.
+            // If the last copy to load leaves first, reset() restores the previous request
+            // so the remaining copy stays marked as loaded.
+            val copies = otherLoadedCopies ?: mutableListOf<ImageRequest>().also {
+                otherLoadedCopies = it
+            }
+            copies.removeAll { it === owner }
+            copies.add(previous)
+        }
+        loadedBy = owner
     }
 
-    fun removeContent(data: DivBase) {
-        val count = contentCounts[data] ?: return
-        if (count > 1) {
-            contentCounts[data] = count - 1
+    fun reset(owner: ImageRequest) {
+        if (loadedBy === owner) {
+            loadedBy = otherLoadedCopies?.removeLastOrNull()
         } else {
-            contentCounts.remove(data)
+            otherLoadedCopies?.removeAll { it === owner }
         }
     }
 
-    fun getAppearanceAnimation(data: DivBase): ImageAppearanceAnimation {
-        return appearanceAnimations.getOrPut(data) { ImageAppearanceAnimation() }
+    // Multiple copies can be composed at once. Only the first and last affect visibility.
+    fun addContent() {
+        contentCount++
+        if (contentCount == 1) {
+            hasContent = true
+        }
+    }
+
+    fun removeContent() {
+        if (contentCount == 0) {
+            return
+        }
+        contentCount--
+        if (contentCount == 0) {
+            hasContent = false
+        }
     }
 }
