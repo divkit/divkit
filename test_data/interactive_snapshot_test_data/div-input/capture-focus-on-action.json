@@ -2,7 +2,8 @@
   "description": "Input focus after tapping elements with and without focus capture",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {

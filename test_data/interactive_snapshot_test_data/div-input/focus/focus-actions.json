@@ -1,7 +1,8 @@
 {
   "description": "#14 Focus action: use the original buttons to focus each of the three inputs, change state and focus the revealed inner input, then hide it and verify that none of the three remaining inputs has focus.",
   "platforms": [
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {

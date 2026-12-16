@@ -1,6 +1,6 @@
 {
   "description": "Focused text color updates with its variable while focus is retained",
-  "platforms": ["android", "ios"],
+  "platforms": ["android", "ios", "web"],
   "div_data": {
     "templates": {
       "button": {

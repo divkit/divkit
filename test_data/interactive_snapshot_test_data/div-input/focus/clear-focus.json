@@ -2,7 +2,8 @@
   "description": "#165 Clear focus: tap the Focus input button to focus the input, then clear focus with a DivKit action.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {

@@ -84,6 +84,10 @@ function createInteractiveTestCase(testCase, testPath) {
             } else if (step.type === 'edit_text') {
                 await this.browser.yaInteractiveEditText(step);
             } else if (step.type === 'div_action') {
+                if (step.action.typed?.type === 'focus_element') {
+                    // Switch to keyboard focus without moving focus or activating the current element.
+                    await this.browser.keys('Shift');
+                }
                 await this.browser.execute(action => {
                     window.divkitRoot.execAction(action);
                 }, step.action);
