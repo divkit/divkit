@@ -6,24 +6,13 @@ final class UITestLogReporter: @preconcurrency DivReporter, @preconcurrency DivE
   let id = "uitest-log"
 
   private var events: [String] = []
-  private var durationsByPath: [UIElementPath: [UITestLogDuration]] = [:]
+  private var knownLogIds = Set<String>()
 
   func accept(div: DivBase, context: DivBlockModelingContext) {
     let resolver = context.expressionResolver
     let visibilityActions = div.visibilityActions ?? div.visibilityAction.map { [$0] } ?? []
-    var durations = logDurations(
-      for: visibilityActions,
-      resolver: resolver
-    ) { action, resolver in
-      action.resolveVisibilityDuration(resolver)
-    }
-    durations += logDurations(
-      for: div.disappearActions ?? [],
-      resolver: resolver
-    ) { action, resolver in
-      action.resolveDisappearDuration(resolver)
-    }
-    durationsByPath[context.path] = durations
+    knownLogIds.formUnion(visibilityActions.compactMap { $0.resolveLogId(resolver) })
+    knownLogIds.formUnion((div.disappearActions ?? []).compactMap { $0.resolveLogId(resolver) })
   }
 
   func reportAction(cardId _: DivCardID, info: DivActionInfo) {
@@ -36,20 +25,7 @@ final class UITestLogReporter: @preconcurrency DivReporter, @preconcurrency DivE
   func logs() -> UITestLogSnapshot {
     return UITestLogSnapshot(
       events: events,
-      durations: durationsByPath.values.flatMap { $0 }
+      knownLogIds: knownLogIds
     )
-  }
-
-  private func logDurations<Action: DivSightAction>(
-    for actions: [Action],
-    resolver: ExpressionResolver,
-    duration: (Action, ExpressionResolver) -> Int
-  ) -> [UITestLogDuration] {
-    actions.map { action in
-      UITestLogDuration(
-        id: action.resolveLogId(resolver) ?? "",
-        durationMilliseconds: duration(action, resolver)
-      )
-    }
   }
 }

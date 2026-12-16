@@ -422,6 +422,11 @@
       "count": 0
     },
     {
+      "type": "wait",
+      "duration_ms": 1500,
+      "description": "Wait for the tooltip's 1500 ms visibility action to close it."
+    },
+    {
       "type": "verify_log",
       "id": "hide_actions_tooltip",
       "count": 1

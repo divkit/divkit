@@ -28,18 +28,10 @@ extension RunnerStep {
 extension RunnerExecutor {
   func execute(_ step: RunnerStep.VerifyLog) async throws {
     let snapshot = try await connection.logs()
-    guard let duration = snapshot.durations
-      .filter({ $0.id == step.id })
-      .map(\.durationMilliseconds)
-      .max()
-    else {
-      throw VerifyLogError.missingDuration(id: step.id)
+    guard snapshot.knownLogIds.contains(step.id) else {
+      throw VerifyLogError.unknownId(id: step.id)
     }
-    if duration > 0 {
-      try await Task.sleep(for: .milliseconds(duration) + .milliseconds(200))
-    }
-    let updatedSnapshot = try await connection.logs()
-    let actual = updatedSnapshot.events.filter { $0 == step.id }.count
+    let actual = snapshot.events.filter { $0 == step.id }.count
     guard step.count.map({ actual == $0 }) ?? (actual > 0) else {
       throw VerifyLogError.countMismatch(
         id: step.id,
@@ -51,13 +43,13 @@ extension RunnerExecutor {
 }
 
 private enum VerifyLogError: LocalizedError {
-  case missingDuration(id: String)
+  case unknownId(id: String)
   case countMismatch(id: String, expected: Int?, actual: Int)
 
   var errorDescription: String? {
     switch self {
-    case let .missingDuration(id):
-      "verify_log has no action duration for id=\(id)"
+    case let .unknownId(id):
+      "verify_log has no declared action with id=\(id)"
     case let .countMismatch(id, expected, actual):
       "verify_log expected \(expected.map { "exactly \($0)" } ?? "at least one") event(s) "
         + "with id=\(id); observed \(actual)"

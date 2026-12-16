@@ -201,6 +201,11 @@
       "count": 1
     },
     {
+      "type": "wait",
+      "duration_ms": 1500,
+      "description": "Wait for the tooltip to close after its configured duration."
+    },
+    {
       "type": "verify_text",
       "target": {
         "type": "div_id",

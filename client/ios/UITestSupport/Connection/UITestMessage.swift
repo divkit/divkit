@@ -20,10 +20,5 @@ enum UITestResponse: Codable, Sendable {
 
 struct UITestLogSnapshot: Codable, Sendable, Equatable {
   let events: [String]
-  let durations: [UITestLogDuration]
-}
-
-struct UITestLogDuration: Codable, Sendable, Equatable {
-  let id: String
-  let durationMilliseconds: Int
+  let knownLogIds: Set<String>
 }

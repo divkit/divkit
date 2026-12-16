@@ -138,6 +138,11 @@
   },
   "steps": [
     {
+      "type": "wait",
+      "duration_ms": 200,
+      "description": "Wait to check that no disappear action fires."
+    },
+    {
       "type": "verify_text",
       "target": {
         "type": "div_id",

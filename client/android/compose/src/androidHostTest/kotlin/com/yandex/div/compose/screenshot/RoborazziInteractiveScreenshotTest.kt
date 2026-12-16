@@ -40,7 +40,6 @@ import com.yandex.div.test.crossplatform.InteractiveScreenshotTestData.Step
 import com.yandex.div.test.crossplatform.InteractiveScreenshotTestData.Target
 import com.yandex.div.test.crossplatform.ParsingResult
 import com.yandex.div.test.crossplatform.ParsingUtils
-import com.yandex.div.test.crossplatform.SightActionRecorder
 import com.yandex.div.test.crossplatform.clipSwipeToBounds
 import com.yandex.div.test.crossplatform.tapPointWithinBounds
 import org.junit.Rule
@@ -102,7 +101,7 @@ class RoborazziInteractiveScreenshotTest(
                 is Step.EditText -> performEditText(step)
                 is Step.VerifyText -> verifyText(step)
                 is Step.VerifyFocus -> verifyFocus(step)
-                is Step.VerifyLog -> verifyLog(step)
+                is Step.VerifyLog -> contentRule.sightActionRecorder.verify(step)
                 is Step.VerifySnapshot -> verifySnapshot(step, index, recordedSnapshotNames)
                 is Step.Wait -> wait(step)
                 is Step.ScrollTo -> performScrollTo(step)
@@ -256,12 +255,6 @@ class RoborazziInteractiveScreenshotTest(
             contentRule.waitForIdle()
             waited += POLL_INTERVAL_MS
         }
-    }
-
-    private fun verifyLog(step: Step.VerifyLog) {
-        val recorder = contentRule.sightActionRecorder
-        waitUntil(SightActionRecorder.TIMEOUT_MS) { recorder.isSettled(step) }
-        recorder.verify(step)
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
