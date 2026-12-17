@@ -2,11 +2,11 @@ package com.yandex.div.compose.actions
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.animation.AnimatorStorage
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.animatorStartAction
-import com.yandex.div.test.data.animatorStopAction
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionTyped
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionTyped
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.animatorStartAction
+import com.yandex.div.test.model.animatorStopAction
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify

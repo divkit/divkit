@@ -6,9 +6,9 @@ import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observedPxValue
-import com.yandex.div2.DivDefaultIndicatorItemPlacement
-import com.yandex.div2.DivIndicator
-import com.yandex.div2.DivIndicatorItemPlacement
+import com.yandex.div.model.DivDefaultIndicatorItemPlacement
+import com.yandex.div.model.DivIndicator
+import com.yandex.div.model.DivIndicatorItemPlacement
 import kotlin.math.roundToInt
 
 internal data class IndicatorStyle(

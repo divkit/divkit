@@ -1,7 +1,7 @@
 package com.yandex.div.compose.visibility
 
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.test.model.text
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame

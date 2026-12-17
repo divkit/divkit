@@ -8,8 +8,8 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.utils.reportError
-import com.yandex.div2.Div
-import com.yandex.div2.DivExtension
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivExtension
 
 internal class DivContentDecorator(
     private val data: Div,

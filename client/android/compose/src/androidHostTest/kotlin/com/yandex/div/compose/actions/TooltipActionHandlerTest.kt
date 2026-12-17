@@ -5,10 +5,10 @@ import com.yandex.div.compose.tooltips.DivTooltipRestrictor
 import com.yandex.div.compose.tooltips.DivTooltipShowDecision
 import com.yandex.div.compose.tooltips.DivTooltipShowParams
 import com.yandex.div.compose.tooltips.TooltipStateStorage
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.hideTooltipAction
-import com.yandex.div.test.data.showTooltipAction
-import com.yandex.div2.DivAction
+import com.yandex.div.model.DivAction
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.hideTooltipAction
+import com.yandex.div.test.model.showTooltipAction
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn

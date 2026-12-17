@@ -18,32 +18,33 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.actionData
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.arrayExpression
-import com.yandex.div.test.data.booleanExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.doubleExpression
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.textRange
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivFontWeight
-import com.yandex.div2.DivText
-import com.yandex.div2.DivTextRangeMask
-import com.yandex.div2.DivTextRangeMaskSolid
-import org.json.JSONArray
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivFontWeight
+import com.yandex.div.model.DivText
+import com.yandex.div.model.DivTextRangeMask
+import com.yandex.div.model.DivTextRangeMaskSolid
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.booleanExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.doubleExpression
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.textRange
+import com.yandex.div.test.model.uriExpression
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.yandex.div.core.type.Color as DivColor
 
 @RunWith(AndroidJUnit4::class)
 class DivTextRangeBuilderTest {
@@ -224,7 +225,7 @@ class DivTextRangeBuilderTest {
                     range = builtRange(
                         mask = DivTextRangeMask.Solid(
                             DivTextRangeMaskSolid(
-                                color = constant(0xFF000000.toInt()),
+                                color = constant(DivColor.create(0xFF000000.toInt())),
                                 isEnabled = booleanExpression("@{it.getBoolean('hidden')}"),
                             )
                         ),
@@ -364,7 +365,7 @@ class DivTextRangeBuilderTest {
     )
 
     private fun rangeBuilder(
-        data: Expression<JSONArray>,
+        data: Expression<JsonArray>,
         selector: Expression<Boolean> = constant(true),
         range: DivText.Range = builtRange(),
     ) = DivText.RangeBuilder(

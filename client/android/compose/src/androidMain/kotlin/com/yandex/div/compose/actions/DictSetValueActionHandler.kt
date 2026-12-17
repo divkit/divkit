@@ -1,12 +1,12 @@
 package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.DivReporter
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.util.clone
-import com.yandex.div.internal.variables.evaluateAsPrimitive
-import com.yandex.div2.DivActionDictSetValue
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.model.DivActionDictSetValue
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.evaluateAsPrimitive
 import dev.zacsweers.metro.Inject
-import org.json.JSONObject
 
 @Inject
 internal class DictSetValueActionHandler(
@@ -20,15 +20,15 @@ internal class DictSetValueActionHandler(
     ) {
         val expressionResolver = context.originExpressionResolver
         val variableName = action.variableName.evaluate(expressionResolver)
-        val scopeResolver = context.findScopeResolver(scopeId) ?: return
-        val variable = scopeResolver.getVariable(variableName)
+        val variableSource = context.findVariableSource(scopeId) ?: return
+        val variable = variableSource.getMutableVariable(variableName)
         if (variable == null) {
             reporter.reportError("Unknown variable: $variableName")
             return
         }
 
         val dictVariable = variable as? Variable.DictVariable
-        val dict = dictVariable?.getValue() as? JSONObject
+        val dict = dictVariable?.getValue() as? JsonObject
         if (dict == null) {
             reporter.reportError("Variable is not a dict variable: $variableName")
             return
@@ -36,11 +36,8 @@ internal class DictSetValueActionHandler(
 
         val key = action.key.evaluate(expressionResolver)
         val newValue = action.value?.evaluateAsPrimitive(expressionResolver)
-        val newDict = dict.clone()
-        if (newValue == null) {
-            newDict.remove(key)
-        } else {
-            newDict.put(key, newValue)
+        val newDict = dict.modify {
+            if (newValue == null) remove(key) else put(key, newValue)
         }
         dictVariable.set(newDict)
     }

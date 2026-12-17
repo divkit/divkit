@@ -12,28 +12,28 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.focusElementAction
-import com.yandex.div.test.data.input
-import com.yandex.div.test.data.setCursorPositionAction
-import com.yandex.div2.Div
-import com.yandex.div2.DivActionTyped
-import com.yandex.div2.DivData
-import com.yandex.div2.DivFixedLengthInputMask
-import com.yandex.div2.DivFocus
-import com.yandex.div2.DivInputMask
-import com.yandex.div2.DivPatch
-import kotlin.test.Test
-import kotlin.test.assertTrue
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivActionTyped
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivFixedLengthInputMask
+import com.yandex.div.model.DivFocus
+import com.yandex.div.model.DivInputMask
+import com.yandex.div.model.DivPatch
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.focusElementAction
+import com.yandex.div.test.model.input
+import com.yandex.div.test.model.setCursorPositionAction
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import kotlin.test.Test
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class DivViewSetCursorPositionTest {

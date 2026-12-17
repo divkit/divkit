@@ -1,6 +1,6 @@
 package com.yandex.div.compose.screenshot
 
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
@@ -11,14 +11,14 @@ class ScreenshotTestConfigurationTest {
 
     @Test
     fun `failOnParsingError default value is true`() {
-        val configuration = ScreenshotTestConfiguration("test", JSONObject())
+        val configuration = ScreenshotTestConfiguration("test", JsonObject())
 
         assertTrue(configuration.failOnParsingError)
     }
 
     @Test
     fun `with fail_on_parsing_error`() {
-        val json = JSONObject("""{"configuration":{"fail_on_parsing_error":false}}""")
+        val json = JsonObject("""{"configuration":{"fail_on_parsing_error":false}}""")
         val configuration = ScreenshotTestConfiguration("test", json)
 
         assertFalse(configuration.failOnParsingError)
@@ -42,8 +42,8 @@ class ScreenshotTestConfigurationTest {
         }
     }
 
-    private fun invalidDivDataJson(failOnParsingError: Boolean): JSONObject {
-        return JSONObject(
+    private fun invalidDivDataJson(failOnParsingError: Boolean): JsonObject {
+        return JsonObject(
             """
             {
               "configuration": { "fail_on_parsing_error": $failOnParsingError },

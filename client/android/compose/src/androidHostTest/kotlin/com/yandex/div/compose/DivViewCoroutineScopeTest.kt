@@ -7,8 +7,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
@@ -16,11 +21,6 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DivViewCoroutineScopeTest {

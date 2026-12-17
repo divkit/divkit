@@ -14,16 +14,18 @@ import com.yandex.div.compose.video.DivVideoPlayer
 import com.yandex.div.compose.video.DivVideoPlayerConfig
 import com.yandex.div.compose.video.DivVideoSource
 import com.yandex.div.compose.visibility.onDivVisibilityChanged
+import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.player.DivPlayer
 import com.yandex.div.core.player.DivPlayerFactory
-import com.yandex.div.core.player.DivPlayerView
 import com.yandex.div.core.player.DivPlayerPlaybackConfig
-import com.yandex.div.core.player.DivVideoResolution as PlayerDivVideoResolution
-import com.yandex.div.core.player.DivVideoSource as PlayerDivVideoSource
+import com.yandex.div.core.player.DivPlayerView
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import com.yandex.div.core.player.DivVideoResolution as PlayerDivVideoResolution
+import com.yandex.div.core.player.DivVideoSource as PlayerDivVideoSource
+import com.yandex.div2.DivVideoScale as PlayerScale
 
 /**
  * Bridges any `View`-based [DivPlayer] implementation into the Compose-native
@@ -173,14 +175,14 @@ internal class ViewBasedDivVideoPlayer(
             factory = { ctx ->
                 delegateFactory.makePlayerView(ctx).apply {
                     attach(player)
-                    setScale(config.scale)
+                    setScale(PlayerScale.valueOf(config.scale.name))
                     setVisibleOnScreen(visibleOnScreen)
                     playerView = this
                 }
             },
             update = { view ->
                 playerView = view
-                view.setScale(config.scale)
+                view.setScale(PlayerScale.valueOf(config.scale.name))
                 view.setVisibleOnScreen(visibleOnScreen)
                 if (view.getAttachedPlayer() !== player) {
                     view.detach()
@@ -209,6 +211,6 @@ private fun DivVideoPlayerConfig.toPlayerPlaybackConfig(): DivPlayerPlaybackConf
         autoplay = autoplay,
         isMuted = muted,
         repeatable = repeatable,
-        payload = payload,
+        payload = payload?.asOrgJsonObject(),
         playbackSpeed = playbackSpeed,
     )

@@ -19,15 +19,15 @@ import com.yandex.div.compose.scroll.ScrollTarget
 import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.scroll.toScrollOverflow
 import com.yandex.div.compose.views.tabs.LocalIsMeasurementPass
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivActionScrollBy
+import com.yandex.div.model.DivPager
 import com.yandex.div.render.common.pager.PagerItemWindow
 import com.yandex.div.render.common.scroll.DivScrollActionUtils
-import com.yandex.div2.Div
-import com.yandex.div2.DivActionScrollBy
-import com.yandex.div2.DivPager
-import kotlin.math.abs
-import kotlin.math.sign
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.sign
 
 /**
  * Registers the pager as a scroll action target. A null [layout] registers a pager without pages, so actions

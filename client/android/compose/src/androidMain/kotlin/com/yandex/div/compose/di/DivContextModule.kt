@@ -10,8 +10,8 @@ import com.yandex.div.compose.images.ImageLoaderFactory
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.compose.preload.CoilImagePreloader
 import com.yandex.div.compose.preload.ImagePreloader
-import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div2.DivExtension
+import com.yandex.div.model.DivExtension
+import com.yandex.div.runtime.expression.EvaluationErrorLogger
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Named
@@ -54,8 +54,8 @@ internal interface DivContextModule {
 
         @DivContextScope
         @Provides
-        fun provideParsingErrorLogger(reporter: DivReporter): ParsingErrorLogger {
-            return ParsingErrorLogger { reporter.reportError(it) }
+        fun provideEvaluationErrorLogger(reporter: DivReporter): EvaluationErrorLogger {
+            return EvaluationErrorLogger { reporter.reportError(it) }
         }
 
         @DivContextScope

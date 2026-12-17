@@ -1,30 +1,29 @@
 package com.yandex.div.compose.actions
 
-import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
-import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Url
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.variables.toVariable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.color
-import com.yandex.div.test.data.property
-import com.yandex.div.test.data.throwingErrorLogger
-import com.yandex.div.test.data.typedColorValue
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.typedUriValue
-import com.yandex.div.test.data.typedValue
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivEvaluableType
-import org.json.JSONArray
-import org.json.JSONObject
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivEvaluableType
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.toVariable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.color
+import com.yandex.div.test.model.property
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.typedColorValue
+import com.yandex.div.test.model.typedUriValue
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.uriExpression
 import org.junit.runner.RunWith
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import com.yandex.div.core.type.Color as DivColor
 
 @RunWith(AndroidJUnit4::class)
 class SetVariableActionHandlerWithPropertiesTest {
@@ -99,7 +98,7 @@ class SetVariableActionHandlerWithPropertiesTest {
 
     @Test
     fun `set color property`() {
-        val variable = Variable.ColorVariable("var", 0xFFAABBCC.toInt())
+        val variable = Variable.ColorVariable("var", DivColor.create(0xFFAABBCC.toInt()))
         variableController.declare(variable)
         declareProperty(DivEvaluableType.COLOR)
 
@@ -112,7 +111,7 @@ class SetVariableActionHandlerWithPropertiesTest {
 
     @Test
     fun `set url property`() {
-        val variable = Variable.UrlVariable("var", "https://example.com/initial".toUri())
+        val variable = Variable.UrlVariable("var", Url.create("https://example.com/initial"))
         variableController.declare(variable)
         declareProperty(DivEvaluableType.URL)
 
@@ -125,16 +124,16 @@ class SetVariableActionHandlerWithPropertiesTest {
             )
         )
 
-        assertEquals("https://example.com/updated".toUri(), variable.getValue())
+        assertEquals(Url.create("https://example.com/updated"), variable.getValue())
         val propertyVariable = assertNotNull(
-            actionHandlerEnvironment.expressionResolver.getVariable("property"),
+            actionHandlerEnvironment.expressionResolver.variableSource.getMutableVariable("property"),
         )
         assertEquals(Url.create("https://example.com/updated"), propertyVariable.getValue())
     }
 
     @Test
     fun `set array property`() {
-        val variable = Variable.ArrayVariable("var", JSONArray())
+        val variable = Variable.ArrayVariable("var", JsonArray {})
         variableController.declare(variable)
         declareProperty(DivEvaluableType.ARRAY)
 
@@ -142,7 +141,7 @@ class SetVariableActionHandlerWithPropertiesTest {
             action(
                 typed = setVariableAction(
                     name = "property",
-                    value = typedValue(JSONArray("[1, {\"title\": \"updated\"}]")),
+                    value = typedValue(JsonArray("[1, {\"title\": \"updated\"}]")),
                 )
             )
         )
@@ -152,7 +151,7 @@ class SetVariableActionHandlerWithPropertiesTest {
 
     @Test
     fun `set dict property`() {
-        val variable = Variable.DictVariable("var", JSONObject())
+        val variable = Variable.DictVariable("var", JsonObject {})
         variableController.declare(variable)
         declareProperty(DivEvaluableType.DICT)
 
@@ -160,7 +159,7 @@ class SetVariableActionHandlerWithPropertiesTest {
             action(
                 typed = setVariableAction(
                     name = "property",
-                    value = typedValue(JSONObject("{\"items\": [1, 2]}")),
+                    value = typedValue(JsonObject("{\"items\": [1, 2]}")),
                 )
             )
         )
@@ -200,8 +199,9 @@ class SetVariableActionHandlerWithPropertiesTest {
             set = set,
         ).toVariable(
             resolver = actionHandlerEnvironment.expressionResolver,
+            variableSource = actionHandlerEnvironment.expressionResolver.variableSource,
             propertyVariableExecutor = actionHandlerEnvironment.propertyVariableExecutor,
-            logger = throwingErrorLogger,
+            logger = { throw it },
         )
         variableController.declare(property!!)
     }

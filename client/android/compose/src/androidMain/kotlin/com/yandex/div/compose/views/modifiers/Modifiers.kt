@@ -24,10 +24,11 @@ import com.yandex.div.compose.views.divVisibility
 import com.yandex.div.compose.views.transition.RetainUnplacedContent
 import com.yandex.div.compose.views.transition.StateChangeTransitionModifier
 import com.yandex.div.compose.visibility.visibilityActions
-import com.yandex.div.internal.util.isConstantlyEmpty
-import com.yandex.div2.Div
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBorder
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.model.expression.Expression
 
 @Composable
 internal fun Modifier.apply(
@@ -87,4 +88,10 @@ internal fun Modifier.padding(value: DivEdgeInsets?): Modifier {
         top = insets.calculateTopPadding(),
         bottom = insets.calculateBottomPadding(),
     )
+}
+
+private fun DivBorder?.isConstantlyEmpty(): Boolean {
+    this ?: return true
+    return cornerRadius == null && cornersRadius == null && stroke == null && shadow == null
+        && hasShadow == Expression.constant(false)
 }

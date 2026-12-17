@@ -4,8 +4,8 @@ import com.yandex.div.evaluable.EvaluableException
 import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.FunctionArgument
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.test.crossplatform.LegacyParsingUtils
 import com.yandex.div.test.crossplatform.ParsingResult
-import com.yandex.div.test.crossplatform.ParsingUtils
 import com.yandex.div.test.crossplatform.isForAndroid
 import com.yandex.div.test.crossplatform.toObjectList
 import org.json.JSONException
@@ -63,7 +63,7 @@ class SignaturesMultiplatformTest(testCaseParsingResult: ParsingResult<Signature
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
         fun signatures(): List<ParsingResult<SignatureTestCase>> {
-            return ParsingUtils.parseFiles(File(SIGNATURES_DIR_PATH)) { file, json ->
+            return LegacyParsingUtils.parseFiles(File(SIGNATURES_DIR_PATH)) { file, json ->
                 json.optJSONArray(FIELD_SIGNATURE)
                     .toObjectList()
                     .filter { it.isForAndroid }
@@ -89,7 +89,7 @@ class SignaturesMultiplatformTest(testCaseParsingResult: ParsingResult<Signature
             val resultType = try {
                 EvaluableType.valueOf(json.getString(FIELD_SIGNATURE_RETURN_TYPE).uppercase())
             } catch (e: JSONException) {
-                return ParsingResult.Error(file.name, json, e)
+                return ParsingResult.Error(file.name, json.toString(), e)
             }
             val isMethod = json.optBoolean(FIELD_SIGNATURE_IS_METHOD)
             return ParsingResult.Success(

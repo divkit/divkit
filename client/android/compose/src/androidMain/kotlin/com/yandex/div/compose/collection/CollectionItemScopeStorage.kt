@@ -7,10 +7,10 @@ import com.yandex.div.compose.context.DivViewContext
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.patch.collectDivs
-import com.yandex.div.internal.core.copy
-import com.yandex.div2.Div
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivCollectionItemBuilder
+import com.yandex.div.compose.patch.copyForPatch
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivCollectionItemBuilder
 import dev.zacsweers.metro.Inject
 
 /**
@@ -81,7 +81,8 @@ internal class CollectionItemScopeStorage {
             val variables = ItemVariableProvider(parent.variableProvider, item.constants)
             val component = viewContext.createLocalComponent(parent, variables)
             val prototypeDiv = item.prototype.div
-            val div = prototypeDiv.copy(item.id ?: prototypeDiv.value().id)
+            val id = item.id ?: prototypeDiv.value().id
+            val div = prototypeDiv.copyForPatch(id, divId = id)
             val ownComponent = viewContext.getOwnComponent(div.value(), component)
             CollectionItem(
                 div = div,
@@ -221,7 +222,7 @@ internal class CollectionItem(
     }
 
     fun clearObservers() {
-        itemComponent.expressionResolver.clearObservers()
+        itemComponent.expressionResolver.close()
     }
 
     fun update(item: SelectedCollectionItem) {

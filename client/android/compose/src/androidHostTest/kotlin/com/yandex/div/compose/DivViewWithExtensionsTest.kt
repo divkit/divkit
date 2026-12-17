@@ -14,12 +14,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
-import com.yandex.div2.DivExtension
-import org.json.JSONObject
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivExtension
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -71,7 +71,7 @@ class DivViewWithExtensionsTest {
                     DivExtension(id = "unknown"),
                     DivExtension(
                         id = "wrapper",
-                        params = JSONObject(mapOf("id" to "wrapper1"))
+                        params = jsonObject("id" to "wrapper1")
                     )
                 ),
                 text = constant("Hello!")
@@ -88,11 +88,11 @@ class DivViewWithExtensionsTest {
                 extensions = listOf(
                     DivExtension(
                         id = "wrapper",
-                        params = JSONObject(mapOf("id" to "wrapper1"))
+                        params = jsonObject("id" to "wrapper1")
                     ),
                     DivExtension(
                         id = "wrapper",
-                        params = JSONObject(mapOf("id" to "wrapper2"))
+                        params = jsonObject("id" to "wrapper2")
                     )
                 ),
                 text = constant("Hello!")
@@ -122,7 +122,7 @@ class DivViewWithExtensionsTest {
                 extensions = listOf(
                     DivExtension(
                         id = "wrapper",
-                        params = JSONObject(mapOf("id" to "wrapper1"))
+                        params = jsonObject("id" to "wrapper1")
                     )
                 ),
                 text = constant("Hello!")
@@ -157,7 +157,7 @@ class DivViewWithExtensionsTest {
                     DivExtension(
                         id = "wrapper",
                         isEnabled = constant(false),
-                        params = JSONObject(mapOf("id" to "wrapper1"))
+                        params = jsonObject("id" to "wrapper1")
                     )
                 ),
                 text = constant("Hello!")

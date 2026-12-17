@@ -7,9 +7,9 @@ import androidx.compose.ui.unit.dp
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivSizeUnit
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivSizeUnit
 
 @Composable
 internal fun DivEdgeInsets?.observeInsets(): PaddingValues {

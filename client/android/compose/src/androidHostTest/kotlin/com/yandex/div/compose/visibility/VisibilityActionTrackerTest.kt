@@ -3,9 +3,9 @@ package com.yandex.div.compose.visibility
 import com.yandex.div.compose.actions.ActionHandlerEnvironment
 import com.yandex.div.compose.actions.DivActionHandler
 import com.yandex.div.compose.actions.DivActionHandlingContext
-import com.yandex.div.test.data.disappearAction
-import com.yandex.div.test.data.visibilityAction
-import com.yandex.div2.DivSightAction
+import com.yandex.div.model.DivSightAction
+import com.yandex.div.test.model.disappearAction
+import com.yandex.div.test.model.visibilityAction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

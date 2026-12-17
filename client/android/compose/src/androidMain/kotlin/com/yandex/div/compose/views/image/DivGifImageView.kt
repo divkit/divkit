@@ -5,7 +5,8 @@ import androidx.compose.ui.Modifier
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.images.observedContentScale
 import com.yandex.div.compose.utils.observedAlignment
-import com.yandex.div2.DivGifImage
+import com.yandex.div.compose.utils.toAndroidUri
+import com.yandex.div.model.DivGifImage
 
 @Composable
 internal fun DivGifImageView(
@@ -22,7 +23,7 @@ internal fun DivGifImageView(
 @Composable
 private fun DivGifImage.observedParams(): DivImageParams {
     return DivImageParams(
-        imageUrl = gifUrl?.observedValue(),
+        imageUrl = gifUrl?.observedValue()?.toAndroidUri(),
         contentScale = scale.observedContentScale(),
         alignment = observedAlignment(contentAlignmentHorizontal, contentAlignmentVertical),
         transformations = emptyList(),

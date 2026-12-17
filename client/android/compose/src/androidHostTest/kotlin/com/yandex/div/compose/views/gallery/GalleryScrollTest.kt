@@ -40,51 +40,52 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.views.gallery.scroll.GalleryScrollDestination
 import com.yandex.div.compose.views.gallery.scroll.galleryScrollLayout
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.parser.TypeHelper
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.matchParent
-import com.yandex.div.test.data.scrollByAction
-import com.yandex.div.test.data.scrollToAction
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.throwingErrorLogger
-import com.yandex.div.test.data.trigger
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.visibilityExpression
-import com.yandex.div.test.data.wrapContent
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionScrollBy
-import com.yandex.div2.DivActionScrollDestination
-import com.yandex.div2.DivData
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivGallery
-import com.yandex.div2.DivMatchParentSize
-import com.yandex.div2.DivSize
-import com.yandex.div2.DivSizeUnitValue
-import com.yandex.div2.EndDestination
-import com.yandex.div2.IndexDestination
-import com.yandex.div2.OffsetDestination
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionScrollBy
+import com.yandex.div.model.DivActionScrollDestination
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivGallery
+import com.yandex.div.model.DivMatchParentSize
+import com.yandex.div.model.DivSize
+import com.yandex.div.model.DivSizeUnitValue
+import com.yandex.div.model.EndDestination
+import com.yandex.div.model.IndexDestination
+import com.yandex.div.model.OffsetDestination
+import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.ExpressionValueConversion
+import com.yandex.div.model.value.TypeHelper
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.matchParent
+import com.yandex.div.test.model.scrollByAction
+import com.yandex.div.test.model.scrollToAction
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.throwingErrorHandler
+import com.yandex.div.test.model.trigger
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.visibilityExpression
+import com.yandex.div.test.model.wrapContent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.test.fail
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 private const val MAX_SCROLL_START_FRAMES = 200
 
@@ -1317,22 +1318,24 @@ class GalleryScrollTest {
                 } else {
                     DivEdgeInsets(top = intExpression("@{start_padding}"))
                 },
-                scrollContentAlignment = Expression.MutableExpression(
+                scrollContentAlignment = MutableExpression(
                     expressionKey = "test",
                     rawExpression = "@{alignment}",
                     converter = DivGallery.ContentAlignment::fromString,
                     validator = { true },
-                    logger = throwingErrorLogger,
+                    valueConversion = ExpressionValueConversion.DEFAULT,
+                    evaluationErrorHandler = throwingErrorHandler,
                     typeHelper = TypeHelper.from(default = DivGallery.ContentAlignment.CENTER) {
                         it is DivGallery.ContentAlignment
                     },
                 ),
-                scrollMode = Expression.MutableExpression(
+                scrollMode = MutableExpression(
                     expressionKey = "test",
                     rawExpression = "@{scroll_mode}",
                     converter = DivGallery.ScrollMode::fromString,
                     validator = { true },
-                    logger = throwingErrorLogger,
+                    valueConversion = ExpressionValueConversion.DEFAULT,
+                    evaluationErrorHandler = throwingErrorHandler,
                     typeHelper = TypeHelper.from(default = DivGallery.ScrollMode.DEFAULT) {
                         it is DivGallery.ScrollMode
                     },

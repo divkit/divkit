@@ -13,8 +13,8 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.internal.VideoEventSource
 import com.yandex.div.compose.internal.VideoEventSource.Event
 import com.yandex.div.compose.video.DivVideoPlayer
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivVideo
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivVideo
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch

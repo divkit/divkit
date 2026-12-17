@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
-import com.yandex.div2.DivGallery
+import com.yandex.div.model.DivGallery
 import kotlinx.coroutines.flow.first
 
 /**

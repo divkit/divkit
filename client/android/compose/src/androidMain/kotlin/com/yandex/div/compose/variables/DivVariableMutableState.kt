@@ -11,10 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.variables.DeclarationObserver
-import com.yandex.div.json.missingVariable
-import com.yandex.div2.DivEvaluableType
+import com.yandex.div.model.DivEvaluableType
+import com.yandex.div.parser.json.missingVariable
+import com.yandex.div.runtime.variable.DeclarationObserver
+import com.yandex.div.runtime.variable.Variable
 
 @Composable
 internal fun mutableStateFromVariable(

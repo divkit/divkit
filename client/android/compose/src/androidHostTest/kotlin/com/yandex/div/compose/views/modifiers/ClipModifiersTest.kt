@@ -3,11 +3,11 @@ package com.yandex.div.compose.views.modifiers
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.test.data.border
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.cornersRadius
-import com.yandex.div2.DivExtension
-import com.yandex.div2.DivFocus
+import com.yandex.div.model.DivExtension
+import com.yandex.div.model.DivFocus
+import com.yandex.div.test.model.border
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.cornersRadius
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals

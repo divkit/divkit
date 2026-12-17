@@ -1,9 +1,11 @@
 package com.yandex.divkit.demo.regression
 
 import android.net.Uri
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div2.DivData
+import com.yandex.div.core.json.asJsonObject
+import com.yandex.div.model.DivData
+import com.yandex.div.parser.json.context.DivParsingEnvironment
+import com.yandex.div.parser.json.fromJson
+import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import com.yandex.divkit.regression.utils.AssetReader
 import org.json.JSONObject
 
@@ -26,9 +28,9 @@ internal fun AssetReader.readScenarioJson(scenarioPath: String): ScenarioJson {
 
 internal fun parseDivData(templatesJson: JSONObject?, cardJson: JSONObject): DivData {
     val environment = DivParsingEnvironment(ParsingErrorLogger.LOG).apply {
-        if (templatesJson != null) parseTemplates(templatesJson)
+        if (templatesJson != null) parseTemplates(templatesJson.asJsonObject())
     }
-    return DivData(environment, cardJson)
+    return DivData.fromJson(environment, cardJson.asJsonObject())
 }
 
 internal fun parseSetDataPath(url: Uri): String? {

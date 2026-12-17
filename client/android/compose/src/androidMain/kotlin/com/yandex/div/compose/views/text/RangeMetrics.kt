@@ -14,10 +14,10 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.font.LineMetrics
 import com.yandex.div.compose.utils.toPx
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivSizeUnit
-import com.yandex.div2.DivText
-import com.yandex.div2.DivTextAlignmentVertical
+import com.yandex.div.model.DivSizeUnit
+import com.yandex.div.model.DivText
+import com.yandex.div.model.DivTextAlignmentVertical
+import com.yandex.div.model.expression.ConstantExpression
 import kotlin.math.roundToInt
 
 @Immutable
@@ -145,7 +145,7 @@ private fun resolveRangeMetrics(
 @Composable
 internal fun DivText.Range.observeFontSizeUnit(component: DivLocalComponent): DivSizeUnit {
     val usesUnit = fontSize != null || lineHeight != null || topOffset != null ||
-        (baselineOffset as? Expression.ConstantExpression)?.value != 0.0
+        (baselineOffset as? ConstantExpression)?.value != 0.0
     return if (usesUnit) fontSizeUnit.observedValue(component) else DivSizeUnit.SP
 }
 

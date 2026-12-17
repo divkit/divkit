@@ -19,9 +19,11 @@ import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.histogram.DivHistogramConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
 import com.yandex.div.core.histogram.HistogramFilter
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div2.DivData
+import com.yandex.div.core.json.asJsonObject
+import com.yandex.div.model.DivData
+import com.yandex.div.parser.json.context.DivParsingEnvironment
+import com.yandex.div.parser.json.fromJson
+import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import com.yandex.divkit.benchmark.div.histogram.LoggingHistogramBridge
 import com.yandex.divkit.regression.utils.AssetReader
 import kotlinx.coroutines.Dispatchers
@@ -107,9 +109,9 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
         val json = AssetReader(this).readJson(assetName)
         val templatesJson = json.optJSONObject("templates")
         val environment = DivParsingEnvironment(FailingReporter).apply {
-            if (templatesJson != null) parseTemplates(templatesJson)
+            if (templatesJson != null) parseTemplates(templatesJson.asJsonObject())
         }
-        return DivData(environment, json.getJSONObject("card"))
+        return DivData.fromJson(environment, json.getJSONObject("card").asJsonObject())
     }
 
     private fun createDivContext(): DivContext {

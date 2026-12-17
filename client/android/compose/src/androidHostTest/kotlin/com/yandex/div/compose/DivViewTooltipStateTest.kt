@@ -9,24 +9,24 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.setStateAction
-import com.yandex.div.test.data.showTooltipAction
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
-import com.yandex.div2.DivTooltip
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivTooltip
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.setStateAction
+import com.yandex.div.test.model.showTooltipAction
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
 class DivViewTooltipStateTest {

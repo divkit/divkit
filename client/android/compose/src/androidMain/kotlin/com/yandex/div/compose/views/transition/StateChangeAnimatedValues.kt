@@ -3,7 +3,7 @@ package com.yandex.div.compose.views.transition
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.lerp
-import com.yandex.div2.DivSlideTransition
+import com.yandex.div.model.DivSlideTransition
 
 internal data class AnimatedAppearance(
     val alphas: List<AnimatedFloat> = emptyList(),

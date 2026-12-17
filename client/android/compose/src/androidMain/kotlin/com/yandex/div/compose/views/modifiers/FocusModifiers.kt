@@ -1,7 +1,7 @@
 package com.yandex.div.compose.views.modifiers
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -32,9 +32,9 @@ import com.yandex.div.compose.focus.RootFocusBindingStorage
 import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.views.inheritFocusVisibility
-import com.yandex.div2.Div
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivFocus
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivFocus
 
 @Composable
 internal fun Modifier.bindRootFocus(component: DivLocalComponent): Modifier {

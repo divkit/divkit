@@ -9,7 +9,7 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observeInsets
 import com.yandex.div.compose.utils.scroll.CrossAxisAlignment
 import com.yandex.div.compose.utils.toDp
-import com.yandex.div2.DivGallery
+import com.yandex.div.model.DivGallery
 
 /** Gallery properties observed once in [DivGalleryView] and shared by the list and grid layouts. */
 @Immutable

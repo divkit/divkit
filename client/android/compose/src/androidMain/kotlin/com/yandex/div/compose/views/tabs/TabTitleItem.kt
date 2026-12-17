@@ -20,7 +20,8 @@ import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.utils.observeInsets
 import com.yandex.div.compose.utils.observedValue
-import com.yandex.div2.DivTabs
+import com.yandex.div.compose.utils.toAndroidUri
+import com.yandex.div.model.DivTabs
 
 @Composable
 internal fun TabTitleItem(
@@ -64,7 +65,7 @@ private fun TabTitleDelimiter(delimiter: DivTabs.TabTitleDelimiter) {
     val component = LocalComponent.current
     val painter = rememberAsyncImagePainter(
         model = rememberImageRequest(
-            ImageRequestParams(data = delimiter.imageUrl.observedValue())
+            ImageRequestParams(data = delimiter.imageUrl.observedValue().toAndroidUri())
         ),
         imageLoader = component.imageLoader,
         onState = component.debugConfiguration.imagePainterStateListener

@@ -48,7 +48,7 @@ import com.yandex.div.compose.utils.isRtlLayout
 import com.yandex.div.compose.utils.mirrorHorizontallyIfRtl
 import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.views.modifiers.fixedIntrinsics
-import com.yandex.div2.DivTabs
+import com.yandex.div.model.DivTabs
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 

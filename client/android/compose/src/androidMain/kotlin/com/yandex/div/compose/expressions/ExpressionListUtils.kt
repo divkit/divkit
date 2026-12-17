@@ -5,9 +5,11 @@ import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div.json.expressions.ConstantExpressionList
-import com.yandex.div.json.expressions.ExpressionList
-import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.model.expression.ConstantExpressionList
+import com.yandex.div.model.expression.ExpressionList
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.expression.observe
 
 @Composable
 internal fun <T : Any> ExpressionList<T>.observedValue(): List<T> {

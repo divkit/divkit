@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.utils.reportError
-import com.yandex.div2.DivLayoutProvider
+import com.yandex.div.model.DivLayoutProvider
 
 @Composable
 internal fun Modifier.layoutProvider(layoutProvider: DivLayoutProvider): Modifier {

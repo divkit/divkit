@@ -13,21 +13,21 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.setStateAction
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.variable
-import com.yandex.div2.DivData
-import kotlin.test.BeforeTest
-import kotlin.test.Test
+import com.yandex.div.model.DivData
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.setStateAction
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.variable
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 @RunWith(AndroidJUnit4::class)
 class DivViewRecompositionTest {

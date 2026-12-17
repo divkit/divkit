@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import coil3.request.ImageRequest
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivBase
 import dev.zacsweers.metro.Inject
 
 /**

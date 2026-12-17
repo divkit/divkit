@@ -11,8 +11,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.mockLocalComponent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test

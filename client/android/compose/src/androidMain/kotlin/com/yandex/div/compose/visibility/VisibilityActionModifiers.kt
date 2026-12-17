@@ -6,10 +6,10 @@ import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivDisappearAction
-import com.yandex.div2.DivSightAction
-import com.yandex.div2.DivVisibilityAction
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivDisappearAction
+import com.yandex.div.model.DivSightAction
+import com.yandex.div.model.DivVisibilityAction
 
 @Composable
 internal fun Modifier.visibilityActions(data: DivBase): Modifier {

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.yandex.div.compose.utils.applyIfNotNull
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivBase
 
 @Composable
 internal fun DivImageBaseView(

@@ -28,6 +28,8 @@ import com.yandex.div.model.value.doNotConvert
 import com.yandex.div.model.value.json.ANY_TO_URL_REFERENCE
 import com.yandex.div.model.value.json.TYPE_HELPER_URL_REFERENCE
 
+public val throwingErrorHandler: (Exception) -> Unit = { throw it }
+
 public fun <T : Any> constant(value: T): ConstantExpression<T> = ConstantExpression(value)
 
 public fun expression(expression: String, failOnError: Boolean = true): Expression<String> =
@@ -99,7 +101,7 @@ internal inline fun <reified T : Enum<T>> enumExpression(
     default: T,
     noinline converter: (String) -> T?,
     key: String = "test",
-    noinline onError: (Exception) -> Unit = { throw it },
+    noinline onError: (Exception) -> Unit = throwingErrorHandler,
 ): Expression<T> = mutableExpression(
     expression,
     TypeHelper.from(default) { it is T },
@@ -113,7 +115,7 @@ private fun <R, T : Any> mutableExpression(
     typeHelper: TypeHelper<T>,
     converter: ((R) -> T?)?,
     key: String = "test",
-    onError: (Exception) -> Unit = { throw it },
+    onError: (Exception) -> Unit = throwingErrorHandler,
 ): Expression<T> = MutableExpression(
     expressionKey = key,
     rawExpression = expression,

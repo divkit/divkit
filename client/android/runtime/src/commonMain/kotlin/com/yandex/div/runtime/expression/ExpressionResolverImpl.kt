@@ -21,10 +21,11 @@ import com.yandex.div.model.value.ValueValidator
  * Use the resolver on the scope's thread and close it when the scope is disposed.
  */
 @InternalApi
-public class ExpressionResolverImpl(
+public open class ExpressionResolverImpl(
     scope: ExpressionScope,
 ) : ExpressionResolver, AutoCloseable {
 
+    private val preparedValue = scope.preparedValue
     private val evaluator = Evaluator(scope.createEvaluationContext())
     private val logger = scope.logger::logError
     private val scopedSubscriptions = ExpressionSubscriptions(scope)
@@ -126,7 +127,7 @@ public class ExpressionResolverImpl(
         val key = expression.expressionKey
         val rawExpression = expression.rawExpression
         return try {
-            evaluator.eval<Any>(expression.evaluable)
+            preparedValue?.invoke(rawExpression) ?: evaluator.eval<Any>(expression.evaluable)
         } catch (e: EvaluableException) {
             throw when (e) {
                 is MissingVariableException -> missingVariable(rawExpression, e.variableName, e)

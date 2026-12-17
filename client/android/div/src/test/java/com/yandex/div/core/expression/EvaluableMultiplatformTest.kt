@@ -14,8 +14,8 @@ import com.yandex.div.internal.util.UiThreadHandler
 import com.yandex.div.internal.util.map
 import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.rule.LocaleRule
+import com.yandex.div.test.crossplatform.LegacyParsingUtils
 import com.yandex.div.test.crossplatform.ParsingResult
-import com.yandex.div.test.crossplatform.ParsingUtils
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -180,7 +180,7 @@ class EvaluableMultiplatformTest(
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
         fun cases(): List<ParsingResult<ExpressionTestCase>> {
-            val cases = ParsingUtils.parseFiles("expression_test_data") { file, json ->
+            val cases = LegacyParsingUtils.parseFiles("expression_test_data") { file, json ->
                 ExpressionTestCaseUtils.parseTestCases(json, file.name)
             }
             ExpressionTestCaseUtils.checkDuplicates(cases.asSequence())

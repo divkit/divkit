@@ -12,10 +12,10 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.gradient.observeLinearGradient
 import com.yandex.div.compose.utils.gradient.observeRadialGradient
+import com.yandex.div.model.DivAnimatedTextGradient
+import com.yandex.div.model.DivStaticTextGradient
+import com.yandex.div.model.DivTextGradient
 import com.yandex.div.render.common.gradient.AnimatedGradientMath
-import com.yandex.div2.DivAnimatedTextGradient
-import com.yandex.div2.DivStaticTextGradient
-import com.yandex.div2.DivTextGradient
 
 @Composable
 internal fun DivTextGradient.observedValue(): Brush? {

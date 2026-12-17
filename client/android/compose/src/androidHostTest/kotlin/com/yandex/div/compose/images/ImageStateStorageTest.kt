@@ -5,8 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.request.ImageRequest
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
+import com.yandex.div.model.Div
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock

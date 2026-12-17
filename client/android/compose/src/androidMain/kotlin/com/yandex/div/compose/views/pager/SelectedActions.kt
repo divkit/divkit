@@ -19,8 +19,8 @@ import com.yandex.div.compose.pager.PagerLayoutSnapshot
 import com.yandex.div.compose.pager.mainAxisViewportSize
 import com.yandex.div.compose.pager.snappedItem
 import com.yandex.div.compose.views.tabs.LocalIsMeasurementPass
+import com.yandex.div.model.Div
 import com.yandex.div.render.common.pager.PagerItemWindow
-import com.yandex.div2.Div
 import kotlinx.coroutines.flow.filterNotNull
 
 internal fun interface PagerSelectedActionsHandler {

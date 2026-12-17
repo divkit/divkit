@@ -5,18 +5,18 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.context.DivViewCoroutineScopeProvider
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.di.Names
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.network.DivNetworkClient
 import com.yandex.div.core.network.DivNetworkRequest
 import com.yandex.div.core.network.readBytes
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div2.DivPatch
+import com.yandex.div.model.DivPatch
+import com.yandex.div.parser.json.DivKitJsonParser
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 
 @DivViewScope
 @Inject
@@ -53,10 +53,10 @@ internal class PatchDownloader(
             }
 
             val body = response.body ?: error("Empty patch response")
-            val json = JSONObject(body.readBytes().decodeToString())
-            val environment = DivParsingEnvironment({ reporter.reportError(it) })
-            json.optJSONObject("templates")?.let { environment.parseTemplates(it) }
-            DivPatch(environment, json.getJSONObject("patch"))
+            val json = JsonObject(body.readBytes().decodeToString())
+            val parser = DivKitJsonParser.Builder().logger { reporter.reportError(it) }.build()
+            json.optObject("templates")?.let(parser::retainTemplates)
+            parser.deserializePatch(json.getObject("patch"))
         }
     }
 }

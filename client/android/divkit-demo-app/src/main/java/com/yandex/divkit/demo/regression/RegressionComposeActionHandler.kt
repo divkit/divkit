@@ -4,7 +4,7 @@ import androidx.compose.runtime.MutableState
 import com.yandex.div.compose.actions.DivActionData
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivExternalActionHandler
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import com.yandex.divkit.regression.utils.AssetReader
 
 class RegressionComposeActionHandler(

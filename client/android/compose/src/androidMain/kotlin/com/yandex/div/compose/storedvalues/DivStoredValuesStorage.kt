@@ -3,7 +3,7 @@ package com.yandex.div.compose.storedvalues
 import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
-import com.yandex.div.data.StoredValue
+import com.yandex.div.runtime.storedvalue.StoredValue
 
 /**
  * Reads and writes already evaluated [StoredValue]s in the storage shared with

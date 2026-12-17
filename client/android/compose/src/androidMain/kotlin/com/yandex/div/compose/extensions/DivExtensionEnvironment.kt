@@ -5,9 +5,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.Div
-import com.yandex.div2.DivExtension
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivExtension
+import com.yandex.div.runtime.expression.ExpressionResolver
 
 /**
  * Context for applying a `div-extension` to the element.

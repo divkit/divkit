@@ -1,7 +1,7 @@
 package com.yandex.div.compose.state
 
 import com.yandex.div.compose.di.DivContextScope
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import dev.zacsweers.metro.Inject
 import java.util.WeakHashMap
 

@@ -1,9 +1,10 @@
 package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.tooltips.TooltipStateStorage
-import com.yandex.div.internal.actions.DivUntypedAction
-import com.yandex.div2.DivActionHideTooltip
-import com.yandex.div2.DivActionShowTooltip
+import com.yandex.div.model.DivActionHideTooltip
+import com.yandex.div.model.DivActionShowTooltip
+import com.yandex.div.runtime.action.DivUntypedAction
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject

@@ -22,7 +22,7 @@ import com.yandex.div.compose.DivView
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.screenshot.ScreenshotTestConfiguration
 import com.yandex.div.compose.setContentWithDivContext
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -42,7 +42,7 @@ class DivStateArticleTransitionTest {
     @Test
     fun `article expands slides comments in and collapses`() {
         val file = File("../../../test_data/regression_test_data/animations/article_with_transitions.json")
-        val data = ScreenshotTestConfiguration(file.name, JSONObject(file.readText())).parseDivData()
+        val data = ScreenshotTestConfiguration(file.name, JsonObject(file.readText())).parseDivData()
         lateinit var view: View
         rule.mainClock.autoAdvance = false
         rule.setContentWithDivContext(divConfiguration {}) {

@@ -7,10 +7,10 @@ import com.yandex.div.compose.utils.TestNetworkClient
 import com.yandex.div.core.network.DivNetworkClient
 import com.yandex.div.core.network.DivNetworkResponse
 import com.yandex.div.core.network.DivNetworkResponseBody
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div.test.data.change
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivPatch
+import com.yandex.div.model.DivPatch
+import com.yandex.div.parser.json.DivKitJsonParser
+import com.yandex.div.test.model.change
+import com.yandex.div.test.model.text
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
@@ -120,7 +120,7 @@ class PatchDownloaderTest {
 
         download()
 
-        assertContains(reporter.errors.single(), "cannot be converted to JSONObject")
+        assertContains(reporter.errors.single(), "Expected JSON object")
         verify(response).close()
     }
 
@@ -156,8 +156,11 @@ class PatchDownloaderTest {
     private fun assertAppliedPatch(expected: DivPatch) {
         val patch = argumentCaptor<DivPatch>()
         verify(patchCoordinator).applyPatch(patch.capture(), any())
-        val expressionResolver = ExpressionResolver.EMPTY
-        assertTrue(expected.equals(patch.firstValue, expressionResolver, expressionResolver))
+        val parser = DivKitJsonParser.Builder().build()
+        assertEquals(
+            parser.serializePatch(expected).asKtxJsonObject(),
+            parser.serializePatch(patch.firstValue).asKtxJsonObject(),
+        )
     }
 
     private fun mockResponse(json: String) {

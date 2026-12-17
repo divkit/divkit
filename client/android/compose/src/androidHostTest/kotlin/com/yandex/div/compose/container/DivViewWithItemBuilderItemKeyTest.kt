@@ -6,23 +6,23 @@ import androidx.compose.ui.test.performClick
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.arrayExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.variable
-import com.yandex.div2.Div
-import org.json.JSONArray
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.Div
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.variable
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
@@ -55,10 +55,10 @@ class DivViewWithItemBuilderItemKeyTest(private val case: Case) {
 
     class Case(
         private val name: String,
-        val elements: JSONArray,
+        val elements: JsonArray,
         val clicked: String,
         val expected: List<String>,
-        val updatedElements: JSONArray? = null,
+        val updatedElements: JsonArray? = null,
         val id: Expression<String>? = expression("@{it.getString('id')}"),
     ) {
         override fun toString() = name

@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.DivVisibility
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test

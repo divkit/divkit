@@ -1,16 +1,17 @@
 package com.yandex.div.compose.screenshot
 
 import androidx.compose.ui.unit.LayoutDirection
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.model.DivData
+import com.yandex.div.parser.json.context.DivParsingEnvironment
+import com.yandex.div.parser.json.fromJson
 import com.yandex.div.test.crossplatform.androidSnapshotFontScale
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div2.DivData
-import org.json.JSONObject
 import kotlin.test.fail
 
 class ScreenshotTestConfiguration(
     val name: String,
-    private val json: JSONObject,
-    private val configurationJson: JSONObject? = json.optJSONObject("configuration")
+    private val json: JsonObject,
+    private val configurationJson: JsonObject? = json.optObject("configuration")
 ) {
     val fontScale = json.androidSnapshotFontScale
     val failOnParsingError = configurationJson?.optBoolean("fail_on_parsing_error", true) ?: true
@@ -25,7 +26,7 @@ class ScreenshotTestConfiguration(
         }
 
     fun parseDivData(): DivData {
-        return DivData(
+        return DivData.fromJson(
             DivParsingEnvironment(
                 logger = {
                     if (failOnParsingError) {
@@ -33,11 +34,9 @@ class ScreenshotTestConfiguration(
                     }
                 }
             ).apply {
-                json.optJSONObject("templates")?.let {
-                    parseTemplates(it)
-                }
+                json.optObject("templates")?.let(::parseTemplates)
             },
-            json.getJSONObject("card")
+            json.getObject("card")
         )
     }
 

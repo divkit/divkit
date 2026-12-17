@@ -5,18 +5,18 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.createStateStorage
 import com.yandex.div.compose.mockLocalComponent
 import com.yandex.div.compose.tooltips.tooltipStateNamespace
-import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DivStateStorageTest {

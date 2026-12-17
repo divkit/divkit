@@ -6,7 +6,7 @@ import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.actions.DivCustomActionData
 import com.yandex.div.compose.actions.DivExternalActionHandler
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
 import kotlin.test.assertEquals
 
 class TestExternalActionHandler : DivExternalActionHandler {
@@ -54,7 +54,7 @@ class TestExternalActionHandler : DivExternalActionHandler {
 
 fun actionData(
     id: String? = null,
-    payload: JSONObject? = null,
+    payload: JsonObject? = null,
     source: DivActionSource = DivActionSource.TAP,
     url: String? = null,
     logUrl: String? = null,

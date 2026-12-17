@@ -10,9 +10,9 @@ import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.views.container.observeSeparatorStroke
 import com.yandex.div.compose.views.container.resolveSeparatorVisibility
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivDrawable
-import com.yandex.div2.DivShape
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivDrawable
+import com.yandex.div.model.DivShape
 
 /** The separator to draw, or null when it is not shown anywhere. */
 @Composable

@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.expression.Expression
 
 /**
  * A grid child placed in the grid; [component] is the scope the properties of [base] are read in.

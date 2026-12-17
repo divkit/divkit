@@ -13,28 +13,29 @@ import com.yandex.div.compose.setContent
 import com.yandex.div.compose.utils.gradient.LinearGradientBrush
 import com.yandex.div.compose.utils.gradient.RadialGradientBrush
 import com.yandex.div.core.DivAnimationsEnabledProvider
-import com.yandex.div.json.expressions.ConstantExpressionList
-import com.yandex.div.json.expressions.Expression
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAnimatedTextGradient
+import com.yandex.div.model.DivRadialGradient
+import com.yandex.div.model.DivStaticTextGradient
+import com.yandex.div.model.DivText
+import com.yandex.div.model.DivTextGradient
+import com.yandex.div.model.expression.ConstantExpressionList
+import com.yandex.div.model.expression.Expression
 import com.yandex.div.render.common.gradient.AnimatedGradientMath
-import com.yandex.div.test.data.animatedTextGradient
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
-import com.yandex.div2.DivAnimatedTextGradient
-import com.yandex.div2.DivRadialGradient
-import com.yandex.div2.DivStaticTextGradient
-import com.yandex.div2.DivText
-import com.yandex.div2.DivTextGradient
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertNotNull
+import com.yandex.div.test.model.animatedTextGradient
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Before
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.util.ReflectionHelpers.getField
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import com.yandex.div.core.type.Color as DivColor
 
 @RunWith(AndroidJUnit4::class)
 class AnimatedTextGradientTest {
@@ -87,7 +88,7 @@ class AnimatedTextGradientTest {
     @Test
     fun `controlled frame time translates the radial gradient in DivText`() {
         val radial = DivRadialGradient(
-            colors = ConstantExpressionList(listOf(0xFFFF0000.toInt(), 0xFF0000FF.toInt())),
+            colors = ConstantExpressionList(listOf(0xFFFF0000.toInt(), 0xFF0000FF.toInt()).map(DivColor::create)),
         )
         val gradient = DivTextGradient.Animated(
             DivAnimatedTextGradient(
@@ -132,7 +133,7 @@ class AnimatedTextGradientTest {
         val range = DivText.Range(
             start = Expression.constant(0L),
             end = Expression.constant(4L),
-            textColor = Expression.constant(RANGE_COLOR),
+            textColor = Expression.constant(DivColor.create(RANGE_COLOR)),
         )
         render(animatedText(ranges = listOf(range)))
 

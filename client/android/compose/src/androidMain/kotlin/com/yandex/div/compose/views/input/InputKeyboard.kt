@@ -13,8 +13,8 @@ import com.yandex.div.compose.actions.observedEnabledActions
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivInput
-import com.yandex.div2.DivInputMask
+import com.yandex.div.model.DivInput
+import com.yandex.div.model.DivInputMask
 
 /**
  * The keyboard of an input and what its Enter key does.

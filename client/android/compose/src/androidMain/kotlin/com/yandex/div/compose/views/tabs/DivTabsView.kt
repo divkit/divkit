@@ -35,8 +35,9 @@ import com.yandex.div.compose.utils.scroll.IntrinsicSizeBarrier
 import com.yandex.div.compose.utils.scroll.restrictParentScroll
 import com.yandex.div.compose.views.DivBlockView
 import com.yandex.div.compose.views.modifiers.fixedIntrinsics
-import com.yandex.div2.DivSize
-import com.yandex.div2.DivTabs
+import com.yandex.div.model.DivSize
+import com.yandex.div.model.DivTabs
+import com.yandex.div.runtime.expression.evaluate
 import kotlinx.coroutines.launch
 
 @Composable

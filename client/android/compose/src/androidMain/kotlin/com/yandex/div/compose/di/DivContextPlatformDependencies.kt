@@ -5,8 +5,8 @@ import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.images.transformations.TransformationFactory
 import com.yandex.div.compose.network.NetworkRestorationController
 import com.yandex.div.compose.video.DivVideoPlayerFactory
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div2.DivExtension
+import com.yandex.div.model.DivExtension
+import com.yandex.div.runtime.variable.DivVariableController
 import dev.zacsweers.metro.Named
 
 internal interface DivContextPlatformDependencies {

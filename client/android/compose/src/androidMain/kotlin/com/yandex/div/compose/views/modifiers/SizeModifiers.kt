@@ -27,10 +27,10 @@ import com.yandex.div.compose.utils.toHorizontalAlignment
 import com.yandex.div.compose.utils.toVerticalAlignment
 import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.compose.views.image.imageAspectRatio
-import com.yandex.div2.Div
-import com.yandex.div2.DivSize
-import com.yandex.div2.DivSizeUnitValue
-import com.yandex.div2.DivWrapContentSize
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivSize
+import com.yandex.div.model.DivSizeUnitValue
+import com.yandex.div.model.DivWrapContentSize
 
 /**
  * [DivBlockLayoutParams.matchParentWidth] and [DivBlockLayoutParams.matchParentHeight] resolve the

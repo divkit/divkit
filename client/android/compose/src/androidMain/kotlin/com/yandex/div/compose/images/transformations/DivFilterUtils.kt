@@ -6,7 +6,7 @@ import coil3.transform.Transformation
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.utils.isRtlLayout
-import com.yandex.div2.DivFilter
+import com.yandex.div.model.DivFilter
 
 @Composable
 internal fun List<DivFilter>?.observedTransformations(): List<Transformation> {

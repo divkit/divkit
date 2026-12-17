@@ -10,8 +10,8 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.hasElement
 import com.yandex.div.compose.variables.mutableStateFromBooleanVariable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivInputValidator
+import com.yandex.div.model.DivInputValidator
+import com.yandex.div.model.expression.Expression
 
 /**
  * Writes the validity of [text] to the variables of the validators that have one and returns the validators

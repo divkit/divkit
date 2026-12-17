@@ -17,12 +17,12 @@ import com.yandex.div.compose.di.Names
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.pager.DivPagerStateStorage
 import com.yandex.div.compose.visibility.VisibilityTransitionStorage
-import com.yandex.div.internal.patch.DivPatchApply
-import com.yandex.div.internal.patch.DivPatchMap
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivData
-import com.yandex.div2.DivPatch
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivPatch
+import com.yandex.div.runtime.patch.DivPatchApply
+import com.yandex.div.runtime.patch.DivPatchMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 

@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.views.input.mask.InputMask
-import com.yandex.div2.DivInput
+import com.yandex.div.model.DivInput
 
 @Composable
 internal fun DivInput.rememberInputConfig(mask: InputMask?): InputConfig {

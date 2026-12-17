@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.variables.mutableStateFromVariable
-import com.yandex.div2.DivSlider
+import com.yandex.div.model.DivSlider
 import kotlin.math.roundToLong
 
 @Composable

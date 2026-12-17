@@ -19,10 +19,10 @@ import com.yandex.div.compose.utils.observedDpValue
 import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.views.modifiers.padding
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivDrawable
-import com.yandex.div2.DivShape
-import com.yandex.div2.DivStroke
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivDrawable
+import com.yandex.div.model.DivShape
+import com.yandex.div.model.DivStroke
 
 @Composable
 internal fun ContainerSeparator(

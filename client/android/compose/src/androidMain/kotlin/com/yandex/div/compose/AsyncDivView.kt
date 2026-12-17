@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import com.yandex.div.compose.async.AsyncDivViewBinding
 import com.yandex.div.compose.async.prepareBinding
 import com.yandex.div.core.annotations.ExperimentalApi
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import kotlinx.coroutines.withContext
 
 /**

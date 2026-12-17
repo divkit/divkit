@@ -13,7 +13,7 @@ import androidx.compose.ui.geometry.Rect
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.di.Names
-import com.yandex.div2.DivTooltip
+import com.yandex.div.model.DivTooltip
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import kotlinx.coroutines.flow.first

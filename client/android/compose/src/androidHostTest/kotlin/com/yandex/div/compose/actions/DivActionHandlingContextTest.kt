@@ -6,22 +6,23 @@ import com.yandex.div.compose.DivConfiguration
 import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.actionData
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.customAction
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div.test.data.variable
-import com.yandex.div2.DivAction
+import com.yandex.div.model.DivAction
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.customAction
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.uriExpression
+import com.yandex.div.test.model.variable
 import org.junit.runner.RunWith
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
@@ -115,8 +116,8 @@ class DivActionHandlingContextTest {
         val root = ambiguousView.rootLocalComponent
         val first = ambiguousView.getOwnComponent(firstTarget.value(), root)
         val second = ambiguousView.getOwnComponent(secondTarget.value(), root)
-        assertEquals("first", first.expressionResolver.getVariable("counter")?.getValue())
-        assertEquals("second", second.expressionResolver.getVariable("counter")?.getValue())
+        assertEquals("first", first.expressionResolver.variableSource.getMutableVariable("counter")?.getValue())
+        assertEquals("second", second.expressionResolver.variableSource.getMutableVariable("counter")?.getValue())
     }
 
     @Test
@@ -160,7 +161,7 @@ class DivActionHandlingContextTest {
         )
         assertEquals(
             "updated_before",
-            targetComponent.expressionResolver.getVariable("counter")?.getValue(),
+            targetComponent.expressionResolver.variableSource.getMutableVariable("counter")?.getValue(),
         )
     }
 
@@ -195,7 +196,7 @@ class DivActionHandlingContextTest {
         assertEquals("from source", payloadValue)
         assertEquals(
             "scope",
-            action.firstValue.scopeExpressionResolver?.getVariable("counter")?.getValue(),
+            action.firstValue.scopeVariableSource?.getMutableVariable("counter")?.getValue(),
         )
     }
 
@@ -215,14 +216,14 @@ class DivActionHandlingContextTest {
     fun `property setter updates the nearest scope using new_value`() {
         handlePropertySetter()
 
-        assertEquals(6L, nearScope.expressionResolver.getVariable("counter")?.getValue())
+        assertEquals(6L, nearScope.expressionResolver.variableSource.getMutableVariable("counter")?.getValue())
     }
 
     @Test
     fun `property setter leaves the farther scope unchanged`() {
         handlePropertySetter()
 
-        assertEquals(200L, farScope.expressionResolver.getVariable("counter")?.getValue())
+        assertEquals(200L, farScope.expressionResolver.variableSource.getMutableVariable("counter")?.getValue())
     }
 
     private fun handleActionWithMissingScope() {

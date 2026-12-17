@@ -2,7 +2,7 @@ package com.yandex.div.compose.views.modifiers
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivBase
 
 internal fun Modifier.clipToBounds(data: DivBase, hasWildcardExtensions: Boolean): Modifier {
     // borderStrokeAndClip already installs a clipping layer when either radius is specified,

@@ -15,20 +15,20 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.custom.DivCustomViewFactory
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.custom
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.showTooltipAction
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivTooltip
-import kotlin.test.Test
-import kotlin.test.assertSame
+import com.yandex.div.model.DivTooltip
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.custom
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.showTooltipAction
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.test.Test
+import kotlin.test.assertSame
 
 @RunWith(AndroidJUnit4::class)
 class LocalContextTest {

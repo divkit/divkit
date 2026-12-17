@@ -10,8 +10,8 @@ import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.text.observeBaseTextStyle
 import com.yandex.div.compose.utils.observedRoundedCornerShape
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivTabs
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivTabs
 
 private const val DEFAULT_LINE_HEIGHT_COEFFICIENT = 1.3f
 

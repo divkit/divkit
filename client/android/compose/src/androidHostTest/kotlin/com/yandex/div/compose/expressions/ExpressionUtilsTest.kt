@@ -14,10 +14,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.mockLocalComponent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.intExpression
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.model.expression.StringConstantExpression
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.intExpression
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -136,7 +137,7 @@ class ExpressionUtilsTest {
 
     @Test
     fun `observed value resolves constant with slashes`() {
-        val expression = Expression.constant("Hello, world! \\\\")
+        val expression = StringConstantExpression("Hello, world! \\\\")
         var observedValue by mutableStateOf("")
 
         setContent {

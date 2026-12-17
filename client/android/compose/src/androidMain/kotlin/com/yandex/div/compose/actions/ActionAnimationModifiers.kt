@@ -14,7 +14,7 @@ import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observedAnimationSpec
 import com.yandex.div.compose.utils.reportError
-import com.yandex.div2.DivAnimation
+import com.yandex.div.model.DivAnimation
 
 @Composable
 internal fun Modifier.actionAnimation(

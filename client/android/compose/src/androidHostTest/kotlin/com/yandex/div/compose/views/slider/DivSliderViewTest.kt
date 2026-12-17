@@ -17,31 +17,32 @@ import com.yandex.div.compose.actionData
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.slider
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivDrawable
-import com.yandex.div2.DivFixedSize
-import com.yandex.div2.DivGallery
-import com.yandex.div2.DivRoundedRectangleShape
-import com.yandex.div2.DivShape
-import com.yandex.div2.DivShapeDrawable
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivDrawable
+import com.yandex.div.model.DivFixedSize
+import com.yandex.div.model.DivGallery
+import com.yandex.div.model.DivRoundedRectangleShape
+import com.yandex.div.model.DivShape
+import com.yandex.div.model.DivShapeDrawable
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.slider
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import com.yandex.div.core.type.Color as DivColor
 
 @RunWith(AndroidJUnit4::class)
 class DivSliderViewTest {
@@ -348,7 +349,7 @@ class DivSliderViewTest {
                 id = "slider",
                 tickMarkStyle = DivDrawable.Shape(
                     DivShapeDrawable(
-                        color = constant(Color.BLACK),
+                        color = constant(DivColor.create(Color.BLACK)),
                         shape = DivShape.RoundedRectangle(
                             DivRoundedRectangleShape(
                                 itemHeight = DivFixedSize(value = constant(40L)),

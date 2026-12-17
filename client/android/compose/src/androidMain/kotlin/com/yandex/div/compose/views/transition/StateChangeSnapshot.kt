@@ -14,7 +14,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntOffset
-import com.yandex.div2.DivAppearanceTransition
+import com.yandex.div.model.DivAppearanceTransition
 import kotlinx.coroutines.launch
 
 internal class StateChangeSnapshotNode(

@@ -3,8 +3,12 @@ package com.yandex.div.compose.expressions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.yandex.div.compose.di.DivLocalComponent
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.model.expression.ConstantExpression
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.model.expression.StringConstantExpression
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.expression.observe
 import dev.zacsweers.metro.Inject
 import kotlin.reflect.KClass
 
@@ -13,12 +17,12 @@ internal class AndroidExpressionCacheResolver(
     private val resolver: ExpressionResolver,
 ) : ExpressionCache.Resolver {
     override fun <T : Any> evaluate(key: ExpressionCache.Key<T>): T =
-        (key as LegacyExpressionKey<T>).expression.evaluate(resolver)
+        (key as ModelExpressionKey<T>).expression.evaluate(resolver)
 
     override fun <T : Any> observe(
         key: ExpressionCache.Key<T>,
         onChange: (T) -> Unit,
-    ): AutoCloseable = (key as LegacyExpressionKey<T>).expression.observe(resolver, onChange)
+    ): AutoCloseable = (key as ModelExpressionKey<T>).expression.observe(resolver, onChange)
 }
 
 @Composable
@@ -37,16 +41,16 @@ internal fun <T : Any> cachedObservedValue(
 internal fun <T : Any> ExpressionCache.getOrCreate(
     expression: Expression<T>,
     valueType: KClass<T>,
-): ExpressionCacheRef<T> = getOrCreate(LegacyExpressionKey(expression, valueType))
+): ExpressionCacheRef<T> = getOrCreate(ModelExpressionKey(expression, valueType))
 
-private class LegacyExpressionKey<T : Any>(
+private class ModelExpressionKey<T : Any>(
     val expression: Expression<T>,
     private val valueType: KClass<T>,
 ) : ExpressionCache.Key<T> {
     private val rawExpression = expression.rawValue.toString()
 
     override fun equals(other: Any?): Boolean =
-        other is LegacyExpressionKey<*> &&
+        other is ModelExpressionKey<*> &&
             rawExpression == other.rawExpression && valueType == other.valueType
 
     override fun hashCode(): Int = 31 * rawExpression.hashCode() + valueType.hashCode()
@@ -66,6 +70,6 @@ internal fun <T : Any> Expression<T>.observedValue(
     component: DivLocalComponent,
     valueType: KClass<T>,
 ): T = when (this) {
-    is Expression.ConstantExpression -> evaluate(component.expressionResolver)
+    is ConstantExpression, is StringConstantExpression -> evaluate(component.expressionResolver)
     else -> cachedObservedValue(this, valueType, component)
 }

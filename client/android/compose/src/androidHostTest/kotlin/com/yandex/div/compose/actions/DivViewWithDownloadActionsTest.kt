@@ -17,22 +17,22 @@ import com.yandex.div.compose.actionData
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.compose.utils.TestNetworkClient
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.downloadAction
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.trigger
-import com.yandex.div2.DivData
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import com.yandex.div.model.DivData
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.downloadAction
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.trigger
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)

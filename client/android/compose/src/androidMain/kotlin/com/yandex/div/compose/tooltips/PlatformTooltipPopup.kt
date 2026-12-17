@@ -7,7 +7,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.yandex.div.compose.utils.DivPopup
-import com.yandex.div.internal.tooltip.TouchEventDispatcher
+import com.yandex.div.render.common.tooltip.TouchEventDispatcher
 
 @Composable
 internal fun PlatformTooltipPopup(

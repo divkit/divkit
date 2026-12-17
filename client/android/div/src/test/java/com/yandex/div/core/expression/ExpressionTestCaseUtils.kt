@@ -69,7 +69,7 @@ object ExpressionTestCaseUtils {
             )
             return ParsingResult.Success(testCase)
         } catch (e: JSONException) {
-            return ParsingResult.Error(fileName, json, e)
+            return ParsingResult.Error(fileName, json.toString(), e)
         }
     }
 

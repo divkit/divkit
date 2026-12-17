@@ -8,17 +8,18 @@ import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.utils.toEasing
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.model.DivActionAnimatorStart
 import com.yandex.div.model.DivAnimationDirection
+import com.yandex.div.model.DivAnimatorBase
+import com.yandex.div.model.DivCount
+import com.yandex.div.model.DivNumberAnimator
+import com.yandex.div.model.DivTypedValue
 import com.yandex.div.render.common.animation.isAlternated
 import com.yandex.div.render.common.animation.isReversed
 import com.yandex.div.render.common.animation.lastAnimationIteration
-import com.yandex.div2.DivActionAnimatorStart
-import com.yandex.div2.DivAnimatorBase
-import com.yandex.div2.DivCount
-import com.yandex.div2.DivNumberAnimator
-import com.yandex.div2.DivTypedValue
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.Variable
 import kotlin.math.floor
 
 internal class NumberAnimation(
@@ -208,7 +209,7 @@ internal fun buildNumberAnimation(
     reporter: DivReporter,
 ): NumberAnimation? {
     val resolver = localComponent.expressionResolver
-    val variable = resolver.getVariable(animator.variableName)
+    val variable = resolver.variableSource.getMutableVariable(animator.variableName)
     if (variable == null) {
         reporter.reportError("Number animator variable not found: '${animator.variableName}'")
         return null

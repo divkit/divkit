@@ -19,15 +19,15 @@ import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.utils.toPx
 import com.yandex.div.compose.utils.toTextUnit
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivCircleShape
-import com.yandex.div2.DivDrawable
-import com.yandex.div2.DivRoundedRectangleShape
-import com.yandex.div2.DivShape
-import com.yandex.div2.DivShapeDrawable
-import com.yandex.div2.DivSlider
-import com.yandex.div2.DivStroke
-import com.yandex.div2.DivStrokeStyle
+import com.yandex.div.model.DivCircleShape
+import com.yandex.div.model.DivDrawable
+import com.yandex.div.model.DivRoundedRectangleShape
+import com.yandex.div.model.DivShape
+import com.yandex.div.model.DivShapeDrawable
+import com.yandex.div.model.DivSlider
+import com.yandex.div.model.DivStroke
+import com.yandex.div.model.DivStrokeStyle
+import com.yandex.div.model.expression.Expression
 
 @Composable
 internal fun DivSlider.observeSliderStyles(

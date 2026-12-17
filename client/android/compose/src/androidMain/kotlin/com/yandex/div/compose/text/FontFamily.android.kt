@@ -3,9 +3,8 @@ package com.yandex.div.compose.text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontFamily
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div.core.json.asJsonObject
-import com.yandex.div2.DivFontWeight
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.model.DivFontWeight
 
 @Composable
 internal fun rememberFontFamily(font: FontParams): FontFamily {
@@ -16,9 +15,9 @@ internal fun FontParams(
     family: String?,
     weight: DivFontWeight?,
     weightValue: Int?,
-    variationSettings: JSONObject?,
+    variationSettings: JsonObject?,
 ): FontParams = FontParams(
     family = family,
     weight = weight.toFontWeight(weightValue),
-    variationSettings = variationSettings?.asJsonObject(),
+    variationSettings = variationSettings,
 )

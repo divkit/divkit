@@ -13,12 +13,12 @@ import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observedPxValue
 import com.yandex.div.compose.utils.toEasing
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivAnimationInterpolator
-import com.yandex.div2.DivAppearanceTransition
-import com.yandex.div2.DivFadeTransition
-import com.yandex.div2.DivScaleTransition
-import com.yandex.div2.DivSlideTransition
+import com.yandex.div.model.DivAnimationInterpolator
+import com.yandex.div.model.DivAppearanceTransition
+import com.yandex.div.model.DivFadeTransition
+import com.yandex.div.model.DivScaleTransition
+import com.yandex.div.model.DivSlideTransition
+import com.yandex.div.model.expression.Expression
 
 @Composable
 internal fun DivAppearanceTransition.frozenAppearance(): DivAppearanceTransition = when (this) {

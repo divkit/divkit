@@ -17,7 +17,7 @@ import androidx.compose.ui.node.traverseDescendants
 import androidx.compose.ui.platform.InspectorInfo
 import com.yandex.div.compose.visibility.HiddenSubtreeTraverseKey
 import com.yandex.div.compose.visibility.invalidateVisibilityTracking
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.DivVisibility
 
 internal val LocalDivVisibilityModifier = modifierLocalOf { true }
 

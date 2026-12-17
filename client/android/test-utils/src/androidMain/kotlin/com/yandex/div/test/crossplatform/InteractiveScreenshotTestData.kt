@@ -1,18 +1,13 @@
 package com.yandex.div.test.crossplatform
 
 import android.graphics.PointF
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.internal.util.asList
-import com.yandex.div.test.data.throwingErrorLogger
-import com.yandex.div2.DivAction
-import org.json.JSONException
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
 
 public class InteractiveScreenshotTestData(
     public val steps: List<Step>
 ) {
     public sealed class Step {
-        public class Action(public val action: DivAction) : Step()
+        public class Action(public val action: JsonObject) : Step()
 
         public class Tap(public val target: Target, public val point: PointF?) : Step()
 
@@ -85,22 +80,19 @@ public class InteractiveScreenshotTestData(
 
     public companion object {
 
-        private val parsingEnvironment = DivParsingEnvironment(throwingErrorLogger)
-
-        public fun parse(json: JSONObject): InteractiveScreenshotTestData {
+        public fun parse(json: JsonObject): InteractiveScreenshotTestData {
             return InteractiveScreenshotTestData(
-                json.optJSONArray("steps")
-                    ?.asList<JSONObject>()
-                    .orEmpty()
-                    .map { parseStep(it) }
+                json.optArray("steps")?.let { steps ->
+                    List(steps.length()) { parseStep(steps.getObject(it)) }
+                }.orEmpty()
             )
         }
 
-        private fun parseStep(step: JSONObject): Step {
+        private fun parseStep(step: JsonObject): Step {
             return when (val type = step.getString("type")) {
                 "div_action" -> {
                     Step.Action(
-                        DivAction(parsingEnvironment, step.getJSONObject("action"))
+                        step.getObject("action")
                     )
                 }
 
@@ -121,7 +113,7 @@ public class InteractiveScreenshotTestData(
                 "wait" -> {
                     val delay = step.getLong("duration_ms")
                     if (delay <= 0) {
-                        throw JSONException("wait duration_ms must be positive, got: $delay")
+                        throw IllegalArgumentException("wait duration_ms must be positive, got: $delay")
                     }
                     Step.Wait(delay)
                 }
@@ -131,7 +123,7 @@ public class InteractiveScreenshotTestData(
                 "verify_snapshot" -> {
                     val name = step.getString("name")
                     if (name.isEmpty()) {
-                        throw JSONException("verify_snapshot name must not be empty")
+                        throw IllegalArgumentException("verify_snapshot name must not be empty")
                     }
                     Step.VerifySnapshot(name, if (step.has("target")) parseTarget(step) else null)
                 }
@@ -142,45 +134,45 @@ public class InteractiveScreenshotTestData(
 
                 "verify_log" -> parseVerifyLog(step)
 
-                else -> throw JSONException("Unknown interactive step type: $type")
+                else -> throw IllegalArgumentException("Unknown interactive step type: $type")
             }
         }
 
-        private fun parseTarget(step: JSONObject, key: String = "target"): Target {
-            val target = step.getJSONObject(key)
+        private fun parseTarget(step: JsonObject, key: String = "target"): Target {
+            val target = step.getObject(key)
             return when (val targetType = target.getString("type")) {
                 "div_id" -> Target.DivId(target.getNonBlankString("id"))
                 "text" -> Target.Text(target.getNonBlankString("text"))
-                else -> throw JSONException("Unsupported ${step.getString("type")} target type: $targetType")
+                else -> throw IllegalArgumentException("Unsupported ${step.getString("type")} target type: $targetType")
             }
         }
 
-        private fun JSONObject.getNonBlankString(name: String): String {
+        private fun JsonObject.getNonBlankString(name: String): String {
             val value = getString(name)
             if (value.isBlank()) {
-                throw JSONException("target $name must not be empty")
+                throw IllegalArgumentException("target $name must not be empty")
             }
             return value
         }
 
         private const val TAP_POINT = "point"
 
-        private fun parseEditMode(step: JSONObject): Step.EditText.Mode {
+        private fun parseEditMode(step: JsonObject): Step.EditText.Mode {
             return when (val mode = step.getString("mode")) {
                 "replace" -> Step.EditText.Mode.REPLACE
                 "append" -> Step.EditText.Mode.APPEND
-                else -> throw JSONException("Unsupported edit_text mode: $mode")
+                else -> throw IllegalArgumentException("Unsupported edit_text mode: $mode")
             }
         }
 
-        private fun parseVerifyLog(step: JSONObject): Step.VerifyLog {
+        private fun parseVerifyLog(step: JsonObject): Step.VerifyLog {
             val id = step.getString("id")
             if (id.isEmpty()) {
-                throw JSONException("verify_log id must not be empty")
+                throw IllegalArgumentException("verify_log id must not be empty")
             }
             val count = if (step.has("count")) step.getInt("count") else null
             if (count != null && count < 0) {
-                throw JSONException("verify_log count must be nonnegative, got: $count")
+                throw IllegalArgumentException("verify_log count must be nonnegative, got: $count")
             }
             return Step.VerifyLog(id, count)
         }
@@ -191,12 +183,12 @@ public class InteractiveScreenshotTestData(
         private const val SWIPE_HOLD_DURATION_MS = "hold_duration_ms"
         private const val DEFAULT_SWIPE_HOLD_DURATION_MS = 0L
 
-        private fun parseSwipe(step: JSONObject): Step.Swipe {
+        private fun parseSwipe(step: JsonObject): Step.Swipe {
             val target = parseTarget(step)
             val holdDurationMs = parseHoldDurationMs(step)
             return if (step.has(SWIPE_DIRECTION)) {
                 if (step.has(SWIPE_FROM) || step.has(SWIPE_TO)) {
-                    throw JSONException(
+                    throw IllegalArgumentException(
                         "Swipe must specify either direction or from/to coordinates, not both"
                     )
                 }
@@ -205,43 +197,43 @@ public class InteractiveScreenshotTestData(
                     "right" -> PointF(0.1f, 0.5f)
                     "up" -> PointF(0.5f, 0.9f)
                     "down" -> PointF(0.5f, 0.1f)
-                    else -> throw JSONException("Unsupported swipe direction: $value")
+                    else -> throw IllegalArgumentException("Unsupported swipe direction: $value")
                 }
                 val to = PointF(1f - from.x, 1f - from.y)
                 Step.Swipe(target, from, to, holdDurationMs)
             } else {
-                val from = parsePoint(step.getJSONObject(SWIPE_FROM), "Swipe")
-                val to = parsePoint(step.getJSONObject(SWIPE_TO), "Swipe")
+                val from = parsePoint(step.getObject(SWIPE_FROM), "Swipe")
+                val to = parsePoint(step.getObject(SWIPE_TO), "Swipe")
                 Step.Swipe(target, from, to, holdDurationMs)
             }
         }
 
-        private fun parseHoldDurationMs(step: JSONObject): Long {
+        private fun parseHoldDurationMs(step: JsonObject): Long {
             val holdDurationMs = step.optLong(SWIPE_HOLD_DURATION_MS, DEFAULT_SWIPE_HOLD_DURATION_MS)
             if (holdDurationMs < 0) {
-                throw JSONException("swipe hold_duration_ms must not be negative, got: $holdDurationMs")
+                throw IllegalArgumentException("swipe hold_duration_ms must not be negative, got: $holdDurationMs")
             }
             return holdDurationMs
         }
 
-        private fun parseTapPoint(step: JSONObject): PointF? {
-            return if (step.isNull(TAP_POINT)) {
+        private fun parseTapPoint(step: JsonObject): PointF? {
+            return if (step.opt(TAP_POINT) == null) {
                 null
             } else {
-                parsePoint(step.getJSONObject(TAP_POINT), "${step.getString("type")} point")
+                parsePoint(step.getObject(TAP_POINT), "${step.getString("type")} point")
             }
         }
 
-        private fun parsePoint(point: JSONObject, name: String): PointF {
+        private fun parsePoint(point: JsonObject, name: String): PointF {
             val x = point.getDouble("x").toFloat()
             val y = point.getDouble("y").toFloat()
             if (x !in 0f..1f || y !in 0f..1f) {
-                throw JSONException("$name coordinates must be between 0 and 1, got: ($x, $y)")
+                throw IllegalArgumentException("$name coordinates must be between 0 and 1, got: ($x, $y)")
             }
             return PointF(x, y)
         }
 
-        private fun parseScrollTo(step: JSONObject): Step.ScrollTo {
+        private fun parseScrollTo(step: JsonObject): Step.ScrollTo {
             val direction = step.getString("scroll_direction")
             // scroll_direction is where the destination is, so the finger moves the opposite way.
             // iOS drags a quarter of the container from its center, but a paging gallery in
@@ -251,7 +243,7 @@ public class InteractiveScreenshotTestData(
                 "down" -> PointF(0.5f, 0.9f)
                 "left" -> PointF(0.1f, 0.5f)
                 "right" -> PointF(0.9f, 0.5f)
-                else -> throw JSONException("Unsupported scroll_to scroll_direction: $direction")
+                else -> throw IllegalArgumentException("Unsupported scroll_to scroll_direction: $direction")
             }
             return Step.ScrollTo(
                 container = parseTarget(step, "container"),

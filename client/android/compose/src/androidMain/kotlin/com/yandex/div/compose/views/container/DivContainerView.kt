@@ -23,11 +23,11 @@ import com.yandex.div.compose.utils.observedAspectRatio
 import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.views.container.wrap.ContainerWrapView
 import com.yandex.div.compose.views.modifiers.clipToBounds
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivContainer.LayoutMode
-import com.yandex.div2.DivContainer.Orientation
-import com.yandex.div2.DivSize
-import com.yandex.div2.DivWrapContentSize
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivContainer.LayoutMode
+import com.yandex.div.model.DivContainer.Orientation
+import com.yandex.div.model.DivSize
+import com.yandex.div.model.DivWrapContentSize
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt

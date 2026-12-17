@@ -7,36 +7,36 @@ import com.yandex.div.compose.createActionHandlingContext
 import com.yandex.div.compose.scroll.ScrollTarget
 import com.yandex.div.compose.scroll.ScrollTargetStorage
 import com.yandex.div.core.DivAnimationsEnabledProvider
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.actions.DivUntypedAction
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.clearFocusAction
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.customAction
-import com.yandex.div.test.data.disappearAction
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.scrollByAction
-import com.yandex.div.test.data.scrollToAction
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.visibilityAction
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionScrollBy
-import com.yandex.div2.DivActionScrollDestination
-import com.yandex.div2.IndexDestination
-import com.yandex.div2.OffsetDestination
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import org.json.JSONObject
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionScrollBy
+import com.yandex.div.model.DivActionScrollDestination
+import com.yandex.div.model.IndexDestination
+import com.yandex.div.model.OffsetDestination
+import com.yandex.div.runtime.action.DivUntypedAction
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.clearFocusAction
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.customAction
+import com.yandex.div.test.model.disappearAction
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.scrollByAction
+import com.yandex.div.test.model.scrollToAction
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.visibilityAction
 import org.junit.runner.RunWith
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
 class DivActionHandlerTest {
@@ -189,7 +189,7 @@ class DivActionHandlerTest {
 
     @Test
     fun `unhandled action is passed to the external action handler`() {
-        val payload = JSONObject(mapOf("key" to "value"))
+        val payload = jsonObject("key" to "value")
 
         handle(
             action(
@@ -213,7 +213,7 @@ class DivActionHandlerTest {
 
     @Test
     fun `custom action is passed to the external action handler`() {
-        val payload = JSONObject(mapOf("key" to "value"))
+        val payload = jsonObject("key" to "value")
 
         handle(
             action(

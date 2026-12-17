@@ -15,36 +15,37 @@ import com.yandex.div.compose.actionData
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.arrayExpression
-import com.yandex.div.test.data.booleanExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.trigger
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.visibilityAction
-import com.yandex.div.test.data.visibilityExpression
-import com.yandex.div.test.data.wrapContent
-import com.yandex.div2.Div
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivMatchParentSize
-import com.yandex.div2.DivSize
-import com.yandex.div2.DivSizeUnitValue
-import com.yandex.div2.DivVariable
-import com.yandex.div2.DivVisibility
-import com.yandex.div2.IntegerVariable
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivMatchParentSize
+import com.yandex.div.model.DivSize
+import com.yandex.div.model.DivSizeUnitValue
+import com.yandex.div.model.DivVariable
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.model.IntegerVariable
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.booleanExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.trigger
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.visibilityAction
+import com.yandex.div.test.model.visibilityExpression
+import com.yandex.div.test.model.wrapContent
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -250,10 +251,34 @@ class DivViewWithItemBuilderTest {
         // Characterization of the shared typeMismatch() message, checked by hand: one error that
         // names the position 0 and the actual type of the element.
         assertEquals(
-            listOf("Item builder data at 0 position has wrong type: java.lang.String"),
+            listOf("Item builder data at 0 position has wrong type: kotlin.String"),
             reporter.errors
         )
         rule.onNodeWithText("ok").assertExists()
+    }
+
+    @Test
+    fun `null element is reported and skipped without renumbering subsequent items`() {
+        reporter.failOnError = false
+
+        setContent(
+            container(
+                itemBuilder = itemBuilder(
+                    data = JsonArray("""[null, {"title":"ok"}]"""),
+                    prototypes = listOf(
+                        prototype(
+                            div = text(text = expression("@{it.getString('title')} #@{index}"))
+                        )
+                    )
+                )
+            )
+        )
+
+        assertEquals(
+            listOf("Item builder data at 0 position has wrong type: null"),
+            reporter.errors
+        )
+        rule.onNodeWithText("ok #1").assertExists()
     }
 
     @Test

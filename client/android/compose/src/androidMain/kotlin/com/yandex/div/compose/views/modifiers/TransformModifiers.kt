@@ -7,8 +7,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.utils.observedPxValue
-import com.yandex.div2.DivPivot
-import com.yandex.div2.DivTransform
+import com.yandex.div.model.DivPivot
+import com.yandex.div.model.DivTransform
 
 @Composable
 internal fun Modifier.transform(transform: DivTransform): Modifier {

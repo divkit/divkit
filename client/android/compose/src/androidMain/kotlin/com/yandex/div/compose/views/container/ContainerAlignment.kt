@@ -5,8 +5,8 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.Dp
 import com.yandex.div.compose.utils.toDp
-import com.yandex.div2.DivContentAlignmentHorizontal
-import com.yandex.div2.DivContentAlignmentVertical
+import com.yandex.div.model.DivContentAlignmentHorizontal
+import com.yandex.div.model.DivContentAlignmentVertical
 
 internal fun DivContentAlignmentHorizontal.toHorizontalArrangement(
     itemSpacing: Long,

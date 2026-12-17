@@ -16,16 +16,18 @@ import com.yandex.div.compose.triggers.onComposition
 import com.yandex.div.compose.variables.ScopedVariableProvider
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.compose.visibility.onComposition
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.internal.expressions.FunctionProviderDecorator
-import com.yandex.div.internal.expressions.toLocalFunctions
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.function.FunctionProviderDecorator
+import com.yandex.div.runtime.function.toLocalFunctions
+import com.yandex.div.runtime.variable.DivVariableController
 
 internal class DivViewContext(
     internal val component: DivViewComponent
 ) {
     private var compositionCount = 0
+    private var released = false
+    private val root = component.rootLocalComponent
 
     val activeRootState: DivData.State?
         get() = component.stateStorage.getActiveRootState(component.states.value)
@@ -34,10 +36,26 @@ internal class DivViewContext(
         get() = component.pagerStateStorage
 
     val rootLocalComponent: DivLocalComponent
-        get() = component.rootLocalComponent.value
+        get() = root.value
 
     init {
         component.data.variableTriggers.orEmpty().forEach(rootLocalComponent.triggerStorage::add)
+    }
+
+    fun release() {
+        if (released) return
+        released = true
+        component.cardVariableController.release()
+        if (compositionCount == 0) closeScopes()
+    }
+
+    private fun closeScopes() {
+        component.collectionItemScopeStorage.retain(mutableSetOf())
+        component.localComponentStorage.retain(emptySet())
+        if (root.isInitialized()) {
+            root.value.triggerStorage.clearObservers()
+            root.value.expressionResolver.close()
+        }
     }
 
     @Suppress("ComposableNaming")
@@ -51,7 +69,10 @@ internal class DivViewContext(
             }
             compositionCount++
             component.viewContextStorage.onComposed(this@DivViewContext)
-            onDispose { compositionCount-- }
+            onDispose {
+                compositionCount--
+                if (released && compositionCount == 0) closeScopes()
+            }
         }
 
         component.apply {

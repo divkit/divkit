@@ -4,15 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.yandex.div2.DivSizeUnit
+import com.yandex.div.model.DivSizeUnit
+import com.yandex.div.core.type.Color as DivColor
 
-internal fun Int.toColor(): Color {
-    return Color(this)
+internal fun DivColor.toColor(): Color {
+    return Color(toArgb())
 }
 
 internal fun Long.toDp(): Dp {

@@ -5,20 +5,22 @@ import android.content.ContextWrapper
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.internal.DivDebugConfiguration
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.variable
+import com.yandex.div.runtime.expression.observeWithInitialValue
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.variable
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.TestScope
+import org.junit.runner.RunWith
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.test.TestScope
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DivContextTest {
@@ -59,6 +61,21 @@ class DivContextTest {
         context.clearViewContext(card)
 
         assertNotSame(before.actionHandler, context.getViewContext(card).component.actionHandler)
+    }
+
+    @Test
+    fun `clearing a card detaches expression observers from host variables`() {
+        val card = data(text(text = "Card"))
+        val variable = Variable.IntegerVariable("counter", 1)
+        hostVariables.declare(variable)
+        val resolver = context.getViewContext(card).rootLocalComponent.expressionResolver
+        val values = mutableListOf<Long>()
+        intExpression("@{counter}").observeWithInitialValue(resolver, values::add)
+
+        context.clearViewContext(card)
+        variable.set(2)
+
+        assertEquals(listOf(1L), values)
     }
 
     @Test

@@ -34,21 +34,20 @@ import com.yandex.div.compose.observer.events.DivTabChangedEvent
 import com.yandex.div.compose.observer.events.DivTabTitlesScrolledEvent
 import com.yandex.div.compose.setContent
 import com.yandex.div.compose.setContentWithDivContext
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.custom
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.insets
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.tabItem
-import com.yandex.div.test.data.tabs
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivTabs
-import kotlin.test.Test
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivTabs
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.custom
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.insets
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.tabItem
+import com.yandex.div.test.model.tabs
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
@@ -56,6 +55,7 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.verifyNoMoreInteractions
+import kotlin.test.Test
 
 @RunWith(AndroidJUnit4::class)
 class DivTabsScrollObserverTest {

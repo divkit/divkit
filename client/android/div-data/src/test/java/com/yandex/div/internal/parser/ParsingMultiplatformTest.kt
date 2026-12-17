@@ -3,8 +3,8 @@ package com.yandex.div.internal.parser
 import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.internal.util.forEach
 import com.yandex.div.json.ParsingErrorLogger
+import com.yandex.div.test.crossplatform.LegacyParsingUtils.parseFiles
 import com.yandex.div.test.crossplatform.ParsingResult
-import com.yandex.div.test.crossplatform.ParsingUtils.parseFiles
 import com.yandex.div2.DivData
 import org.json.JSONArray
 import org.json.JSONObject

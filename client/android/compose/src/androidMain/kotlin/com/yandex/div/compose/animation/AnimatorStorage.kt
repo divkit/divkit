@@ -9,8 +9,8 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.context.DivViewCoroutineScopeProvider
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div2.DivActionAnimatorStart
-import com.yandex.div2.DivAnimator
+import com.yandex.div.model.DivActionAnimatorStart
+import com.yandex.div.model.DivAnimator
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job

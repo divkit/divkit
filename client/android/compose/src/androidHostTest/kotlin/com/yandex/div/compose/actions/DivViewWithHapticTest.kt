@@ -14,11 +14,10 @@ import com.yandex.div.compose.DivView
 import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.hapticAction
-import com.yandex.div.test.data.text
-import kotlin.test.assertEquals
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.hapticAction
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +25,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.robolectric.RuntimeEnvironment
+import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
 class DivViewWithHapticTest {

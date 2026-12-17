@@ -1,8 +1,10 @@
 package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.system.ClipboardManager
-import com.yandex.div2.DivActionCopyToClipboard
-import com.yandex.div2.DivActionCopyToClipboardContent
+import com.yandex.div.compose.utils.toAndroidUri
+import com.yandex.div.model.DivActionCopyToClipboard
+import com.yandex.div.model.DivActionCopyToClipboardContent
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -17,7 +19,7 @@ internal class CopyToClipboardActionHandler(
                 clipboardManager.putText(content.value.value.evaluate(expressionResolver))
 
             is DivActionCopyToClipboardContent.ContentUrlCase -> {
-                clipboardManager.putUri(content.value.value.evaluate(expressionResolver))
+                clipboardManager.putUri(content.value.value.evaluate(expressionResolver).toAndroidUri())
             }
         }
     }

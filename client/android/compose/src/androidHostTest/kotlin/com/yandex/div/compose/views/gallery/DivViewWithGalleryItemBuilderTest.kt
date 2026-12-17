@@ -19,61 +19,58 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.actionData
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.arrayExpression
-import com.yandex.div.test.data.booleanExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.property
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.scrollToAction
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.trigger
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.visibilityExpression
-import com.yandex.div.test.data.wrapContent
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionScrollDestination
-import com.yandex.div2.DivCollectionItemBuilder
-import com.yandex.div2.DivData
-import com.yandex.div2.DivEvaluableType
-import com.yandex.div2.DivGallery
-import com.yandex.div2.DivPatch
-import com.yandex.div2.DivTrigger
-import com.yandex.div2.DivVariable
-import com.yandex.div2.DivVisibility
-import com.yandex.div2.ItemIdDestination
-import com.yandex.div2.StrVariable
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionScrollDestination
+import com.yandex.div.model.DivCollectionItemBuilder
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivEvaluableType
+import com.yandex.div.model.DivGallery
+import com.yandex.div.model.DivPatch
+import com.yandex.div.model.DivTrigger
+import com.yandex.div.model.DivVariable
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.model.ItemIdDestination
+import com.yandex.div.model.StrVariable
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.booleanExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.property
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.scrollToAction
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.trigger
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.uriExpression
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.visibilityExpression
+import com.yandex.div.test.model.wrapContent
 import kotlinx.coroutines.runBlocking
-import org.json.JSONArray
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
-import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.doAnswer
-import org.mockito.kotlin.never
 import org.mockito.kotlin.spy
-import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class DivViewWithGalleryItemBuilderTest {
@@ -244,13 +241,25 @@ class DivViewWithGalleryItemBuilderTest {
         val result = Variable.StringVariable("result", "initial")
         variableController.declare(counter, result)
         setContent(builtGallery(
-            data = constant(JSONArray(List(16) { jsonObject("last" to (it == 15)) })),
+            data = constant(
+                JsonArray {
+                    repeat(16) {
+                        add(jsonObject("last" to (it == 15)))
+                    }
+                }
+            ),
             prototypes = listOf(
                 prototype(
-                    div = item(triggers = listOf(trigger(
-                        action = action(url = "div-action://set_variable?name=result&value=fired"),
-                        condition = "@{counter > 0}"
-                    ))),
+                    div = item(
+                        triggers = listOf(
+                            trigger(
+                                action = action(
+                                    url = "div-action://set_variable?name=result&value=fired"
+                                ),
+                                condition = "@{counter > 0}",
+                            )
+                        )
+                    ),
                     id = constant("last"),
                     selector = booleanExpression("@{it.getBoolean('last')}")
                 ),
@@ -270,13 +279,23 @@ class DivViewWithGalleryItemBuilderTest {
         val result = Variable.StringVariable("result", "initial")
         variableController.declare(counter, result)
         setContent(builtGallery(
-            data = constant(JSONArray(List(16) { jsonObject("last" to (it == 15)) })),
+            data = constant(
+                JsonArray {
+                    repeat(16) {
+                        add(jsonObject("last" to (it == 15)))
+                    }
+                }
+            ),
             prototypes = listOf(
                 prototype(
-                    div = nestedTrigger(trigger(
-                        action = action(url = "div-action://set_variable?name=result&value=fired"),
-                        condition = "@{counter > 0}"
-                    )),
+                    div = nestedTrigger(
+                        trigger(
+                            action = action(
+                                url = "div-action://set_variable?name=result&value=fired"
+                            ),
+                            condition = "@{counter > 0}",
+                        )
+                    ),
                     id = constant("last"),
                     selector = booleanExpression("@{it.getBoolean('last')}")
                 ),
@@ -295,19 +314,25 @@ class DivViewWithGalleryItemBuilderTest {
         val counter = Variable.IntegerVariable("counter", 0)
         val result = Variable.StringVariable("result", "initial")
         variableController.declare(counter, result)
-        setContent(builtGallery(
-            data = constant(jsonArray(jsonObject())),
-            prototypes = listOf(prototype(
-                div = nestedTrigger(
-                    trigger = trigger(
-                        action = action(url = "div-action://set_variable?name=result&value=fired"),
-                        condition = "@{counter > 0}"
-                    ),
-                    visibility = constant(DivVisibility.GONE)
-                ),
-                id = constant("gone")
-            ))
-        ))
+        setContent(
+            builtGallery(
+                data = constant(jsonArray(jsonObject())),
+                prototypes = listOf(
+                    prototype(
+                        div = nestedTrigger(
+                            trigger = trigger(
+                                action = action(
+                                    url = "div-action://set_variable?name=result&value=fired"
+                                ),
+                                condition = "@{counter > 0}"
+                            ),
+                            visibility = constant(DivVisibility.GONE)
+                        ),
+                        id = constant("gone")
+                    )
+                )
+            )
+        )
         rule.onNodeWithTag("gone").assertDoesNotExist()
 
         counter.set(1)
@@ -682,10 +707,11 @@ class DivViewWithGalleryItemBuilderTest {
 
     @Test
     fun `replacing the gallery switches its data subscription`() {
-        val oldElements = Variable.ArrayVariable("oldElements", elements(1))
+        val oldElements = spy(Variable.ArrayVariable("oldElements", elements(1)))
         val newElements = Variable.ArrayVariable("newElements", jsonArray())
-        variableController.declare(oldElements, newElements)
-        val oldData = spy(arrayExpression("@{oldElements}"))
+        val oldObservers = declareObservedVariable(oldElements)
+        variableController.declare(newElements)
+        val oldData = arrayExpression("@{oldElements}")
         val prototypes = listOf(prototype(div = item(), id = expression("@{it.getString('id')}")))
         val card = data(
             container(items = listOf(builtGallery(oldData, prototypes, id = "target"))),
@@ -704,14 +730,14 @@ class DivViewWithGalleryItemBuilderTest {
         )
 
         applyPatch(card, DivPatch.Change("target", listOf(replacement)))
-        clearInvocations(oldData)
+        assertTrue(oldObservers.isEmpty())
         oldElements.set(jsonArray(jsonObject("id" to "stale")))
         newElements.set(jsonArray(jsonObject("id" to "new")))
 
         rule.onNodeWithTag("new").assertExists()
         rule.onNodeWithTag("item0").assertDoesNotExist()
         rule.onNodeWithTag("stale").assertDoesNotExist()
-        verify(oldData, never()).evaluate(any())
+        assertTrue(oldObservers.isEmpty())
     }
 
     @Test
@@ -888,7 +914,7 @@ private fun parentTrigger(): DivTrigger = trigger(
 /**
  * Elements `{"id": "item<index>"}`.
  */
-private fun elements(count: Int) = JSONArray(List(count) { jsonObject("id" to "item$it") })
+private fun elements(count: Int) = JsonArray { repeat(count) { add(jsonObject("id" to "item$it")) } }
 
 /**
  * Items `First 0` and `Second 1` with ids `item_0` and `item_1`.
@@ -905,7 +931,7 @@ private fun titledItems(): DivCollectionItemBuilder = itemBuilder(
  * A 300 dp wide gallery of 100 dp items, so only the first items are composed.
  */
 private fun builtGallery(
-    data: Expression<JSONArray>,
+    data: Expression<JsonArray>,
     prototypes: List<DivCollectionItemBuilder.Prototype>,
     id: String? = null,
 ): Div = gallery(

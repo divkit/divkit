@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivCustom
+import com.yandex.div.model.DivCustom
+import com.yandex.div.runtime.expression.ExpressionResolver
 
 /**
  * Context for composing a `div-custom` element.

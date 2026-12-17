@@ -4,9 +4,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.system.HapticFeedbackStorage
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.hapticAction
-import com.yandex.div2.DivActionHaptic
+import com.yandex.div.model.DivActionHaptic
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.hapticAction
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify

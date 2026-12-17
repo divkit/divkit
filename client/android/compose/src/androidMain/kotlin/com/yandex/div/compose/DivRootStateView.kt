@@ -19,9 +19,9 @@ import com.yandex.div.compose.views.DivVisibilityState
 import com.yandex.div.compose.views.observeDivVisibility
 import com.yandex.div.compose.views.state.StateChangeSceneState
 import com.yandex.div.compose.views.state.TransitioningStateContent
-import com.yandex.div2.DivData
-import com.yandex.div2.DivTransitionSelector
-import com.yandex.div2.DivTransitionTrigger
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivTransitionSelector
+import com.yandex.div.model.DivTransitionTrigger
 
 /**
  * The root state of a card.

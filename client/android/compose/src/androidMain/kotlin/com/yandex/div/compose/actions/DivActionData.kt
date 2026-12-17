@@ -1,7 +1,7 @@
 package com.yandex.div.compose.actions
 
 import android.net.Uri
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
 
 /**
  * Data associated with a DivKit action.
@@ -9,7 +9,7 @@ import org.json.JSONObject
 @ConsistentCopyVisibility
 public data class DivActionData internal constructor(
     val id: String?,
-    val payload: JSONObject?,
+    val payload: JsonObject?,
     val source: DivActionSource,
     val url: Uri?,
     @Deprecated("Use custom actions or payload to pass application-specific parameters.")

@@ -6,10 +6,11 @@ import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.system.ClipboardManager
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.copyTextToClipboardAction
-import com.yandex.div.test.data.copyUrlToClipboardAction
+import com.yandex.div.core.type.Url
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.copyTextToClipboardAction
+import com.yandex.div.test.model.copyUrlToClipboardAction
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import kotlin.test.BeforeTest
@@ -59,7 +60,7 @@ class CopyToClipboardActionHandlerTest {
     fun `url is copied as a URI clip`() {
         environment.handle(
             action(
-                typed = copyUrlToClipboardAction(constant("https://divkit.tech/path?q=1".toUri()))
+                typed = copyUrlToClipboardAction(constant(Url.createUnchecked("https://divkit.tech/path?q=1")))
             )
         )
 

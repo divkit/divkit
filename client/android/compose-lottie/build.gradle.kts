@@ -18,6 +18,8 @@ dependencies {
 
     implementation(project(":compose"))
     implementation(project(":div-core"))
+    implementation(project(":parser-json"))
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.kotlinx.coroutines.core)

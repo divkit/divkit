@@ -25,7 +25,6 @@ import com.yandex.div.core.DivErrorsReporter
 import com.yandex.div.core.DivViewFacade
 import com.yandex.div.core.experiments.Experiment
 import com.yandex.div.core.util.SafeAlertDialogBuilder
-import com.yandex.div.font.YandexSansDisplayDivTypefaceProvider
 import com.yandex.div.font.YandexSansDivTypefaceProvider
 import com.yandex.div.internal.Assert
 import com.yandex.div.internal.KLog
@@ -264,14 +263,14 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
                 preferences.edit { putString(KEY_DIV2_DIV_JSON, fieldValue) }
 
                 lifecycleScope.launch {
-                    val divData: DivData = try {
+                    val (document, divData) = try {
                         if (!fieldValue.trimStart().startsWith('{')) {
                             withContext(Dispatchers.IO) {
                                 loadJson(fieldValue.toUri())
                             }
                         } else {
                             JSONObject(fieldValue)
-                        }.asDiv2DataWithTemplates(errorLogger.apply { clear() })
+                        }.let { it to it.asDiv2DataWithTemplates(errorLogger.apply { clear() }) }
                     } catch (e: JSONException) {
                         e.printStackTrace()
                         longToast("Error while parsing div json! See logcat!")
@@ -282,7 +281,7 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
                         return@launch
                     }
 
-                    divEditorUi.setDivData(divData, DivDataTag(UUID.randomUUID().toString()))
+                    divEditorUi.setDivData(divData, document, DivDataTag(UUID.randomUUID().toString()))
                     showToast("New div json applied!")
                 }
             }
@@ -363,14 +362,14 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
                 preferences.edit { putString(KEY_DIV2_PATCH_URL, fieldValue) }
 
                 lifecycleScope.launch {
-                    val divPatch = try {
+                    val (document, divPatch) = try {
                         if (!fieldValue.trimStart().startsWith('{')) {
                             withContext(Dispatchers.IO) {
                                 loadJson(fieldValue.toUri())
                             }
                         } else {
                             JSONObject(fieldValue)
-                        }.asDivPatchWithTemplates(errorLogger.apply { clear() })
+                        }.let { it to it.asDivPatchWithTemplates(errorLogger.apply { clear() }) }
                     } catch (e: JSONException) {
                         e.printStackTrace()
                         longToast("Error while parsing patch! See logcat!")
@@ -381,7 +380,7 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
                         return@launch
                     }
 
-                    divEditorUi.applyPatch(divPatch) {
+                    divEditorUi.applyPatch(divPatch, document) {
                         longToast("Error while applying patch!")
                     }
                 }

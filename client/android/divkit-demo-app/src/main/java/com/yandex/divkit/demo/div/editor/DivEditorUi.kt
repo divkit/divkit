@@ -58,6 +58,7 @@ class DivEditorUi(
         }
 
     private var isSingleCard: Boolean = false
+    private var lastDocument: JSONObject? = null
     private var lastDivData: DivData? = null
     private var lastDivDataTag: DivDataTag? = null
 
@@ -84,15 +85,15 @@ class DivEditorUi(
         }
     }
 
-    fun setDivData(divData: DivData, tag: DivDataTag = DivDataTag(divData.logId)) {
+    fun setDivData(divData: DivData, document: JSONObject, tag: DivDataTag = DivDataTag(divData.logId)) {
         isSingleCard = true
-        setRendererData(divData, tag)
+        setRendererData(divData, tag, document)
         applyRendererVisibility()
     }
 
-    fun applyPatch(divPatch: DivPatch, errorCallback: () -> Unit) {
+    fun applyPatch(divPatch: DivPatch, document: JSONObject, errorCallback: () -> Unit) {
         if (isSingleCard) {
-            activeRenderer.applyPatch(divPatch, errorCallback)
+            activeRenderer.applyPatch(divPatch, document, errorCallback)
         } else {
             div2Adapter.applyPatch(divPatch, errorCallback)
         }
@@ -106,16 +107,17 @@ class DivEditorUi(
         }
     }
 
-    private fun setRendererData(data: DivData, tag: DivDataTag) {
+    private fun setRendererData(data: DivData, tag: DivDataTag, document: JSONObject) {
+        lastDocument = document
         lastDivData = data
         lastDivDataTag = tag
-        activeRenderer.setData(data, tag)
+        activeRenderer.setData(data, tag, document)
     }
 
     private fun applyRendererVisibility() {
         if (!isSingleCard) return
         inactiveRenderer.deactivate()
-        activeRenderer.activate(lastDivData, lastDivDataTag)
+        activeRenderer.activate(lastDivData, lastDivDataTag, lastDocument)
         activeRenderer.currentData?.let { adjustContainerHeight(it) }
         scrollView.visibility = if (useComposeRenderer) GONE else VISIBLE
         composeContainer.visibility = if (useComposeRenderer) VISIBLE else GONE
@@ -183,7 +185,7 @@ class DivEditorUi(
         isSingleCard = state.isSingleCard
         if (state.isSingleCard) {
             val card = state.divDataList.first()
-            setRendererData(card, DivDataTag(card.logId))
+            setRendererData(card, DivDataTag(card.logId), state.rawDiv)
             div2Recycler.visibility = GONE
             div2Adapter.clearList()
             applyRendererVisibility()

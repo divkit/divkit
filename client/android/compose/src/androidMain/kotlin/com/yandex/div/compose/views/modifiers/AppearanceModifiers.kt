@@ -9,10 +9,10 @@ import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.images.rememberState
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.utils.applyIfNotNull
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivBorder
-import com.yandex.div2.DivImage
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivBorder
+import com.yandex.div.model.DivImage
+import com.yandex.div.model.DivVisibility
 
 @Composable
 internal fun Modifier.appearance(

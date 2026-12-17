@@ -3,10 +3,10 @@ package com.yandex.div.compose.actions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.timers.TimerStorage
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.timerAction
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionTimer
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionTimer
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.timerAction
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify

@@ -22,28 +22,30 @@ import com.yandex.div.compose.TestImageLoaderConfiguration
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.parser.TypeHelper
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.doubleExpression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.matchParent
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.textImage
-import com.yandex.div.test.data.textRange
-import com.yandex.div.test.data.throwingErrorLogger
-import com.yandex.div.test.data.wrapContent
-import com.yandex.div2.Div
-import com.yandex.div2.DivText
-import com.yandex.div2.DivTextAlignmentVertical
-import com.yandex.div2.DivTextAlignmentVertical.BASELINE
-import com.yandex.div2.DivTextAlignmentVertical.BOTTOM
-import com.yandex.div2.DivTextAlignmentVertical.TOP
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivText
+import com.yandex.div.model.DivTextAlignmentVertical
+import com.yandex.div.model.DivTextAlignmentVertical.BASELINE
+import com.yandex.div.model.DivTextAlignmentVertical.BOTTOM
+import com.yandex.div.model.DivTextAlignmentVertical.TOP
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.ExpressionValueConversion
+import com.yandex.div.model.value.TypeHelper
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.doubleExpression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.matchParent
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.textImage
+import com.yandex.div.test.model.textRange
+import com.yandex.div.test.model.throwingErrorHandler
+import com.yandex.div.test.model.wrapContent
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -451,12 +453,13 @@ class DivTextRangeMetricsTest {
     }
 
     private fun alignmentExpression(expression: String): Expression<DivTextAlignmentVertical> {
-        return Expression.MutableExpression(
+        return MutableExpression(
             expressionKey = "test",
             rawExpression = expression,
             converter = DivTextAlignmentVertical::fromString,
             validator = { true },
-            logger = throwingErrorLogger,
+            valueConversion = ExpressionValueConversion.DEFAULT,
+            evaluationErrorHandler = throwingErrorHandler,
             typeHelper = TypeHelper.from(default = DivTextAlignmentVertical.BASELINE) {
                 it is DivTextAlignmentVertical
             },

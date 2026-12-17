@@ -5,8 +5,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.platform.LocalDensity
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivImageScale
+import com.yandex.div.model.DivImageScale
+import com.yandex.div.model.expression.Expression
 
 @Composable
 internal fun Expression<DivImageScale>.observedContentScale(): ContentScale {

@@ -14,8 +14,8 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.compose.views.DivBlockView
 import com.yandex.div.compose.views.modifiers.MatchParentSize
-import com.yandex.div2.Div
-import com.yandex.div2.DivBase
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBase
 
 /**
  * Renders [data] in [component], the scope its collection owner resolved for it; a `null`

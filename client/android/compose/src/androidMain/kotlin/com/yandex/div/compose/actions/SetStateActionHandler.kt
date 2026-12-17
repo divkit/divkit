@@ -10,9 +10,10 @@ import com.yandex.div.compose.tooltips.tooltipStateNamespace
 import com.yandex.div.compose.tooltips.tooltipSubstrateStateNamespace
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.core.state.PathFormatException
-import com.yandex.div.internal.actions.DivUntypedAction
-import com.yandex.div2.DivActionSetState
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivActionSetState
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.action.DivUntypedAction
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject

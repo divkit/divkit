@@ -1,23 +1,27 @@
 package com.yandex.div.compose.actions
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.collection.CollectionItem
 import com.yandex.div.compose.collection.CollectionItemScopeStorage
 import com.yandex.div.compose.context.DivLocalComponentStorage
+import com.yandex.div.compose.createExpressionResolver
 import com.yandex.div.compose.createStateStorage
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.core.DivBlockLocator
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
+import com.yandex.div.model.Div
+import com.yandex.div.runtime.action.DivBlockLocator
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
+import org.junit.runner.RunWith
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
@@ -25,14 +29,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
+@RunWith(AndroidJUnit4::class)
 class ComposeDivBlockSearchEnvironmentTest {
-    private val resolver = mock<DivComposeExpressionResolver>()
-    private val component = mock<DivLocalComponent> {
-        on { expressionResolver } doReturn resolver
-    }
+    private val controller = DivVariableController()
+    private val expressionResolver = createExpressionResolver(variableController = controller)
     private val localComponents = DivLocalComponentStorage()
     private val collectionItems = mock<CollectionItemScopeStorage>()
     private val stateStorage = createStateStorage()
+
+    private val component = mock<DivLocalComponent> {
+        on { expressionResolver } doReturn expressionResolver
+    }
 
     @Test
     fun `active state paths distinguish repeated collection items by their tree position`() {
@@ -51,12 +58,12 @@ class ComposeDivBlockSearchEnvironmentTest {
     @Test
     fun `integer state variable leaves the default branch active`() {
         // Arrange
-        whenever(resolver.getVariable("selected")).thenReturn(Variable.IntegerVariable("selected", 1L))
+        controller.declare(Variable.IntegerVariable("selected", 1L))
         val defaultTarget = text(id = "target", text = "Visible")
         val locator = DivBlockLocator(environment(stateWithDefaultTarget(defaultTarget)))
 
         // Act
-        val result = locator.findTarget("target", null, resolver, { true })
+        val result = locator.findTarget("target", null, expressionResolver, { true })
 
         // Assert
         assertSame(defaultTarget, result.getOrThrow().div)
@@ -65,12 +72,14 @@ class ComposeDivBlockSearchEnvironmentTest {
     @Test
     fun `anonymous builder item selects nearest target despite a matching index in another branch`() {
         // Arrange
-        val itemResolver = mock<DivComposeExpressionResolver>()
+        val itemExpressionResolver = createExpressionResolver()
         val nearest = text(id = "target", text = "Near")
-        val locator = DivBlockLocator(environmentWithTargetsInSeparateBranches(nearest, itemResolver))
+        val locator = DivBlockLocator(
+            environment = environmentWithTargetsInSeparateBranches(nearest, itemExpressionResolver)
+        )
 
         // Act
-        val result = locator.findTarget("target", null, itemResolver, { true })
+        val result = locator.findTarget("target", null, itemExpressionResolver, { true })
 
         // Assert
         assertSame(nearest, result.getOrThrow().div)

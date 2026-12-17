@@ -16,26 +16,27 @@ import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.isRtlLayout
 import com.yandex.div.compose.utils.toTextUnit
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivFontWeight
-import com.yandex.div2.DivLineStyle
-import com.yandex.div2.DivSizeUnit
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivFontWeight
+import com.yandex.div.model.DivLineStyle
+import com.yandex.div.model.DivSizeUnit
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.core.type.Color as DivColor
 
 @Composable
 internal fun observeBaseTextStyle(
     fontSize: Int,
     textAlignmentHorizontal: DivAlignmentHorizontal,
     fontSizeUnit: DivSizeUnit,
-    textColor: Expression<Int>,
+    textColor: Expression<DivColor>,
     fontWeight: Expression<DivFontWeight>?,
     fontWeightValue: Expression<Long>?,
     fontFamily: Expression<String>?,
     letterSpacing: Expression<Double>,
     lineHeight: Int?,
     fontFeatureSettings: Expression<String>? = null,
-    fontVariationSettings: Expression<JSONObject>? = null,
+    fontVariationSettings: Expression<JsonObject>? = null,
 ): TextStyle {
     val weight = fontWeight?.observedValue()
     val weightValue = fontWeightValue?.observedIntValue()

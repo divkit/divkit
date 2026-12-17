@@ -1,7 +1,7 @@
 package com.yandex.div.compose.text
 
 import androidx.compose.ui.text.font.FontWeight
-import com.yandex.div2.DivFontWeight
+import com.yandex.div.model.DivFontWeight
 
 private const val MAX_FONT_WEIGHT = 1000
 

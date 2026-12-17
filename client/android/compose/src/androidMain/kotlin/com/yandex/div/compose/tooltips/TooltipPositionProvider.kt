@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
-import com.yandex.div2.DivTooltip
+import com.yandex.div.model.DivTooltip
 import kotlin.math.roundToInt
 
 /**

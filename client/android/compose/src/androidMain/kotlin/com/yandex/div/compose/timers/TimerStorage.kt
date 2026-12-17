@@ -8,11 +8,11 @@ import com.yandex.div.compose.actions.TimerCommandExecutor
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.di.Names
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
-import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
+import kotlin.time.TimeSource
 
 @DivViewScope
 @Inject

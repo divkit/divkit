@@ -9,11 +9,11 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.custom.DivCustomViewFactory
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.test.data.change
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.custom
-import com.yandex.div.test.data.data
-import com.yandex.div2.DivPatch
+import com.yandex.div.model.DivPatch
+import com.yandex.div.test.model.change
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.custom
+import com.yandex.div.test.model.data
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import kotlin.test.Test

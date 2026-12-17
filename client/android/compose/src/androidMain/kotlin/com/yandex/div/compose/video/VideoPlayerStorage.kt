@@ -3,8 +3,8 @@ package com.yandex.div.compose.video
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div2.DivActionVideo
-import com.yandex.div2.DivVideo
+import com.yandex.div.model.DivActionVideo
+import com.yandex.div.model.DivVideo
 import dev.zacsweers.metro.Inject
 
 /** Tracks the players currently registered for each video model. */

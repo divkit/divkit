@@ -1,6 +1,6 @@
 package com.yandex.div.compose.utils
 
-import com.yandex.div2.Div
+import com.yandex.div.model.Div
 
 internal fun Div.children(): List<Div> = when (this) {
     is Div.Container -> value.items.orEmpty()

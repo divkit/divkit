@@ -29,8 +29,8 @@ import com.yandex.div.compose.utils.applyIfNotNull
 import com.yandex.div.compose.utils.isRtlLayout
 import com.yandex.div.compose.views.modifiers.observeContentDescription
 import com.yandex.div.compose.views.modifiers.observeMenu
-import com.yandex.div2.DivAccessibility
-import com.yandex.div2.DivSlider
+import com.yandex.div.model.DivAccessibility
+import com.yandex.div.model.DivSlider
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
 import kotlin.math.max

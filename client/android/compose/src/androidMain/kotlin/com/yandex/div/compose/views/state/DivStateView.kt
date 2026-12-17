@@ -33,11 +33,12 @@ import com.yandex.div.compose.views.transition.WithChangeBoundsScope
 import com.yandex.div.compose.views.transition.containsStateChangeTransitions
 import com.yandex.div.compose.views.transition.hasChangeBounds
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivAlignmentVertical
-import com.yandex.div2.DivState
-import com.yandex.div2.DivTransitionSelector
-import com.yandex.div2.DivTransitionTrigger
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivAlignmentVertical
+import com.yandex.div.model.DivState
+import com.yandex.div.model.DivTransitionSelector
+import com.yandex.div.model.DivTransitionTrigger
+import com.yandex.div.runtime.expression.evaluate
 
 @Composable
 internal fun DivStateView(

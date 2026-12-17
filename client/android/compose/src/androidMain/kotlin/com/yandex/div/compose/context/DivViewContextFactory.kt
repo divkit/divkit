@@ -3,7 +3,7 @@ package com.yandex.div.compose.context
 import com.yandex.div.compose.di.DivContextScope
 import com.yandex.div.compose.di.DivViewComponent
 import com.yandex.div.compose.di.Names
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provider

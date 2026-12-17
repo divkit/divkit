@@ -23,9 +23,11 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.DivView
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
-import com.yandex.div.data.DivParsingEnvironment
+import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.internal.coil.GifDecoderFactory
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
+import com.yandex.div.parser.json.context.DivParsingEnvironment
+import com.yandex.div.parser.json.fromJson
 import com.yandex.divkit.demo.R
 import com.yandex.divkit.demo.font.ComposeFontSourceProvider
 import okio.ByteString.Companion.encodeUtf8
@@ -68,10 +70,10 @@ class DivComposeScreenshotActivity : DivDataScreenshotActivity() {
     override fun setDivData(json: JSONObject) {
         val configuration = ScreenshotTestConfiguration.from(json)
         val templatesJson = json.optJSONObject("templates")
-        val environment = DivParsingEnvironment(configuration.parsingErrorLogger).apply {
-            if (templatesJson != null) parseTemplates(templatesJson)
+        val environment = DivParsingEnvironment(configuration.parsingErrorLogger::logError).apply {
+            if (templatesJson != null) parseTemplates(templatesJson.asJsonObject())
         }
-        val data = DivData(environment, json.getJSONObject("card"))
+        val data = DivData.fromJson(environment, json.getJSONObject("card").asJsonObject())
 
         val view = ComposeView(platformContext).apply {
             tag = SCREENSHOT_VIEW_TAG

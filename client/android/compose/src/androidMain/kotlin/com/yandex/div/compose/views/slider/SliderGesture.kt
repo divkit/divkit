@@ -12,7 +12,7 @@ import androidx.compose.ui.util.fastFirstOrNull
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.handleActions
-import com.yandex.div2.DivAction
+import com.yandex.div.model.DivAction
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
 import kotlin.math.max

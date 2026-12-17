@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivAlignmentVertical
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivAlignmentVertical
+import com.yandex.div.model.expression.Expression
 
 internal fun DivAlignmentHorizontal.toHorizontalAlignment(): Alignment.Horizontal =
     when (this) {

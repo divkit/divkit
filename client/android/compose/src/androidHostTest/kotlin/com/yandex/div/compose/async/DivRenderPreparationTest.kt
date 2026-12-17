@@ -6,21 +6,23 @@ import com.yandex.div.compose.context.PreparedViewContext
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.parser.json.context.DivParsingEnvironment
+import com.yandex.div.parser.json.fromJson
+import com.yandex.div.runtime.expression.evaluate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import java.util.concurrent.Executor
@@ -44,7 +46,7 @@ class DivRenderPreparationTest {
     )
 
     @BeforeTest
-    fun setMain() = Dispatchers.setMain(dispatcher)
+    fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher(dispatcher.scheduler))
 
     @AfterTest
     fun resetMain() = Dispatchers.resetMain()
@@ -61,7 +63,7 @@ class DivRenderPreparationTest {
         val local = view.getOwnComponent(div.value, view.rootLocalComponent)
         assertEquals("local", div.value.text.evaluate(local.expressionResolver))
         assertEquals("local", local.expressionResolver.findPreparedExpression("@{name}")?.value)
-        checkNotNull(local.expressionResolver.getVariable("name")).setValueDirectly("updated")
+        checkNotNull(local.expressionResolver.variableSource.getMutableVariable("name")).setValueDirectly("updated")
         assertEquals("updated", div.value.text.evaluate(local.expressionResolver))
         assertNull(local.expressionResolver.findPreparedExpression("@{name}"))
     }
@@ -181,9 +183,9 @@ class DivRenderPreparationTest {
          "variables":[{"name":"derived","type":"string","value":"@{name}"}]}
     """.trimIndent()
 
-    private fun modelWithStates(states: String): DivData = DivData(
-        DivParsingEnvironment(ParsingErrorLogger.ASSERT),
-        JSONObject("""
+    private fun modelWithStates(states: String): DivData = DivData.fromJson(
+        DivParsingEnvironment({ throw it }),
+        JsonObject("""
             {"log_id":"prepare-test","variables":[{"name":"name","type":"string","value":"root"}],
              "states":[$states]}
         """.trimIndent()),

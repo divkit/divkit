@@ -21,6 +21,14 @@
             "text",
             123
           ]
+        },
+        {
+          "type": "array",
+          "name": "array_with_null",
+          "value": [
+            null,
+            2
+          ]
         }
       ],
       "states": [
@@ -773,6 +781,36 @@
             "type": "array",
             "value": [
               123
+            ]
+          }
+        }
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "web"
+      ]
+    },
+    {
+      "steps": [
+        {
+          "type": "div_action",
+          "action": {
+            "typed": {
+              "type": "array_remove_value",
+              "variable_name": "array_with_null",
+              "index": 1
+            },
+            "log_id": "remove_value_preserving_null"
+          }
+        },
+        {
+          "type": "verify_variable",
+          "variable_name": "array_with_null",
+          "value": {
+            "type": "array",
+            "value": [
+              null
             ]
           }
         }

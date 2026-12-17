@@ -14,19 +14,22 @@ import com.yandex.div.compose.DivConfiguration
 import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.DivView
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.lottie.DivLottieResourceLoader
-import com.yandex.div.test.data.data
-import com.yandex.div2.Div
-import com.yandex.div2.DivExtension
-import com.yandex.div2.DivImage
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivExtension
+import com.yandex.div.model.DivImage
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.jsonObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
-import org.json.JSONObject
-import org.junit.Assert
 import org.junit.Rule
-import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class LottieUrlChangeTest {
@@ -47,7 +50,10 @@ class LottieUrlChangeTest {
             CompositionLocalProvider(LocalContext provides context) { DivView(currentData.value) }
         }
         rule.waitUntil { errors.isNotEmpty() }
-        Assert.assertEquals(listOf("Failed to load Lottie composition from $FIRST_URL: first failed"), errors)
+        assertEquals(
+            listOf("Failed to load Lottie composition from $FIRST_URL: first failed"),
+            errors
+        )
 
         // Act: replace the failed URL with a pending one at the same UI position.
         rule.runOnIdle { currentData.value = lottieData(SECOND_URL) }
@@ -56,7 +62,7 @@ class LottieUrlChangeTest {
         rule.waitForIdle()
 
         // Assert: only the first URL's own error was reported.
-        Assert.assertEquals(listOf("Failed to load Lottie composition from $FIRST_URL: first failed"), errors)
+        assertEquals(listOf("Failed to load Lottie composition from $FIRST_URL: first failed"), errors)
     }
 
     @Test
@@ -75,7 +81,7 @@ class LottieUrlChangeTest {
         rule.runOnIdle { currentData.value = lottieData(FIRST_URL, isPlaying = false) }
         rule.waitForIdle()
 
-        Assert.assertEquals(
+        assertEquals(
             listOf("Failed to load Lottie composition from $FIRST_URL: load failed"),
             errors,
         )
@@ -89,15 +95,15 @@ class LottieUrlChangeTest {
         val context = DivContext(baseContext, configuration)
         val data = lottieData(FIRST_URL)
 
-        Assert.assertTrue(context.preload(data).isSuccessful)
-        Assert.assertEquals(listOf(FIRST_URL), loader.loadedUrls)
+        assertTrue(context.preload(data).isSuccessful)
+        assertEquals(listOf(FIRST_URL), loader.loadedUrls)
 
         rule.setContent {
             CompositionLocalProvider(LocalContext provides context) { DivView(data) }
         }
         rule.waitForIdle()
 
-        Assert.assertEquals(listOf(FIRST_URL), loader.loadedUrls)
+        assertEquals(listOf(FIRST_URL), loader.loadedUrls)
     }
 
     @Test
@@ -108,10 +114,8 @@ class LottieUrlChangeTest {
         val baseContext = ApplicationProvider.getApplicationContext<Context>()
         val context = DivContext(baseContext, configuration)
 
-        val result = context.preload(lottieData(FIRST_URL))
-
-        Assert.assertFalse(result.isSuccessful)
-        Assert.assertEquals(
+        assertFalse(context.preload(lottieData(FIRST_URL)).isSuccessful)
+        assertEquals(
             listOf("Failed to load Lottie composition from $FIRST_URL: load failed"),
             errors,
         )
@@ -124,10 +128,12 @@ class LottieUrlChangeTest {
         val baseContext = ApplicationProvider.getApplicationContext<Context>()
         val context = DivContext(baseContext, configuration)
 
-        val result = context.preload(lottieData(JSONObject().put("lottie_json", JSONObject(MINIMAL_LOTTIE))))
+        val result = context.preload(
+            lottieData(jsonObject("lottie_json" to JsonObject(MINIMAL_LOTTIE)))
+        )
 
-        Assert.assertTrue(result.isSuccessful)
-        Assert.assertTrue(loader.loadedUrls.isEmpty())
+        assertTrue(result.isSuccessful)
+        assertTrue(loader.loadedUrls.isEmpty())
     }
 
     @Test
@@ -137,31 +143,39 @@ class LottieUrlChangeTest {
         val baseContext = ApplicationProvider.getApplicationContext<Context>()
         val context = DivContext(baseContext, configuration)
 
-        Assert.assertFalse(context.preload(lottieData(null)).isSuccessful)
-        Assert.assertFalse(
-            context.preload(lottieData(JSONObject().put("lottie_json", "not an object"))).isSuccessful,
+        assertFalse(context.preload(lottieData(null)).isSuccessful)
+        assertFalse(
+            context.preload(
+                lottieData(jsonObject("lottie_json" to "not an object"))
+            ).isSuccessful,
         )
-        Assert.assertTrue(loader.loadedUrls.isEmpty())
+        assertTrue(loader.loadedUrls.isEmpty())
     }
 
 }
 
-private fun configuration(loader: DivLottieResourceLoader, errors: MutableList<String>) = DivConfiguration(
-    extensionHandlers = mapOf("lottie" to LottieExtensionHandler(loader)),
-    reporter = object : DivReporter() {
-        override fun reportError(message: String) {
-            errors += message
-        }
-    },
-)
+private fun configuration(
+    loader: DivLottieResourceLoader,
+    errors: MutableList<String>,
+): DivConfiguration {
+    return DivConfiguration(
+        extensionHandlers = mapOf("lottie" to LottieExtensionHandler(loader)),
+        reporter = object : DivReporter() {
+            override fun reportError(message: String) {
+                errors += message
+            }
+        },
+    )
+}
 
 private fun lottieData(url: String, isPlaying: Boolean? = null) = lottieData(
-    JSONObject().put("lottie_url", url).apply {
+    JsonObject {
+        put("lottie_url", url)
         isPlaying?.let { put("is_playing", it) }
     },
 )
 
-private fun lottieData(params: JSONObject?) = data(
+private fun lottieData(params: JsonObject?) = data(
     Div.Image(DivImage(
         extensions = listOf(DivExtension(
             id = "lottie",

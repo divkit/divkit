@@ -1,7 +1,7 @@
 package com.yandex.div.compose.views.transition
 
 import androidx.compose.ui.unit.IntSize
-import com.yandex.div2.DivSlideTransition
+import com.yandex.div.model.DivSlideTransition
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

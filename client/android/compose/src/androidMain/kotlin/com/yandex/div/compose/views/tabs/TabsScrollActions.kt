@@ -10,13 +10,13 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.scroll.ScrollTarget
 import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.scroll.toScrollOverflow
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivActionScrollBy
+import com.yandex.div.model.DivTabs
 import com.yandex.div.render.common.scroll.DivScrollActionUtils
-import com.yandex.div2.Div
-import com.yandex.div2.DivActionScrollBy
-import com.yandex.div2.DivTabs
-import kotlin.math.sign
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.sign
 
 /**
  * Registers the tabs as a scroll action target: actions switch tabs the way a title tap does, over the action's

@@ -22,37 +22,37 @@ import com.yandex.div.compose.mockLocalComponent
 import com.yandex.div.compose.setContent
 import com.yandex.div.compose.state.PermanentStateStorage
 import com.yandex.div.compose.state.WithRootStatePath
-import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.data.DivModelInternalApi
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.alignmentHorizontalExpression
-import com.yandex.div.test.data.alignmentVerticalExpression
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.variable
-import com.yandex.div2.Div
-import com.yandex.div2.DivAppearanceTransition
-import com.yandex.div2.DivFadeTransition
-import com.yandex.div2.DivState
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAppearanceTransition
+import com.yandex.div.model.DivFadeTransition
+import com.yandex.div.model.DivState
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.alignmentHorizontalExpression
+import com.yandex.div.test.model.alignmentVerticalExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.variable
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@OptIn(DivModelInternalApi::class)
+@OptIn(InternalApi::class)
 @RunWith(AndroidJUnit4::class)
 class DivStateViewTest {
 

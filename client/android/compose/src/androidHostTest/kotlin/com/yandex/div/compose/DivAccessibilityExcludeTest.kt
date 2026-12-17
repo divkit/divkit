@@ -10,23 +10,23 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.core.view.descendants
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.accessibility
-import com.yandex.div.test.data.accessibilityMode
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivAccessibility
-import com.yandex.div2.DivAccessibility.Mode
+import com.yandex.div.model.DivAccessibility
+import com.yandex.div.model.DivAccessibility.Mode
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.accessibility
+import com.yandex.div.test.model.accessibilityMode
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DivAccessibilityExcludeTest {

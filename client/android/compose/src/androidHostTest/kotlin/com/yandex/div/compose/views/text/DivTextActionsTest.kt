@@ -13,21 +13,21 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.actionData
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.textRange
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivText
-import org.json.JSONArray
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivText
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.textRange
+import com.yandex.div.test.model.uriExpression
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -384,7 +384,7 @@ class DivTextActionsTest {
         assertEquals(actionData(url = "test://element"), actionHandler.handledAction)
     }
 
-    private fun rangeBuilder(data: Expression<JSONArray>, actions: List<DivAction>) = DivText.RangeBuilder(
+    private fun rangeBuilder(data: Expression<JsonArray>, actions: List<DivAction>) = DivText.RangeBuilder(
         data = data,
         prototypes = listOf(
             DivText.RangeBuilder.Prototype(

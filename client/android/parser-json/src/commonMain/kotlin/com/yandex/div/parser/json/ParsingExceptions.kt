@@ -2,6 +2,7 @@
 
 package com.yandex.div.parser.json
 
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 
@@ -67,9 +68,10 @@ internal fun typeMismatch(
     )
 }
 
-internal fun typeMismatch(
+@InternalApi
+public fun typeMismatch(
     index: Int,
-    value: Any
+    value: Any?
 ): ParsingException {
     return ParsingException(
         reason = ParsingExceptionReason.TYPE_MISMATCH,
@@ -168,7 +170,8 @@ internal fun missingVariable(
     )
 }
 
-internal fun missingVariable(variableName: String, cause: Throwable? = null): ParsingException {
+@InternalApi
+public fun missingVariable(variableName: String, cause: Throwable? = null): ParsingException {
     return ParsingException(
         reason = ParsingExceptionReason.MISSING_VARIABLE,
         message = "Variable '$variableName' is missing.",
@@ -233,7 +236,8 @@ internal fun suppressMissingValueOrThrow(exception: ParsingException) {
     throw exception
 }
 
-private fun typeName(value: Any): String {
+private fun typeName(value: Any?): String {
+    if (value == null) return "null"
     val type = value::class
     return type.qualifiedName ?: type.simpleName ?: "unknown"
 }

@@ -14,13 +14,14 @@ import com.yandex.div.compose.tooltips.tooltipSubstrateStateNamespace
 import com.yandex.div.compose.utils.children
 import com.yandex.div.compose.utils.hasItemBuilder
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.internal.core.DivBlock
-import com.yandex.div.internal.core.DivBlockSearchEnvironment
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.Div
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivData
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.runtime.action.DivBlock
+import com.yandex.div.runtime.action.DivBlockSearchEnvironment
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
 
 /** Supplies Compose scopes and state paths to the model target locator. */
 internal class ComposeDivBlockSearchEnvironment(
@@ -186,7 +187,7 @@ internal class ComposeDivBlockSearchEnvironment(
             parent
         }
         val resolver = component.expressionResolver
-        val block = DivBlock.create(div, resolver, path)
+        val block = DivBlock(div, resolver, resolver.variableSource, path)
         components[block] = component
         resolverPaths.getOrPut(resolver) { mutableListOf() }.add(path)
         if (div.value() === actionOwner && path.namespace == actionNamespace) {

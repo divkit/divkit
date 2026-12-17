@@ -29,8 +29,8 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.views.divVisibility
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivVisibility
 
 internal data class VisibilityChangeTransition(
     val visibility: DivVisibility,

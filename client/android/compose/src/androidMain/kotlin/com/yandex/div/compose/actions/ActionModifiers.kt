@@ -30,8 +30,9 @@ import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.applyIfNotNull
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivBase
+import com.yandex.div.runtime.expression.evaluate
 
 @Composable
 internal fun Modifier.actions(actions: DivActions, isFocusable: Boolean, actionOwner: DivBase): Modifier {

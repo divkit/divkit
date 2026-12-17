@@ -16,9 +16,9 @@ import androidx.compose.ui.unit.IntSize
 import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observedAnimationSpec
-import com.yandex.div2.DivAnimation
-import com.yandex.div2.DivTooltip
-import com.yandex.div2.DivTooltip.Position
+import com.yandex.div.model.DivAnimation
+import com.yandex.div.model.DivTooltip
+import com.yandex.div.model.DivTooltip.Position
 
 internal const val DEFAULT_TOOLTIP_TRANSITION_DURATION_MS = 300
 

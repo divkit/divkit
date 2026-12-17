@@ -14,12 +14,12 @@ import com.yandex.div.compose.tooltips.TooltipStateStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.compose.visibility.VisibilityActionTracker
-import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
-import com.yandex.div.internal.expressions.FunctionProviderDecorator
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.function.FunctionProviderDecorator
+import com.yandex.div.runtime.variable.DivVariableController
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
@@ -95,6 +95,7 @@ internal fun createActionHandlingContext(
     return DivActionHandlingContext(
         cardId = "test",
         expressionResolver = expressionResolver,
+        variableSource = expressionResolver.variableSource,
         reporter = reporter,
         stateStorage = createStateStorage(rootStates = rootStates),
         tooltipStateStorage = tooltipStateStorage,

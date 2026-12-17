@@ -18,12 +18,12 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.internal.tooltip.TouchEventDispatcher
+import com.yandex.div.render.common.tooltip.TouchEventDispatcher
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class TooltipInputTest {

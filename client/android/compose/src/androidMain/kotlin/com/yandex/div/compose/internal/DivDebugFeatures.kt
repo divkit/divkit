@@ -1,12 +1,14 @@
 package com.yandex.div.compose.internal
 
 import com.yandex.div.compose.actions.DivActionSource
+import com.yandex.div.compose.context.DivViewContext
 import com.yandex.div.compose.context.DivViewContextStorage
 import com.yandex.div.compose.di.DivContextScope
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.variable.VariableSource
 import dev.zacsweers.metro.Inject
 
 /**
@@ -25,7 +27,11 @@ public class DivDebugFeatures internal constructor(
      * Returns [ExpressionResolver] associated with the given [DivData].
      */
     public fun getExpressionResolver(data: DivData): ExpressionResolver? {
-        return viewContextStorage.get(data)?.rootLocalComponent?.expressionResolver
+        return getViewContext(data)?.rootLocalComponent?.expressionResolver
+    }
+
+    public fun getVariableSource(data: DivData): VariableSource? {
+        return getViewContext(data)?.rootLocalComponent?.expressionResolver?.variableSource
     }
 
     /**
@@ -33,7 +39,7 @@ public class DivDebugFeatures internal constructor(
      * the given [DivData].
      */
     public fun performAction(data: DivData, action: DivAction) {
-        viewContextStorage.get(data)?.let {
+        getViewContext(data)?.let {
             it.component.actionHandler.handle(
                 context = it.rootLocalComponent.actionHandlingContext,
                 action = action,
@@ -41,7 +47,6 @@ public class DivDebugFeatures internal constructor(
             )
         }
     }
-
 
     /**
      * Forces recomposition of [com.yandex.div.compose.DivView] associated with the given [DivData].
@@ -51,6 +56,10 @@ public class DivDebugFeatures internal constructor(
      * @see com.yandex.div.compose.histogram.DivHistogramConfiguration
      */
     public fun forceRecomposition(data: DivData) {
-        viewContextStorage.get(data)?.component?.histogramReporter?.forceRecomposition()
+        getViewContext(data)?.component?.histogramReporter?.forceRecomposition()
+    }
+
+    private fun getViewContext(data: DivData): DivViewContext? {
+        return viewContextStorage.get(data)
     }
 }

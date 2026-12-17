@@ -1,18 +1,18 @@
 package com.yandex.div.compose.variables
 
 import com.yandex.div.compose.di.DivLocalScope
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.variables.toVariable
-import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivVariable
+import com.yandex.div.compose.expressions.DivComposeExpressionResolver
+import com.yandex.div.model.DivVariable
+import com.yandex.div.runtime.expression.EvaluationErrorLogger
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.toVariable
 import dev.zacsweers.metro.Inject
 
 @DivLocalScope
 @Inject
 internal class DivVariableAdapter(
-    private val expressionResolver: ExpressionResolver,
-    private val parsingErrorLogger: ParsingErrorLogger,
+    private val expressionResolver: DivComposeExpressionResolver,
+    private val evaluationErrorLogger: EvaluationErrorLogger,
     private val propertyVariableExecutor: DivPropertyVariableExecutor
 ) {
 
@@ -20,7 +20,8 @@ internal class DivVariableAdapter(
         return variable.toVariable(
             resolver = expressionResolver,
             propertyVariableExecutor = propertyVariableExecutor,
-            logger = parsingErrorLogger
+            variableSource = expressionResolver.variableSource,
+            logger = evaluationErrorLogger
         )
     }
 }

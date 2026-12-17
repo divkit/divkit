@@ -94,6 +94,7 @@ dependencies {
     implementation project(path: ':glide')
     implementation project(path: ':logging')
     implementation project(path: ':network-ktor')
+    implementation project(path: ':parser-json')
     implementation project(path: ':test-utils')
     implementation project(path: ':utils')
 
@@ -129,6 +130,7 @@ dependencies {
     androidTestImplementation libs.androidx.viewpager2
     androidTestImplementation libs.hamcrest
 
+    testImplementation project(path: ':test-utils-legacy')
     testImplementation libs.androidx.core
     testImplementation libs.androidx.test.core
     testImplementation libs.androidx.espresso.core

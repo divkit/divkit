@@ -1,21 +1,23 @@
 package com.yandex.div.compose.actions
 
-import android.net.Uri
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.internal.actions.DivScrollActionParser
-import com.yandex.div.internal.actions.DivUntypedAction
-import com.yandex.div.internal.actions.isDivAction
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionExtensionAction
-import com.yandex.div2.DivActionTimer
-import com.yandex.div2.DivActionTyped
-import com.yandex.div2.DivDisappearAction
-import com.yandex.div2.DivDownloadCallbacks
-import com.yandex.div2.DivSightAction
+import com.yandex.div.compose.utils.toAndroidUri
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.type.Url
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionExtensionAction
+import com.yandex.div.model.DivActionTimer
+import com.yandex.div.model.DivActionTyped
+import com.yandex.div.model.DivDisappearAction
+import com.yandex.div.model.DivDownloadCallbacks
+import com.yandex.div.model.DivSightAction
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.action.DivScrollActionParser
+import com.yandex.div.runtime.action.DivUntypedAction
+import com.yandex.div.runtime.action.isDivAction
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
-import org.json.JSONObject
 
 @DivViewScope
 @Inject
@@ -109,19 +111,20 @@ internal class DivActionHandler(
         }
         val scopeId = action.scopeId?.evaluate(expressionResolver)
 
+        val url = if (action.typed == null) action.url?.evaluate(expressionResolver) else null
         val actionData = DivActionData(
             id = action.logId?.evaluate(expressionResolver),
             payload = action.payload,
             source = action.source,
-            url = if (action.typed == null) action.url?.evaluate(expressionResolver) else null,
-            logUrl = action.logUrl?.evaluate(expressionResolver),
-            referer = action.referer?.evaluate(expressionResolver),
+            url = url?.toAndroidUri(),
+            logUrl = action.logUrl?.evaluate(expressionResolver)?.toAndroidUri(),
+            referer = action.referer?.evaluate(expressionResolver)?.toAndroidUri(),
         )
         externalActionHandler.onActionTriggered(context, actionData)
 
         menuAction?.let { actionMenuHolder.showIfNeeded(it, expressionResolver) }
 
-        val typedAction = action.typed ?: actionData.url?.let(::parseActionUrl)
+        val typedAction = action.typed ?: url?.let(::parseActionUrl)
         typedAction?.let {
             if (scopeId != null && !it.supportsScopeId) {
                 reporter.reportError("div-action.scope_id not supported")
@@ -136,6 +139,7 @@ internal class DivActionHandler(
         }
 
         handleUrl(
+            url = url,
             context = context,
             actionData = actionData,
             downloadCallbacks = action.downloadCallbacks,
@@ -144,12 +148,12 @@ internal class DivActionHandler(
     }
 
     private fun handleUrl(
+        url: Url?,
         context: DivActionHandlingContext,
         actionData: DivActionData,
         downloadCallbacks: DivDownloadCallbacks?,
         scopeId: String?,
     ) {
-        val url = actionData.url
         val untypedAction = if (url?.isDivAction == true) {
             DivUntypedAction.parse(url)
         } else {
@@ -175,7 +179,7 @@ internal class DivActionHandler(
         }
     }
 
-    private fun parseActionUrl(uri: Uri): DivActionTyped? {
+    private fun parseActionUrl(uri: Url): DivActionTyped? {
         if (!uri.isDivAction) return null
         return when {
             DivScrollActionParser.matchesScrollBy(uri.authority) ->
@@ -305,6 +309,7 @@ internal class DivActionHandler(
         actionData: DivActionData,
         scopeId: String?,
     ) {
+        val scope = scopeId?.let(context::findScope)
         externalActionHandler.handleCustomAction(
             context = context,
             action = DivCustomActionData(
@@ -312,7 +317,8 @@ internal class DivActionHandler(
                 payload = actionData.payload,
                 source = actionData.source,
                 scopeId = scopeId,
-                scopeExpressionResolver = scopeId?.let(context::findScopeResolver),
+                scopeExpressionResolver = scope?.expressionResolver,
+                scopeVariableSource = scope?.variableSource,
             )
         )
     }
@@ -326,13 +332,13 @@ private class DivActionBase(
     val isEnabled: Expression<Boolean>,
     val downloadCallbacks: DivDownloadCallbacks?,
     val logId: Expression<String>?,
-    val logUrl: Expression<Uri>?,
-    val payload: JSONObject?,
-    val referer: Expression<Uri>?,
+    val logUrl: Expression<Url>?,
+    val payload: JsonObject?,
+    val referer: Expression<Url>?,
     val source: DivActionSource,
     val scopeId: Expression<String>?,
     val typed: DivActionTyped?,
-    val url: Expression<Uri>?,
+    val url: Expression<Url>?,
 )
 
 private val DivActionTyped.supportsScopeId: Boolean

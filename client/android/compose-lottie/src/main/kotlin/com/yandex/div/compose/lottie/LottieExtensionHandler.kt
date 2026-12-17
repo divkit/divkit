@@ -21,17 +21,12 @@ import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.images.asImageBase
 import com.yandex.div.compose.preload.PreloadResult
-import com.yandex.div.internal.extensions.lottie.LottieData
-import com.yandex.div.internal.extensions.lottie.LottieExtensionParams
-import com.yandex.div.internal.extensions.lottie.LottieExtensionParamsParser
-import com.yandex.div.internal.extensions.lottie.LottieRepeatMode
-import com.yandex.div.internal.extensions.lottie.parseLottieUrl
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.lottie.CompositeDivLottieResourceLoader
 import com.yandex.div.lottie.DivLottieAssetResourceLoader
 import com.yandex.div.lottie.DivLottieRawResResourceLoader
 import com.yandex.div.lottie.DivLottieResourceLoader
 import com.yandex.div.lottie.loadComposition
-import org.json.JSONObject
 import java.util.WeakHashMap
 
 /**
@@ -179,7 +174,7 @@ class LottieExtensionHandler private constructor(
             params,
             environment.expressionResolver,
             environment.reporter::reportError,
-        ) ?: return PreloadResult(params.optJSONObject("lottie_json") != null)
+        ) ?: return PreloadResult(params.optObject("lottie_json") != null)
         val urlString = url.toString()
         preloadResourceLoader?.let { loader ->
             if (loader.canLoad(urlString)) {
@@ -228,7 +223,7 @@ class LottieExtensionHandler private constructor(
     }
 
     private fun parseParams(
-        params: JSONObject?,
+        params: JsonObject?,
         environment: DivExtensionEnvironment,
         loader: DivLottieResourceLoader,
     ): LottieExtensionParams? {

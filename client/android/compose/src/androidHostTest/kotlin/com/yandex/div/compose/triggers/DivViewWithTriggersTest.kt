@@ -13,26 +13,26 @@ import com.yandex.div.compose.DivView
 import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.trigger
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.variable
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
-import com.yandex.div2.DivTrigger
-import com.yandex.div2.DivVariable
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivTrigger
+import com.yandex.div.model.DivVariable
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.trigger
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.variable
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DivViewWithTriggersTest {

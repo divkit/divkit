@@ -20,9 +20,10 @@ import com.yandex.div.compose.images.isValidImageUri
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
 import com.yandex.div.compose.images.rememberState
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivImage
-import com.yandex.div2.DivSize
+import com.yandex.div.compose.utils.toAndroidUri
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivImage
+import com.yandex.div.model.DivSize
 
 /**
  * Observes the loading state of the image described by [params].
@@ -195,7 +196,7 @@ private fun DivImageParams.observedPreview(): Any? {
     return when (decoded) {
         is ImagePreview.Url -> decoded.uri
         is ImagePreview.Base64 -> decoded.bytes
-        null -> previewUrl?.observedValue()
+        null -> previewUrl?.observedValue()?.toAndroidUri()
     }
 }
 

@@ -26,42 +26,42 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.actions.DivActionSource
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.data.DivParsingEnvironment
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivChangeBoundsTransition
+import com.yandex.div.model.DivChangeTransition
+import com.yandex.div.model.DivCollectionItemBuilder
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivPageContentSize
+import com.yandex.div.model.DivPager
+import com.yandex.div.model.DivPagerLayoutMode
+import com.yandex.div.model.DivPatch
+import com.yandex.div.parser.json.context.DivParsingEnvironment
+import com.yandex.div.parser.json.fromJson
 import com.yandex.div.render.common.pager.PagerItemWindow
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.change
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.pager
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.setStateAction
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.throwingErrorLogger
-import com.yandex.div.test.data.trigger
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.wrapContent
-import com.yandex.div2.Div
-import com.yandex.div2.DivChangeBoundsTransition
-import com.yandex.div2.DivChangeTransition
-import com.yandex.div2.DivCollectionItemBuilder
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivData
-import com.yandex.div2.DivPageContentSize
-import com.yandex.div2.DivPager
-import com.yandex.div2.DivPagerLayoutMode
-import com.yandex.div2.DivPatch
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.change
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.pager
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.setStateAction
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.trigger
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.wrapContent
 import kotlinx.coroutines.runBlocking
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -234,7 +234,7 @@ class DivViewWithPatchTest {
     fun `patch mode expression uses the card variable scope`() {
         val data = data(text(id = "target", text = "Before"), variables = listOf(variable("mode", "transactional")))
         setContent(data)
-        val patch = DivPatch(DivParsingEnvironment(throwingErrorLogger), JSONObject("""
+        val patch = DivPatch.fromJson(DivParsingEnvironment({ throw it }), JsonObject("""
             {"mode":"@{mode}","changes":[{"id":"missing"}]}
         """))
 
@@ -1026,7 +1026,7 @@ class DivViewWithPatchTest {
     }
 
     private fun editablePages(count: Int): DivCollectionItemBuilder = itemBuilder(
-        data = JSONArray(List(count) { jsonObject("id" to "page$it") }),
+        data = JsonArray { repeat(count) { add(jsonObject("id" to "page$it")) } },
         prototypes = listOf(prototype(id = expression("@{it.getString('id')}"), div = text(
             text = expression("@{local}"),
             variables = listOf(variable("local", "initial")),

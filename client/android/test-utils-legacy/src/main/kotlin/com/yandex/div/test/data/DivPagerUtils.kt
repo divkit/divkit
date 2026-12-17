@@ -6,10 +6,8 @@ import com.yandex.div2.DivCollectionItemBuilder
 import com.yandex.div2.DivExtension
 import com.yandex.div2.DivFixedSize
 import com.yandex.div2.DivPageContentSize
-import com.yandex.div2.DivPageSize
 import com.yandex.div2.DivPager
 import com.yandex.div2.DivPagerLayoutMode
-import com.yandex.div2.DivPercentageSize
 import com.yandex.div2.DivSize
 
 public fun pager(
@@ -45,11 +43,5 @@ public fun pager(
             restrictParentScroll = restrictParentScroll,
             scrollAxisAlignment = constant(scrollAxisAlignment),
         )
-    )
-}
-
-public fun pageSize(percentage: Double): DivPagerLayoutMode {
-    return DivPagerLayoutMode.PageSize(
-        DivPageSize(pageWidth = DivPercentageSize(value = constant(percentage)))
     )
 }

@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.util.lerp
 import com.yandex.div.compose.pager.DivPagerState
-import com.yandex.div2.DivIndicator
+import com.yandex.div.model.DivIndicator
 
 internal fun DrawScope.drawIndicators(style: IndicatorStyle, pagerState: DivPagerState?) {
     if (pagerState == null) return

@@ -7,24 +7,24 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.clearFocusAction
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.focusElementAction
-import com.yandex.div.test.data.input
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.variable
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivFocus
-import com.yandex.div2.DivPatch
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivFocus
+import com.yandex.div.model.DivPatch
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.clearFocusAction
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.focusElementAction
+import com.yandex.div.test.model.input
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.variable
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class DivViewFocusElementTest {

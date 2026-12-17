@@ -26,9 +26,8 @@ import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.images.rememberState
 import com.yandex.div.compose.views.DivVisibilityState
 import com.yandex.div.compose.views.observeDivVisibility
-import com.yandex.div.internal.extensions.ShineExtensionParams
+import com.yandex.div.model.Div
 import com.yandex.div.render.common.shine.ShineGeometry
-import com.yandex.div2.Div
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -140,7 +139,7 @@ private fun ShineExtensionParams.observedConfig(environment: DivExtensionEnviron
     return ShineConfig(
         isEnabled = isEnabled.observedValue() && sizesMatch,
         colorStops = if (sizesMatch) {
-            locations.zip(colors) { location, color -> location.toFloat() to Color(color) }
+            locations.zip(colors) { location, color -> location.toFloat() to Color(color.toArgb()) }
         } else {
             emptyList()
         },

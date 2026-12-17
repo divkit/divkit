@@ -16,7 +16,8 @@ import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
 import com.yandex.div.compose.images.transformations.observedTransformations
 import com.yandex.div.compose.utils.observedAlignment
-import com.yandex.div2.DivImageBackground
+import com.yandex.div.compose.utils.toAndroidUri
+import com.yandex.div.model.DivImageBackground
 import kotlin.math.roundToInt
 
 @Composable
@@ -32,7 +33,7 @@ internal fun Modifier.imageBackground(data: DivImageBackground): Modifier {
     val painter = rememberNetworkRestoringImagePainter(
         model = rememberImageRequest(
             ImageRequestParams(
-                data = data.imageUrl.observedValue(),
+                data = data.imageUrl.observedValue().toAndroidUri(),
                 transformations = data.filters.observedTransformations()
             )
         )

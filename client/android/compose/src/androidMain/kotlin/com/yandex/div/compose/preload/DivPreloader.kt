@@ -6,14 +6,16 @@ import com.yandex.div.compose.context.DivViewContextFactory
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.di.DivContextScope
 import com.yandex.div.compose.di.DivLocalComponent
+import com.yandex.div.compose.expressions.DivComposeExpressionResolver
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.state.resolveActiveState
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
+import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.compose.video.DivVideoPreloader
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -111,7 +113,7 @@ internal class DivPreloader(
     private fun childrenOf(
         div: Div,
         activeStateOnly: Boolean,
-        resolver: ExpressionResolver,
+        resolver: DivComposeExpressionResolver,
         stateStorage: DivStateStorage,
         parentPath: DivStatePath,
     ): List<Pair<Div, DivStatePath>> {
@@ -140,20 +142,20 @@ internal class DivPreloader(
 
     private suspend fun preloadVideo(
         div: Div.Video,
-        resolver: ExpressionResolver,
+        resolver: DivComposeExpressionResolver,
         downloadAll: Boolean,
     ): PreloadResult {
         if (!downloadAll && !div.value.preloadRequired.evaluate(resolver)) {
             return PreloadResult(true)
         }
-        val sources = div.value.videoSources?.map { it.url.evaluate(resolver) }
+        val sources = div.value.videoSources?.map { it.url.evaluate(resolver).toAndroidUri() }
             ?: return PreloadResult(true)
         return videoPreloader.preloadVideoWithResult(sources)
     }
 
     private suspend fun preloadCustom(
         div: Div.Custom,
-        resolver: ExpressionResolver,
+        resolver: DivComposeExpressionResolver,
         storedValuesStorage: DivStoredValuesStorage,
     ): PreloadResult {
         val environment = DivCustomEnvironment(

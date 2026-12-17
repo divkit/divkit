@@ -4,9 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div.compose.expressions.observedFloatValue
-import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivDimension
+import com.yandex.div.model.DivDimension
 
 @Composable
 internal fun DivDimension.observedDpValue(): Dp {

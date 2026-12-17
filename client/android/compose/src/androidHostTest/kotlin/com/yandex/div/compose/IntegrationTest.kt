@@ -9,17 +9,23 @@ import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import com.yandex.div.compose.video.DivVideoPlayerFactory
-import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.type.Color
+import com.yandex.div.core.type.Url
+import com.yandex.div.parser.json.DivKitJsonParser
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.name
 import com.yandex.div.test.crossplatform.IntegrationTestCase
 import com.yandex.div.test.crossplatform.IntegrationTestCaseParser
 import com.yandex.div.test.crossplatform.IntegrationTestLogger
 import com.yandex.div.test.crossplatform.ParsingResult
 import com.yandex.div.test.crossplatform.ParsingUtils
-import java.io.File
-import kotlin.test.Test
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import kotlin.test.Test
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
 class IntegrationTest(testCaseParsingResult: ParsingResult<IntegrationTestCase>) {
@@ -31,7 +37,11 @@ class IntegrationTest(testCaseParsingResult: ParsingResult<IntegrationTestCase>)
 
     @Test
     fun run() {
-        val divData = testCase.parseDivData() ?: return
+        val parser = DivKitJsonParser.Builder().logger(testCase.logger::logError).build()
+        val divData = testCase.parseDivData { templates, card ->
+            templates?.let { parser.retainTemplates(it) }
+            parser.deserializeData(card)
+        } ?: return
 
         val variableController = DivVariableController()
         val divContext = DivContext(
@@ -43,10 +53,9 @@ class IntegrationTest(testCaseParsingResult: ParsingResult<IntegrationTestCase>)
             }
         )
 
-        testCase.declareResultVariables(
-            variables = divData.variables ?: emptyList(),
-            variableController = variableController
-        )
+        testCase.declareResultVariables(divData.variables.orEmpty().map { it.name }) { type, name ->
+            variableController.declare(createVariable(type, name))
+        }
 
         rule.setContent {
             CompositionLocalProvider(LocalDivContext provides divContext) {
@@ -54,14 +63,15 @@ class IntegrationTest(testCaseParsingResult: ParsingResult<IntegrationTestCase>)
             }
         }
 
-        testCase.parseActions().forEach {
-            divContext.debugFeatures.performAction(data = divData, action = it)
+        testCase.actions.forEach {
+            divContext.debugFeatures.performAction(data = divData, action = parser.deserializeAction(it))
         }
         // State changes trigger local actions during recomposition; wait for them before checking results.
         rule.waitForIdle()
 
+        val source = checkNotNull(divContext.debugFeatures.getVariableSource(divData))
         testCase.checkResult(
-            expressionResolver = divContext.debugFeatures.getExpressionResolver(divData)!!,
+            getValue = { source.getMutableVariable(it)?.getValue() },
             checkView = ::checkView
         )
     }
@@ -86,7 +96,7 @@ class IntegrationTest(testCaseParsingResult: ParsingResult<IntegrationTestCase>)
         // Store parsed test cases to prevent multiple parsing by
         // ParameterizedRobolectricTestRunner
         private val cases: List<ParsingResult<IntegrationTestCase>> = run {
-            ParsingUtils.parseFiles("integration_test_data") { file, json ->
+            ParsingUtils.parseJsonFiles("integration_test_data") { file, json ->
                 if (ignoredFiles.contains(file.name)) {
                     emptyList()
                 } else {
@@ -124,3 +134,17 @@ private val ignoredFiles = listOf(
     "tooltip_scope.json",
     "wrap_content_constraints_warning.json",
 )
+
+private fun createVariable(type: String, name: String): Variable {
+    return when (type) {
+        "array" -> Variable.ArrayVariable(name, JsonArray {})
+        "boolean" -> Variable.BooleanVariable(name, false)
+        "color" -> Variable.ColorVariable(name, Color.create(0))
+        "dict" -> Variable.DictVariable(name, JsonObject {})
+        "integer" -> Variable.IntegerVariable(name, 0)
+        "number" -> Variable.DoubleVariable(name, 0.0)
+        "string" -> Variable.StringVariable(name, "")
+        "url" -> Variable.UrlVariable(name, Url.createUnchecked(""))
+        else -> throw IllegalAccessException("Unknown variable type: $type")
+    }
+}

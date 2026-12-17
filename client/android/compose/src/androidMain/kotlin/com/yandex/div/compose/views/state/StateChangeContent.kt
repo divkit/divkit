@@ -39,9 +39,9 @@ import com.yandex.div.compose.views.transition.StateChangeTransitionScope
 import com.yandex.div.compose.views.transition.StateChangeTransitionState
 import com.yandex.div.compose.views.transition.visibleStateTransitionIds
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div2.Div
-import com.yandex.div2.DivState
-import com.yandex.div2.DivTransitionTrigger
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivState
+import com.yandex.div.model.DivTransitionTrigger
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 

@@ -6,11 +6,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.pager
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.wrapContent
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.pager
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.wrapContent
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test

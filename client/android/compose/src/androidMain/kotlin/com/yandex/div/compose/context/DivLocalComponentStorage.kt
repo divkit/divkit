@@ -2,7 +2,7 @@ package com.yandex.div.compose.context
 
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivBase
 import dev.zacsweers.metro.Inject
 
 @DivViewScope
@@ -31,7 +31,7 @@ internal class DivLocalComponentStorage {
         removedItems.forEach { item ->
             item.component?.let { component ->
                 component.triggerStorage.clearObservers()
-                component.expressionResolver.clearObservers()
+                component.expressionResolver.close()
             }
         }
     }

@@ -8,8 +8,8 @@ import com.yandex.div.compose.actions.filterActionTargets
 import com.yandex.div.compose.actions.findActionScope
 import com.yandex.div.compose.actions.findClosestActionTargets
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivBase
+import com.yandex.div.runtime.expression.ExpressionResolver
 import dev.zacsweers.metro.Inject
 
 @DivViewScope

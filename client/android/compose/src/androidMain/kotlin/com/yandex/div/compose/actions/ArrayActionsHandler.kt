@@ -1,15 +1,15 @@
 package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.DivReporter
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.util.map
-import com.yandex.div.internal.variables.evaluateAsPrimitive
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivActionArrayInsertValue
-import com.yandex.div2.DivActionArrayRemoveValue
-import com.yandex.div2.DivActionArraySetValue
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.DivActionArrayInsertValue
+import com.yandex.div.model.DivActionArrayRemoveValue
+import com.yandex.div.model.DivActionArraySetValue
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.VariableSource
+import com.yandex.div.runtime.variable.evaluateAsPrimitive
 import dev.zacsweers.metro.Inject
-import org.json.JSONArray
 
 @Inject
 internal class ArrayActionsHandler(
@@ -22,10 +22,10 @@ internal class ArrayActionsHandler(
         scopeId: String?,
     ) {
         val expressionResolver = context.originExpressionResolver
-        val scopeResolver = context.findScopeResolver(scopeId) ?: return
+        val variableSource = context.findVariableSource(scopeId) ?: return
         val variableWithValue = getArrayVariable(
             action.variableName.evaluate(expressionResolver),
-            scopeResolver,
+            variableSource,
         ) ?: return
         val variable = variableWithValue.variable
         val array = variableWithValue.value
@@ -50,10 +50,10 @@ internal class ArrayActionsHandler(
         scopeId: String?,
     ) {
         val expressionResolver = context.originExpressionResolver
-        val scopeResolver = context.findScopeResolver(scopeId) ?: return
+        val variableSource = context.findVariableSource(scopeId) ?: return
         val variableWithValue = getArrayVariable(
             action.variableName.evaluate(expressionResolver),
-            scopeResolver,
+            variableSource,
         ) ?: return
         val variable = variableWithValue.variable
         val array = variableWithValue.value
@@ -71,10 +71,10 @@ internal class ArrayActionsHandler(
         scopeId: String?,
     ) {
         val expressionResolver = context.originExpressionResolver
-        val scopeResolver = context.findScopeResolver(scopeId) ?: return
+        val variableSource = context.findVariableSource(scopeId) ?: return
         val variableWithValue = getArrayVariable(
             action.variableName.evaluate(expressionResolver),
-            scopeResolver,
+            variableSource,
         ) ?: return
         val variable = variableWithValue.variable
         val array = variableWithValue.value
@@ -92,16 +92,16 @@ internal class ArrayActionsHandler(
 
     private fun getArrayVariable(
         variableName: String,
-        expressionResolver: ExpressionResolver
+        variableSource: VariableSource
     ): VariableWithValue? {
-        val variable = expressionResolver.getVariable(variableName)
+        val variable = variableSource.getMutableVariable(variableName)
         if (variable == null) {
             reporter.reportError("Unknown variable: $variableName")
             return null
         }
 
         val arrayVariable = variable as? Variable.ArrayVariable
-        val array = arrayVariable?.getValue() as? JSONArray
+        val array = arrayVariable?.getValue() as? JsonArray
         if (array == null) {
             reporter.reportError("Variable is not an array variable: $variableName")
             return null
@@ -113,13 +113,11 @@ internal class ArrayActionsHandler(
 
 private class VariableWithValue(
     val variable: Variable.ArrayVariable,
-    val value: JSONArray
+    val value: JsonArray
 )
 
-private fun Variable.ArrayVariable.set(array: JSONArray, action: MutableList<Any>.() -> Unit) {
-    set(
-        JSONArray(
-            array.map { it }.toMutableList().apply(action::invoke)
-        )
-    )
+private fun Variable.ArrayVariable.set(array: JsonArray, action: MutableList<Any?>.() -> Unit) {
+    val values = MutableList(array.length()) { array.opt(it) }
+    values.action()
+    set(JsonArray { values.forEach { add(it) } })
 }

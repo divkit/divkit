@@ -25,19 +25,19 @@ import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.DivView
 import com.yandex.div.lottie.DivLottieResourceLoader
-import com.yandex.div.test.data.data
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
-import com.yandex.div2.DivExtension
-import com.yandex.div2.DivImage
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivExtension
+import com.yandex.div.model.DivImage
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.jsonObject
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import org.json.JSONObject
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LottieDynamicPropertiesTest {
@@ -225,9 +225,7 @@ private fun lottieFixture(
 ): LottieFixture {
     val extension = DivExtension(
         id = "lottie",
-        params = JSONObject()
-            .put("lottie_url", url)
-            .put("is_playing", isPlaying),
+        params = jsonObject("lottie_url" to url, "is_playing" to isPlaying),
     )
     val div = Div.Image(DivImage(extensions = listOf(extension)))
     return LottieFixture(

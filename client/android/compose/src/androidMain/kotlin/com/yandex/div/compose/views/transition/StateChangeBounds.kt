@@ -1,8 +1,8 @@
 package com.yandex.div.compose.views.transition
 
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -30,9 +30,9 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.children
 import com.yandex.div.compose.utils.reportWarning
 import com.yandex.div.compose.utils.toEasing
-import com.yandex.div2.Div
-import com.yandex.div2.DivChangeTransition
-import com.yandex.div2.DivState
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivChangeTransition
+import com.yandex.div.model.DivState
 import kotlin.math.roundToInt
 
 @Composable

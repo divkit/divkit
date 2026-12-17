@@ -6,8 +6,8 @@ import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivSizeUnit
+import com.yandex.div.model.DivSizeUnit
+import com.yandex.div.model.expression.Expression
 
 @Composable
 internal fun Expression<Long>.observedDpValue(): Dp {

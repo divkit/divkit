@@ -7,30 +7,33 @@ import androidx.core.net.toUri
 import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.PreloadMode
 import com.yandex.div.compose.TestReporter
-import com.yandex.div.compose.divConfiguration
+import com.yandex.div.compose.createExpressionResolver
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.custom.DivCustomViewFactory
+import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.storedvalues.DivStoredValueScope
 import com.yandex.div.compose.video.DivVideoPreloader
-import com.yandex.div.data.StoredValue.StringStoredValue
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.custom
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.image
-import com.yandex.div.test.data.separator
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.video
-import com.yandex.div.test.data.videoSource
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
-import com.yandex.div2.DivExtension
-import com.yandex.div2.DivImage
+import com.yandex.div.core.type.Url
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivExtension
+import com.yandex.div.model.DivImage
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.storedvalue.StoredValue.StringStoredValue
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.custom
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.image
+import com.yandex.div.test.model.separator
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.uriExpression
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.video
+import com.yandex.div.test.model.videoSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -219,7 +222,7 @@ class DivPreloaderTest {
             data(
                 content = video(
                     preloadRequired = constant(true),
-                    videoSources = listOf(videoSource(url = constant(videoUri))),
+                    videoSources = listOf(videoSource(url = constant(Url.createUnchecked(videoUri.toString())))),
                 )
             )
         )
@@ -276,7 +279,7 @@ class DivPreloaderTest {
         val divData = data(content = div)
         val result = legacyPreloader.preloadExtensions(
             div,
-            ExpressionResolver.EMPTY,
+            createExpressionResolver(),
             divContext.getStoredValuesStorage(divData.logId),
         )
 
@@ -301,7 +304,7 @@ class DivPreloaderTest {
         val divData = data(content = custom)
         val environment = DivCustomEnvironment(
             data = custom.value,
-            expressionResolver = ExpressionResolver.EMPTY,
+            expressionResolver = createExpressionResolver(),
             storedValuesStorage = divContext.getStoredValuesStorage(divData.logId),
             items = {},
             item = { _, _ -> },
@@ -431,7 +434,7 @@ class DivPreloaderTest {
         val data = data(
             content = video(
                 preloadRequired = constant(true),
-                videoSources = listOf(videoSource(url = constant(videoUri))),
+                videoSources = listOf(videoSource(url = constant(Url.createUnchecked(videoUri.toString())))),
             )
         )
         preloader.preload(data)
@@ -444,7 +447,7 @@ class DivPreloaderTest {
             content = video(
                 preloadRequired = constant(false),
                 videoSources = listOf(
-                    videoSource(url = constant("https://example.com/v.mp4".toUri()))
+                    videoSource(url = constant(Url.createUnchecked("https://example.com/v.mp4")))
                 ),
             )
         )
@@ -458,7 +461,7 @@ class DivPreloaderTest {
         val data = data(
             content = video(
                 preloadRequired = constant(false),
-                videoSources = listOf(videoSource(url = constant(videoUri))),
+                videoSources = listOf(videoSource(url = constant(Url.createUnchecked(videoUri.toString())))),
             )
         )
         preloader.preload(data, PreloadMode.ACTIVE_STATE_ONLY)
@@ -712,7 +715,7 @@ class DivPreloaderTest {
         return Div.Image(
             DivImage(
                 extensions = listOf(DivExtension(id = "lottie")),
-                imageUrl = constant(url.toUri()),
+                imageUrl = constant(Url.createUnchecked(url)),
                 preloadRequired = constant(true),
             )
         )

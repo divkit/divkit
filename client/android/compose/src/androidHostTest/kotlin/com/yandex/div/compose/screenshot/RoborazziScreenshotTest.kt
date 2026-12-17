@@ -66,10 +66,10 @@ class RoborazziScreenshotTest(
 
         // Cache cases because ParameterizedRobolectricTestRunner calls the provider repeatedly.
         private val cases =
-            ParsingUtils.parseFiles(SNAPSHOT_TEST_CASES_PATH) { file, json ->
+            ParsingUtils.parseJsonFiles(SNAPSHOT_TEST_CASES_PATH) { file, json ->
                 val fileName = file.getRelativeFileName(SNAPSHOT_TEST_CASES_PATH)
                 if (fileName in composeDeviceScreenshotCases || fileName in composeIgnoredScreenshotCases) {
-                    return@parseFiles emptyList()
+                    return@parseJsonFiles emptyList()
                 }
                 val configuration = ScreenshotTestConfiguration(
                     name = fileName.removeSuffix(".json"),

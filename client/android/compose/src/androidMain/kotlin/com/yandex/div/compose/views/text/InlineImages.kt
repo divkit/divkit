@@ -31,11 +31,12 @@ import com.yandex.div.compose.images.isValidImageUri
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
 import com.yandex.div.compose.utils.createColorFilter
+import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.compose.utils.toDp
 import com.yandex.div.compose.utils.toTextUnit
-import com.yandex.div2.DivFixedSize
-import com.yandex.div2.DivText
-import com.yandex.div2.DivTextAlignmentVertical
+import com.yandex.div.model.DivFixedSize
+import com.yandex.div.model.DivText
+import com.yandex.div.model.DivTextAlignmentVertical
 
 private const val INLINE_IMAGE_ID_PREFIX = "inline-image-"
 
@@ -95,7 +96,7 @@ internal fun DivText.observeInlineImages(
         InlineImageData(
             id = "$INLINE_IMAGE_ID_PREFIX${positionedImage.sourceIndex}",
             position = positionedImage.position,
-            url = url,
+            url = url.toAndroidUri(),
             width = width.textUnit,
             placeholders = placeholders,
             contentWidth = width.dp,

@@ -2,19 +2,20 @@ package com.yandex.div.compose.actions
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.color
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.typedColorValue
-import com.yandex.div.test.data.typedValue
-import com.yandex.div2.DivAction
-import org.json.JSONArray
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.DivAction
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.color
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.typedColorValue
+import com.yandex.div.test.model.typedValue
 import org.junit.runner.RunWith
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.yandex.div.core.type.Color as DivColor
 
 @RunWith(AndroidJUnit4::class)
 class SetVariableActionHandlerTest {
@@ -61,7 +62,7 @@ class SetVariableActionHandlerTest {
 
     @Test
     fun `set color variable`() {
-        val variable = Variable.ColorVariable("color", 0xAABBCC)
+        val variable = Variable.ColorVariable("color", DivColor.create(0xAABBCC))
         variableController.declare(variable)
 
         handle(
@@ -73,12 +74,12 @@ class SetVariableActionHandlerTest {
 
     @Test
     fun `set array variable`() {
-        val variable = Variable.ArrayVariable("var", JSONArray())
+        val variable = Variable.ArrayVariable("var", JsonArray {})
         variableController.declare(variable)
 
-        val newValue = JSONArray().apply {
-            put("value")
-            put(123)
+        val newValue = JsonArray {
+            add("value")
+            add(123)
         }
         handle(
             action(typed = setVariableAction("var", typedValue(newValue)))
@@ -160,7 +161,7 @@ class SetVariableActionHandlerTest {
 
     @Test
     fun `div-action with color value`() {
-        val variable = Variable.ColorVariable("color", 0xAABBCC)
+        val variable = Variable.ColorVariable("color", DivColor.create(0xAABBCC))
         variableController.declare(variable)
 
         handle(action(url = "div-action://set_variable?name=color&value=%23BBCCDDEE"))
@@ -172,7 +173,7 @@ class SetVariableActionHandlerTest {
     fun `div-action with invalid color value`() {
         reporter.failOnError = false
 
-        val variable = Variable.ColorVariable("color", 0xAABBCC)
+        val variable = Variable.ColorVariable("color", DivColor.create(0xAABBCC))
         variableController.declare(variable)
 
         handle(action(url = "div-action://set_variable?name=color&value=invalid"))

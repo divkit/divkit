@@ -3,7 +3,8 @@ package com.yandex.div.compose.actions
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.system.HapticFeedbackStorage
-import com.yandex.div2.DivActionHaptic
+import com.yandex.div.model.DivActionHaptic
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject

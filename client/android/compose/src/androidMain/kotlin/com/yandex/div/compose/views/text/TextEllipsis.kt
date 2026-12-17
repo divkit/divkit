@@ -10,8 +10,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import com.yandex.div.model.DivText
 import com.yandex.div.render.common.text.TextTruncation
-import com.yandex.div2.DivText
 
 /**
  * Resolves end truncation for a measured Compose text layout. It applies the requested word or

@@ -13,17 +13,18 @@ import com.yandex.div.compose.DivView
 import com.yandex.div.compose.actions.DivActionData
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivExternalActionHandler
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.player.DivPlayer
 import com.yandex.div.core.player.DivPlayerFactory
+import com.yandex.div.core.player.DivPlayerPlaybackConfig
 import com.yandex.div.core.player.DivPlayerView
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.video
-import com.yandex.div.test.data.videoSource
-import com.yandex.div2.DivVideoScale
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import com.yandex.div.model.DivVideoScale
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.video
+import com.yandex.div.test.model.videoSource
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
@@ -33,6 +34,9 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import com.yandex.div2.DivVideoScale as PlayerScale
 
 @RunWith(AndroidJUnit4::class)
 class ViewBasedVideoActionsTest {
@@ -43,7 +47,7 @@ class ViewBasedVideoActionsTest {
     private val player = mock<DivPlayer>()
     private var emitPlayOnScaleChange = false
     private val playerView = object : DivPlayerView(getApplicationContext()) {
-        override fun setScale(videoScale: DivVideoScale) {
+        override fun setScale(videoScale: PlayerScale) {
             if (emitPlayOnScaleChange) {
                 emitPlayOnScaleChange = false
                 observer.firstValue.onPlay()
@@ -252,10 +256,22 @@ class ViewBasedVideoActionsTest {
     }
 
     @Test
+    fun `view player receives nested settings from the Compose payload`() {
+        val payload = jsonObject("settings" to jsonObject("id" to "video"))
+        divData.value = data(video(playerSettingsPayload = constant(payload)))
+
+        setContent()
+
+        val config = argumentCaptor<DivPlayerPlaybackConfig>()
+        verify(playerFactory).makePlayer(any(), config.capture())
+        assertEquals("video", config.firstValue.payload?.getJSONObject("settings")?.getString("id"))
+    }
+
+    @Test
     fun `initial source error invokes fatal action once`() {
         divData.value = data(video(
             id = "video",
-            playerSettingsPayload = constant(org.json.JSONObject()),
+            playerSettingsPayload = constant(JsonObject {}),
             fatalActions = listOf(action(id = "fatal", url = "https://divkit.tech/fatal")),
         ))
         val error = IllegalStateException("No sources")

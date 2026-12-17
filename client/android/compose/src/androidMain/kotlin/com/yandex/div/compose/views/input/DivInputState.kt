@@ -13,7 +13,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.TextRange
 import com.yandex.div.compose.focus.FocusBindingStorage
 import com.yandex.div.compose.variables.mutableStateFromVariable
-import com.yandex.div2.DivInput
+import com.yandex.div.model.DivInput
 
 @Composable
 internal fun DivInput.rememberInputState(config: InputConfig): DivInputState {

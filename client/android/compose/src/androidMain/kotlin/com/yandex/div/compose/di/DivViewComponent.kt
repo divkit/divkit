@@ -14,7 +14,7 @@ import com.yandex.div.compose.timers.TimerStorage
 import com.yandex.div.compose.tooltips.TooltipDrawObserverFactory
 import com.yandex.div.compose.tooltips.TooltipStateStorage
 import com.yandex.div.compose.variables.DivCardVariableController
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides

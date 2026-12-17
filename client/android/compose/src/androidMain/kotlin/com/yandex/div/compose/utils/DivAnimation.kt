@@ -11,8 +11,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivAnimation
-import com.yandex.div2.DivAnimationInterpolator
+import com.yandex.div.model.DivAnimation
+import com.yandex.div.model.DivAnimationInterpolator
 
 @Composable
 internal fun <T> DivAnimation.observedAnimationSpec(): TweenSpec<T> {

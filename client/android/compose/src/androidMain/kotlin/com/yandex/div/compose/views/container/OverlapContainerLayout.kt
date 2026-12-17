@@ -34,9 +34,9 @@ import com.yandex.div.compose.utils.toVerticalAlignment
 import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.compose.views.DivBlockView
 import com.yandex.div.compose.views.modifiers.padding
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivSize
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivSize
 import kotlin.math.max
 
 /**

@@ -17,18 +17,18 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivAccessibility
-import com.yandex.div2.DivAccessibility.Mode
-import com.yandex.div2.DivAccessibility.Type
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivGifImage
-import com.yandex.div2.DivImage
-import com.yandex.div2.DivInput
-import com.yandex.div2.DivSelect
-import com.yandex.div2.DivSlider
-import com.yandex.div2.DivSwitch
-import com.yandex.div2.DivTabs
-import com.yandex.div2.DivText
+import com.yandex.div.model.DivAccessibility
+import com.yandex.div.model.DivAccessibility.Mode
+import com.yandex.div.model.DivAccessibility.Type
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivGifImage
+import com.yandex.div.model.DivImage
+import com.yandex.div.model.DivInput
+import com.yandex.div.model.DivSelect
+import com.yandex.div.model.DivSlider
+import com.yandex.div.model.DivSwitch
+import com.yandex.div.model.DivTabs
+import com.yandex.div.model.DivText
 
 @Composable
 internal fun Modifier.accessibility(data: DivBase): Modifier {

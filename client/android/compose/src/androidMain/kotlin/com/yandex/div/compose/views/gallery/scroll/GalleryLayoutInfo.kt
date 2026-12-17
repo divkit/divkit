@@ -3,8 +3,8 @@ package com.yandex.div.compose.views.gallery.scroll
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import com.yandex.div.model.DivGallery
 import com.yandex.div.render.common.scroll.DivScrollActionUtils
-import com.yandex.div2.DivGallery
 import kotlin.math.sign
 
 /**

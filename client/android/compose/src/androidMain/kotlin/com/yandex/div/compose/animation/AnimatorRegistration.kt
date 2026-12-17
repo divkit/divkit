@@ -8,8 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div2.DivAnimator
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivAnimator
+import com.yandex.div.model.DivBase
 
 private val LocalAnimatorOwners = staticCompositionLocalOf<List<AnimatorOwner>> {
     emptyList()

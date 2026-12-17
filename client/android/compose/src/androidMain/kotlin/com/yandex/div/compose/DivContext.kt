@@ -17,7 +17,7 @@ import com.yandex.div.compose.tooltips.DivTooltipController
 import com.yandex.div.compose.variables.DivCardVariableController
 import com.yandex.div.core.annotations.ExperimentalApi
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import dev.zacsweers.metro.createGraphFactory
 
 /**
@@ -118,7 +118,7 @@ public actual class DivContext private actual constructor(
     ): PreloadResult = component.preloader.preload(data, preloadMode)
 
     /**
-     * Removes [DivView] context associated with the given [com.yandex.div2.DivData].
+     * Removes [DivView] context associated with the given [com.yandex.div.model.DivData].
      * Invalidates pending [AsyncDivView] bindings for the same card.
      *
      * Must be called only when there is no active [DivView] that uses given [data] in this

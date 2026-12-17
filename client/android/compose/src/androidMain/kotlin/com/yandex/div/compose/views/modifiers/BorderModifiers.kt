@@ -32,9 +32,9 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observedDpValue
 import com.yandex.div.compose.utils.observedRoundedCornerShape
 import com.yandex.div.compose.utils.toDp
-import com.yandex.div2.DivBorder
-import com.yandex.div2.DivShadow
-import com.yandex.div2.DivStrokeStyle
+import com.yandex.div.model.DivBorder
+import com.yandex.div.model.DivShadow
+import com.yandex.div.model.DivStrokeStyle
 import kotlin.math.max
 import kotlin.math.min
 

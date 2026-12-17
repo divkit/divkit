@@ -25,8 +25,8 @@ import com.yandex.div.compose.views.modifiers.constrainUnboundedMax
 import com.yandex.div.compose.views.modifiers.onMeasureConstraints
 import com.yandex.div.compose.views.transition.deferBoundsMatching
 import com.yandex.div.compose.views.transition.slideTransitionParent
-import com.yandex.div2.Div
-import com.yandex.div2.DivPager
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivPager
 
 @Composable
 internal fun DivPagerView(

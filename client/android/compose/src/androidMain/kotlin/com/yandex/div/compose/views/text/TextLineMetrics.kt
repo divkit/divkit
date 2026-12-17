@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.yandex.div.compose.font.LineMetrics
-import com.yandex.div2.DivTextAlignmentVertical
+import com.yandex.div.model.DivTextAlignmentVertical
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt

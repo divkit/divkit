@@ -18,34 +18,34 @@ import com.yandex.div.compose.TestImageLoaderConfiguration
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.animatedTextGradient
-import com.yandex.div.test.data.arrayExpression
-import com.yandex.div.test.data.booleanExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.matchParent
-import com.yandex.div.test.data.separator
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.textImage
-import com.yandex.div.test.data.textRange
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div.test.data.wrapContent
-import com.yandex.div2.Div
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivFontWeight
-import com.yandex.div2.DivSolidBackground
-import com.yandex.div2.DivText
-import com.yandex.div2.DivTextRangeBackground
-import org.json.JSONArray
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivFontWeight
+import com.yandex.div.model.DivSolidBackground
+import com.yandex.div.model.DivText
+import com.yandex.div.model.DivTextRangeBackground
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.animatedTextGradient
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.booleanExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.matchParent
+import com.yandex.div.test.model.separator
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.textImage
+import com.yandex.div.test.model.textRange
+import com.yandex.div.test.model.uriExpression
+import com.yandex.div.test.model.wrapContent
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -53,6 +53,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import com.yandex.div.core.type.Color as DivColor
 
 // Truncation is driven by real text measurement, which the legacy Robolectric graphics
 // pipeline does not provide: without NATIVE the text always reports as fitting.
@@ -563,7 +564,7 @@ class DivTextEllipsisTest {
                 fontSize = 20,
                 autoEllipsize = constant(true),
                 truncate = DivText.Truncate.MIDDLE,
-                ranges = listOf(textRange(end = 5, textColor = 0xFFFF0000.toInt())),
+                ranges = listOf(textRange(end = 5, textColor = DivColor.create(0xFFFF0000.toInt()))),
                 width = fixed(150),
                 height = fixed(30),
             )
@@ -586,7 +587,7 @@ class DivTextEllipsisTest {
                 ranges = listOf(
                     textRange(
                         end = 5,
-                        background = DivTextRangeBackground.Solid(DivSolidBackground(color = constant(0xFFFF0000.toInt()))),
+                        background = DivTextRangeBackground.Solid(DivSolidBackground(color = constant(DivColor.create(0xFFFF0000.toInt())))),
                     )
                 ),
                 width = fixed(150),
@@ -946,7 +947,7 @@ class DivTextEllipsisTest {
         width = fixed(100),
     )
 
-    private fun imageBuilder(data: Expression<JSONArray>) = DivText.ImageBuilder(
+    private fun imageBuilder(data: Expression<JsonArray>) = DivText.ImageBuilder(
         data = data,
         prototypes = listOf(
             DivText.ImageBuilder.Prototype(
@@ -958,7 +959,7 @@ class DivTextEllipsisTest {
         ),
     )
 
-    private fun rangeBuilder(data: Expression<JSONArray>) = DivText.RangeBuilder(
+    private fun rangeBuilder(data: Expression<JsonArray>) = DivText.RangeBuilder(
         data = data,
         prototypes = listOf(
             DivText.RangeBuilder.Prototype(

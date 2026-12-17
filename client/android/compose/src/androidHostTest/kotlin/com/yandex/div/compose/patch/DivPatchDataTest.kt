@@ -1,15 +1,15 @@
 package com.yandex.div.compose.patch
 
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.pager
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
-import com.yandex.div2.DivCollectionItemBuilder
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivCollectionItemBuilder
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.pager
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.text
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import kotlin.test.Test

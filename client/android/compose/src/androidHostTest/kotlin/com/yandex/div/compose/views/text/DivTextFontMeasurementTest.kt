@@ -11,11 +11,11 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.font.LineMetricsCache
 import com.yandex.div.core.type.Color
-import com.yandex.div.json.expressions.Expression.Companion.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
+import com.yandex.div.model.Div
+import com.yandex.div.model.expression.Expression.Companion.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test

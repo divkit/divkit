@@ -87,6 +87,7 @@ include ':runtime'
 include ':screenshot-test-runtime'
 include ':storage'
 include ':test-utils'
+include ':test-utils-legacy'
 include ':ui-test-common'
 include ':utils'
 

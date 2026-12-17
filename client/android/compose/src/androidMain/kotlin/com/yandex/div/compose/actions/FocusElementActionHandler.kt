@@ -2,7 +2,8 @@ package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.focus.FocusBindingStorage
-import com.yandex.div2.DivActionFocusElement
+import com.yandex.div.model.DivActionFocusElement
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @DivViewScope

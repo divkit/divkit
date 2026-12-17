@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div2.DivSizeUnit
+import com.yandex.div.model.DivSizeUnit
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test

@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.androidx.core)
 
     testImplementation(project(":test-utils"))
+    testImplementation(project(":test-utils-legacy"))
 
     testImplementation(libs.json)
 }

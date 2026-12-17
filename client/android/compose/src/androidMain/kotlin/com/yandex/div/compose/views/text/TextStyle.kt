@@ -17,9 +17,9 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.text.observeBaseTextStyle
 import com.yandex.div.compose.text.observedTextDecoration
 import com.yandex.div.compose.utils.observeShadow
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivSizeUnit
-import com.yandex.div2.DivText
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivSizeUnit
+import com.yandex.div.model.DivText
 import kotlin.math.nextDown
 
 @Immutable

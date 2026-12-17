@@ -28,8 +28,8 @@ import com.yandex.div.compose.setContentWithDivContext
 import com.yandex.div.core.histogram.HistogramBridge
 import com.yandex.div.core.histogram.HistogramFilter
 import com.yandex.div.core.histogram.NoOpHistogramBridge
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.mock

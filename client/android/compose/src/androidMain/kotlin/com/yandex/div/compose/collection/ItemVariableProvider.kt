@@ -2,13 +2,10 @@ package com.yandex.div.compose.collection
 
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.core.ObserverList
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.internal.variables.variableValueToEvaluableValue
+import com.yandex.div.runtime.variable.DivVariableController
 
 /**
-
  * Updates item data and index together, without allowing actions to write these values.
-
  */
 internal class ItemVariableProvider(
     private val parent: VariableAndConstantProvider,
@@ -23,7 +20,7 @@ internal class ItemVariableProvider(
     override fun isConstant(name: String): Boolean = name in values || parent.isConstant(name)
 
     override fun get(name: String): Any? =
-        values[name].variableValueToEvaluableValue() ?: parent.get(name)
+        values[name] ?: parent.get(name)
 
     fun update(values: Map<String, Any>) {
         if (this.values === values) return
@@ -32,9 +29,7 @@ internal class ItemVariableProvider(
     }
 
     /**
-
      * Dispatch only after composition applies, because observers can invoke host actions.
-
      */
     fun notifyChanges() {
         if (!hasPendingChanges) return

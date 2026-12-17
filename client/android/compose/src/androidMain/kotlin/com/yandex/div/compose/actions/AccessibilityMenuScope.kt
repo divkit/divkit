@@ -6,12 +6,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivAccessibility.Mode
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivInput
-import com.yandex.div2.DivSlider
-import com.yandex.div2.DivSwitch
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.DivAccessibility.Mode
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivInput
+import com.yandex.div.model.DivSlider
+import com.yandex.div.model.DivSwitch
+import com.yandex.div.model.DivVisibility
 
 /**
  * Stores menu visibility for a composed Div subtree and the lifetime of its menu callbacks.

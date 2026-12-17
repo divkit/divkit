@@ -4,9 +4,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.collection.ItemVariableProvider
 import com.yandex.div.compose.createExpressionResolver
 import com.yandex.div.compose.rootVariableProvider
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.expression
+import com.yandex.div.runtime.expression.observeWithInitialValue
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.expression
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,7 +29,7 @@ class ItemExpressionResolverTest {
         val other = Variable.StringVariable("other", "a")
         controller.declare(index, other)
         val values = mutableListOf<String>()
-        expression("@{index}:@{other}").observeAndGet(resolver, values::add)
+        expression("@{index}:@{other}").observeWithInitialValue(resolver, values::add)
 
         index.set(20)
         other.set("b")
@@ -41,7 +42,7 @@ class ItemExpressionResolverTest {
         val other = Variable.StringVariable("other", "a")
         controller.declare(other)
         val values = mutableListOf<String>()
-        expression("@{index}:@{other}").observeAndGet(resolver, values::add)
+        expression("@{index}:@{other}").observeWithInitialValue(resolver, values::add)
 
         controller.declare(Variable.IntegerVariable("index", 10))
         other.set("b")
@@ -52,7 +53,7 @@ class ItemExpressionResolverTest {
     @Test
     fun `item provider updates notify item expression`() {
         val values = mutableListOf<String>()
-        expression("@{index}").observeAndGet(resolver, values::add)
+        expression("@{index}").observeWithInitialValue(resolver, values::add)
 
         provider.update(mapOf("index" to 1L))
         provider.notifyChanges()
@@ -61,10 +62,10 @@ class ItemExpressionResolverTest {
     }
 
     @Test
-    fun `clearObservers closes item provider subscription`() {
+    fun `close closes item provider subscription`() {
         val values = mutableListOf<String>()
-        expression("@{index}").observeAndGet(resolver, values::add)
-        resolver.clearObservers()
+        expression("@{index}").observeWithInitialValue(resolver, values::add)
+        resolver.close()
 
         provider.update(mapOf("index" to 1L))
         provider.notifyChanges()

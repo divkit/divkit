@@ -1,7 +1,7 @@
 package com.yandex.div.compose.utils.scroll
 
+import com.yandex.div.model.DivActionScrollBy
 import com.yandex.div.render.common.scroll.DivScrollActionUtils
-import com.yandex.div2.DivActionScrollBy
 
 internal fun DivActionScrollBy.Overflow.toScrollOverflow(): DivScrollActionUtils.Overflow {
     return when (this) {

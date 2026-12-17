@@ -2,7 +2,7 @@ package com.yandex.div.compose.pager
 
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.lazy.LazyListState
-import com.yandex.div.test.data.pager
+import com.yandex.div.test.model.pager
 import kotlin.test.Test
 import kotlin.test.assertNull
 import kotlin.test.assertSame

@@ -14,26 +14,26 @@ import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.internal.DivDebugConfiguration
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.visibilityAction
-import com.yandex.div.test.data.visibilityExpression
-import com.yandex.div2.DivActionTyped
-import com.yandex.div2.DivData
-import kotlin.math.min
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import com.yandex.div.model.DivActionTyped
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.visibilityAction
+import com.yandex.div.test.model.visibilityExpression
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.math.min
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
 class DivViewWithVisibilityActionsRecompositionTest {

@@ -14,13 +14,13 @@ import com.yandex.div.compose.tooltips.DivTooltipRestrictor
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPreloader
 import com.yandex.div.core.DivAnimationsEnabledProvider
-import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.network.DivNetworkClient
+import com.yandex.div.runtime.variable.DivVariableController
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Named
 import dev.zacsweers.metro.Provides
-import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.time.TimeSource
 
 @BindingContainer
 internal class DivConfigurationModule(

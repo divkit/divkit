@@ -10,8 +10,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.layout.LazyLayoutScrollScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyLayoutScrollScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
-import com.yandex.div2.DivActionScrollBy
-import com.yandex.div2.DivGallery
+import com.yandex.div.model.DivActionScrollBy
+import com.yandex.div.model.DivGallery
 import kotlin.math.abs
 import kotlin.math.sign
 

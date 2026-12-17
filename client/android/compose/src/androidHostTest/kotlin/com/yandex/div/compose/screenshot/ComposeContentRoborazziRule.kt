@@ -43,10 +43,10 @@ import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.internal.DivDebugConfiguration
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.expression.evaluate
 import com.yandex.div.test.crossplatform.SightActionRecorder
-import com.yandex.div.test.data.expression
-import com.yandex.div2.DivData
-import java.io.File
+import com.yandex.div.test.model.expression
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -54,6 +54,7 @@ import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
+import java.io.File
 
 private const val EMPTY_VIEW_TAG = "empty_view"
 
@@ -183,8 +184,8 @@ private class TestActionHandler(
         val payload = action.payload ?: return
         if (payload.optString("type") == "change_color") {
             val color = expression(payload.getString("color")).evaluate(context.expressionResolver)
-            val scope = action.scopeExpressionResolver ?: context.expressionResolver
-            scope.getVariable("color")?.set(color)
+            val scope = action.scopeVariableSource ?: context.variableSource
+            scope.getMutableVariable("color")?.set(color)
         }
     }
 }

@@ -31,8 +31,8 @@ import com.yandex.div.compose.utils.toHorizontalAlignment
 import com.yandex.div.compose.utils.toVerticalAlignment
 import com.yandex.div.compose.views.DivBlockView
 import com.yandex.div.compose.views.modifiers.fixedIntrinsics
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivGrid
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivGrid
 
 @OptIn(ExperimentalGridApi::class)
 @Composable

@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.constrainWidth
 import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.pager.findNearestPager
 import com.yandex.div.compose.utils.isRtlLayout
-import com.yandex.div2.DivIndicator
+import com.yandex.div.model.DivIndicator
 
 @Composable
 internal fun DivIndicatorView(modifier: Modifier, data: DivIndicator) {

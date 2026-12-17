@@ -21,7 +21,7 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.views.modifiers.MatchParentSize
-import com.yandex.div2.DivSize
+import com.yandex.div.model.DivSize
 import kotlin.math.roundToInt
 
 internal const val MAX_LAYOUT_SIZE = Constraints.Infinity - 1

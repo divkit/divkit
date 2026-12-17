@@ -5,10 +5,11 @@ import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.di.DivLocalScope
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
-import com.yandex.div.core.Disposable
-import com.yandex.div.internal.data.PropertyVariableExecutor
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivAction
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.expression.observe
+import com.yandex.div.runtime.variable.PropertyVariableExecutor
 import dev.zacsweers.metro.Inject
 
 @DivLocalScope
@@ -21,7 +22,7 @@ internal class DivPropertyVariableExecutor(
 
     override fun evaluate(getExpression: Expression<*>) = getExpression.evaluate(expressionResolver)
 
-    override fun observe(getExpression: Expression<*>, onChange: () -> Unit): Disposable {
+    override fun observe(getExpression: Expression<*>, onChange: () -> Unit): AutoCloseable {
         return getExpression.observe(expressionResolver) { onChange() }
     }
 

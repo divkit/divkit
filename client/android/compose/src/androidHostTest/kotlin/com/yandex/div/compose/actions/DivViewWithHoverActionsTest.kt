@@ -14,9 +14,9 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.actionData
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test

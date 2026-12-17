@@ -19,9 +19,11 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.DivView
 import com.yandex.div.compose.histogram.DivHistogramConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div2.DivData
+import com.yandex.div.core.json.asJsonObject
+import com.yandex.div.model.DivData
+import com.yandex.div.parser.json.context.DivParsingEnvironment
+import com.yandex.div.parser.json.fromJson
+import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import com.yandex.divkit.regression.utils.AssetReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -45,9 +47,9 @@ class DivComposeMacrobenchmarkActivity : AppCompatActivity() {
                 }
                 trace("Div.ParseDivData") {
                     val environment = DivParsingEnvironment(MacrobenchmarkReporter).apply {
-                        json.optJSONObject("templates")?.let { parseTemplates(it) }
+                        json.optJSONObject("templates")?.let { parseTemplates(it.asJsonObject()) }
                     }
-                    DivData(environment, json.getJSONObject("card"))
+                    DivData.fromJson(environment, json.getJSONObject("card").asJsonObject())
                 }
             }
             val divContext = trace("Div.CreateContext") {

@@ -11,13 +11,13 @@ import com.yandex.div.compose.di.declaresLocalScope
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.triggers.onComposition
 import com.yandex.div.compose.visibility.observeRenderedVisibility
-import com.yandex.div2.Div
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivCollectionItemBuilder
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivGallery
-import com.yandex.div2.DivPager
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivCollectionItemBuilder
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivGallery
+import com.yandex.div.model.DivPager
+import com.yandex.div.model.DivVisibility
 
 internal class CollectionItems(
     val items: List<Div>,

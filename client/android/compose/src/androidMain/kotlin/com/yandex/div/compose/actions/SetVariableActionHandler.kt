@@ -1,10 +1,11 @@
 package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.DivReporter
-import com.yandex.div.internal.actions.DivUntypedAction
-import com.yandex.div.internal.variables.castAndSetValue
-import com.yandex.div.internal.variables.evaluate
-import com.yandex.div2.DivActionSetVariable
+import com.yandex.div.model.DivActionSetVariable
+import com.yandex.div.runtime.action.DivUntypedAction
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.castAndSetValue
+import com.yandex.div.runtime.variable.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -19,8 +20,8 @@ internal class SetVariableActionHandler(
     ) {
         val expressionResolver = context.originExpressionResolver
         val variableName = action.variableName.evaluate(expressionResolver)
-        val scopeResolver = context.findScopeResolver(scopeId) ?: return
-        val variable = scopeResolver.getVariable(variableName)
+        val variableSource = context.findVariableSource(scopeId) ?: return
+        val variable = variableSource.getMutableVariable(variableName)
         if (variable == null) {
             reporter.reportError("Unknown variable: $variableName")
             return
@@ -39,8 +40,8 @@ internal class SetVariableActionHandler(
         scopeId: String?,
     ) {
         val variableName = action.name
-        val scopeResolver = context.findScopeResolver(scopeId) ?: return
-        val variable = scopeResolver.getVariable(variableName)
+        val variableSource = context.findVariableSource(scopeId) ?: return
+        val variable = variableSource.getMutableVariable(variableName)
         if (variable == null) {
             reporter.reportError("Unknown variable: $variableName")
             return

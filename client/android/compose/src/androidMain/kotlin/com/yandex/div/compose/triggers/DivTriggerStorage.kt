@@ -6,10 +6,12 @@ import com.yandex.div.compose.actions.DivActionHandler
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.di.DivLocalScope
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivTrigger
-import com.yandex.div2.DivTrigger.Mode
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivTrigger
+import com.yandex.div.model.DivTrigger.Mode
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.expression.observeWithInitialValue
 import dev.zacsweers.metro.Inject
 
 /**
@@ -47,7 +49,7 @@ internal class DivTriggerStorage(
 
         fun startObserving() {
             conditionSubscription = trigger.condition
-                .observeAndGet(expressionResolver, this::onConditionChanged)
+                .observeWithInitialValue(expressionResolver, this::onConditionChanged)
         }
 
         fun stopObserving() {

@@ -25,10 +25,9 @@ import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.images.rememberState
 import com.yandex.div.compose.utils.toPx
-import com.yandex.div.internal.extensions.ShimmerExtensionParams
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivCornersRadius
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.model.DivCornersRadius
+import com.yandex.div.model.expression.Expression
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -63,7 +62,7 @@ public class ShimmerExtensionHandler : DivExtensionHandler {
     }
 
     @Composable
-    private fun Modifier.shimmer(paramsJson: JSONObject, animationsEnabled: Boolean): Modifier {
+    private fun Modifier.shimmer(paramsJson: JsonObject, animationsEnabled: Boolean): Modifier {
         val params = remember(paramsJson) { ShimmerExtensionParams.fromJson(paramsJson) }
         val config = params.observedConfig()
         val phaseState = remember { mutableFloatStateOf(0f) }
@@ -251,7 +250,7 @@ private fun ShimmerExtensionParams.observedConfig(): ShimmerConfig {
     return remember(colors, locations, angle, duration, cornerRadii) {
         val stopsCount = minOf(colors.size, locations.size)
         val colorStops = List(stopsCount) { i ->
-            locations[i].toFloat().coerceIn(0f, 1f) to Color(colors[i])
+            locations[i].toFloat().coerceIn(0f, 1f) to Color(colors[i].toArgb())
         }
         ShimmerConfig(
             colorStops = colorStops,

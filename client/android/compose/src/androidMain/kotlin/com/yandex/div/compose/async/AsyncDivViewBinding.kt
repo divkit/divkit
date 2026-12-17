@@ -15,7 +15,7 @@ import com.yandex.div.compose.LocalDivViewHostContentBinding
 import com.yandex.div.compose.context.DivViewContextStorage
 import com.yandex.div.compose.context.PreparedViewContext
 import com.yandex.div.compose.visibility.LocalVisibilityHost
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch

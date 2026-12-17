@@ -1,10 +1,11 @@
 package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.DivReporter
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.actions.UpdateStructureHelper
-import com.yandex.div.internal.variables.evaluateAsPrimitive
-import com.yandex.div2.DivActionUpdateStructure
+import com.yandex.div.model.DivActionUpdateStructure
+import com.yandex.div.runtime.action.UpdateStructureHelper
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.evaluateAsPrimitive
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -19,8 +20,8 @@ internal class UpdateStructureActionHandler(
     ) {
         val expressionResolver = context.originExpressionResolver
         val variableName = action.variableName.evaluate(expressionResolver)
-        val scopeResolver = context.findScopeResolver(scopeId) ?: return
-        val variable = scopeResolver.getVariable(variableName)
+        val variableSource = context.findVariableSource(scopeId) ?: return
+        val variable = variableSource.getMutableVariable(variableName)
         if (variable == null) {
             reporter.reportError("Unknown variable: $variableName")
             return

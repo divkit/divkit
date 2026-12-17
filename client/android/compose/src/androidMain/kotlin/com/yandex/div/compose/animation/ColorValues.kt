@@ -4,11 +4,12 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.core.internal.type.interpolateArgb
 import com.yandex.div.core.type.Color
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivActionAnimatorStart
-import com.yandex.div2.DivColorAnimator
-import com.yandex.div2.DivTypedValue
+import com.yandex.div.model.DivActionAnimatorStart
+import com.yandex.div.model.DivColorAnimator
+import com.yandex.div.model.DivTypedValue
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.Variable
 
 internal class ColorValues(
     private val variable: Variable.ColorVariable,
@@ -47,7 +48,7 @@ internal fun buildColorAnimation(
     reporter: DivReporter,
 ): NumberAnimation? {
     val resolver = localComponent.expressionResolver
-    val variable = resolver.getVariable(animator.variableName)
+    val variable = resolver.variableSource.getMutableVariable(animator.variableName)
     if (variable == null) {
         reporter.reportError("Color animator variable not found: '${animator.variableName}'")
         return null
@@ -63,11 +64,11 @@ internal fun buildColorAnimation(
         ?: animator.startValue?.evaluate(resolver)
     val end = action.endValue?.colorValue(resolver)
         ?: animator.endValue.evaluate(resolver)
-    val values = ColorValues(variable, startValue?.let(Color::create), Color.create(end))
+    val values = ColorValues(variable, startValue, end)
     return NumberAnimation(animator, action, localComponent, values, durationScale)
 }
 
-private fun DivTypedValue.colorValue(resolver: ExpressionResolver): Int? = when (this) {
+private fun DivTypedValue.colorValue(resolver: ExpressionResolver): Color? = when (this) {
     is DivTypedValue.Color -> value.value.evaluate(resolver)
     is DivTypedValue.Array,
     is DivTypedValue.Bool,

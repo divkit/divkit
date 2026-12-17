@@ -19,10 +19,10 @@ import com.yandex.div.compose.utils.observeVerticalInsets
 import com.yandex.div.compose.utils.observeVerticalMarginsSum
 import com.yandex.div.compose.utils.observedPxValue
 import com.yandex.div.compose.utils.observedValue
+import com.yandex.div.model.DivSize
 import com.yandex.div.render.common.layout.GridItemMeasurement
 import com.yandex.div.render.common.layout.resolveGridTrackSizes
 import com.yandex.div.render.common.layout.resolveWeightedSizes
-import com.yandex.div2.DivSize
 import kotlin.math.roundToInt
 
 @Composable

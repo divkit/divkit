@@ -2,8 +2,8 @@ package com.yandex.div.compose.storedvalues
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
-import com.yandex.div.data.StoredValue
-import com.yandex.div.internal.storedvalues.StoredValueScope
+import com.yandex.div.runtime.storedvalue.StoredValue
+import com.yandex.div.runtime.storedvalue.StoredValueScope
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals

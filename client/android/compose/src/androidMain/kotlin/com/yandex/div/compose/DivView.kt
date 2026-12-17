@@ -9,7 +9,7 @@ import com.yandex.div.compose.context.PreparedViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.views.modifiers.bindRootFocus
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import kotlin.time.measureTimedValue
 
 /**

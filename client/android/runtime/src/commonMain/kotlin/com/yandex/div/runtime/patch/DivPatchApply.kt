@@ -16,8 +16,6 @@ import com.yandex.div.runtime.expression.EvaluationErrorLogger
 import com.yandex.div.runtime.expression.ExpressionResolver
 import com.yandex.div.runtime.expression.evaluate
 
-private const val TAG = "DivPatchApply"
-
 @InternalApi
 @Suppress("TooManyFunctions")
 public class DivPatchApply(

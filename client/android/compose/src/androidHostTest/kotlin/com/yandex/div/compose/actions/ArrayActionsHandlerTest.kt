@@ -2,15 +2,15 @@ package com.yandex.div.compose.actions
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.arrayInsertValueAction
-import com.yandex.div.test.data.arrayRemoveValueAction
-import com.yandex.div.test.data.arraySetValueAction
-import com.yandex.div.test.data.typedValue
-import com.yandex.div2.DivAction
-import org.json.JSONArray
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.DivAction
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.arrayInsertValueAction
+import com.yandex.div.test.model.arrayRemoveValueAction
+import com.yandex.div.test.model.arraySetValueAction
+import com.yandex.div.test.model.typedValue
 import org.junit.runner.RunWith
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -203,8 +203,8 @@ class ArrayActionsHandlerTest {
     private fun handle(action: DivAction) = actionHandlerEnvironment.handle(action)
 }
 
-private fun assertArraysEqual(expected: JSONArray, actual: Variable.ArrayVariable) {
+private fun assertArraysEqual(expected: JsonArray, actual: Variable.ArrayVariable) {
     assertEquals(expected.toString(), actual.getValue().toString())
 }
 
-private fun array(vararg item: Any) = JSONArray(item)
+private fun array(vararg item: Any) = JsonArray { item.forEach { add(it) } }

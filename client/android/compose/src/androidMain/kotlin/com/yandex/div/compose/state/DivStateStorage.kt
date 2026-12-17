@@ -10,10 +10,10 @@ import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.variables.isStringVariable
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.data.VariableMutationException
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivData
-import com.yandex.div2.DivState
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivState
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.variable.VariableMutationException
 import dev.zacsweers.metro.Inject
 
 @DivViewScope
@@ -113,7 +113,7 @@ internal class DivStateStorage(
     }
 
     private fun setStateVariable(component: DivLocalComponent, name: String, stateId: String): Boolean {
-        val variable = component.expressionResolver.getVariable(name)
+        val variable = component.expressionResolver.variableSource.getMutableVariable(name)
         if (variable == null) {
             component.reporter.reportError("Unknown variable: $name")
             return false

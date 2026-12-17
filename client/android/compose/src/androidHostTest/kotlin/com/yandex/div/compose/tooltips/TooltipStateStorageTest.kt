@@ -1,8 +1,8 @@
 package com.yandex.div.compose.tooltips
 
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivTooltip
+import com.yandex.div.model.DivTooltip
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.text
 import org.mockito.kotlin.mock
 import kotlin.test.Test
 import kotlin.test.assertEquals

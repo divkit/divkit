@@ -1,11 +1,11 @@
 package com.yandex.div.compose.context
 
 import com.yandex.div.evaluable.EvaluableException
-import com.yandex.div.internal.expressions.LocalFunction
-import com.yandex.div.internal.expressions.toLocalFunctions
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivData
-import com.yandex.div2.DivVariable
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivVariable
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.function.LocalFunction
+import com.yandex.div.runtime.function.toLocalFunctions
 
 /** Owns the prepared work until the context is adopted on main. */
 internal class PreparedViewContext(

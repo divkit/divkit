@@ -6,9 +6,9 @@ import com.yandex.div.compose.di.DivContextScope
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.Div
-import com.yandex.div2.DivExtension
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivExtension
+import com.yandex.div.runtime.expression.ExpressionResolver
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

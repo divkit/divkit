@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivSeparator
-import com.yandex.div2.DivSeparator.DelimiterStyle.Orientation
+import com.yandex.div.model.DivSeparator
+import com.yandex.div.model.DivSeparator.DelimiterStyle.Orientation
 
 @Composable
 internal fun DivSeparator.observedModel(): DivSeparatorModel {

@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.utils.observedPxValue
-import com.yandex.div2.DivCircleShape
-import com.yandex.div2.DivIndicator
-import com.yandex.div2.DivRoundedRectangleShape
-import com.yandex.div2.DivShape
+import com.yandex.div.model.DivCircleShape
+import com.yandex.div.model.DivIndicator
+import com.yandex.div.model.DivRoundedRectangleShape
+import com.yandex.div.model.DivShape
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 

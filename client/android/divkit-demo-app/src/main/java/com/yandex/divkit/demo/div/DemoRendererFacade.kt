@@ -9,13 +9,14 @@ import com.yandex.div2.DivData
 import com.yandex.div2.DivPatch
 import com.yandex.divkit.demo.utils.applyPatchByConfig
 import com.yandex.divkit.demo.utils.handleActionString
+import org.json.JSONObject
 
 interface DemoRendererFacade {
     val view: View
     val currentData: DivData?
-    fun setData(data: DivData, tag: DivDataTag)
+    fun setData(data: DivData, tag: DivDataTag, document: JSONObject)
     fun performAction(action: String)
-    fun applyPatch(divPatch: DivPatch, errorCallback: () -> Unit): Boolean
+    fun applyPatch(divPatch: DivPatch, document: JSONObject, errorCallback: () -> Unit): Boolean
     fun dismissTooltips()
     fun cleanup()
 
@@ -24,9 +25,10 @@ interface DemoRendererFacade {
         view.visibility = View.GONE
     }
 
-    fun activate(data: DivData? = null, tag: DivDataTag? = null) {
-        if (data != null && tag != null && currentData == null) {
-            setData(data, tag)
+    fun activate(data: DivData?, tag: DivDataTag?, document: JSONObject?) {
+        val hasCard = data != null && tag != null && document != null
+        if (hasCard && currentData == null) {
+            setData(data, tag, document)
         }
         view.visibility = if (currentData != null) View.VISIBLE else View.GONE
     }
@@ -52,7 +54,7 @@ class Div2RendererFacade(
 
     override val currentData: DivData? get() = divView.divData
 
-    override fun setData(data: DivData, tag: DivDataTag) {
+    override fun setData(data: DivData, tag: DivDataTag, document: JSONObject) {
         divView.setData(data, tag)
     }
 
@@ -60,7 +62,7 @@ class Div2RendererFacade(
         divView.handleActionString(action)
     }
 
-    override fun applyPatch(divPatch: DivPatch, errorCallback: () -> Unit): Boolean {
+    override fun applyPatch(divPatch: DivPatch, document: JSONObject, errorCallback: () -> Unit): Boolean {
         divView.applyPatchByConfig(divPatch) {
             if (!it) errorCallback()
         }

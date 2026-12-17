@@ -9,7 +9,7 @@ import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.utils.observeIsConstrained
 import com.yandex.div.compose.utils.scroll.restrictParentScroll
 import com.yandex.div.compose.views.transition.slideTransitionParent
-import com.yandex.div2.DivGallery
+import com.yandex.div.model.DivGallery
 
 @Composable
 internal fun DivGalleryView(

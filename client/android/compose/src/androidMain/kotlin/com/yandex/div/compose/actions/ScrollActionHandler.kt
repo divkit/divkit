@@ -5,9 +5,10 @@ import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.scroll.ScrollTarget
 import com.yandex.div.compose.scroll.ScrollTargetStorage
 import com.yandex.div.core.DivAnimationsEnabledProvider
-import com.yandex.div2.DivActionScrollBy
-import com.yandex.div2.DivActionScrollDestination
-import com.yandex.div2.DivActionScrollTo
+import com.yandex.div.model.DivActionScrollBy
+import com.yandex.div.model.DivActionScrollDestination
+import com.yandex.div.model.DivActionScrollTo
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @DivViewScope

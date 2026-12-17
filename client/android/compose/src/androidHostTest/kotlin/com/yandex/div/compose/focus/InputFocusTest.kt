@@ -27,22 +27,22 @@ import com.yandex.div.compose.actionData
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContentWithDivContext
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.input
-import com.yandex.div.test.data.select
-import com.yandex.div.test.data.selectOption
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivFocus
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import com.yandex.div.model.DivFocus
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.input
+import com.yandex.div.test.model.select
+import com.yandex.div.test.model.selectOption
+import com.yandex.div.test.model.text
 import org.junit.Rule
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
 class InputFocusTest {

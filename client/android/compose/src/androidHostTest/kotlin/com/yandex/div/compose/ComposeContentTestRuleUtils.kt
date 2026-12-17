@@ -7,9 +7,9 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.internal.DivDebugConfiguration
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
 
 fun ComposeContentTestRule.setContentWithDivContext(
     configuration: DivConfiguration,

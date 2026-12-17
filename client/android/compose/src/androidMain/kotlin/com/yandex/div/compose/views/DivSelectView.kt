@@ -40,9 +40,9 @@ import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.utils.reportWarning
 import com.yandex.div.compose.variables.mutableStateFromVariable
 import com.yandex.div.compose.views.modifiers.padding
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivSelect
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivSelect
 
 private const val POPUP_ANCHOR_OVERLAP_FRACTION = 0.5f
 

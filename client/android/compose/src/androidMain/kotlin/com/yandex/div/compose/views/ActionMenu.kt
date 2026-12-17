@@ -18,7 +18,7 @@ import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivAction
+import com.yandex.div.model.DivAction
 
 private val ACTION_MENU_MIN_WIDTH = 196.dp
 

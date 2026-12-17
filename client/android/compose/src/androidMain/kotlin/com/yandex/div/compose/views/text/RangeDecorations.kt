@@ -30,14 +30,14 @@ import com.yandex.div.compose.utils.isRtlLayout
 import com.yandex.div.compose.utils.observedPxValue
 import com.yandex.div.compose.utils.toColor
 import com.yandex.div.compose.visibility.onDivVisibilityChanged
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivSizeUnit
+import com.yandex.div.model.DivText
+import com.yandex.div.model.DivTextRangeBackground
+import com.yandex.div.model.DivTextRangeBorder
+import com.yandex.div.model.DivTextRangeMask
 import com.yandex.div.render.common.text.TextRangeCloudBackground
 import com.yandex.div.render.common.text.TextRangeParticleSystem
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivSizeUnit
-import com.yandex.div2.DivText
-import com.yandex.div2.DivTextRangeBackground
-import com.yandex.div2.DivTextRangeBorder
-import com.yandex.div2.DivTextRangeMask
 import kotlin.math.max
 import kotlin.math.roundToInt
 

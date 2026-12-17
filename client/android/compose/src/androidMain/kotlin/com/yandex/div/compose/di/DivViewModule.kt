@@ -11,11 +11,11 @@ import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.storedvalues.LazyStoredValuesStorage
 import com.yandex.div.compose.timers.TimerStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
-import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
-import com.yandex.div.internal.expressions.FunctionProviderDecorator
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.function.FunctionProviderDecorator
+import com.yandex.div.runtime.variable.DivVariableController
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Named

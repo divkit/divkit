@@ -1,17 +1,16 @@
 package com.yandex.div.test.crossplatform
 
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
-import org.json.JSONException
-import org.json.JSONObject
 
 public object IntegrationTestCaseParser {
 
     public fun parseCases(
         fileName: String,
-        json: JSONObject
+        json: JsonObject
     ): List<ParsingResult<IntegrationTestCase>> {
-        val jsonString = json.toString()
-        val cases = json.optJSONArray("cases")?.toObjectList() ?: listOf(json)
+        val cases = json.optArray("cases")?.toObjectList() ?: listOf(json)
         return cases
             .filter { it.isForAndroid }
             .mapIndexed { index, jsonObject ->
@@ -19,9 +18,7 @@ public object IntegrationTestCaseParser {
                     val testCase = jsonObject.parseTestCase(
                         fileName = fileName,
                         index = index,
-                        // Fresh instance is required for every test case since JSONObject
-                        // may contain mutable elements (array and dict variables).
-                        divData = JSONObject(jsonString).getJSONObject("div_data")
+                        divData = json.getObject("div_data")
                     )
                     ParsingResult.Success(testCase)
                 } catch (e: Exception) {
@@ -31,24 +28,26 @@ public object IntegrationTestCaseParser {
     }
 }
 
-private fun JSONObject.parseTestCase(
+private fun JsonArray.toObjectList(): List<JsonObject> = List(length(), ::getObject)
+
+private fun JsonObject.parseTestCase(
     fileName: String,
     index: Int,
-    divData: JSONObject
+    divData: JsonObject
 ): IntegrationTestCase {
-    val actions = mutableListOf<JSONObject>()
+    val actions = mutableListOf<JsonObject>()
     val expectedResults = mutableListOf<IntegrationTestCase.ExpectedResult>()
     var verificationFound = false
 
-    getJSONArray("steps").toObjectList().forEach { step ->
+    getArray("steps").toObjectList().forEach { step ->
         when (val type = step.getString("type")) {
             "div_action" -> {
                 if (verificationFound) {
-                    throw JSONException(
+                    throw IllegalArgumentException(
                         "div_action after verification is not supported by the Android integration runner"
                     )
                 }
-                actions.add(step.getJSONObject("action"))
+                actions.add(step.getObject("action"))
             }
 
             "verify_variable", "verify_errors", "verify_view" -> {
@@ -56,7 +55,7 @@ private fun JSONObject.parseTestCase(
                 expectedResults.add(step.parseExpectedResult())
             }
 
-            else -> throw JSONException("Unknown integration step type: $type")
+            else -> throw IllegalArgumentException("Unknown integration step type: $type")
         }
     }
 
@@ -73,10 +72,10 @@ private fun JSONObject.parseTestCase(
     )
 }
 
-private fun JSONObject.parseExpectedResult(): IntegrationTestCase.ExpectedResult {
+private fun JsonObject.parseExpectedResult(): IntegrationTestCase.ExpectedResult {
     return when (val type = getString("type")) {
         "verify_variable" -> {
-            val value = getJSONObject("value")
+            val value = getObject("value")
             IntegrationTestCase.ExpectedResult.Variable(
                 name = getString("variable_name"),
                 type = value.getString("type"),
@@ -85,7 +84,7 @@ private fun JSONObject.parseExpectedResult(): IntegrationTestCase.ExpectedResult
         }
 
         "verify_errors" -> {
-            val errors = getJSONArray("errors")
+            val errors = getArray("errors")
             IntegrationTestCase.ExpectedResult.Errors(
                 List(errors.length()) { errors.getString(it) }
             )
@@ -100,17 +99,17 @@ private fun JSONObject.parseExpectedResult(): IntegrationTestCase.ExpectedResult
             )
         }
 
-        else -> throw JSONException("Unknown expected result type: $type")
+        else -> throw IllegalArgumentException("Unknown expected result type: $type")
     }
 }
 
-private fun JSONObject.getVariableValue(): Any {
+private fun JsonObject.getVariableValue(): Any {
     return when (val type = getString("type")) {
-        "array" -> getJSONArray("value")
+        "array" -> getArray("value")
         "boolean" -> get("value")
         "color" -> Color.parse(getString("value"))
         "datetime" -> parseDateTime(getString("value"))
-        "dict" -> getJSONObject("value")
+        "dict" -> getObject("value")
         "integer" -> getLong("value")
         "number" -> getDouble("value")
         "string" -> getString("value")

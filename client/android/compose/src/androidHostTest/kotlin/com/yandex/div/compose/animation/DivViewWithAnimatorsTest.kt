@@ -19,34 +19,34 @@ import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
 import com.yandex.div.compose.setContentWithDivContext
 import com.yandex.div.core.DivAnimationsEnabledProvider
-import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.type.Color
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.animatorStartAction
-import com.yandex.div.test.data.animatorStopAction
-import com.yandex.div.test.data.colorAnimator
-import com.yandex.div.test.data.colorExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.doubleExpression
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixedCount
-import com.yandex.div.test.data.infinityCount
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.numberAnimator
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.trigger
-import com.yandex.div.test.data.typedColorValue
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.variable
-import com.yandex.div2.Div
-import com.yandex.div2.DivActionTyped
-import com.yandex.div2.DivAnimationDirection
-import com.yandex.div2.DivAnimationInterpolator
-import com.yandex.div2.DivAnimator
-import com.yandex.div2.DivTrigger
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivActionTyped
+import com.yandex.div.model.DivAnimationDirection
+import com.yandex.div.model.DivAnimationInterpolator
+import com.yandex.div.model.DivAnimator
+import com.yandex.div.model.DivTrigger
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.animatorStartAction
+import com.yandex.div.test.model.animatorStopAction
+import com.yandex.div.test.model.colorAnimator
+import com.yandex.div.test.model.colorExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.doubleExpression
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixedCount
+import com.yandex.div.test.model.infinityCount
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.numberAnimator
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.trigger
+import com.yandex.div.test.model.typedColorValue
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.variable
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -65,8 +65,8 @@ class DivViewWithAnimatorsTest {
     private val integerValue = Variable.IntegerVariable(VALUE, 0L)
     private val doubleValue = Variable.DoubleVariable(DOUBLE_VALUE, 0.0)
     private val stringValue = Variable.StringVariable(STRING_VALUE, "initial")
-    private val colorValue = Variable.ColorVariable(COLOR_VALUE, Color.parse("#FF000000").toArgb())
-    private val targetColor = Variable.ColorVariable(TARGET_COLOR, Color.parse("#FF00FF00").toArgb())
+    private val colorValue = Variable.ColorVariable(COLOR_VALUE, Color.parse("#FF000000"))
+    private val targetColor = Variable.ColorVariable(TARGET_COLOR, Color.parse("#FF00FF00"))
     private val restarted = Variable.BooleanVariable(RESTARTED, false)
     private val variableController = DivVariableController().apply {
         declare(integerValue)

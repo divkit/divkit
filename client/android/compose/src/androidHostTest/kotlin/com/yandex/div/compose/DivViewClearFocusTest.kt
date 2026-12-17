@@ -26,21 +26,18 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.actions.DivActionSource
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.clearFocusAction
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.input
-import com.yandex.div.test.data.slider
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.trigger
-import com.yandex.div.test.data.variable
-import com.yandex.div2.DivData
-import com.yandex.div2.DivFocus
-import com.yandex.div2.DivTrigger
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivFocus
+import com.yandex.div.model.DivTrigger
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.clearFocusAction
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.input
+import com.yandex.div.test.model.slider
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.trigger
+import com.yandex.div.test.model.variable
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.clearInvocations
@@ -49,6 +46,9 @@ import org.mockito.kotlin.reset
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.robolectric.RuntimeEnvironment
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class DivViewClearFocusTest {

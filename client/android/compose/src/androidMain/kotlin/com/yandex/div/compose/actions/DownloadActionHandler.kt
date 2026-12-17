@@ -3,10 +3,12 @@ package com.yandex.div.compose.actions
 import android.net.Uri
 import androidx.core.net.toUri
 import com.yandex.div.compose.patch.PatchDownloader
-import com.yandex.div.internal.actions.DivUntypedAction
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionDownload
-import com.yandex.div2.DivDownloadCallbacks
+import com.yandex.div.compose.utils.toAndroidUri
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionDownload
+import com.yandex.div.model.DivDownloadCallbacks
+import com.yandex.div.runtime.action.DivUntypedAction
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -21,7 +23,7 @@ internal class DownloadActionHandler(
     ) {
         download(
             context = context,
-            url = action.url.evaluate(context.originExpressionResolver),
+            url = action.url.evaluate(context.originExpressionResolver).toAndroidUri(),
             onSuccessActions = action.onSuccessActions,
             onFailActions = action.onFailActions,
         )

@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.utils.reportError
-import com.yandex.div2.DivCustom
+import com.yandex.div.model.DivCustom
 
 @Composable
 internal fun DivCustomView(

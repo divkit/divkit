@@ -9,11 +9,13 @@ import com.yandex.div.compose.di.DivLocalScope
 import com.yandex.div.compose.di.Names
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.tooltips.TooltipStateStorage
-import com.yandex.div.internal.core.DivBlockLocator
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivData
-import com.yandex.div2.DivSightAction
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivSightAction
+import com.yandex.div.runtime.action.DivBlock
+import com.yandex.div.runtime.action.DivBlockLocator
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.variable.VariableSource
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 
@@ -24,6 +26,7 @@ public class DivActionHandlingContext internal constructor(
     @param:Named(Names.CARD_ID)
     public val cardId: String,
     public val expressionResolver: ExpressionResolver,
+    public val variableSource: VariableSource,
     private val localComponentStorage: DivLocalComponentStorage,
     private val collectionItemScopeStorage: CollectionItemScopeStorage,
     private val states: MutableState<List<DivData.State>>,
@@ -42,10 +45,10 @@ public class DivActionHandlingContext internal constructor(
     /** How many times each limited sight action of this scope has been logged. */
     internal val sightActionCounts = mutableMapOf<DivSightAction, Int>()
 
-    internal fun findScopeResolver(scopeId: String?): ExpressionResolver? {
-        if (scopeId == null) {
-            return originExpressionResolver
-        }
+    internal fun findVariableSource(scopeId: String?): VariableSource? =
+        if (scopeId == null) variableSource else findScope(scopeId)?.variableSource
+
+    internal fun findScope(scopeId: String): DivBlock? {
         // The scope ID is the target itself; do not use the locator's missing-scope fallback.
         val target = createBlockLocator().findTarget(
             divId = scopeId,
@@ -59,7 +62,7 @@ public class DivActionHandlingContext internal constructor(
                 IllegalArgumentException("Failed to resolve action scope '$scopeId'", error)
             )
         }
-        return target.getOrNull()?.expressionResolver
+        return target.getOrNull()
     }
 
     internal fun createBlockLocator(useRenderedStates: Boolean = false): DivBlockLocator = DivBlockLocator(
@@ -93,6 +96,7 @@ public class DivActionHandlingContext internal constructor(
         return DivActionHandlingContext(
             cardId = cardId,
             expressionResolver = resolver,
+            variableSource = variableSource,
             localComponentStorage = localComponentStorage,
             collectionItemScopeStorage = collectionItemScopeStorage,
             states = states,

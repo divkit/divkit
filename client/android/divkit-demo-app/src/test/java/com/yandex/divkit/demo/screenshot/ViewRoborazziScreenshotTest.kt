@@ -20,8 +20,8 @@ import com.yandex.div.rule.UiReadyChecker
 import com.yandex.div.test.SNAPSHOT_TEST_CASES_PATH
 import com.yandex.div.test.ScreenshotTests
 import com.yandex.div.test.chain
+import com.yandex.div.test.crossplatform.LegacyParsingUtils
 import com.yandex.div.test.crossplatform.ParsingResult
-import com.yandex.div.test.crossplatform.ParsingUtils
 import com.yandex.div.test.crossplatform.TEST_DATA_PATH
 import com.yandex.div.test.crossplatform.androidSnapshotFontScale
 import com.yandex.div.test.viewDeviceScreenshotCases
@@ -134,7 +134,7 @@ class ViewRoborazziScreenshotTest(private val case: String, private val testCase
 
     companion object {
         val snapshotTestCases = File(TEST_DATA_PATH, SNAPSHOT_TEST_CASES_PATH)
-        private val cases = ParsingUtils.parseFiles(snapshotTestCases) { file, json ->
+        private val cases = LegacyParsingUtils.parseFiles(snapshotTestCases) { file, json ->
             val name = file.relativeTo(snapshotTestCases).invariantSeparatorsPath
             if (name in viewDeviceScreenshotCases) {
                 return@parseFiles emptyList()

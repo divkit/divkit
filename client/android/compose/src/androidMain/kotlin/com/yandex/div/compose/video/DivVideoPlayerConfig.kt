@@ -1,8 +1,8 @@
 package com.yandex.div.compose.video
 
 import android.net.Uri
-import com.yandex.div2.DivVideoScale
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.model.DivVideoScale
 
 /**
  * Input parameters supplied to a [DivVideoPlayer] via [DivVideoPlayer.Content].
@@ -14,7 +14,7 @@ public data class DivVideoPlayerConfig(
     val sources: List<DivVideoSource> = emptyList(),
     val autoplay: Boolean = false,
     val repeatable: Boolean = false,
-    val payload: JSONObject? = null,
+    val payload: JsonObject? = null,
     val muted: Boolean = false,
     val playbackSpeed: Float = 1f,
     val scale: DivVideoScale = DivVideoScale.FIT,

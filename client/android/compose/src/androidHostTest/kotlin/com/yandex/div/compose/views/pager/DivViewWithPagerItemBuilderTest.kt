@@ -20,41 +20,41 @@ import com.yandex.div.compose.TestExternalActionHandler
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionScrollDestination
+import com.yandex.div.model.DivCollectionItemBuilder
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivVariable
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.model.ItemIdDestination
+import com.yandex.div.model.expression.Expression
 import com.yandex.div.render.common.pager.PagerItemWindow
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.arrayExpression
-import com.yandex.div.test.data.booleanExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.pager
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.scrollToAction
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.visibilityExpression
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionScrollDestination
-import com.yandex.div2.DivCollectionItemBuilder
-import com.yandex.div2.DivData
-import com.yandex.div2.DivVariable
-import com.yandex.div2.DivVisibility
-import com.yandex.div2.ItemIdDestination
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import org.json.JSONArray
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.booleanExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.pager
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.scrollToAction
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.uriExpression
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.visibilityExpression
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 private const val PAGE_WIDTH = 300
 
@@ -303,10 +303,10 @@ private fun scrollTo(itemId: String): DivAction = action(typed = scrollToAction(
     animated = false
 ))
 
-private fun elements(count: Int) = JSONArray(List(count) { jsonObject("id" to "page$it") })
+private fun elements(count: Int) = JsonArray { repeat(count) { add(jsonObject("id" to "page$it")) } }
 
 private fun builtPager(
-    data: Expression<JSONArray>,
+    data: Expression<JsonArray>,
     prototypes: List<DivCollectionItemBuilder.Prototype>,
     defaultItem: Long = 0,
     id: String? = null,

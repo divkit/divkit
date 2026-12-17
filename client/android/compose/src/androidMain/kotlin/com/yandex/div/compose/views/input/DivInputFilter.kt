@@ -3,7 +3,7 @@ package com.yandex.div.compose.views.input
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivInputFilter
+import com.yandex.div.model.DivInputFilter
 
 /** The predicate every filter of the list accepts a text with. */
 @Composable

@@ -6,10 +6,11 @@ import com.yandex.div.compose.actions.DivActionHandler
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.di.Names
-import com.yandex.div.internal.util.duration
-import com.yandex.div2.DivDisappearAction
-import com.yandex.div2.DivSightAction
-import com.yandex.div2.DivVisibilityAction
+import com.yandex.div.model.DivDisappearAction
+import com.yandex.div.model.DivSightAction
+import com.yandex.div.model.DivVisibilityAction
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import kotlinx.coroutines.CoroutineScope
@@ -119,7 +120,10 @@ internal class VisibilityActionTracker(
 /**
  * A sight action together with the scope of the element that declares it.
  */
-private data class TrackedAction(val context: DivActionHandlingContext, val action: DivSightAction) {
+private data class TrackedAction(
+    val context: DivActionHandlingContext,
+    val action: DivSightAction,
+) {
     fun isEnabled(): Boolean = action.isEnabled.evaluate(context.expressionResolver)
 }
 
@@ -135,3 +139,12 @@ internal fun VisibilityActionTracker.onComposition() {
         }
     }
 }
+
+private val DivSightAction.duration: Expression<Long>
+    get() {
+        return when (this) {
+            is DivVisibilityAction -> visibilityDuration
+            is DivDisappearAction -> disappearDuration
+            else -> Expression.constant(0L)
+        }
+    }

@@ -18,18 +18,18 @@ import com.yandex.div.compose.async.DivRenderPreparation
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.core.annotations.ExperimentalApi
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivData
-import com.yandex.div2.DivVariable
-import com.yandex.div2.DivVisibility
-import com.yandex.div2.StrVariable
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivVariable
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.model.StrVariable
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.awaitCancellation
@@ -43,11 +43,10 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalApi::class)
 @RunWith(AndroidJUnit4::class)

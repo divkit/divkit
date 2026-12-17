@@ -1,7 +1,7 @@
 package com.yandex.div.compose.views.input.mask
 
-import com.yandex.div2.PhoneMasks
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.model.PhoneMasks
 
 /** The mask of the country the leading digits of the number belong to; it has no parameters. */
 internal object PhoneInputMask : InputMask() {
@@ -13,15 +13,15 @@ internal object PhoneInputMask : InputMask() {
 
     override fun pattern(raw: String): String {
         if (raw.isBlank()) return UNIVERSAL_MASK
-        var current: JSONObject = PhoneMasks.VALUE_DEFAULT_VALUE
+        var current: JsonObject = PhoneMasks.VALUE_DEFAULT_VALUE
         var index = 0
         while (!current.has("value")) {
             if (index >= raw.length) {
-                current = current.get(COUNTRY_CODE_END_MARKER) as JSONObject
+                current = current.getObject(COUNTRY_CODE_END_MARKER)
                 break
             }
             val digit = raw[index++].toString()
-            current = current.get(if (current.has(digit)) digit else COUNTRY_CODE_END_MARKER) as JSONObject
+            current = current.getObject(if (current.has(digit)) digit else COUNTRY_CODE_END_MARKER)
         }
         return current.getString("value") + PhoneMasks.EXTRA_NUMBERS
     }

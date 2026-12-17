@@ -1,13 +1,12 @@
 package com.yandex.div.test.crossplatform
 
-import com.yandex.div.json.ParsingErrorLogger
 
-public class IntegrationTestLogger : ParsingErrorLogger {
+public class IntegrationTestLogger {
 
     private val _messages = mutableListOf<String>()
     public val messages: List<String> get() = _messages
 
-    override fun logError(e: Exception) {
+    public fun logError(e: Exception) {
         val message = e.cause?.message ?: e.message
         message?.let { _messages.add(it) }
     }

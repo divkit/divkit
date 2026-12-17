@@ -17,43 +17,43 @@ import com.yandex.div.compose.actions.DivExternalActionHandler
 import com.yandex.div.compose.video.DivVideoPlayer
 import com.yandex.div.compose.video.DivVideoPlayerConfig
 import com.yandex.div.compose.video.DivVideoPlayerFactory
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.pageSize
-import com.yandex.div.test.data.pager
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.setStateAction
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.tabItem
-import com.yandex.div.test.data.tabs
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.video
-import com.yandex.div.test.data.videoSource
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.pageSize
+import com.yandex.div.test.model.pager
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.setStateAction
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.tabItem
+import com.yandex.div.test.model.tabs
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.video
+import com.yandex.div.test.model.videoSource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import org.json.JSONArray
-import org.json.JSONObject
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DivViewWithVideoTest {
@@ -88,12 +88,14 @@ class DivViewWithVideoTest {
     }
 
     @Test
-    fun `no error reported when only player_settings_payload is set`() {
-        setContent(
-            video(playerSettingsPayload = constant(JSONObject()))
-        )
+    fun `player receives the original settings payload without video sources`() {
+        val payload = jsonObject("id" to "video")
+
+        setContent(video(playerSettingsPayload = constant(payload)))
+        rule.waitForIdle()
 
         assertNull(reporter.lastError)
+        assertSame(payload, playerFactory.lastCreatedPlayer!!.lastConfig!!.payload)
     }
 
     @Test
@@ -626,7 +628,7 @@ class DivViewWithVideoTest {
         items = listOf(video(id = "video", videoSources = listOf(videoSource()))),
     )
 
-    private fun videosFromItems(items: Expression<JSONArray>): Div = container(
+    private fun videosFromItems(items: Expression<JsonArray>): Div = container(
         itemBuilder = itemBuilder(
             data = items,
             prototypes = listOf(prototype(

@@ -20,23 +20,23 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
 import com.yandex.div.compose.setContentWithDivContext
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.input
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivFocus
-import com.yandex.div2.DivInput
-import com.yandex.div2.DivPatch
-import kotlin.test.Test
-import kotlin.test.assertTrue
+import com.yandex.div.model.DivFocus
+import com.yandex.div.model.DivInput
+import com.yandex.div.model.DivPatch
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.input
+import com.yandex.div.test.model.text
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
+import kotlin.test.Test
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class FocusModifiersTest {

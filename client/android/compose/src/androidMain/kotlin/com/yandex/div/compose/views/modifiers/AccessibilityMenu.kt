@@ -10,13 +10,14 @@ import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivAccessibility
-import com.yandex.div2.DivAccessibilityMenuItem
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivInput
-import com.yandex.div2.DivSlider
-import com.yandex.div2.DivSwitch
+import com.yandex.div.model.DivAccessibility
+import com.yandex.div.model.DivAccessibilityMenuItem
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivInput
+import com.yandex.div.model.DivSlider
+import com.yandex.div.model.DivSwitch
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
 
 @Composable
 internal fun DivAccessibility.observeMenu(

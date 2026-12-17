@@ -2,11 +2,13 @@ package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.video.VideoPlayerStorage
-import com.yandex.div.internal.actions.DivUntypedAction
-import com.yandex.div.internal.core.DivBlock
-import com.yandex.div.internal.core.DivBlockLocator
-import com.yandex.div2.DivActionVideo
-import com.yandex.div2.DivVideo
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivActionVideo
+import com.yandex.div.model.DivVideo
+import com.yandex.div.runtime.action.DivBlock
+import com.yandex.div.runtime.action.DivBlockLocator
+import com.yandex.div.runtime.action.DivUntypedAction
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -66,19 +68,18 @@ internal class VideoActionHandler(
             actionResolver = resolver,
             scopeId = scopeId,
             reportWarning = { missingScopeWarning = it.message },
-        ) { it is DivBlock.Video && videoPlayerStorage.hasPlayer(it.divValue) }
+        ) { it.video?.let(videoPlayerStorage::hasPlayer) == true }
 
         if (registeredVideo.exceptionOrNull() is DivBlockLocator.MissingTarget) {
-            return context.createBlockLocator().findInActionSnapshot(id, resolver, scopeId) { it is DivBlock.Video }
+            return context.createBlockLocator().findInActionSnapshot(id, resolver, scopeId) { it.video != null }
                 .map { null }
         }
 
-        val video = (registeredVideo.getOrElse { return Result.failure(it) } as DivBlock.Video).divValue
+        val video = checkNotNull(registeredVideo.getOrElse { return Result.failure(it) }.video)
         val warning = missingScopeWarning
         if (warning != null) {
             val anotherPlayer = locator.anyActionBlock { block ->
-                block is DivBlock.Video && block.divValue.id == id && block.divValue !== video &&
-                    videoPlayerStorage.hasPlayer(block.divValue)
+                block.video?.let { it.id == id && it !== video && videoPlayerStorage.hasPlayer(it) } == true
             }
             if (anotherPlayer) {
                 return Result.failure(IllegalArgumentException("Element with id '$id' is ambiguous"))
@@ -88,3 +89,5 @@ internal class VideoActionHandler(
         return Result.success(video)
     }
 }
+
+private val DivBlock.video: DivVideo? get() = (div as? Div.Video)?.value

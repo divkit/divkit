@@ -1,34 +1,32 @@
 package com.yandex.div.compose.expressions
 
-import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.createExpressionResolver
 import com.yandex.div.compose.rootVariableProvider
 import com.yandex.div.compose.variables.DivPropertyVariableExecutor
 import com.yandex.div.compose.variables.VariableAndConstantProvider
-import com.yandex.div.core.expression.variables.DivVariableController
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Url
-import com.yandex.div.data.Variable
 import com.yandex.div.evaluable.ScopedStoredValueProvider
-import com.yandex.div.internal.parser.TYPE_HELPER_URI
-import com.yandex.div.internal.variables.DeclarationObserver
-import com.yandex.div.internal.variables.VariableSource
-import com.yandex.div.internal.variables.toVariable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.arrayExpression
-import com.yandex.div.test.data.dataArray
-import com.yandex.div.test.data.dataObject
-import com.yandex.div.test.data.dictExpression
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.property
-import com.yandex.div.test.data.throwingErrorLogger
-import com.yandex.div2.DivEvaluableType
-import org.json.JSONObject
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
+import com.yandex.div.model.DivEvaluableType
+import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.TYPE_HELPER_URL
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.expression.observe
+import com.yandex.div.runtime.expression.observeWithInitialValue
+import com.yandex.div.runtime.variable.DeclarationObserver
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.VariableSource
+import com.yandex.div.runtime.variable.toVariable
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.dataArray
+import com.yandex.div.test.model.dataObject
+import com.yandex.div.test.model.dictExpression
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.property
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argumentCaptor
@@ -41,6 +39,10 @@ import org.mockito.kotlin.spy
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class DivComposeExpressionResolverTest {
@@ -60,16 +62,15 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `URI converter receives core URL`() {
-        val expression = Expression.MutableExpression<Any, Uri>(
+        val expression = MutableExpression<Any, Url>(
             expressionKey = "url",
             rawExpression = "@{toUrl('https://example.org/')}",
-            converter = { (it as? Url)?.toString()?.let(Uri::parse) },
+            converter = { it as? Url },
             validator = { true },
-            logger = throwingErrorLogger,
-            typeHelper = TYPE_HELPER_URI,
+            typeHelper = TYPE_HELPER_URL,
         )
 
-        assertEquals(Uri.parse("https://example.org/"), expression.evaluate(expressionResolver))
+        assertEquals(Url.create("https://example.org/"), expression.evaluate(expressionResolver))
     }
 
     @Test
@@ -113,7 +114,7 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `dict expression returns dict variable value`() {
-        variableController.declare(Variable.DictVariable("dict", JSONObject("""{"key":"value"}""")))
+        variableController.declare(Variable.DictVariable("dict", JsonObject("""{"key":"value"}""")))
 
         val dict = dictExpression("@{dict}").evaluate(expressionResolver)
 
@@ -122,7 +123,7 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `array expression returns array built by function`() {
-        variableController.declare(Variable.DictVariable("dict", JSONObject("""{"key":"value"}""")))
+        variableController.declare(Variable.DictVariable("dict", JsonObject("""{"key":"value"}""")))
 
         val array = arrayExpression("@{getDictKeys(dict)}").evaluate(expressionResolver)
 
@@ -131,7 +132,7 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `dict expression converts external dict with nested containers`() {
-        whenever(storedValueProvider.get(name = eq("dict"))) doReturn
+        whenever(storedValueProvider.get(name = eq("dict"), scope = any())) doReturn
             dataObject("array" to dataArray(1L, dataObject("key" to "value")))
 
         val dict = dictExpression("@{getStoredDictValue('dict')}").evaluate(expressionResolver)
@@ -141,7 +142,7 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `array expression converts fallback array`() {
-        variableController.declare(Variable.DictVariable("dict", JSONObject("""{"key":"value"}""")))
+        variableController.declare(Variable.DictVariable("dict", JsonObject("""{"key":"value"}""")))
 
         val array = arrayExpression("@{getOptArrayFromDict(dict, 'missing')}").evaluate(expressionResolver)
 
@@ -158,8 +159,9 @@ class DivComposeExpressionResolverTest {
             get = "@{counter * 2}"
         ).toVariable(
             resolver = expressionResolver,
+            variableSource = expressionResolver.variableSource,
             propertyVariableExecutor = propertyVariableExecutor,
-            logger = throwingErrorLogger
+            logger = { throw it }
         )
         variableController.declare(assertNotNull(property))
 
@@ -168,7 +170,7 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `expression with getStoredStringValue() function`() {
-        whenever(storedValueProvider.get(name = eq("value"))) doReturn "stored value"
+        whenever(storedValueProvider.get(name = eq("value"), scope = any())) doReturn "stored value"
 
         assertEquals(
             "value = stored value",
@@ -194,7 +196,7 @@ class DivComposeExpressionResolverTest {
         variableController.declare(variable)
 
         var value: String? = null
-        expression("value = @{value}").observeAndGet(expressionResolver) { value = it }
+        expression("value = @{value}").observeWithInitialValue(expressionResolver) { value = it }
 
         assertEquals("value = 10", value)
 
@@ -226,7 +228,7 @@ class DivComposeExpressionResolverTest {
             variableController = variableController
         )
         val values = mutableListOf<String>()
-        expression("@{value}", failOnError = false).observeAndGet(resolver, values::add)
+        expression("@{value}", failOnError = false).observeWithInitialValue(resolver, values::add)
         assertEquals(listOf(""), values)
 
         val variable = Variable.StringVariable("value", "declared")
@@ -247,7 +249,7 @@ class DivComposeExpressionResolverTest {
             variableController = localController
         )
         val values = mutableListOf<String>()
-        expression("@{value}", failOnError = false).observeAndGet(resolver, values::add)
+        expression("@{value}", failOnError = false).observeWithInitialValue(resolver, values::add)
         assertEquals(listOf(""), values)
 
         val variable = Variable.StringVariable("value", "parent")
@@ -267,7 +269,7 @@ class DivComposeExpressionResolverTest {
         val oldVariable = Variable.StringVariable("value", "old")
         variableController.declare(oldVariable)
         val values = mutableListOf<String>()
-        expression("@{value}", failOnError = false).observeAndGet(resolver, values::add)
+        expression("@{value}", failOnError = false).observeWithInitialValue(resolver, values::add)
         assertEquals(listOf("old"), values)
 
         variableController.removeAll("value")
@@ -290,7 +292,7 @@ class DivComposeExpressionResolverTest {
 
         var value: String? = null
         val subscription = expression("value = @{value}")
-            .observeAndGet(expressionResolver) { value = it }
+            .observeWithInitialValue(expressionResolver) { value = it }
 
         assertEquals("value = 10", value)
 
@@ -309,7 +311,7 @@ class DivComposeExpressionResolverTest {
         )
         val values = mutableListOf<String>()
         val subscription = expression("@{value}", failOnError = false)
-            .observeAndGet(resolver, values::add)
+            .observeWithInitialValue(resolver, values::add)
         assertEquals(listOf(""), values)
 
         subscription.close()
@@ -327,7 +329,7 @@ class DivComposeExpressionResolverTest {
         variableController.declare(variable)
         val first = expression("@{value}").observe(expressionResolver) {}
         val values = mutableListOf<String>()
-        expression("@{value}").observeAndGet(expressionResolver, values::add)
+        expression("@{value}").observeWithInitialValue(expressionResolver, values::add)
         val activeObservers = observers.toSet()
 
         first.close()
@@ -361,7 +363,7 @@ class DivComposeExpressionResolverTest {
         expression("@{value}").observe(expressionResolver) {}.close()
         val values = mutableListOf<String>()
 
-        expression("@{value}").observeAndGet(expressionResolver, values::add)
+        expression("@{value}").observeWithInitialValue(expressionResolver, values::add)
         variable.set(20)
 
         assertEquals(listOf("10", "20"), values)
@@ -381,10 +383,10 @@ class DivComposeExpressionResolverTest {
             name = "counterX2",
             valueType = DivEvaluableType.INTEGER,
             get = "@{counter * 2}"
-        ).toVariable(resolver, executor, throwingErrorLogger)
+        ).toVariable(resolver, resolver.variableSource, executor) { throw it }
         controller.declare(assertNotNull(counterX2))
         val values = mutableListOf<String>()
-        val subscription = expression("@{counterX2}").observeAndGet(resolver, values::add)
+        val subscription = expression("@{counterX2}").observeWithInitialValue(resolver, values::add)
         counter.set(22)
         assertEquals(listOf("42", "44"), values)
 
@@ -409,13 +411,15 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `a removed property stops notifying its consumer`() {
+        val reporter = TestReporter().apply { failOnError = false }
+        val observerResolver = createExpressionResolver(reporter = reporter, variableController = variableController)
         val counter = Variable.IntegerVariable("counter", 21)
         variableController.declare(counter)
         val property = spy(createProperty())
         val observers = liveObservers(property)
         variableController.declare(property)
         var updates = 0
-        expressionResolver.subscribeToExpression("counterX2", listOf("counterX2")) { updates++ }
+        intExpression("@{counterX2}", failOnError = false).observe(observerResolver) { updates++ }
         assertTrue(observers.isNotEmpty())
 
         variableController.removeAll("counterX2")
@@ -428,12 +432,14 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `a redeclared property observes its new getter`() {
+        val reporter = TestReporter().apply { failOnError = false }
+        val observerResolver = createExpressionResolver(reporter = reporter, variableController = variableController)
         val counter = Variable.IntegerVariable("counter", 21)
         val replacement = Variable.IntegerVariable("replacement", 10)
         variableController.declare(counter, replacement)
         variableController.declare(createProperty())
         val values = mutableListOf<Any?>()
-        expressionResolver.subscribeToExpression("counterX2", listOf("counterX2")) {
+        intExpression("@{counterX2}", failOnError = false).observe(observerResolver) {
             values.add(variableController.get("counterX2")?.getValue())
         }
         variableController.removeAll("counterX2")
@@ -450,7 +456,7 @@ class DivComposeExpressionResolverTest {
         val first = Variable.IntegerVariable("first", 10)
         val second = spy(Variable.IntegerVariable("second", 20))
         lateinit var subscription: AutoCloseable
-        subscription = expressionResolver.subscribeToExpression("first", listOf("first")) {
+        subscription = intExpression("@{first}", failOnError = false).observe(expressionResolver) {
             subscription.close()
         }
 
@@ -461,14 +467,16 @@ class DivComposeExpressionResolverTest {
 
     @Test
     fun `closing from another callback detaches from the removed variable`() {
+        val reporter = TestReporter().apply { failOnError = false }
+        val observerResolver = createExpressionResolver(reporter = reporter, variableController = variableController)
         val variable = spy(Variable.IntegerVariable("value", 10))
         variableController.declare(variable)
-        val firstResolver = createExpressionResolver(variableController = variableController)
-        val resolverNotifiedNext = createExpressionResolver(variableController = variableController)
+        val firstResolver = createExpressionResolver(reporter = reporter, variableController = variableController)
+        val resolverNotifiedNext = createExpressionResolver(reporter = reporter, variableController = variableController)
         lateinit var subscription: AutoCloseable
-        firstResolver.subscribeToExpression("value", listOf("value")) { subscription.close() }
-        resolverNotifiedNext.subscribeToExpression("value", listOf("value")) {}
-        subscription = expressionResolver.subscribeToExpression("value", listOf("value")) {}
+        intExpression("@{value}", failOnError = false).observe(firstResolver) { subscription.close() }
+        intExpression("@{value}", failOnError = false).observe(resolverNotifiedNext) {}
+        subscription = intExpression("@{value}", failOnError = false).observe(observerResolver) {}
         val observer = argumentCaptor<(Variable) -> Unit>()
         verify(variable, times(3)).addObserver(observer.capture())
 
@@ -490,31 +498,31 @@ class DivComposeExpressionResolverTest {
     }
 
     @Test
-    fun `clearObservers removes variable observers`() {
+    fun `close removes variable observers`() {
         val variable = Variable.IntegerVariable("value", 10)
         variableController.declare(variable)
         val values = mutableListOf<String>()
-        expression("value = @{value}").observeAndGet(expressionResolver, values::add)
+        expression("value = @{value}").observeWithInitialValue(expressionResolver, values::add)
         assertEquals(listOf("value = 10"), values)
 
-        expressionResolver.clearObservers()
+        expressionResolver.close()
 
         variable.set(20)
         assertEquals(listOf("value = 10"), values)
     }
 
     @Test
-    fun `clearObservers removes declaration observers`() {
+    fun `close removes declaration observers`() {
         val reporter = TestReporter().apply { failOnError = false }
         val resolver = createExpressionResolver(
             reporter = reporter,
             variableController = variableController
         )
         val values = mutableListOf<String>()
-        expression("@{value}", failOnError = false).observeAndGet(resolver, values::add)
+        expression("@{value}", failOnError = false).observeWithInitialValue(resolver, values::add)
         assertEquals(listOf(""), values)
 
-        resolver.clearObservers()
+        resolver.close()
 
         val variable = Variable.StringVariable("value", "declared")
         variableController.declare(variable)
@@ -523,17 +531,18 @@ class DivComposeExpressionResolverTest {
     }
 
     @Test
-    fun `resolver observes declarations after clearObservers`() {
+    fun `fresh resolver observes declarations after the previous resolver closes`() {
         val reporter = TestReporter().apply { failOnError = false }
         val resolver = createExpressionResolver(
             reporter = reporter,
             variableController = variableController
         )
-        expression("@{first}", failOnError = false).observeAndGet(resolver) {}
-        resolver.clearObservers()
+        expression("@{first}", failOnError = false).observeWithInitialValue(resolver) {}
+        resolver.close()
 
+        val fresh = createExpressionResolver(reporter = reporter, variableController = variableController)
         val newValues = mutableListOf<String>()
-        expression("@{second}", failOnError = false).observeAndGet(resolver, newValues::add)
+        expression("@{second}", failOnError = false).observeWithInitialValue(fresh, newValues::add)
         val variable = Variable.StringVariable("second", "declared")
         variableController.declare(variable)
         variable.set("updated")
@@ -546,7 +555,7 @@ class DivComposeExpressionResolverTest {
             name = "counterX2",
             valueType = DivEvaluableType.INTEGER,
             get = getter
-        ).toVariable(expressionResolver, propertyVariableExecutor, throwingErrorLogger)
+        ).toVariable(expressionResolver, expressionResolver.variableSource, propertyVariableExecutor) { throw it }
     )
 
     private fun liveObservers(variable: Variable): Set<(Variable) -> Unit> {

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.yandex.div.core.DivKit
+import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.rule.uiTestRule
 import com.yandex.div.steps.integration
 import com.yandex.div.test.crossplatform.IntegrationTestCase
@@ -50,7 +51,7 @@ class IntegrationMultiplatformTest(testCaseParsingResult: ParsingResult<Integrat
                 .flatMap { fileName ->
                     IntegrationTestCaseParser.parseCases(
                         fileName = fileName,
-                        json = AssetReader(context).readJson(fileName)
+                        json = AssetReader(context).readJson(fileName).asJsonObject()
                     )
                 }
         }

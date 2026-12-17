@@ -44,15 +44,15 @@ import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.compose.views.DivBlockView
 import com.yandex.div.compose.views.modifiers.fixedIntrinsics
 import com.yandex.div.compose.views.modifiers.padding
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.Div
-import com.yandex.div2.DivAlignmentVertical
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivContentAlignmentHorizontal
-import com.yandex.div2.DivContentAlignmentVertical
-import com.yandex.div2.DivSize
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAlignmentVertical
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivContentAlignmentHorizontal
+import com.yandex.div.model.DivContentAlignmentVertical
+import com.yandex.div.model.DivSize
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.model.expression.ConstantExpression
 
 /**
  * A horizontal or vertical container without wrapping. The children are laid out by a Row or a
@@ -226,10 +226,10 @@ private fun DivContainer.canChangeLayout(items: List<Div>, isHorizontal: Boolean
     }
     if (items.none { it.value().size(alongWidth = isHorizontal).isMatchParent }) return false
     // A wrap_content height is definite only while the aspect ratio is valid.
-    if (mainSize.isWrapContent && aspectRatio !is Expression.ConstantExpression) return true
+    if (mainSize.isWrapContent && aspectRatio !is ConstantExpression) return true
     return items.none { item ->
         val child = item.value()
-        val visibility = (child.visibility as? Expression.ConstantExpression)?.value
+        val visibility = (child.visibility as? ConstantExpression)?.value
         child.size(alongWidth = isHorizontal).isMatchParent && visibility != null && visibility != DivVisibility.GONE
     }
 }

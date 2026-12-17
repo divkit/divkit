@@ -22,7 +22,7 @@ public interface DivExternalActionHandler {
      *
      * [context] is the context of the element that triggered the action: its
      * [DivActionHandlingContext.expressionResolver] evaluates the expressions of the payload. The
-     * variables of the element with `scope_id` are in [DivCustomActionData.scopeExpressionResolver].
+     * variables of the element with `scope_id` are in [DivCustomActionData.scopeVariableSource].
      */
     public fun handleCustomAction(
         context: DivActionHandlingContext,

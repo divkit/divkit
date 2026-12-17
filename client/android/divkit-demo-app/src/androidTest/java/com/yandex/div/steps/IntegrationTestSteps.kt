@@ -1,5 +1,6 @@
 package com.yandex.div.steps
 
+import android.net.Uri
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import androidx.test.core.app.ActivityScenario
@@ -14,14 +15,19 @@ import com.yandex.div.DivDataTag
 import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivConfiguration
 import com.yandex.div.core.DivErrorsReporter
+import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.view2.Div2View
+import com.yandex.div.data.DivParsingEnvironment
+import com.yandex.div.data.Variable
 import com.yandex.div.glide.GlideDivImageLoader
+import com.yandex.div.internal.variables.name
 import com.yandex.div.test.crossplatform.IntegrationTestCase
 import com.yandex.div.test.crossplatform.IntegrationTestLogger
 import com.yandex.div.utils.contentView
 import com.yandex.div.video.m3.ExoDivPlayerFactory
 import com.yandex.div.view.ViewAssertions.notExistOrDisplayed
 import com.yandex.div.view.checkIsDisplayed
+import com.yandex.div2.DivAction
 import com.yandex.div2.DivData
 import com.yandex.test.idling.SimpleIdlingResource
 import com.yandex.test.idling.waitForIdlingResource
@@ -30,6 +36,8 @@ import com.yandex.test.util.StepsDsl
 import com.yandex.test.util.performOnMain
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.equalTo
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 internal fun integration(
@@ -43,14 +51,20 @@ class IntegrationTestSteps(private val case: IntegrationTestCase, private val sc
 
     private lateinit var divView: Div2View
 
+    private val environment = DivParsingEnvironment({ case.logger.logError(it) })
+
     init {
-        case.parseDivData()?.let {
+        case.parseDivData { templates, card ->
+            // Each case needs its own mutable arrays and dictionaries in the View renderer.
+            templates?.let { environment.parseTemplates(JSONObject(it.toString())) }
+            DivData(environment, JSONObject(card.toString()))
+        }?.let {
             setupTestData(it)
         }
     }
 
     private fun setupTestData(data: DivData) {
-        val actions = case.parseActions()
+        val actions = case.actions.map { DivAction(environment, it.asOrgJsonObject()) }
 
         scenario.onActivity {
             val config = DivConfiguration.Builder(GlideDivImageLoader(it))
@@ -59,7 +73,9 @@ class IntegrationTestSteps(private val case: IntegrationTestCase, private val sc
                 .build()
             val context = Div2Context(it, config)
 
-            case.declareResultVariables(data.variables ?: emptyList(), context.divVariableController)
+            case.declareResultVariables(data.variables.orEmpty().map { it.name }) { type, name ->
+                context.divVariableController.declare(createVariable(type, name))
+            }
 
             divView = Div2View(context)
             divView.setData(data, DivDataTag("div2"))
@@ -74,7 +90,7 @@ class IntegrationTestSteps(private val case: IntegrationTestCase, private val sc
             waitForExpectedVariables()
         }
         val resolver = performOnMain { divView.expressionResolver }
-        case.checkResult(resolver, ::checkView)
+        case.checkResult({ resolver.getVariable(it)?.getValue() }, ::checkView)
     }
 
     private fun waitForExpectedVariables() {
@@ -86,7 +102,7 @@ class IntegrationTestSteps(private val case: IntegrationTestCase, private val sc
                 description = "Integration test expected variables",
             ) {
                 override fun checkIdle() = performOnMain {
-                    case.areExpectedVariablesReady(divView.expressionResolver)
+                    case.areExpectedVariablesReady { divView.expressionResolver.getVariable(it)?.getValue() }
                 }
             })
         } finally {
@@ -124,5 +140,19 @@ class IntegrationTestSteps(private val case: IntegrationTestCase, private val sc
     private companion object {
         const val VARIABLE_POLLING_INTERVAL_MS = 100L
         const val VARIABLE_WAIT_TIMEOUT_SECONDS = 3L
+    }
+}
+
+private fun createVariable(type: String, name: String): Variable {
+    return when (type) {
+        "array" -> Variable.ArrayVariable(name, JSONArray())
+        "boolean" -> Variable.BooleanVariable(name, false)
+        "color" -> Variable.ColorVariable(name, 0)
+        "dict" -> Variable.DictVariable(name, JSONObject())
+        "integer" -> Variable.IntegerVariable(name, 0)
+        "number" -> Variable.DoubleVariable(name, 0.0)
+        "string" -> Variable.StringVariable(name, "")
+        "url" -> Variable.UrlVariable(name, Uri.EMPTY)
+        else -> throw IllegalAccessException("Unknown variable type: $type")
     }
 }

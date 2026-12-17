@@ -30,10 +30,10 @@ import com.yandex.div.compose.views.container.toCrossAxisVerticalAlignment
 import com.yandex.div.compose.views.container.toHorizontalArrangement
 import com.yandex.div.compose.views.container.toVerticalArrangement
 import com.yandex.div.compose.views.modifiers.padding
-import com.yandex.div2.Div
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivContentAlignmentHorizontal
-import com.yandex.div2.DivContentAlignmentVertical
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivContentAlignmentHorizontal
+import com.yandex.div.model.DivContentAlignmentVertical
 
 /**
  * A horizontal or vertical container that wraps its children into lines. The content alignment

@@ -44,9 +44,9 @@ import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.applyIfNotNull
 import com.yandex.div.compose.utils.toAlignment
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivText
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivText
 
 @Composable
 internal fun DivTextView(

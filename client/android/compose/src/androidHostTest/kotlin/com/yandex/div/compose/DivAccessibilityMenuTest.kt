@@ -13,45 +13,45 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.core.net.toUri
 import androidx.core.view.descendants
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.accessibility
-import com.yandex.div.test.data.accessibilityMenuItem
-import com.yandex.div.test.data.accessibilityMode
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.booleanExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.input
-import com.yandex.div.test.data.menuItem
-import com.yandex.div.test.data.select
-import com.yandex.div.test.data.selectOption
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.slider
-import com.yandex.div.test.data.switch
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.visibilityExpression
-import com.yandex.div2.Div
-import com.yandex.div2.DivAccessibility
-import com.yandex.div2.DivAccessibilityMenuItem
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivFocus
-import com.yandex.div2.DivTypedValue
-import com.yandex.div2.StrValue
+import com.yandex.div.core.type.Url
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAccessibility
+import com.yandex.div.model.DivAccessibilityMenuItem
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivFocus
+import com.yandex.div.model.DivTypedValue
+import com.yandex.div.model.StrValue
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.accessibility
+import com.yandex.div.test.model.accessibilityMenuItem
+import com.yandex.div.test.model.accessibilityMode
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.booleanExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.input
+import com.yandex.div.test.model.menuItem
+import com.yandex.div.test.model.select
+import com.yandex.div.test.model.selectOption
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.slider
+import com.yandex.div.test.model.switch
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.visibilityExpression
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DivAccessibilityMenuTest {
@@ -63,7 +63,7 @@ class DivAccessibilityMenuTest {
         reporter = TestReporter()
         variableController = this@DivAccessibilityMenuTest.variableController
     }
-    private val content = mutableStateOf(text(text = ""))
+    private val content = mutableStateOf<Div>(text(text = ""))
 
     @Test
     fun `menu preserves order and repeated labels while hiding unavailable commands`() {
@@ -203,7 +203,7 @@ class DivAccessibilityMenuTest {
         setContent(text(id = "target", text = "Card", accessibility = accessibility(
             menu = listOf(accessibilityMenuItem("Run", listOf(DivAction(
                 isEnabled = booleanExpression("@{enabled}"),
-                url = constant("div-action://set_variable?name=last_action&value=command".toUri()),
+                url = constant(Url.createUnchecked("div-action://set_variable?name=last_action&value=command")),
             )))),
         )))
         val command = commands().single()

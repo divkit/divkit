@@ -7,16 +7,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.data.Variable
-import com.yandex.div.data.VariableMutationException
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div.json.missingVariable
+import com.yandex.div.compose.expressions.DivComposeExpressionResolver
+import com.yandex.div.parser.json.missingVariable
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.VariableMutationException
 import dev.zacsweers.metro.Inject
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private const val MAX_LAYOUT_UPDATES = 3
 
@@ -59,9 +59,9 @@ internal class LayoutProviderStorage(
 
     fun getVariableHandler(
         variableName: String,
-        expressionResolver: ExpressionResolver,
+        expressionResolver: DivComposeExpressionResolver,
     ): VariableHandler? {
-        val variable = expressionResolver.getVariable(variableName)
+        val variable = expressionResolver.variableSource.getMutableVariable(variableName)
         if (variable == null) {
             reporter.reportError(missingVariable(variableName))
             return null

@@ -1,7 +1,5 @@
 package com.yandex.div.test.crossplatform
 
-import org.json.JSONObject
-
 public sealed class ParsingResult<out T> {
 
     public class Success<out T>(public val value: T) : ParsingResult<T>() {
@@ -10,7 +8,7 @@ public sealed class ParsingResult<out T> {
 
     public class Error(
         private val fileName: String,
-        private val json: JSONObject? = null,
+        private val json: String? = null,
         private val error: Exception
     ) : ParsingResult<Nothing>() {
         public fun throwException(): Nothing {

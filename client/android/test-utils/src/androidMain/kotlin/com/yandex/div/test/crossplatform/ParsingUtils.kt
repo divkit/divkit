@@ -1,9 +1,7 @@
 package com.yandex.div.test.crossplatform
 
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.DateTime
-import com.yandex.div.internal.util.map
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -15,16 +13,26 @@ public const val TEST_DATA_PATH: String = "../../../test_data"
 
 public object ParsingUtils {
 
-    public fun <T : Any> parseFiles(
+    /**
+     * Robolectric discovers parameterized tests on the host JVM before Android APIs are available.
+     */
+    public fun <T : Any> parseJsonFiles(
         relativePath: String,
-        parseAction: (file: File, json: JSONObject) -> List<ParsingResult<T>>
+        parseAction: (file: File, json: JsonObject) -> List<ParsingResult<T>>
     ): List<ParsingResult<T>> {
-        return parseFiles(directory = File(TEST_DATA_PATH, relativePath), parseAction)
+        return parseSelectedFiles(File(TEST_DATA_PATH, relativePath)) { file ->
+            val json = JsonObject(file.readText())
+            if (json.isForAndroid) {
+                parseAction(file, json)
+            } else {
+                emptyList()
+            }
+        }
     }
 
-    public fun <T : Any> parseFiles(
+    public fun <T : Any> parseSelectedFiles(
         directory: File,
-        parseAction: (file: File, json: JSONObject) -> List<ParsingResult<T>>
+        parseAction: (File) -> List<ParsingResult<T>>
     ): List<ParsingResult<T>> {
         val filter = System.getProperty("divkit.test.filter")?.takeIf { it.isNotBlank() }
         val results = mutableListOf<ParsingResult<T>>()
@@ -33,10 +41,7 @@ public object ParsingUtils {
                 return@forEach
             }
             try {
-                val json = JSONObject(file.readText())
-                if (json.isForAndroid) {
-                    results.addAll(parseAction(file, json))
-                }
+                results.addAll(parseAction(file))
             } catch (e: Exception) {
                 results.add(ParsingResult.Error(fileName = file.name, error = e))
                 return@forEach
@@ -60,29 +65,21 @@ public object ParsingUtils {
     }
 }
 
-public val JSONObject.isForAndroid: Boolean
-    get() = platforms?.contains("android") ?: true
-
-public val JSONObject.androidSnapshotFontScale: Float?
+public val JsonObject.isForAndroid: Boolean
     get() {
-        val value = optJSONObject("configuration")?.opt("font_scale") ?: return null
+        val platforms = optArray("platforms") ?: return true
+        return (0 until platforms.length()).any { platforms.getString(it) == "android" }
+    }
+
+public val JsonObject.androidSnapshotFontScale: Float?
+    get() {
+        val value = optObject("configuration")?.opt("font_scale") ?: return null
         val scale = (value as? Number)?.toFloat()
         require(scale != null && scale.isFinite() && scale > 0) {
             "font_scale must be a positive finite number"
         }
         return scale
     }
-
-public fun JSONArray?.toObjectList(): List<JSONObject> {
-    if (this == null) {
-        return emptyList()
-    }
-    val result = mutableListOf<JSONObject>()
-    for (i in 0 until this.length()) {
-        result.add(this.getJSONObject(i))
-    }
-    return result
-}
 
 public fun parseDateTime(utcString: String): DateTime {
     val dateFormat = SimpleDateFormat("yyyy-MM-dd hh:mm:ss", Locale.getDefault())
@@ -93,6 +90,3 @@ public fun parseDateTime(utcString: String): DateTime {
 private fun File.isSelected(filter: String?): Boolean {
     return filter == null || invariantSeparatorsPath.endsWith("/$filter")
 }
-
-private val JSONObject.platforms: List<String>?
-    get() = optJSONArray("platforms")?.map { it as String }

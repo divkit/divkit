@@ -20,13 +20,16 @@ public class ExpressionScope(
     internal val functions: List<DivFunction> = emptyList(),
     internal val logger: EvaluationErrorLogger = EvaluationErrorLogger.LOG,
     internal val reportWarning: (expression: String, message: String) -> Unit = { _, _ -> },
+    internal val functionProvider: FunctionProviderDecorator? = null,
+    internal val preparedValue: ((String) -> Any?)? = null,
 ) {
     internal fun createEvaluationContext(): EvaluationContext = EvaluationContext(
         variableProvider = ::getValue,
         storedValueProvider = object : ScopedStoredValueProvider {
             override fun get(name: String, scope: String): Any? = storedValues(name, scope)
         },
-        functionProvider = FunctionProviderDecorator(GeneratedBuiltinFunctionProvider) + functions.toLocalFunctions(),
+        functionProvider = functionProvider
+            ?: (FunctionProviderDecorator(GeneratedBuiltinFunctionProvider) + functions.toLocalFunctions()),
         warningSender = { context, message -> reportWarning(context.evaluable.rawExpr, message) },
     )
 

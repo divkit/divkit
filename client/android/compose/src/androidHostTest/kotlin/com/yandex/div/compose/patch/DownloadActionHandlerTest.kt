@@ -8,9 +8,9 @@ import com.yandex.div.compose.actions.DivActionData
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.actions.DownloadActionHandler
 import com.yandex.div.compose.utils.TestNetworkClient
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.downloadAction
-import com.yandex.div2.DivDownloadCallbacks
+import com.yandex.div.model.DivDownloadCallbacks
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.downloadAction
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope

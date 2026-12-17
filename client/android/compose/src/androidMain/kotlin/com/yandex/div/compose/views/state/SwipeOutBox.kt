@@ -8,7 +8,7 @@ import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.views.transition.LocalStateChangeTransitionContext
-import com.yandex.div2.DivState
+import com.yandex.div.model.DivState
 
 @Composable
 internal fun SwipeOutBox(

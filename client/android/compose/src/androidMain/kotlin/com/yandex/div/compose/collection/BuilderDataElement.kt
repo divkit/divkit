@@ -8,10 +8,9 @@ import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.utils.reportWarning
-import com.yandex.div.internal.core.INDEX_VARIABLE_NAME
-import com.yandex.div.json.typeMismatch
-import org.json.JSONArray
-import org.json.JSONObject
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.parser.json.typeMismatch
 
 /**
  * An element of a builder's `data` with the scope its prototypes are resolved in: the element is
@@ -33,7 +32,7 @@ internal class BuilderDataElement(
 @Composable
 internal inline fun <T : Any> observeBuilderDataElements(
     propertyName: String,
-    elements: JSONArray,
+    elements: JsonArray,
     dataElementName: String,
     parent: DivLocalComponent,
     crossinline build: @Composable (BuilderDataElement) -> T?,
@@ -44,7 +43,7 @@ internal inline fun <T : Any> observeBuilderDataElements(
         )
     }
     val elementKeys = remember(elements) {
-        List(elements.length()) { index -> "${elements.get(index)}:$index" }
+        List(elements.length()) { index -> "${elements.opt(index)}:$index" }
     }
     val results = ArrayList<T>(elements.length())
     for (index in 0 until elements.length()) {
@@ -53,7 +52,7 @@ internal inline fun <T : Any> observeBuilderDataElements(
             val element = observeBuilderDataElement(
                 parent = parent,
                 dataElementName = dataElementName,
-                element = elements.get(index),
+                element = elements.opt(index),
                 index = index,
                 elementKey = elementKey,
             )
@@ -70,11 +69,11 @@ internal inline fun <T : Any> observeBuilderDataElements(
 private fun observeBuilderDataElement(
     parent: DivLocalComponent,
     dataElementName: String,
-    element: Any,
+    element: Any?,
     index: Int,
     elementKey: String,
 ): BuilderDataElement? {
-    if (element !is JSONObject) {
+    if (element !is JsonObject) {
         reportError(remember(index, element) { typeMismatch(index, element) })
         return null
     }
@@ -89,7 +88,9 @@ private fun observeBuilderDataElement(
         )
     }
     DisposableEffect(component) {
-        onDispose { component.expressionResolver.clearObservers() }
+        onDispose { component.expressionResolver.close() }
     }
     return remember(component) { BuilderDataElement(elementKey, constants, component) }
 }
+
+private const val INDEX_VARIABLE_NAME = "index"

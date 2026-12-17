@@ -1,14 +1,14 @@
-package com.yandex.div.internal.tooltip
+package com.yandex.div.render.common.tooltip
 
 import android.view.MotionEvent
 import android.view.View
 import com.yandex.div.core.annotations.InternalApi
 
 @InternalApi
-class TouchEventDispatcher(private val targetView: () -> View?) {
+public class TouchEventDispatcher(private val targetView: () -> View?) {
     private val tmpLoc = IntArray(2)
 
-    fun dispatch(event: MotionEvent): Boolean {
+    public fun dispatch(event: MotionEvent): Boolean {
         val targetDecor = targetView() ?: return false
 
         targetDecor.getLocationOnScreen(tmpLoc)

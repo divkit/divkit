@@ -16,7 +16,7 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.mockLocalComponent
 import com.yandex.div.compose.setContentWithDivContext
-import com.yandex.div.test.data.rtlMirrorFilter
+import com.yandex.div.test.model.rtlMirrorFilter
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.runner.RunWith

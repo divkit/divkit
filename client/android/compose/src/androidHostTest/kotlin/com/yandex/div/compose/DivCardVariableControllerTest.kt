@@ -12,13 +12,16 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.variables.DivCardVariableController
 import com.yandex.div.core.annotations.ExperimentalApi
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.variable
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.variable
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,9 +30,6 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @OptIn(ExperimentalApi::class)
 @RunWith(AndroidJUnit4::class)

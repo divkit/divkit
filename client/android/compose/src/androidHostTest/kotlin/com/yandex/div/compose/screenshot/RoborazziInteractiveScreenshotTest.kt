@@ -33,6 +33,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziTaskType
 import com.github.takahirom.roborazzi.ThresholdValidator
 import com.github.takahirom.roborazzi.provideRoborazziContext
+import com.yandex.div.parser.json.DivKitJsonParser
 import com.yandex.div.test.INTERACTIVE_SCREENSHOT_CASES_PATH
 import com.yandex.div.test.ScreenshotTests
 import com.yandex.div.test.composeIgnoredInteractiveScreenshotCases
@@ -86,13 +87,16 @@ class RoborazziInteractiveScreenshotTest(
     fun test() {
         val data = contentRule.setContent(configuration.baseConfiguration)
 
+        val parser = DivKitJsonParser.Builder().logger { throw it }.build()
         val recordedSnapshotNames = mutableSetOf<String>()
         configuration.steps.forEachIndexed { index, step ->
             contentRule.waitForIdle()
 
             when (step) {
                 is Step.Action ->
-                    contentRule.divContext.debugFeatures.performAction(data, step.action)
+                    contentRule.divContext.debugFeatures.performAction(
+                        data, parser.deserializeAction(step.action)
+                    )
 
                 is Step.Tap -> performTap(step.target, step.point)
                 is Step.DoubleTap -> performGesture(step.target, step.point) { doubleClick(it) }
@@ -348,10 +352,10 @@ class RoborazziInteractiveScreenshotTest(
 
         // Cache cases because ParameterizedRobolectricTestRunner calls the provider repeatedly.
         private val cases =
-            ParsingUtils.parseFiles(INTERACTIVE_SCREENSHOT_CASES_PATH) { file, json ->
+            ParsingUtils.parseJsonFiles(INTERACTIVE_SCREENSHOT_CASES_PATH) { file, json ->
                 val fileName = file.getRelativeFileName(INTERACTIVE_SCREENSHOT_CASES_PATH)
                 if (fileName in composeIgnoredInteractiveScreenshotCases) {
-                    return@parseFiles emptyList()
+                    return@parseJsonFiles emptyList()
                 }
                 val configuration = InteractiveScreenshotTestConfiguration(
                     name = fileName.removeSuffix(".json"),

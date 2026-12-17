@@ -12,23 +12,23 @@ import com.yandex.div.compose.DivView
 import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.scrollToAction
-import com.yandex.div.test.data.tabItem
-import com.yandex.div.test.data.tabs
-import com.yandex.div.test.data.text
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionScrollDestination
-import com.yandex.div2.DivData
-import com.yandex.div2.IndexDestination
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionScrollDestination
+import com.yandex.div.model.DivData
+import com.yandex.div.model.IndexDestination
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.scrollToAction
+import com.yandex.div.test.model.tabItem
+import com.yandex.div.test.model.tabs
+import com.yandex.div.test.model.text
+import org.junit.Rule
+import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import org.junit.Rule
-import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DivTabsScrollActionsTest {

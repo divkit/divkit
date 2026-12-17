@@ -74,6 +74,7 @@ dependencies {
     }
 
     testImplementation project(path: ':test-utils')
+    testImplementation project(path: ':test-utils-legacy')
 
     testImplementation libs.androidx.test.core
     testImplementation libs.json

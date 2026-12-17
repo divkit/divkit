@@ -7,7 +7,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div2.DivTooltip
+import com.yandex.div.model.DivTooltip
 
 @Composable
 internal fun Modifier.tooltipAnchors(tooltips: List<DivTooltip>?): Modifier {

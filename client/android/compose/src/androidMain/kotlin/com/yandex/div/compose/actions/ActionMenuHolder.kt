@@ -4,8 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivAction
+import com.yandex.div.model.DivAction
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 /**

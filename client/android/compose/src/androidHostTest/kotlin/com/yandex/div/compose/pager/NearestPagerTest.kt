@@ -1,15 +1,15 @@
 package com.yandex.div.compose.pager
 
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.custom
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.grid
-import com.yandex.div.test.data.indicator
-import com.yandex.div.test.data.pager
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.tabItem
-import com.yandex.div.test.data.tabs
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.custom
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.grid
+import com.yandex.div.test.model.indicator
+import com.yandex.div.test.model.pager
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.tabItem
+import com.yandex.div.test.model.tabs
 import kotlin.test.Test
 import kotlin.test.assertNull
 import kotlin.test.assertSame

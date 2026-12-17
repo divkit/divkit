@@ -42,10 +42,10 @@ import com.yandex.div.compose.views.input.mask.rememberCurrencyInputMask
 import com.yandex.div.compose.views.input.mask.rememberFixedLengthInputMask
 import com.yandex.div.compose.views.modifiers.bindFocusTarget
 import com.yandex.div.compose.views.modifiers.padding
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivAlignmentVertical
-import com.yandex.div2.DivInput
-import com.yandex.div2.DivInputMask
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivAlignmentVertical
+import com.yandex.div.model.DivInput
+import com.yandex.div.model.DivInputMask
 
 @Composable
 internal fun DivInputView(modifier: Modifier, data: DivInput) {

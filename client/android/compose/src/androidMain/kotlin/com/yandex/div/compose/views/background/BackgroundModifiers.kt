@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.utils.gradient.observeLinearGradient
 import com.yandex.div.compose.utils.gradient.observeRadialGradient
-import com.yandex.div2.DivBackground
+import com.yandex.div.model.DivBackground
 
 @Composable
 internal fun Modifier.background(backgrounds: List<DivBackground>?): Modifier {

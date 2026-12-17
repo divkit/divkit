@@ -3,7 +3,8 @@ package com.yandex.div.compose.actions
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.focus.FocusBindingStorage
-import com.yandex.div2.DivActionSetCursorPosition
+import com.yandex.div.model.DivActionSetCursorPosition
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @DivViewScope

@@ -14,17 +14,17 @@ import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.image
-import com.yandex.div.test.data.visibilityExpression
-import com.yandex.div2.Div
-import com.yandex.div2.DivExtension
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivExtension
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.image
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.visibilityExpression
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -167,15 +167,13 @@ class ShineExtensionHandlerTest {
     }
 
     private fun shineImage(imageUrl: String? = null, preview: String? = null): Div {
-        val params = JSONObject()
-            .put("duration", 100)
-            .put("interval", 100)
-            .put("delay", 50)
-            .put("cycle_count", CYCLE_COUNT)
-            .put(
-                "on_cycle_start_actions",
-                JSONArray().put(JSONObject().put("log_id", "cycle").put("url", CYCLE_URL))
-            )
+        val params = jsonObject(
+            "duration" to 100,
+            "interval" to 100,
+            "delay" to 50,
+            "cycle_count" to CYCLE_COUNT,
+            "on_cycle_start_actions" to jsonArray(jsonObject("log_id" to "cycle", "url" to CYCLE_URL)),
+        )
         return image(
             extensions = listOf(DivExtension(id = "shine", params = params)),
             imageUrl = imageUrl,

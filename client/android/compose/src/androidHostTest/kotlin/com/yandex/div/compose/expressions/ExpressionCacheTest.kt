@@ -2,17 +2,19 @@ package com.yandex.div.compose.expressions
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.createExpressionResolver
-import com.yandex.div.core.Disposable
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div.test.data.colorExpression
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.intExpression
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.colorExpression
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.intExpression
 import org.junit.runner.RunWith
+import org.mockito.kotlin.any
+import org.mockito.kotlin.spy
+import org.mockito.kotlin.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.yandex.div.core.type.Color as DivColor
 
 @RunWith(AndroidJUnit4::class)
 class ExpressionCacheTest {
@@ -22,7 +24,8 @@ class ExpressionCacheTest {
         variableController = variableController
     )
 
-    private val cache = ExpressionCache(AndroidExpressionCacheResolver(expressionResolver))
+    private val resolver = spy(AndroidExpressionCacheResolver(expressionResolver))
+    private val cache = ExpressionCache(resolver)
 
     private inline fun <reified T : Any> ExpressionCache.getOrCreate(
         expression: Expression<T>,
@@ -39,28 +42,27 @@ class ExpressionCacheTest {
 
     @Test
     fun `getOrCreate() calls evaluate() only once for two expressions with the same raw string`() {
-        val expression1 = CountingExpression("@{counter}")
+        val expression1 = expression("@{'test'}")
         val ref1 = cache.getOrCreate(expression1)
         ref1.onRemembered()
 
-        val expression2 = CountingExpression("@{counter}")
+        val expression2 = expression("@{'test'}")
         val ref2 = cache.getOrCreate(expression2)
         ref2.onRemembered()
 
-        assertEquals(1, expression1.evaluateCallCount)
-        assertEquals(0, expression2.evaluateCallCount)
+        verify(resolver).evaluate(any<ExpressionCache.Key<String>>())
     }
 
     @Test
     fun `two pending refs share a subscription after onRemembered()`() {
-        val expression = CountingExpression("@{counter}")
+        val expression = expression("@{'test'}")
         val ref1 = cache.getOrCreate(expression)
         val ref2 = cache.getOrCreate(expression)
 
         ref1.onRemembered()
         ref2.onRemembered()
 
-        assertEquals(1, expression.observeCallCount)
+        verify(resolver).observe(any<ExpressionCache.Key<String>>(), any())
     }
 
     @Test
@@ -70,7 +72,7 @@ class ExpressionCacheTest {
         val colorRef = cache.getOrCreate(colorExpression(rawExpression))
         val stringRef = cache.getOrCreate(expression(rawExpression))
 
-        assertEquals(0xFFAABBCC.toInt(), colorRef.value)
+        assertEquals(DivColor.create(0xFFAABBCC.toInt()), colorRef.value)
         assertEquals("#ffaabbcc", stringRef.value)
     }
 
@@ -165,14 +167,14 @@ class ExpressionCacheTest {
 
     @Test
     fun `onAbandoned() keeps entry while another ref is pending`() {
-        val expression = CountingExpression("@{counter}")
+        val expression = expression("@{'test'}")
         val ref = cache.getOrCreate(expression)
         cache.getOrCreate(expression)
 
         ref.onAbandoned()
         cache.getOrCreate(expression)
 
-        assertEquals(1, expression.evaluateCallCount)
+        verify(resolver).evaluate(any<ExpressionCache.Key<String>>())
     }
 
     @Test
@@ -232,29 +234,5 @@ class ExpressionCacheTest {
         variable.set(99)
 
         assertEquals(99L, ref.value)
-    }
-}
-
-private class CountingExpression(
-    private val rawExpression: String
-) : Expression<String>() {
-
-    var evaluateCallCount = 0
-        private set
-
-    var observeCallCount = 0
-        private set
-
-    override val rawValue: Any
-        get() = rawExpression
-
-    override fun evaluate(resolver: ExpressionResolver): String {
-        evaluateCallCount++
-        return "test"
-    }
-
-    override fun observe(resolver: ExpressionResolver, callback: (String) -> Unit): Disposable {
-        observeCallCount++
-        return Disposable.NULL
     }
 }

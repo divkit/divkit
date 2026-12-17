@@ -9,11 +9,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.compose.visibility.VisibilityHost
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.image
-import com.yandex.div.test.data.text
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.image
+import com.yandex.div.test.model.text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -21,6 +19,8 @@ import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.shadows.ShadowLooper
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)

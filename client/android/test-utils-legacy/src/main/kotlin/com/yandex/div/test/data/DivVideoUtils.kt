@@ -1,7 +1,5 @@
 package com.yandex.div.test.data
 
-import android.net.Uri
-import androidx.core.net.toUri
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.Div
 import com.yandex.div2.DivAction
@@ -47,19 +45,5 @@ public fun video(
             scale = scale,
             videoSources = videoSources,
         )
-    )
-}
-
-public fun videoSource(
-    url: Expression<Uri> = constant("empty://".toUri()),
-    mimeType: Expression<String> = constant("video/mp4"),
-    bitrate: Expression<Long>? = null,
-    resolution: DivVideoSource.Resolution? = null,
-): DivVideoSource {
-    return DivVideoSource(
-        bitrate = bitrate,
-        mimeType = mimeType,
-        resolution = resolution,
-        url = url,
     )
 }

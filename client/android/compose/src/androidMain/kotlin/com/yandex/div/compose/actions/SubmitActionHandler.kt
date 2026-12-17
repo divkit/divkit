@@ -8,12 +8,13 @@ import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.utils.children
 import com.yandex.div.core.network.DivNetworkClient
 import com.yandex.div.core.network.DivNetworkRequest
-import com.yandex.div.internal.actions.createSubmitBody
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivActionSubmit
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivData
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivActionSubmit
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivData
+import com.yandex.div.runtime.action.createSubmitBody
+import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -61,7 +62,7 @@ internal class SubmitActionHandler(
         } else {
             createSubmitBody(
                 variables = target.variables,
-                expressionResolver = targetComponent.expressionResolver,
+                variableSource = targetComponent.expressionResolver.variableSource,
                 reportError = reporter::reportError,
             ).encodeToByteArray()
         }

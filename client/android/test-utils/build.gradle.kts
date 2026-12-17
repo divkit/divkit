@@ -18,7 +18,6 @@ kotlin {
             implementation(kotlin("test"))
         }
         androidMain.dependencies {
-            implementation(project(":div-data"))
             implementation(project(":div-evaluable"))
             implementation(libs.androidx.core)
             implementation(libs.kotlin.test)

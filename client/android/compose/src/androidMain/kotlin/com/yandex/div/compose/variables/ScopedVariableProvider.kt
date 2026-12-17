@@ -1,8 +1,7 @@
 package com.yandex.div.compose.variables
 
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.variables.variableValueToEvaluableValue
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
 
 internal class ScopedVariableProvider(
     override val controller: DivVariableController,
@@ -11,9 +10,7 @@ internal class ScopedVariableProvider(
     private val declaredNames = mutableSetOf<String>()
 
     /**
-
      * A declaration shadows its parent only after its initial value has been evaluated.
-
      */
     fun declare(variable: Variable) {
         controller.declare(variable)
@@ -22,7 +19,7 @@ internal class ScopedVariableProvider(
 
     override fun get(name: String): Any? {
         return if (parent == null || name in declaredNames) {
-            controller.get(name)?.getValue().variableValueToEvaluableValue()
+            controller.get(name)?.getValue()
         } else {
             parent.get(name)
         }

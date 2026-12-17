@@ -5,11 +5,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import com.yandex.div.compose.utils.observedAlignment
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.Div
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivAlignmentVertical
-import com.yandex.div2.DivImageScale
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivAlignmentVertical
+import com.yandex.div.model.DivImageScale
+import com.yandex.div.model.expression.Expression
 
 @InternalApi
 public fun Div.asImageBase(): DivImageBase? {

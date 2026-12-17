@@ -11,23 +11,23 @@ import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.DivView
 import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.animatorStartAction
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.numberAnimator
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.variable
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
-import com.yandex.div2.DivPatch
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertTrue
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivPatch
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.animatorStartAction
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.numberAnimator
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.variable
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.runner.RunWith
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class DivViewWithAnimatorPatchTest {

@@ -5,8 +5,8 @@ import com.yandex.div.compose.context.DivViewContextFactory
 import com.yandex.div.compose.di.DivContextScope
 import com.yandex.div.compose.di.Names
 import com.yandex.div.core.annotations.ExperimentalApi
-import com.yandex.div2.DivData
-import com.yandex.div2.DivPatch
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivPatch
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import kotlinx.coroutines.CoroutineScope

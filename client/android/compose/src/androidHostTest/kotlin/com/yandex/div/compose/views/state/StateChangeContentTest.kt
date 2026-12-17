@@ -1,13 +1,13 @@
 package com.yandex.div.compose.views.state
 
 import com.yandex.div.compose.views.transition.containsStateChangeTransitions
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.state
-import com.yandex.div.test.data.text
-import com.yandex.div2.Div
-import com.yandex.div2.DivAppearanceTransition
-import com.yandex.div2.DivFadeTransition
-import com.yandex.div2.DivState
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAppearanceTransition
+import com.yandex.div.model.DivFadeTransition
+import com.yandex.div.model.DivState
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.state
+import com.yandex.div.test.model.text
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

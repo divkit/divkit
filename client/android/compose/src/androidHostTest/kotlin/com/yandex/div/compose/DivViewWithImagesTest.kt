@@ -20,17 +20,19 @@ import com.yandex.div.compose.images.rememberState
 import com.yandex.div.compose.views.image.DivImageView
 import com.yandex.div.compose.views.image.observedImageModel
 import com.yandex.div.compose.views.image.observedParams
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.gifImage
-import com.yandex.div.test.data.image
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
-import com.yandex.div2.DivImage
+import com.yandex.div.core.type.Url
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivGifImage
+import com.yandex.div.model.DivImage
+import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.TYPE_HELPER_STRING
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.image
+import com.yandex.div.test.model.uriExpression
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Rule
 import org.junit.runner.RunWith
@@ -133,7 +135,7 @@ class DivViewWithImagesTest {
 
     @Test
     fun `gif loads preview URL when preview is absent`() {
-        val card = data(gifImage(previewUrl = PREVIEW_URL))
+        val card = data(Div.GifImage(DivGifImage(previewUrl = constant(Url.createUnchecked(PREVIEW_URL)))))
 
         rule.setContent(configuration, data = card)
 
@@ -168,14 +170,16 @@ class DivViewWithImagesTest {
         variableController.declare(url)
         val replacementLoaded = blockRequest(REPLACEMENT_URL)
         var previewEvaluatedBeforeRequest: Boolean? = null
-        val preview = object : Expression.ConstantExpression<String>(PREVIEW_URL) {
-            override fun evaluate(resolver: ExpressionResolver): String {
-                previewEvaluatedBeforeRequest = requests.none {
-                    it.data.toString() == REPLACEMENT_URL
-                }
-                return super.evaluate(resolver)
-            }
-        }
+        val preview = MutableExpression<String, String>(
+            expressionKey = "preview",
+            rawExpression = "@{'$PREVIEW_URL'}",
+            converter = null,
+            validator = {
+                previewEvaluatedBeforeRequest = requests.none { it.data.toString() == REPLACEMENT_URL }
+                true
+            },
+            typeHelper = TYPE_HELPER_STRING,
+        )
         val card = data(image(id = "image", imageUrl = uriExpression("@{url}"), preview = preview))
         setContent(mutableStateOf(card))
         val initialPreviewRequests = rule.runOnIdle {

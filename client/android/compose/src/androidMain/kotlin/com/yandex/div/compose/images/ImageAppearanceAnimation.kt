@@ -9,8 +9,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.lerp
 import coil3.decode.DataSource
 import com.yandex.div.compose.utils.toEasing
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivFadeTransition
+import com.yandex.div.model.DivFadeTransition
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

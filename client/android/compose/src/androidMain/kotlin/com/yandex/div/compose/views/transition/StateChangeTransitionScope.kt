@@ -19,11 +19,12 @@ import androidx.compose.ui.unit.IntSize
 import com.yandex.div.compose.context.DivViewContext
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.views.DivVisibilityState
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.Div
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivTransitionTrigger
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivTransitionTrigger
+import com.yandex.div.model.DivVisibility
+import com.yandex.div.model.expression.ConstantExpression
+import com.yandex.div.runtime.expression.evaluate
 
 internal class StateChangeTransitionScope(
     val enterScope: AnimatedVisibilityScope,
@@ -239,7 +240,7 @@ private fun Div.collectVisibleStateTransitionIds(
     val data = value()
     val localComponent = data.stateTransitionComponentProvider(divViewContext, parentComponent)
     val visibility = when (val expression = data.visibility) {
-        is Expression.ConstantExpression -> expression.value
+        is ConstantExpression -> expression.value
         else -> expression.evaluate(localComponent().expressionResolver)
     }
     if (visibility != DivVisibility.VISIBLE) return

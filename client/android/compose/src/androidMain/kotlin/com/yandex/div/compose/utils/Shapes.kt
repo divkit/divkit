@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivCornersRadius
+import com.yandex.div.model.DivCornersRadius
+import com.yandex.div.model.expression.Expression
 
 @Composable
 internal fun observedRoundedCornerShape(

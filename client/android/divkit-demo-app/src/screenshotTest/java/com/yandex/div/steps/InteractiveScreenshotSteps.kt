@@ -13,6 +13,9 @@ import androidx.test.espresso.matcher.ViewMatchers.hasFocus
 import androidx.test.espresso.matcher.ViewMatchers.withTagValue
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.espresso.util.TreeIterables
+import com.yandex.div.core.json.asJsonObject
+import com.yandex.div.core.json.asOrgJsonObject
+import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.internal.KLog
 import com.yandex.div.rule.UiReadyChecker
 import com.yandex.div.test.crossplatform.InteractiveScreenshotTestData
@@ -50,14 +53,16 @@ internal class InteractiveScreenshotSteps {
         testCase: JSONObject,
         artifactsRelativePath: String
     ) = step("Run interactive screenshot steps") {
-        val testData = InteractiveScreenshotTestData.parse(testCase)
+        val testData = InteractiveScreenshotTestData.parse(testCase.asJsonObject())
         var snapshotIndex = 0
         val uiReadyChecker = UiReadyChecker()
         testData.steps.forEachIndexed { index, step ->
             step("Step $index") {
                 waitForUiReady(scenario, uiReadyChecker)
                 when (step) {
-                    is Step.Action -> performAction(scenario, step.action)
+                    is Step.Action -> performAction(
+                        scenario, DivAction(DivParsingEnvironment({ throw it }), step.action.asOrgJsonObject())
+                    )
 
                     is Step.Tap -> performTap(step.target, step.point)
 

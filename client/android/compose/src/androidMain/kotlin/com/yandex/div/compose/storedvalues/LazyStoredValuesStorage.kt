@@ -3,17 +3,18 @@ package com.yandex.div.compose.storedvalues
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.di.Names
-import com.yandex.div.data.StoredValue
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.evaluable.ScopedStoredValueProvider
-import com.yandex.div.internal.storedvalues.StoredValueException
-import com.yandex.div.internal.storedvalues.StoredValueScope
-import com.yandex.div.internal.storedvalues.StoredValuesStorage
-import com.yandex.div.internal.variables.variableValueToEvaluableValue
+import com.yandex.div.runtime.storedvalue.StoredValue
+import com.yandex.div.runtime.storedvalue.StoredValueException
+import com.yandex.div.runtime.storedvalue.StoredValueScope
+import com.yandex.div.runtime.storedvalue.StoredValuesStorage
 import com.yandex.div.storage.StoredValuesRepository
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import com.yandex.div.runtime.storedvalue.StoredValuesRepository as RuntimeRepository
 
 @DivViewScope
 @OptIn(ExperimentalTime::class)
@@ -27,7 +28,11 @@ internal class LazyStoredValuesStorage(
 
     private val storage by lazy {
         StoredValuesStorage(
-            repository = repository.value,
+            repository = object : RuntimeRepository {
+                override fun get(id: String): JsonObject? = repository.value.get(id)
+                override fun put(id: String, value: JsonObject) = repository.value.put(id, value)
+                override fun remove(id: String) = repository.value.remove(id)
+            },
             currentTimeMillis = { clock.now().toEpochMilliseconds() },
         )
     }
@@ -36,7 +41,7 @@ internal class LazyStoredValuesStorage(
         return getValue(
             name = name,
             scope = StoredValueScope.fromString(scope)
-        ).variableValueToEvaluableValue()
+        )
     }
 
     fun getValue(

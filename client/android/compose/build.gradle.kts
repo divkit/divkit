@@ -31,9 +31,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":core"))
+            api(project(":model"))
 
             implementation(project(":div-evaluable"))
-            implementation(project(":model"))
             implementation(project(":render-common"))
             implementation(libs.compose.foundation)
             implementation(libs.coil.compose.core)
@@ -43,7 +43,7 @@ kotlin {
         }
 
         androidMain.dependencies {
-            api(project(":div-data"))
+            api(project(":runtime"))
 
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.foundation)
@@ -53,6 +53,7 @@ kotlin {
 
             implementation(project(":coil-core"))
             implementation(project(":div-core"))
+            implementation(project(":parser-json"))
             implementation(project(":storage"))
 
             implementation(libs.androidx.compose.material3)
@@ -78,7 +79,6 @@ kotlin {
             implementation(libs.androidx.compose.ui.test.manifest)
             implementation(libs.androidx.espresso.core)
             implementation(libs.androidx.test.ext.junit)
-            implementation(libs.json)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.mockito.kotlin)
             implementation(libs.okhttp.mockwebserver)

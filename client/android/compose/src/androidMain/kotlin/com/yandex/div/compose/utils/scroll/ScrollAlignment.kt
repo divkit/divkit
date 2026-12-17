@@ -1,8 +1,8 @@
 package com.yandex.div.compose.utils.scroll
 
 import androidx.compose.ui.unit.LayoutDirection
-import com.yandex.div2.DivAlignmentHorizontal
-import com.yandex.div2.DivAlignmentVertical
+import com.yandex.div.model.DivAlignmentHorizontal
+import com.yandex.div.model.DivAlignmentVertical
 
 internal fun DivAlignmentHorizontal.toCrossAxisAlignment(layoutDirection: LayoutDirection): CrossAxisAlignment =
     when (this) {

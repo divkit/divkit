@@ -12,7 +12,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div2.DivInput
+import com.yandex.div.model.DivInput
 
 internal fun KeyEvent.isEnterDown(): Boolean {
     return type == KeyEventType.KeyDown && (key == Key.Enter || key == Key.NumPadEnter)

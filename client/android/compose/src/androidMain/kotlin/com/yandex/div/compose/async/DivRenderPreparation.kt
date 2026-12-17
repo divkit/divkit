@@ -10,14 +10,17 @@ import com.yandex.div.compose.state.pathId
 import com.yandex.div.compose.state.resolveActiveState
 import com.yandex.div.compose.utils.children
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.Div
-import com.yandex.div2.DivBackground
-import com.yandex.div2.DivData
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivSize
-import com.yandex.div2.DivTrigger
-import com.yandex.div2.DivVariable
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBackground
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivSize
+import com.yandex.div.model.DivTrigger
+import com.yandex.div.model.DivVariable
+import com.yandex.div.model.expression.ConstantExpression
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.expression.StringConstantExpression
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -106,7 +109,7 @@ internal object DivRenderPreparation {
             val stateData = node.div.value
             val defaultStateId = stateData.defaultStateId
             if (stateData.stateIdVariable != null ||
-                defaultStateId != null && defaultStateId !is Expression.ConstantExpression<*>
+                defaultStateId != null && !defaultStateId.isLiteral
             ) {
                 return
             }
@@ -138,8 +141,8 @@ internal object DivRenderPreparation {
         }
         val customFunctions = inheritedFunctions || !base.functions.isNullOrEmpty()
         val expressions = if (customFunctions) emptyList() else expressionsOf(div)
-            .filterIsInstance<Expression.MutableExpression<*, *>>()
-            .map { it.rawValue }.distinct().mapNotNull(PreparedExpressionPlan::create)
+            .filterIsInstance<MutableExpression<*, *>>()
+            .map { it.rawExpression }.distinct().mapNotNull(PreparedExpressionPlan::create)
         val children = div.children().mapNotNull { describe(it, customFunctions) }
         return Node(div, expressions, children)
     }
@@ -149,8 +152,8 @@ internal object DivRenderPreparation {
         variables: List<DivVariable>?,
         triggers: List<DivTrigger>?,
     ): Boolean =
-        variables.orEmpty().all { it !is DivVariable.Property && it.initializer is Expression.ConstantExpression<*> } &&
-            triggers.orEmpty().all { it.mode is Expression.ConstantExpression<*> }
+        variables.orEmpty().all { it !is DivVariable.Property && it.initializer.isLiteral } &&
+            triggers.orEmpty().all { it.mode is ConstantExpression<*> }
 
     /** Typed getters survive R8; custom functions, builders and non-scalar values keep the normal path. */
     private fun expressionsOf(div: Div): List<Expression<*>?> = buildList {
@@ -206,3 +209,6 @@ internal object DivRenderPreparation {
         val expressions: List<Pair<PreparedExpressionPlan, Map<String, Any>>>,
     )
 }
+
+private val Expression<*>?.isLiteral: Boolean
+    get() = this is ConstantExpression<*> || this is StringConstantExpression

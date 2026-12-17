@@ -5,8 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextMeasurer
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.DivText
+import com.yandex.div.model.DivText
+import com.yandex.div.model.expression.Expression
 
 @Composable
 internal fun DivText.observeLineLimits(): TextLineLimits {

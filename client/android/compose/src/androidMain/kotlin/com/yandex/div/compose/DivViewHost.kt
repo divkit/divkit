@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.toComposeRect
 import androidx.compose.ui.platform.ComposeView
 import com.yandex.div.compose.visibility.LocalVisibilityHost
 import com.yandex.div.compose.visibility.VisibilityHost
-import com.yandex.div2.DivData
+import com.yandex.div.model.DivData
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 

@@ -18,8 +18,8 @@ import com.yandex.div.compose.video.DisabledVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPreloader
 import com.yandex.div.core.DivAnimationsEnabledProvider
-import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.network.DivNetworkClient
+import com.yandex.div.runtime.variable.DivVariableController
 
 /**
  * Entry point of DivKit `compose` library. Provides configuration for composing [DivView]s.

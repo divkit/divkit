@@ -8,8 +8,8 @@ import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.di.Names
 import com.yandex.div.core.annotations.ExperimentalApi
-import com.yandex.div.data.Variable
-import com.yandex.div.data.VariableMutationException
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.runtime.variable.VariableMutationException
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.Named
 

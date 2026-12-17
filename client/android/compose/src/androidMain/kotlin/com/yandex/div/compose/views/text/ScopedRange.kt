@@ -6,7 +6,7 @@ import com.yandex.div.compose.collection.observeBuilderDataElements
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivText
+import com.yandex.div.model.DivText
 
 /**
  * A character range with the scope its expressions are resolved in.

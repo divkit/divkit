@@ -2,8 +2,8 @@ package com.yandex.div.compose.collection
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.rootVariableProvider
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals

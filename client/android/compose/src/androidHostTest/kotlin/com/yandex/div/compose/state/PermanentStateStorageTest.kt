@@ -1,7 +1,7 @@
 package com.yandex.div.compose.state
 
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
 import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 import kotlin.test.Test

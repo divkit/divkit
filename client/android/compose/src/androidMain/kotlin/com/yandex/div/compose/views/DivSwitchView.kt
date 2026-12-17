@@ -14,7 +14,7 @@ import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.variables.mutableStateFromVariable
 import com.yandex.div.compose.views.modifiers.padding
-import com.yandex.div2.DivSwitch
+import com.yandex.div.model.DivSwitch
 
 @Composable
 internal fun DivSwitchView(

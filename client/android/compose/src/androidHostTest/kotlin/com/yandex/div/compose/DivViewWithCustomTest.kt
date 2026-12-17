@@ -9,10 +9,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.custom.DivCustomViewFactory
-import com.yandex.div.test.data.custom
-import com.yandex.div.test.data.data
-import com.yandex.div2.Div
-import org.json.JSONObject
+import com.yandex.div.model.Div
+import com.yandex.div.test.model.custom
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.jsonObject
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -47,7 +47,7 @@ class DivViewWithCustomTest {
         setContent(
             custom(
                 type = "custom_text",
-                customProps = JSONObject(mapOf("text" to "Hello!"))
+                customProps = jsonObject("text" to "Hello!")
             )
         )
 

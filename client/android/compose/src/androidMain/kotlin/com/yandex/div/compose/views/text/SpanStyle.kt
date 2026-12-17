@@ -20,9 +20,9 @@ import com.yandex.div.compose.text.toFontWeight
 import com.yandex.div.compose.utils.observeShadow
 import com.yandex.div.compose.utils.toColor
 import com.yandex.div.compose.utils.toTextUnit
-import com.yandex.div2.DivFontWeight
-import com.yandex.div2.DivSizeUnit
-import com.yandex.div2.DivText
+import com.yandex.div.model.DivFontWeight
+import com.yandex.div.model.DivSizeUnit
+import com.yandex.div.model.DivText
 
 @Composable
 internal fun DivText.Range.observeSpanStyle(

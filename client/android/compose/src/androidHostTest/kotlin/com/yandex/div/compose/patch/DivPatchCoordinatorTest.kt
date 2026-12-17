@@ -16,15 +16,18 @@ import com.yandex.div.compose.createExpressionResolver
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.pager.DivPagerStateStorage
 import com.yandex.div.compose.visibility.VisibilityTransitionStorage
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.change
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.variable
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivPatch
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivPatch
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.change
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.tabItem
+import com.yandex.div.test.model.tabs
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.variable
 import org.junit.runner.RunWith
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.inOrder
@@ -145,6 +148,36 @@ class DivPatchCoordinatorTest {
         val currentRoot = states.value.single().div.value()
         assertNull(localComponentStorage.get(root.value()))
         assertSame(originalComponent, localComponentStorage.get(currentRoot))
+    }
+
+    @Test
+    fun `invalid tab replacement reports an error without dropping valid sibling changes`() {
+        reporter.failOnError = false
+
+        val original = text(id = "first", text = "Keep")
+        val tabs = tabs(items = listOf(
+            tabItem(original, title = "First"),
+            tabItem(text(id = "second", text = "Before"), title = "Second"),
+        ))
+        states.value = data(tabs).states
+        val patch = DivPatch(
+            changes = listOf(
+                change("first", listOf(text(text = "One"), text(text = "Two"))),
+                change("second", listOf(text(id = "replacement", text = "After"))),
+            ),
+            mode = constant(DivPatch.Mode.PARTIAL),
+        )
+
+        assertTrue(coordinator.applyPatch(patch))
+
+        val items = (states.value.single().div as Div.Tabs).value.items
+        assertSame(original, items.first().div)
+        assertEquals("replacement", items.last().div.value().id)
+        assertEquals(
+            "Cannot patch tab content 'first'. Expected exactly one replacement div, got 2.",
+            reporter.errors.single(),
+        )
+        assertTrue(reporter.warnings.isEmpty())
     }
 
     private fun replaceTarget(replacement: Div, vararg onAppliedActions: DivAction) = DivPatch(

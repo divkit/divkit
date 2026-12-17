@@ -1,6 +1,5 @@
 package com.yandex.div.compose.views.text
 
-import android.net.Uri
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -10,7 +9,6 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.DivView
 import com.yandex.div.compose.TestImageLoaderConfiguration
@@ -18,27 +16,30 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
 import com.yandex.div.compose.setContentWithDivContext
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.parser.TypeHelper
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.animatedTextGradient
-import com.yandex.div.test.data.arrayExpression
-import com.yandex.div.test.data.booleanExpression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.doubleExpression
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.throwingErrorLogger
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div2.Div
-import com.yandex.div2.DivFixedSize
-import com.yandex.div2.DivText
-import org.json.JSONArray
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.type.Url
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivFixedSize
+import com.yandex.div.model.DivText
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.ExpressionValueConversion
+import com.yandex.div.model.value.TypeHelper
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.animatedTextGradient
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.booleanExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.doubleExpression
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.throwingErrorHandler
+import com.yandex.div.test.model.uriExpression
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -244,7 +245,7 @@ class DivTextInlineImagesTest {
                     images = listOf(
                         inlineImage(
                             start = constant(0L),
-                            url = constant("https://divkit.tech/image.png".toUri()),
+                            url = constant(Url.createUnchecked("https://divkit.tech/image.png")),
                             accessibility = DivText.Image.Accessibility(
                                 type = DivText.Image.Accessibility.Type.NONE,
                             ),
@@ -269,7 +270,7 @@ class DivTextInlineImagesTest {
                     images = DivText.Image.Accessibility.Type.entries.mapIndexed { index, type ->
                         inlineImage(
                             start = constant(index.toLong()),
-                            url = constant("https://divkit.tech/$index.png".toUri()),
+                            url = constant(Url.createUnchecked("https://divkit.tech/$index.png")),
                             accessibility = DivText.Image.Accessibility(
                                 description = constant(type.name),
                                 type = type,
@@ -509,7 +510,7 @@ class DivTextInlineImagesTest {
     private fun inlineImage(
         start: Expression<Long>,
         accessibility: DivText.Image.Accessibility? = null,
-        url: Expression<Uri> = constant("empty://".toUri()),
+        url: Expression<Url> = constant(Url.createUnchecked("empty://")),
         baselineOffset: Expression<Double>? = null,
         height: DivFixedSize = DivFixedSize(value = constant(20L)),
         indexingDirection: Expression<DivText.Image.IndexingDirection> =
@@ -526,7 +527,7 @@ class DivTextInlineImagesTest {
     )
 
     private fun imageBuilder(
-        data: Expression<JSONArray>,
+        data: Expression<JsonArray>,
         selector: Expression<Boolean> = constant(true),
         image: DivText.Image = inlineImage(intExpression("@{it.getInteger('pos')}")),
         dataElementName: String = "it",
@@ -549,12 +550,13 @@ class DivTextInlineImagesTest {
     private fun indexingDirectionExpression(
         expression: String,
     ): Expression<DivText.Image.IndexingDirection> {
-        return Expression.MutableExpression(
+        return MutableExpression(
             expressionKey = "test",
             rawExpression = expression,
             converter = DivText.Image.IndexingDirection::fromString,
             validator = { true },
-            logger = throwingErrorLogger,
+            valueConversion = ExpressionValueConversion.DEFAULT,
+            evaluationErrorHandler = throwingErrorHandler,
             typeHelper = TypeHelper.from(default = DivText.Image.IndexingDirection.NORMAL) {
                 it is DivText.Image.IndexingDirection
             },

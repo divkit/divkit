@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Shadow
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div2.DivShadow
+import com.yandex.div.model.DivShadow
 
 @Composable
 internal fun DivShadow.observeShadow(

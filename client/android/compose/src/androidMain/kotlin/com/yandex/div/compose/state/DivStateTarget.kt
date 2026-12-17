@@ -5,8 +5,8 @@ import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.utils.children
 import com.yandex.div.compose.utils.hasItemBuilder
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div2.Div
-import com.yandex.div2.DivState
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivState
 
 /** A state element with the scope of its variables. */
 internal class DivStateTarget(val state: DivState, val component: DivLocalComponent)

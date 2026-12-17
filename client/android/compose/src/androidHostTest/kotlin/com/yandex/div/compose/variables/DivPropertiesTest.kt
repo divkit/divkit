@@ -21,27 +21,27 @@ import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.property
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.setVariableAction
-import com.yandex.div.test.data.stringProperty
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.typedValue
-import com.yandex.div.test.data.uriExpression
-import com.yandex.div.test.data.variable
-import com.yandex.div2.DivData
-import com.yandex.div2.DivEvaluableType
-import com.yandex.div2.DivTypedValue
-import com.yandex.div2.StrValue
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivEvaluableType
+import com.yandex.div.model.DivTypedValue
+import com.yandex.div.model.StrValue
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.property
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.setVariableAction
+import com.yandex.div.test.model.stringProperty
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.typedValue
+import com.yandex.div.test.model.uriExpression
+import com.yandex.div.test.model.variable
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -92,8 +92,8 @@ class DivPropertiesTest {
             source = DivActionSource.EXTERNAL,
         )
 
-        assertEquals("assigned", resolver.getVariable("counter")?.getValue())
-        assertEquals("shadow", resolver.getVariable("new_value")?.getValue())
+        assertEquals("assigned", resolver.variableSource.getMutableVariable("counter")?.getValue())
+        assertEquals("shadow", resolver.variableSource.getMutableVariable("new_value")?.getValue())
     }
 
     @Test

@@ -23,8 +23,8 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observeHorizontalInsets
 import com.yandex.div.compose.utils.observeIsConstrained
 import com.yandex.div.compose.utils.observedValue
-import com.yandex.div2.DivSize
-import com.yandex.div2.DivText
+import com.yandex.div.model.DivSize
+import com.yandex.div.model.DivText
 import kotlin.math.ceil
 import kotlin.math.floor
 

@@ -13,13 +13,14 @@ import com.yandex.div.compose.utils.observedPxValue
 import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.utils.toColor
 import com.yandex.div.compose.utils.toPx
-import com.yandex.div.json.expressions.ExpressionList
+import com.yandex.div.model.DivLinearGradient
+import com.yandex.div.model.DivRadialGradient
+import com.yandex.div.model.DivRadialGradientCenter
+import com.yandex.div.model.DivRadialGradientRadius
+import com.yandex.div.model.DivRadialGradientRelativeRadius
+import com.yandex.div.model.expression.ExpressionList
 import com.yandex.div.render.common.gradient.GradientGeometry.RelativeRadius
-import com.yandex.div2.DivLinearGradient
-import com.yandex.div2.DivRadialGradient
-import com.yandex.div2.DivRadialGradientCenter
-import com.yandex.div2.DivRadialGradientRadius
-import com.yandex.div2.DivRadialGradientRelativeRadius
+import com.yandex.div.core.type.Color as DivColor
 
 @Composable
 internal fun DivLinearGradient.observeLinearGradient(animationPhase: Float? = null): Brush? {
@@ -60,7 +61,7 @@ internal fun DivRadialGradient.observeRadialGradient(animationPhase: Float? = nu
 @Composable
 private inline fun observedBrush(
     colorMap: List<Pair<Float, Color>>?,
-    fallbackColors: ExpressionList<Int>?,
+    fallbackColors: ExpressionList<DivColor>?,
     createBrush: (List<Color>, List<Float>?) -> Brush,
 ): Brush? {
     if (colorMap != null) {

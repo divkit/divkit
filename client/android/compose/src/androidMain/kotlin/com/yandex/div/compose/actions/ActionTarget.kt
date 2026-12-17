@@ -1,9 +1,9 @@
 package com.yandex.div.compose.actions
 
-import com.yandex.div.internal.core.DivBlock
-import com.yandex.div.internal.core.DivBlockLocator
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivBase
+import com.yandex.div.runtime.action.DivBlock
+import com.yandex.div.runtime.action.DivBlockLocator
+import com.yandex.div.runtime.expression.ExpressionResolver
 
 /** Identifies a live binding. The renderer compares the model and resolver by instance. */
 internal interface ActionTarget {

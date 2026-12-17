@@ -5,10 +5,10 @@ import androidx.compose.runtime.Stable
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div2.Div
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivAnimation
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivAnimation
+import com.yandex.div.model.expression.Expression
 
 @Stable
 internal data class DivActions(

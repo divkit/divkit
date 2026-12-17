@@ -4,9 +4,10 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.actions.DivActionHandler
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivTimer
+import com.yandex.div.compose.expressions.DivComposeExpressionResolver
+import com.yandex.div.model.DivTimer
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.Variable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,7 +21,7 @@ internal class TimerController(
     private val timer: DivTimer,
     private val actionHandler: Lazy<DivActionHandler>,
     private val actionHandlingContext: DivActionHandlingContext,
-    private val expressionResolver: ExpressionResolver,
+    private val expressionResolver: DivComposeExpressionResolver,
     private val mainCoroutineScope: CoroutineScope,
     private val reporter: DivReporter,
     private val timeSource: TimeSource
@@ -123,7 +124,7 @@ internal class TimerController(
     private fun getValueVariable(): Variable.IntegerVariable? {
         val variableName = timer.valueVariable ?: return null
 
-        val variable = expressionResolver.getVariable(variableName)
+        val variable = expressionResolver.variableSource.getMutableVariable(variableName)
         if (variable == null) {
             reporter.reportError("Timer variable is not declared: $variableName")
             return null

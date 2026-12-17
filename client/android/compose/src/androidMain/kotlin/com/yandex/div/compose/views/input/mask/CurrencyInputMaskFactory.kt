@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.locale.CurrencyFormatInfo
-import com.yandex.div2.DivCurrencyInputMask
+import com.yandex.div.model.DivCurrencyInputMask
 
 @Composable
 internal fun DivCurrencyInputMask.rememberCurrencyInputMask(): InputMask {

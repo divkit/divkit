@@ -12,9 +12,9 @@ import com.yandex.div.compose.triggers.DivTriggerStorage
 import com.yandex.div.compose.triggers.onComposition
 import com.yandex.div.compose.variables.DivVariableAdapter
 import com.yandex.div.compose.variables.VariableAndConstantProvider
-import com.yandex.div.internal.expressions.FunctionProviderDecorator
-import com.yandex.div2.DivAction
-import com.yandex.div2.DivBase
+import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivBase
+import com.yandex.div.runtime.function.FunctionProviderDecorator
 import dev.zacsweers.metro.GraphExtension
 import dev.zacsweers.metro.Provides
 

@@ -36,8 +36,8 @@ import com.yandex.div.compose.views.transition.rememberVisibilityChangeTransitio
 import com.yandex.div.compose.views.transition.withVisibilityTransition
 import com.yandex.div.compose.views.video.DivVideoView
 import com.yandex.div.compose.visibility.hasVisibilityTransition
-import com.yandex.div2.Div
-import com.yandex.div2.DivVisibility
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivVisibility
 
 @Composable
 internal inline fun DivBlockView(

@@ -10,35 +10,35 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.color
-import com.yandex.div.test.data.colorExpression
-import com.yandex.div.test.data.container
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.expression
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.intExpression
-import com.yandex.div.test.data.itemBuilder
-import com.yandex.div.test.data.jsonArray
-import com.yandex.div.test.data.jsonObject
-import com.yandex.div.test.data.pager
-import com.yandex.div.test.data.prototype
-import com.yandex.div.test.data.solidBackground
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.variable
-import com.yandex.div.test.data.visibilityExpression
-import com.yandex.div2.Div
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivExtension
-import com.yandex.div2.DivVariable
-import org.json.JSONObject
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivExtension
+import com.yandex.div.model.DivVariable
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.color
+import com.yandex.div.test.model.colorExpression
+import com.yandex.div.test.model.container
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.itemBuilder
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.pager
+import com.yandex.div.test.model.prototype
+import com.yandex.div.test.model.solidBackground
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.variable
+import com.yandex.div.test.model.visibilityExpression
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.yandex.div.core.type.Color as DivColor
 
 @RunWith(AndroidJUnit4::class)
 class DivViewRecompositionCountTest {
@@ -46,7 +46,7 @@ class DivViewRecompositionCountTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val background = Variable.ColorVariable(name = "background", defaultValue = 0)
+    private val background = Variable.ColorVariable(name = "background", defaultValue = DivColor.create(0))
     private val counter = Variable.IntegerVariable(name = "counter", defaultValue = 0)
 
     private val variableController = DivVariableController().apply {
@@ -437,7 +437,7 @@ private fun compositionCounter(name: String): List<DivExtension> {
     return listOf(
         DivExtension(
             id = "composition_counter",
-            params = JSONObject(mapOf("name" to name))
+            params = jsonObject("name" to name)
         )
     )
 }

@@ -8,11 +8,11 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import com.yandex.div.compose.di.DivViewScope
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivBase
+import com.yandex.div.model.DivIndicator
+import com.yandex.div.model.DivPager
 import com.yandex.div.render.common.tree.NearestItemSearch
-import com.yandex.div2.Div
-import com.yandex.div2.DivBase
-import com.yandex.div2.DivIndicator
-import com.yandex.div2.DivPager
 import dev.zacsweers.metro.Inject
 
 @DivViewScope

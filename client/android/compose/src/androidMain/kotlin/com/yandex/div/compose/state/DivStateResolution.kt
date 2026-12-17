@@ -1,10 +1,11 @@
 package com.yandex.div.compose.state
 
+import com.yandex.div.compose.expressions.DivComposeExpressionResolver
 import com.yandex.div.compose.variables.isStringVariable
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.data.Variable
-import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div2.DivState
+import com.yandex.div.model.DivState
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.variable.Variable
 
 /**
  * Resolves the active [DivState.State] using the same priority as [com.yandex.div.compose.views.state.DivStateView]:
@@ -17,17 +18,18 @@ import com.yandex.div2.DivState
  * 6. first item in [DivState.states]
  */
 internal fun DivState.resolveActiveState(
-    resolver: ExpressionResolver,
+    resolver: DivComposeExpressionResolver,
     stateStorage: DivStateStorage,
     parentPath: DivStatePath,
 ): DivState.State? = findState(resolveActiveStateId(resolver, stateStorage, parentPath))
 
 internal fun DivState.resolveActiveStateId(
-    resolver: ExpressionResolver,
+    resolver: DivComposeExpressionResolver,
     stateStorage: DivStateStorage,
     parentPath: DivStatePath,
 ): String? {
-    val variableStateId = stateIdVariable?.let(resolver::getVariable)?.takeIf { it.isStringVariable }
+    val variableStateId = stateIdVariable?.let(resolver.variableSource::getMutableVariable)
+        ?.takeIf { it.isStringVariable }
         ?.getValue()?.toString()
     return pathId?.let { stateStorage.getActiveState(parentPath, it) }
         ?: getPermanentStateId(stateStorage, parentPath)
@@ -42,8 +44,8 @@ internal fun DivState.resolveActiveStateId(
  * variable only while the variable keeps this value: a changed variable holds a newer selection,
  * and a variable that outlives the view context keeps the selection itself.
  */
-internal fun DivState.initialVariableStateId(resolver: ExpressionResolver): String? {
-    val variable = stateIdVariable?.let(resolver::getVariable)
+internal fun DivState.initialVariableStateId(resolver: DivComposeExpressionResolver): String? {
+    val variable = stateIdVariable?.let(resolver.variableSource::getMutableVariable)
     return (variable as? Variable.StringVariable)?.defaultValue
 }
 

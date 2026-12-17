@@ -17,12 +17,13 @@ import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
 import com.yandex.div.compose.utils.reportError
-import com.yandex.div2.DivAbsoluteEdgeInsets
-import com.yandex.div2.DivNinePatchBackground
+import com.yandex.div.compose.utils.toAndroidUri
+import com.yandex.div.model.DivAbsoluteEdgeInsets
+import com.yandex.div.model.DivNinePatchBackground
 
 @Composable
 internal fun Modifier.ninePatchBackground(data: DivNinePatchBackground): Modifier {
-    val imageUrl = data.imageUrl.observedValue()
+    val imageUrl = data.imageUrl.observedValue().toAndroidUri()
     return key(imageUrl) {
         ninePatchBackground(
             request = rememberImageRequest(ImageRequestParams(data = imageUrl)),

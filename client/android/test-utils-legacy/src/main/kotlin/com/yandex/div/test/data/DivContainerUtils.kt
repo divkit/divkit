@@ -1,6 +1,5 @@
 package com.yandex.div.test.data
 
-import android.graphics.Color
 import com.yandex.div.json.expressions.Expression
 import com.yandex.div2.Div
 import com.yandex.div2.DivAccessibility
@@ -15,16 +14,11 @@ import com.yandex.div2.DivBorder
 import com.yandex.div2.DivChangeTransition
 import com.yandex.div2.DivCollectionItemBuilder
 import com.yandex.div2.DivContainer
-import com.yandex.div2.DivDrawable
 import com.yandex.div2.DivEdgeInsets
 import com.yandex.div2.DivExtension
-import com.yandex.div2.DivFixedSize
 import com.yandex.div2.DivFocus
 import com.yandex.div2.DivFunction
 import com.yandex.div2.DivLayoutProvider
-import com.yandex.div2.DivRoundedRectangleShape
-import com.yandex.div2.DivShape
-import com.yandex.div2.DivShapeDrawable
 import com.yandex.div2.DivSize
 import com.yandex.div2.DivVariable
 import com.yandex.div2.DivVisibility
@@ -96,24 +90,3 @@ public fun container(
         )
     )
 }
-
-public fun containerSeparator(
-    width: Expression<Long>,
-    height: Int = 0,
-    showBetween: Boolean = true,
-    showAtEnd: Boolean = false,
-): DivContainer.Separator = DivContainer.Separator(
-    showBetween = constant(showBetween),
-    showAtEnd = constant(showAtEnd),
-    style = DivDrawable.Shape(
-        DivShapeDrawable(
-            shape = DivShape.RoundedRectangle(
-                DivRoundedRectangleShape(
-                    backgroundColor = constant(Color.BLACK),
-                    itemWidth = DivFixedSize(value = width),
-                    itemHeight = DivFixedSize(value = constant(height.toLong())),
-                )
-            )
-        )
-    )
-)

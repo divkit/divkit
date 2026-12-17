@@ -24,21 +24,18 @@ import com.yandex.div.compose.observer.DivComponentObserver
 import com.yandex.div.compose.observer.events.DivGalleryScrollEvent
 import com.yandex.div.compose.observer.events.DivScrollDirection
 import com.yandex.div.compose.setContentWithDivContext
-import com.yandex.div.test.data.action
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.fixed
-import com.yandex.div.test.data.gallery
-import com.yandex.div.test.data.scrollByAction
-import com.yandex.div.test.data.text
-import com.yandex.div.test.data.wrapContent
-import com.yandex.div2.Div
-import com.yandex.div2.DivData
-import com.yandex.div2.DivEdgeInsets
-import com.yandex.div2.DivGallery
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivData
+import com.yandex.div.model.DivEdgeInsets
+import com.yandex.div.model.DivGallery
+import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.fixed
+import com.yandex.div.test.model.gallery
+import com.yandex.div.test.model.scrollByAction
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.wrapContent
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
@@ -51,6 +48,9 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.verifyNoMoreInteractions
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(AndroidJUnit4::class)
 class GalleryScrollObservationTest {

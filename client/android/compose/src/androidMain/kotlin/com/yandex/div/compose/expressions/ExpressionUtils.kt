@@ -5,8 +5,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.utils.toColor
-import com.yandex.div.json.expressions.Expression
+import com.yandex.div.model.expression.ConstantExpression
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.model.expression.StringConstantExpression
+import com.yandex.div.runtime.expression.evaluate
 import kotlin.reflect.KClass
+import com.yandex.div.core.type.Color as DivColor
 
 @Composable
 public inline fun <reified T : Any> Expression<T>?.observedValue(defaultValue: T): T {
@@ -21,7 +25,7 @@ internal fun <T : Any> Expression<T>?.observedValue(
 ): T {
     return when (this) {
         null -> defaultValue
-        is Expression.ConstantExpression -> evaluate(LocalComponent.current.expressionResolver)
+        is ConstantExpression, is StringConstantExpression -> evaluate(LocalComponent.current.expressionResolver)
         else -> cachedObservedValue(this, valueType, LocalComponent.current)
     }
 }
@@ -46,13 +50,13 @@ public inline fun <reified T : Any> Expression<T>.observedValue(): T {
 internal fun <T : Any> Expression<T>.observedValue(valueType: KClass<T>): T {
     val component = LocalComponent.current
     return when (this) {
-        is Expression.ConstantExpression -> evaluate(component.expressionResolver)
+        is ConstantExpression, is StringConstantExpression -> evaluate(component.expressionResolver)
         else -> cachedObservedValue(this, valueType, component)
     }
 }
 
 @Composable
-public fun Expression<Int>.observedColorValue(): Color {
+public fun Expression<DivColor>.observedColorValue(): Color {
     return observedValue().toColor()
 }
 
@@ -72,7 +76,7 @@ internal inline fun <reified T : Any, R> Expression<T>.observedValue(
 ): R {
     val component = LocalComponent.current
     return when (this) {
-        is Expression.ConstantExpression ->
+        is ConstantExpression, is StringConstantExpression ->
             remember(this, component.expressionResolver) {
                 transform(evaluate(component.expressionResolver))
             }

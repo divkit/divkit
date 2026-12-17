@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalViewConfiguration
 import com.yandex.div.compose.views.gallery.scroll.GalleryScrollLayout
-import com.yandex.div2.DivGallery
+import com.yandex.div.model.DivGallery
 import kotlin.math.abs
 import kotlin.math.sign
 

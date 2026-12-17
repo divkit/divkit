@@ -14,12 +14,12 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.utils.observedDpValue
 import com.yandex.div.compose.utils.toHorizontalAlignment
 import com.yandex.div.compose.utils.toVerticalAlignment
-import com.yandex.div2.Div
-import com.yandex.div2.DivAlignmentVertical
-import com.yandex.div2.DivContainer
-import com.yandex.div2.DivContentAlignmentHorizontal
-import com.yandex.div2.DivContentAlignmentVertical
-import com.yandex.div2.DivMatchParentSize
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivAlignmentVertical
+import com.yandex.div.model.DivContainer
+import com.yandex.div.model.DivContentAlignmentHorizontal
+import com.yandex.div.model.DivContentAlignmentVertical
+import com.yandex.div.model.DivMatchParentSize
 
 @Composable
 internal fun DivContainer.Separator?.resolveSeparatorVisibility(): SeparatorVisibility {

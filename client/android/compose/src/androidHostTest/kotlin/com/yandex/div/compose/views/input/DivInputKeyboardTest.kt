@@ -15,28 +15,30 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.DivView
 import com.yandex.div.compose.TestReporter
+import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContentWithDivContext
-import com.yandex.div.core.expression.variables.DivVariableController
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.parser.TypeHelper
-import com.yandex.div.json.expressions.Expression
-import com.yandex.div.test.data.constant
-import com.yandex.div.test.data.data
-import com.yandex.div.test.data.input
-import com.yandex.div2.DivCurrencyInputMask
-import com.yandex.div2.DivFixedLengthInputMask
-import com.yandex.div2.DivInput
-import com.yandex.div2.DivInputMask
-import com.yandex.div2.DivPhoneInputMask
+import com.yandex.div.model.DivCurrencyInputMask
+import com.yandex.div.model.DivFixedLengthInputMask
+import com.yandex.div.model.DivInput
+import com.yandex.div.model.DivInputMask
+import com.yandex.div.model.DivPhoneInputMask
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.ExpressionValueConversion
+import com.yandex.div.model.value.TypeHelper
+import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.input
+import com.yandex.div.test.model.throwingErrorHandler
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.fail
 
 @OptIn(ExperimentalComposeUiApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -255,12 +257,13 @@ class DivInputKeyboardTest {
         variableController.declare(enterKeyType)
         setInput(
             maxLength = 10,
-            enterKeyType = Expression.MutableExpression(
+            enterKeyType = MutableExpression(
                 expressionKey = "enter_key_type",
                 rawExpression = "@{enter}",
                 converter = DivInput.EnterKeyType::fromString,
                 validator = { true },
-                logger = { fail(it.message) },
+                valueConversion = ExpressionValueConversion.DEFAULT,
+                evaluationErrorHandler = throwingErrorHandler,
                 typeHelper = TypeHelper.from(default = DivInput.EnterKeyType.DEFAULT) { it is DivInput.EnterKeyType },
             ),
         )
@@ -332,12 +335,13 @@ class DivInputKeyboardTest {
         )
     }
 
-    private fun keyboardTypeExpression(): Expression<DivInput.KeyboardType> = Expression.MutableExpression(
+    private fun keyboardTypeExpression(): Expression<DivInput.KeyboardType> = MutableExpression(
         expressionKey = "keyboard_type",
         rawExpression = "@{type}",
         converter = DivInput.KeyboardType::fromString,
         validator = { true },
-        logger = { fail(it.message) },
+        valueConversion = ExpressionValueConversion.DEFAULT,
+        evaluationErrorHandler = throwingErrorHandler,
         typeHelper = TypeHelper.from(default = DivInput.KeyboardType.MULTI_LINE_TEXT) { it is DivInput.KeyboardType },
     )
 

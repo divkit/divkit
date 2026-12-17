@@ -1,8 +1,8 @@
 package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.animation.AnimatorStorage
-import com.yandex.div2.DivActionAnimatorStart
-import com.yandex.div2.DivActionAnimatorStop
+import com.yandex.div.model.DivActionAnimatorStart
+import com.yandex.div.model.DivActionAnimatorStop
 import dev.zacsweers.metro.Inject
 
 @Inject
