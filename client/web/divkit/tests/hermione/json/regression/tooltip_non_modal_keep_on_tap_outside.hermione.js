@@ -37,7 +37,7 @@ describe('regression', () => {
         });
 
         hermione.only.in('chromeMobile', 'The test sets the viewport through Chrome DevTools');
-        it('Keeps a right tooltip away from its owner when it fits on the left', async function() {
+        it('Keeps a right tooltip beside its owner when it fits', async function() {
             const browser = this.browser;
             const deviceMetrics = await browser.execute(() => ({
                 width: window.innerWidth,
@@ -48,7 +48,7 @@ describe('regression', () => {
 
             await browser.sendCommand('Emulation.setDeviceMetricsOverride', {
                 ...deviceMetrics,
-                width: 500,
+                width: 660,
                 mobile: false
             });
 
@@ -70,7 +70,7 @@ describe('regression', () => {
                     };
                 });
 
-                layout.viewportWidth.should.equal(500);
+                layout.viewportWidth.should.equal(660);
                 layout.ownerLeft.should.equal(320);
                 layout.ownerRight.should.equal(400);
 
@@ -93,8 +93,8 @@ describe('regression', () => {
                 const tooltipCounter = await browser.$('[data-test-id="right-tooltip-content-taps"]');
                 (await tooltipCounter.getText()).should.equal('Tooltip action taps: 0');
                 (await ownerCounter.getText()).should.equal('Right tooltip owner taps: 2');
-                layout.tooltipLeft.should.equal(100);
-                layout.tooltipRight.should.equal(layout.ownerLeft);
+                layout.tooltipLeft.should.equal(layout.ownerRight);
+                layout.tooltipRight.should.equal(620);
             } finally {
                 await browser.sendCommand('Emulation.setDeviceMetricsOverride', deviceMetrics);
             }

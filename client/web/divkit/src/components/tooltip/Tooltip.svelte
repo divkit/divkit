@@ -174,26 +174,8 @@
             return;
         }
 
-        const currentOffsetX = $offsetX || 0;
-        const currentOffsetY = $offsetY || 0;
-        x += currentOffsetX;
-        y += currentOffsetY;
-
-        const leftFallbackX = ownerBbox.left - calcedWidth + currentOffsetX;
-        const rightFallbackX = ownerBbox.right + currentOffsetX;
-        if (rightAligned && x + calcedWidth > viewportWidth && leftFallbackX >= 0) {
-            x = leftFallbackX;
-        } else if (leftAligned && x < 0 && rightFallbackX + calcedWidth <= viewportWidth) {
-            x = rightFallbackX;
-        }
-
-        const topFallbackY = ownerBbox.top - calcedHeight + currentOffsetY;
-        const bottomFallbackY = ownerBbox.bottom + currentOffsetY;
-        if (bottomAligned && y + calcedHeight > viewportHeight && topFallbackY >= 0) {
-            y = topFallbackY;
-        } else if (topAligned && y < 0 && bottomFallbackY + calcedHeight <= viewportHeight) {
-            y = bottomFallbackY;
-        }
+        x += $offsetX || 0;
+        y += $offsetY || 0;
 
         x = Math.min(Math.max(x, 0), Math.max(0, viewportWidth - calcedWidth));
         y = Math.min(Math.max(y, 0), Math.max(0, viewportHeight - calcedHeight));

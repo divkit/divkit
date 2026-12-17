@@ -2,7 +2,8 @@
   "description": "#469 Tooltip on different positions: use position buttons to show the tooltip at top, right, left, center, and bottom, then close it with its cross. The left button extends the original card. General content snapshots verify all five positions. Outside taps are outside the agreed scope of this case; full-screen frame containment is not asserted separately.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {
@@ -272,6 +273,11 @@
       }
     },
     {
+      "type": "wait",
+      "description": "Wait for the tooltip exit transition before changing position",
+      "duration_ms": 400
+    },
+    {
       "type": "tap",
       "target": {
         "type": "div_id",
@@ -295,6 +301,11 @@
         "type": "div_id",
         "id": "close_positioned_tooltip"
       }
+    },
+    {
+      "type": "wait",
+      "description": "Wait for the tooltip exit transition before changing position",
+      "duration_ms": 400
     },
     {
       "type": "tap",
@@ -322,6 +333,11 @@
       }
     },
     {
+      "type": "wait",
+      "description": "Wait for the tooltip exit transition before changing position",
+      "duration_ms": 400
+    },
+    {
       "type": "tap",
       "target": {
         "type": "div_id",
@@ -345,6 +361,11 @@
         "type": "div_id",
         "id": "close_positioned_tooltip"
       }
+    },
+    {
+      "type": "wait",
+      "description": "Wait for the tooltip exit transition before changing position",
+      "duration_ms": 400
     },
     {
       "type": "tap",

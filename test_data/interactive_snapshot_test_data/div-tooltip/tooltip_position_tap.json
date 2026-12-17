@@ -3,6 +3,9 @@
   "platforms": [
     "ios"
   ],
+  "unsupported_platforms": {
+    "web": "Web does not automatically close modal tooltips when their content is tapped"
+  },
   "div_data": {
     "templates": {
       "button": {
