@@ -1,8 +1,6 @@
 package com.yandex.div.compose.demo.testing
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.yandex.div.compose.demo.resources.Res
 import com.yandex.div.compose.demo.resources.close
 import com.yandex.div.compose.demo.resources.metadata
+import com.yandex.div.compose.demo.ui.DivKitView
 import com.yandex.div.compose.demo.ui.Screen
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -44,7 +43,7 @@ internal fun ScenarioScreen(scenario: TestingScenario, rtl: Boolean, onBack: () 
     Screen(scenario.title, MaterialTheme.typography.titleLarge, onBack) {
         val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
-            Box(Modifier.fillMaxSize()) { CardPlaceholder(scenario) }
+            DivKitView(scenario.file, Modifier.fillMaxSize())
         }
         FloatingActionButton(
             onClick = { detailsShown = true },
@@ -56,15 +55,6 @@ internal fun ScenarioScreen(scenario: TestingScenario, rtl: Boolean, onBack: () 
         }
     }
     if (detailsShown) Details(scenario, onClose = { detailsShown = false })
-}
-
-// The card needs a renderer entry point in common code, which the `compose` module does not have yet.
-@Composable
-private fun BoxScope.CardPlaceholder(scenario: TestingScenario) {
-    Column(Modifier.align(Alignment.TopStart).padding(16.dp), Arrangement.spacedBy(4.dp)) {
-        Text("The card is not rendered yet")
-        Text(scenario.file, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

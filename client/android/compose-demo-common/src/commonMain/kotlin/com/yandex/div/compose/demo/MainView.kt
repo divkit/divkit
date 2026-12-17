@@ -13,6 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yandex.div.compose.demo.playground.PlaygroundScreen
+import com.yandex.div.compose.demo.playground.PlaygroundViewModel
 import com.yandex.div.compose.demo.settings.SettingsScreen
 import com.yandex.div.compose.demo.settings.SettingsViewModel
 import com.yandex.div.compose.demo.testing.TestingScreen
@@ -34,6 +36,10 @@ fun MainView(dependencies: DemoDependencies, modifier: Modifier = Modifier) {
         ScreenTransition(opened, modifier.fillMaxSize()) { section ->
             when (section) {
                 null -> MenuScreen(onOpen = { opened = it })
+                Section.Playground -> PlaygroundScreen(
+                    viewModel = viewModel { PlaygroundViewModel(dependencies.cardRepository::load) },
+                    onBack = close,
+                )
                 Section.Testing -> TestingScreen(
                     viewModel = viewModel {
                         TestingViewModel(dependencies.scenarioRepository, dependencies.settingsRepository)

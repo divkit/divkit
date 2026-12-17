@@ -5,6 +5,7 @@ package com.yandex.div.compose.demo
  * [title] is shown both in the menu and in the header of the section.
  */
 internal enum class Section(val title: String) {
+    Playground("Demo"),
     Testing("Testing"),
     Settings("Settings"),
 }

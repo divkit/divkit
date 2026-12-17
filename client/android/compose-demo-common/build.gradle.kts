@@ -14,6 +14,7 @@ kotlin {
         minSdk = libs.versions.android.minSdk.get().toInt()
         // Packs the Compose resources of this module into the host application.
         androidResources.enable = true
+        withHostTest {}
     }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         // The Xcode project in ../compose-demo-ios links this framework.
@@ -30,9 +31,19 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.compose.material3)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.ktor.client.core)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation(libs.ktor.client.okhttp)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
     }
 }
