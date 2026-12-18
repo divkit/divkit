@@ -9,8 +9,6 @@ import com.yandex.div.json.templates.InMemoryTemplateProvider
 import com.yandex.div.json.templates.TemplateProvider
 import com.yandex.div2.DivData
 import com.yandex.div2.DivTemplate
-import com.yandex.divkit.benchmark.div.createDivDataWithHistograms
-import com.yandex.divkit.benchmark.div.parseTemplatesWithHistograms
 import com.yandex.divkit.regression.utils.AssetReader
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +20,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
@@ -70,35 +67,29 @@ internal class Div2FeedBenchmark(
         delay(1.seconds)
     }
 
-    private suspend fun readJsonFiles(assetNames: Array<String>): List<JSONObject> {
+    private suspend fun readJsonFiles(assetNames: Array<String>): List<Div2BenchmarkInput> {
         viewController.showMessage("Reading JSON files…")
         return withContext(backgroundContext) {
             assetNames.map { name ->
-                assetReader.readJson(name)
+                Div2BenchmarkInput(assetReader.readJsonObject(name))
             }
         }
     }
 
-    private suspend fun parseTemplates(suite: List<JSONObject>): ParsingEnvironment {
+    private suspend fun parseTemplates(suite: List<Div2BenchmarkInput>): ParsingEnvironment {
         viewController.showMessage("Parsing templates…")
         val environment = DivParsingEnvironment(ParsingErrorLogger.LOG, mainTemplateProvider)
         withContext(backgroundContext) {
-            suite.forEach { json ->
-                json.optJSONObject("templates")?.let {
-                    environment.parseTemplatesWithHistograms(it)
-                }
-            }
+            suite.forEach { it.parseTemplates(environment) }
         }
         return environment
     }
 
-    private suspend fun parseCards(environment: ParsingEnvironment, suite: List<JSONObject>): List<DivData> {
+    private suspend fun parseCards(environment: ParsingEnvironment, suite: List<Div2BenchmarkInput>): List<DivData> {
         viewController.showMessage("Parsing cards…")
         return withContext(backgroundContext) {
             List(FEED_LENGTH) { index ->
-                val json = suite[index % suite.size]
-                val card = json.getJSONObject("card")
-                environment.createDivDataWithHistograms(card)
+                suite[index % suite.size].parseDivData(environment)
             }
         }
     }

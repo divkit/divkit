@@ -44,7 +44,7 @@ The HTML test report is under `build/reports/androidTests/connected/`.
 
 | Trace metric | Measured interval |
 | --- | --- |
-| `Div.ReadJson` | Asset read, UTF-8 decoding and `JSONObject` construction |
+| `Div.ReadJson` | Asset read, UTF-8 decoding and `com.yandex.div.core.json.JsonObject` construction |
 | `Div.ParseDivData` | Parsing environment, templates and `DivData` construction |
 | `Div.CreateContext` | Configuration and `DivContext` construction |
 | `Div.Draw` | `ComposeView` creation through the traversal containing the card's first draw |

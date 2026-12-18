@@ -13,8 +13,8 @@ object DivSizeBenchmarkReporter {
     ) {
         withContext(Dispatchers.IO) {
             val appSize = AssetReader(context)
-                .readJson("apk-size/size-report.json")
-                .getJSONObject("benchmark-app")
+                .readJsonObject("apk-size/size-report.json")
+                .getObject("benchmark-app")
                 .getInt("size")
             withContext(Dispatchers.Main) {
                 reporter.reportSize("Library.Size.BenchmarkApp", appSize)

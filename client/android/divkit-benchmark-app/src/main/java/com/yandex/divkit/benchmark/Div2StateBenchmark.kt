@@ -5,7 +5,6 @@ import com.yandex.div.core.Div2Context
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.internal.util.isEmpty
 import com.yandex.div.json.ParsingEnvironment
 import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.json.templates.CachingTemplateProvider
@@ -14,9 +13,6 @@ import com.yandex.div.json.templates.TemplateProvider
 import com.yandex.div.json.withLogger
 import com.yandex.div2.DivData
 import com.yandex.div2.DivTemplate
-import com.yandex.divkit.benchmark.div.createDivDataWithHistograms
-import com.yandex.divkit.benchmark.div.parseTemplatesWithHistograms
-import com.yandex.divkit.benchmark.div.toJSONObjectWithHistograms
 import com.yandex.divkit.regression.utils.AssetReader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -27,7 +23,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 
@@ -66,13 +61,13 @@ internal class Div2StateBenchmark(
     }
 
     private suspend fun pass(assetName: String, statePaths: List<String>) {
-        val json = readJsonFile(assetName)
-        val environment = parseTemplates(json.optJSONObject("templates")).withLogger { e ->
+        val input = readJsonFile(assetName)
+        val environment = parseTemplates(input).withLogger { e ->
             throw RuntimeException(
                 "Benchmark expects divs without errors! Please fix them first!", e
             )
         }
-        val divData = parseCard(environment, json.getJSONObject("card"))
+        val divData = parseCard(environment, input)
         val divView = createView(divData)
         displayView(divView)
         switchState(divView, statePaths)
@@ -85,19 +80,18 @@ internal class Div2StateBenchmark(
         benchmarkMetrics.clear()
     }
 
-    private suspend fun readJsonFile(assetName: String): JSONObject {
+    private suspend fun readJsonFile(assetName: String): Div2BenchmarkInput {
         viewController.showMessage("Reading JSON file…")
         val metrics = withContext(backgroundContext) {
-            val jsonString = assetReader.readString(assetName)
-            profile { jsonString.toJSONObjectWithHistograms() }
+            assetReader.readDiv2InputWithMetrics(assetName)
         }
 
         benchmarkMetrics[METRIC_PARSING_JSON] = metrics.wallTime
         return metrics.result
     }
 
-    private suspend fun parseTemplates(templatesJson: JSONObject?): ParsingEnvironment {
-        if (templatesJson == null || templatesJson.isEmpty()) {
+    private suspend fun parseTemplates(input: Div2BenchmarkInput): ParsingEnvironment {
+        if (!input.hasTemplates) {
             return DivParsingEnvironment(ParsingErrorLogger.LOG, mainTemplateProvider)
         }
 
@@ -110,7 +104,7 @@ internal class Div2StateBenchmark(
                         "Benchmark expects div templates without errors! Please fix them first!", e
                     )
                 }, mainTemplateProvider).apply {
-                    parseTemplatesWithHistograms(templatesJson)
+                    input.parseTemplates(this)
                 }
             }
         }
@@ -119,11 +113,11 @@ internal class Div2StateBenchmark(
         return metrics.result
     }
 
-    private suspend fun parseCard(environment: ParsingEnvironment, cardJson: JSONObject): DivData {
+    private suspend fun parseCard(environment: ParsingEnvironment, input: Div2BenchmarkInput): DivData {
         viewController.showMessage("Parsing card…")
         val metrics = withContext(backgroundContext) {
             profile {
-                environment.createDivDataWithHistograms(cardJson)
+                input.parseDivData(environment)
             }
         }
 

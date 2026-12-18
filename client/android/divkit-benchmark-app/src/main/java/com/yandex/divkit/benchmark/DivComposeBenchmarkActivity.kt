@@ -19,10 +19,7 @@ import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.histogram.DivHistogramConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
 import com.yandex.div.core.histogram.HistogramFilter
-import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.model.DivData
-import com.yandex.div.parser.json.context.DivParsingEnvironment
-import com.yandex.div.parser.json.fromJson
 import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import com.yandex.divkit.benchmark.div.histogram.LoggingHistogramBridge
 import com.yandex.divkit.regression.utils.AssetReader
@@ -106,12 +103,7 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
         val assetName = intent.getStringExtra(EXTRA_ASSET_NAME)
             ?: error("Extra is required: $EXTRA_ASSET_NAME")
 
-        val json = AssetReader(this).readJson(assetName)
-        val templatesJson = json.optJSONObject("templates")
-        val environment = DivParsingEnvironment(FailingReporter).apply {
-            if (templatesJson != null) parseTemplates(templatesJson.asJsonObject())
-        }
-        return DivData.fromJson(environment, json.getJSONObject("card").asJsonObject())
+        return AssetReader(this).readJsonObject(assetName).parseAsDivData(FailingReporter)
     }
 
     private fun createDivContext(): DivContext {

@@ -3,6 +3,7 @@ package com.yandex.divkit.benchmark
 import android.annotation.SuppressLint
 import android.content.Context
 import com.yandex.div.core.DivKit
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.glide.GlideDivImageLoader
 import com.yandex.div.histogram.HistogramBridge
 import com.yandex.div.histogram.HistogramFilter
@@ -15,7 +16,6 @@ import okhttp3.OkHttpClient
 import okhttp3.internal.http2.Header
 import okhttp3.internal.toHeaderList
 import okhttp3.internal.toHeaders
-import org.json.JSONObject
 
 @SuppressLint("StaticFieldLeak")
 internal object Container {
@@ -23,7 +23,11 @@ internal object Container {
         private set
 
     private val httpHeaders by lazy {
-        JSONObject(BuildConfig.HTTP_HEADERS).asHostToHeadersMap()
+        val hosts = JsonObject(BuildConfig.HTTP_HEADERS)
+        hosts.keys.associateWith { host ->
+            val headers = hosts.getObject(host)
+            headers.keys.map { name -> Header(name, headers.getString(name)) }
+        }
     }
 
     private val httpClientBuilder = OkHttpClient.Builder()
@@ -78,16 +82,4 @@ internal object Container {
     fun initialize(context: Context) {
         this.context = context
     }
-}
-
-private fun JSONObject.asHostToHeadersMap(): Map<String, List<Header>> {
-    return keys().asSequence()
-        .map { host -> host to getJSONObject(host).parseHeaders() }
-        .toMap()
-}
-
-private fun JSONObject.parseHeaders(): List<Header> {
-    return keys().asSequence()
-        .map { name -> Header(name, getString(name)) }
-        .toList()
 }

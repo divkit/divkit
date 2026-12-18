@@ -4,9 +4,10 @@ import android.app.Activity
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.yandex.div.core.Div2Context
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.histogram.DivParsingHistogramReporter
 import com.yandex.div.histogram.reporter.HistogramReporterDelegate
-import com.yandex.div.internal.util.forEach
 import com.yandex.div.storage.DivDataRepository
 import com.yandex.div.storage.DivStorageComponent
 import com.yandex.div.storage.RawDataAndMetadata
@@ -17,7 +18,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 
 private const val CARD_ID = "card_id"
 
@@ -52,17 +52,19 @@ internal class DivStorageBenchmark(
         parsingHistogramReporter = { DivParsingHistogramReporter.DEFAULT },
     )
 
-    private suspend fun putAssetsToDivStorage(jsonFiles: List<JSONObject>) {
+    private suspend fun putAssetsToDivStorage(jsonFiles: List<JsonObject>) {
         viewController.showMessage("Put cards to DivStorage…")
         val repository = createStorageComponent.repository
         return withContext(backgroundContext) {
-            var assertCounter = 0
-            jsonFiles.forEach {
-                val card = it.getJSONObject("card")
-                val templates = it.getJSONObject("templates")
-                repository.put(DivDataRepository.Payload(divs = listOf(
-                    RawDataAndMetadata(CARD_ID + assertCounter, card)), templatesFromData(templates)))
-                assertCounter++
+            jsonFiles.forEachIndexed { index, json ->
+                val card = json.getObject("card")
+                val templates = json.getObject("templates")
+                repository.put(
+                    DivDataRepository.Payload(
+                        divs = listOf(RawDataAndMetadata(CARD_ID + index, card.asOrgJsonObject())),
+                        templates = templates.keys.associateWith { templates.getObject(it).asOrgJsonObject() }
+                    )
+                )
             }
         }
     }
@@ -75,20 +77,10 @@ internal class DivStorageBenchmark(
         }
     }
 
-    private fun templatesFromData(templates: JSONObject): Map<String, JSONObject> = run {
-        val results = mutableMapOf<String, JSONObject>()
-        templates.forEach { templateId, json: JSONObject ->
-            results[templateId] = json
-        }
-        results
-    }
-
-    private suspend fun readJsonFiles(assetNames: Array<String>): List<JSONObject> {
+    private suspend fun readJsonFiles(assetNames: Array<String>): List<JsonObject> {
         viewController.showMessage("Reading JSON files…")
         return withContext(backgroundContext) {
-            assetNames.map { name ->
-                assetReader.readJson(name)
-            }
+            assetNames.map(assetReader::readJsonObject)
         }
     }
 

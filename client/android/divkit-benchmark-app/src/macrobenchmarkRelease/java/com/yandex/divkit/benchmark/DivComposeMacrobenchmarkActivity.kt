@@ -19,10 +19,6 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.DivView
 import com.yandex.div.compose.histogram.DivHistogramConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
-import com.yandex.div.core.json.asJsonObject
-import com.yandex.div.model.DivData
-import com.yandex.div.parser.json.context.DivParsingEnvironment
-import com.yandex.div.parser.json.fromJson
 import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import com.yandex.divkit.regression.utils.AssetReader
 import kotlinx.coroutines.Dispatchers
@@ -43,13 +39,10 @@ class DivComposeMacrobenchmarkActivity : AppCompatActivity() {
             Trace.beginAsyncSection("Div.Total", TRACE_COOKIE)
             val data = withContext(Dispatchers.IO) {
                 val json = trace("Div.ReadJson") {
-                    AssetReader(this@DivComposeMacrobenchmarkActivity).readJson(assetName)
+                    AssetReader(this@DivComposeMacrobenchmarkActivity).readJsonObject(assetName)
                 }
                 trace("Div.ParseDivData") {
-                    val environment = DivParsingEnvironment(MacrobenchmarkReporter).apply {
-                        json.optJSONObject("templates")?.let { parseTemplates(it.asJsonObject()) }
-                    }
-                    DivData.fromJson(environment, json.getJSONObject("card").asJsonObject())
+                    json.parseAsDivData(MacrobenchmarkReporter)
                 }
             }
             val divContext = trace("Div.CreateContext") {

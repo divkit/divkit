@@ -7,7 +7,6 @@ import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivConfiguration
 import com.yandex.div.core.DivKit
 import com.yandex.div.core.type.Color
-import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.font.YandexSansDisplayDivTypefaceProvider
 import com.yandex.div.font.YandexSansDivTypefaceProvider
 import com.yandex.div.gesture.DivGestureExtensionHandler
@@ -15,7 +14,6 @@ import com.yandex.div.gesture.ParsingErrorLoggerFactory
 import com.yandex.div.internal.Log
 import com.yandex.div.internal.viewpool.ViewPoolProfiler
 import com.yandex.div.internal.viewpool.ViewPreCreationProfile
-import com.yandex.div.json.ParsingEnvironment
 import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.markdown.DivMarkdownExtensionHandler
 import com.yandex.div.network.DefaultDivDownloader
@@ -24,12 +22,10 @@ import com.yandex.div.shine.DivShineExtensionHandler
 import com.yandex.div.shine.DivShineLogger
 import com.yandex.div.sizeprovider.DivSizeProviderExtensionHandler
 import com.yandex.div.video.m3.ExoDivPlayerFactory
-import com.yandex.div2.DivData
 import com.yandex.divkit.benchmark.Container
 import com.yandex.divkit.benchmark.R
 import io.noties.markwon.AbstractMarkwonPlugin
 import io.noties.markwon.core.MarkwonTheme
-import org.json.JSONObject
 
 fun divConfiguration(activity: Activity): DivConfiguration.Builder {
     return DivConfiguration.Builder(Container.imageLoader)
@@ -107,22 +103,4 @@ private fun createMarkdownExtension(context: Activity): DivMarkdownExtensionHand
         }
     }
     return DivMarkdownExtensionHandler(context, listOf(plugin))
-}
-
-internal fun ParsingEnvironment.createDivDataWithHistograms(data: JSONObject, componentName: String? = null): DivData {
-    return Container.parsingHistogramReporter.measureDataParsing(data, componentName) {
-        DivData(this, data)
-    }
-}
-
-internal fun DivParsingEnvironment.parseTemplatesWithHistograms(templates: JSONObject, componentName: String? = null) {
-    Container.parsingHistogramReporter.measureTemplatesParsing(templates, componentName) {
-        parseTemplates(templates)
-    }
-}
-
-internal fun String.toJSONObjectWithHistograms(componentName: String? = null): JSONObject {
-    return Container.parsingHistogramReporter.measureJsonParsing(componentName) {
-        JSONObject(this)
-    }
 }
