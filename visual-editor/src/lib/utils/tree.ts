@@ -41,9 +41,10 @@ export function structuredCopyLeaf(leaf: TreeLeaf, parent?: TreeLeaf): TreeLeaf 
         ...leaf,
         props: {
             info: leaf.props.info,
+            fromDataField: leaf.props.fromDataField,
             json: {
                 ...leaf.props.json,
-                items: undefined
+                items: leaf.childs.length ? undefined : leaf.props.json.items
             }
         },
         parent: parent ? parent : undefined

@@ -27,6 +27,9 @@ import { AddLeafCommand } from './commands/addLeaf';
 import { RemoveLeafCommand } from './commands/removeLeaf';
 import { l10nGetter } from './l10n';
 import { calcFileSizeMod, getFileSize } from '../utils/fileSize';
+import { templatesCheck } from '../utils/checkDivjson';
+
+const DEFAULT_LOG_ID = 'div2_sample_card';
 
 export class State {
     palette = writable<PaletteItem[]>([]);
@@ -34,7 +37,7 @@ export class State {
     variableTriggers = writable<VariableTrigger[]>();
     timers = writable<Timer[]>([]);
     tanker = writable<TankerMeta>({});
-    rootLogId = writable('div2_sample_card');
+    rootLogId = writable(DEFAULT_LOG_ID);
     tree = writable<TreeLeaf>({
         id: 'null',
         childs: [],
@@ -86,7 +89,10 @@ export class State {
 
     rendererErrors = writable<Record<string, ViewerError[]>>({});
     fileSizeErrors = writable<Record<string, ViewerError[]>>({});
-    totalErrors = derived([this.rendererErrors, this.fileSizeErrors], ([renderer, fileSize]) => {
+    #templateErrors = derived(this.#userTemplatesStore, templates => {
+        return templatesCheck({ templates: Object.fromEntries(templates) });
+    });
+    totalErrors = derived([this.rendererErrors, this.fileSizeErrors, this.#templateErrors], ([renderer, fileSize, templateErrors]) => {
         const result: Record<string, ViewerError[]> = {};
 
         for (const key in renderer) {
@@ -99,6 +105,9 @@ export class State {
             result[key] = [...(renderer[key] || []), ...fileSize[key]];
         }
 
+        if (templateErrors.length) {
+            result[''] = [...templateErrors, ...(result[''] || [])];
+        }
         return result;
     });
 
@@ -287,7 +296,7 @@ export class State {
             } else if (leaf.childs?.length) {
                 fieldName ||= 'items';
                 json[fieldName] = leaf.childs.map(nodeToDivjson);
-            } else {
+            } else if (baseType) {
                 delete json.items;
             }
 
@@ -383,6 +392,11 @@ export class State {
         return node;
     }
 
+    setUserTemplates(templates: Map<string, Record<string, unknown>>): void {
+        this.userTemplates = templates;
+        this.#userTemplatesStore.set(templates);
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     setDivJson(json: any): void {
         if (!json) {
@@ -393,20 +407,17 @@ export class State {
             throw new Error('Incorrect format');
         }
 
-        this.userTemplates.clear();
-        if (json.templates && typeof json.templates === 'object') {
-            for (const key in json.templates) {
-                this.userTemplates.set(key, json.templates[key]);
-                this.#userTemplatesStore.set(this.userTemplates);
-            }
-        }
+        const templates = json.templates && typeof json.templates === 'object' ? json.templates : {};
+        this.setUserTemplates(new Map(Object.entries(templates)));
+        this.rootLogId.set(json.card.log_id || DEFAULT_LOG_ID);
 
+        let palette: PaletteItem[] = [];
         if (Array.isArray(json.card?.variables)) {
             this.customVariables.set(this.extractVariables(json.card.variables, get(this.sources)));
 
             json.card.variables.forEach((variable: JsonVariable) => {
                 if (variable.name === 'local_palette' && variable.value && typeof variable.value === 'object') {
-                    const newPalette: PaletteItem[] = [];
+                    palette = [];
 
                     for (const id in variable.value) {
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -418,7 +429,7 @@ export class State {
                             typeof obj.light === 'string' &&
                             typeof obj.dark === 'string'
                         ) {
-                            newPalette.push({
+                            palette.push({
                                 id,
                                 name: obj.name,
                                 light: obj.light,
@@ -426,13 +437,12 @@ export class State {
                             });
                         }
                     }
-
-                    this.palette.set(newPalette);
                 }
             });
         } else {
             this.customVariables.set([]);
         }
+        this.palette.set(palette);
 
         this.variableTriggers.set(Array.isArray(json.card?.variable_triggers) ? json.card.variable_triggers : []);
 
@@ -901,12 +911,17 @@ export class State {
     }
 
     getBaseType(type: string | null): string | null {
-        if (!type) {
+        if (!type || !this.userTemplates.has(type)) {
             return type;
         }
 
+        const visited = new Set<string>();
         let base: unknown = type;
         while (typeof base === 'string' && this.userTemplates.has(base)) {
+            if (visited.has(base)) {
+                return null;
+            }
+            visited.add(base);
             base = this.userTemplates.get(base)?.type;
         }
         return typeof base === 'string' && base || type;
@@ -1116,14 +1131,6 @@ export class State {
 
     genId(): string {
         return `id${this.#genCounter++}`;
-    }
-
-    currentGenId(): number {
-        return this.#genCounter;
-    }
-
-    restoreGenId(id: number): void {
-        this.#genCounter = id;
     }
 
     duplicateLeaf(leaf: TreeLeaf, parent: TreeLeaf | undefined = undefined): TreeLeaf {

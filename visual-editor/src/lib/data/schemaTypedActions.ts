@@ -87,15 +87,14 @@ function resolveSchema(schemaPath: string): any {
 function parseControlsInner(obj: Schema, prefix = ''): Control[] {
     const controls: Control[] = [];
 
-    let required = new Set<string>();
-    if (Array.isArray(obj.required)) {
-        required = new Set(obj.required);
-    }
+    const required = new Set(obj.required);
 
     if (Array.isArray(obj.allOf)) {
         let res: any = {};
 
         obj.allOf.forEach(prop => {
+            prop.required?.forEach(name => required.add(name));
+
             const props = prop.properties ? {
                 ...(res.properties || {}),
                 ...prop.properties

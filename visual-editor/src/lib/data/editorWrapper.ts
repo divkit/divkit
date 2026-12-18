@@ -17,13 +17,13 @@ export function editorFabric(opts: EditorOptions): EditorInstance {
         }
 
         editor = createEditor(opts);
-        if (savedValue) {
+        if (savedValue !== undefined) {
             editor.setValue(savedValue);
         }
         if (savedTheme) {
             editor.setTheme(savedTheme);
         }
-        if (savedReadOnly) {
+        if (savedReadOnly !== undefined) {
             editor.setReadOnly(savedReadOnly);
         }
         if (savedLoc) {

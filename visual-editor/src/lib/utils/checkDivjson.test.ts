@@ -2,6 +2,15 @@ import { describe, test, expect } from 'vitest';
 import { templatesCheck } from './checkDivjson';
 
 describe('checkDivjson', () => {
+    test('reports cyclic inheritance with the template names', () => {
+        expect(templatesCheck({
+            templates: { A: { type: 'B' }, B: { type: 'A' } }
+        })).toMatchObject([{
+            level: 'error',
+            message: 'Cyclic template dependency: A -> B -> A'
+        }]);
+    });
+
     test('incorrect data', () => {
         expect(templatesCheck(undefined)).toEqual([]);
         expect(templatesCheck(null)).toEqual([]);

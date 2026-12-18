@@ -5,8 +5,6 @@ import type { CustomComponentDescription } from '@divkitframework/divkit/typings
 import App from './App.svelte';
 import type { Loc } from './lib/utils/stringifyWithLoc';
 import type { TypedRange } from './lib/data/editor';
-import { type PaletteItem } from './lib/data/palette';
-import { type JsonVariable } from './lib/data/customVariables';
 import { State } from './lib/data/state';
 
 export type Theme = 'light' | 'dark';
@@ -258,37 +256,11 @@ export const DivProEditor = {
 
         state.minClickableSize = opts.minClickableSize;
 
-        if (Array.isArray(json?.card?.variables)) {
-            const localPalette = json.card.variables.find((it?: JsonVariable) => it?.type === 'dict' && it.name === 'local_palette');
-            if (localPalette && localPalette.value && typeof localPalette.value === 'object') {
-                const list: PaletteItem[] = [];
-                for (const id in localPalette.value) {
-                    const item = localPalette.value[id];
-                    if (id && item?.name && item.light && item.dark) {
-                        list.push({
-                            id,
-                            name: item.name,
-                            light: item.light,
-                            dark: item.dark
-                        });
-                    }
-                }
-                state.palette.set(list);
-            }
-        }
-
         if (opts.card?.meta?.tanker) {
             state.tanker.set(opts.card.meta.tanker);
             for (const key in opts.card.meta.tanker) {
                 state.storeTankerKey(key);
             }
-        }
-
-        const logId = json?.card?.log_id;
-        if (logId) {
-            state.rootLogId.set(logId);
-        } else {
-            state.rootLogId.set('div2_sample_card');
         }
 
         state.setDivJson(json);

@@ -52,18 +52,26 @@ export function templatesCheck(json: any): ViewerError[] {
 
     const templateDeps = new Map<string, string[]>();
 
-    const procTemplate = (name: string, template: any): string[] => {
-        if (!template || !('type' in template) || typeof template.type !== 'string') {
-            throw new Error('Cannot process template without "type"');
+    const procTemplate = (name: string): string[] => {
+        const path = new Set<string>();
+        const result: string[] = [];
+        while (name in json.templates) {
+            if (path.has(name)) {
+                throw new Error(`Cyclic template dependency: ${[...path, name].join(' -> ')}`);
+            }
+            path.add(name);
+            const template = json.templates[name];
+            if (typeof template?.type !== 'string') {
+                throw new Error('Cannot process template without "type"');
+            }
+            const props = templateProps.get(name);
+            if (!props) {
+                throw new Error('Wrong template');
+            }
+            result.push(...props);
+            name = template.type;
         }
-        const props = templateProps.get(name);
-        if (!props) {
-            throw new Error('Wrong template');
-        }
-        if (template.type in json.templates) {
-            return procTemplate(template.type, json.templates[template.type]).concat(props);
-        }
-        return props;
+        return result;
     };
 
     for (const key in json.templates) {
@@ -72,8 +80,7 @@ export function templatesCheck(json: any): ViewerError[] {
         }
 
         try {
-            const template = json.templates[key];
-            templateDeps.set(key, procTemplate(key, template));
+            templateDeps.set(key, procTemplate(key));
         } catch (err: any) {
             return [{
                 message: err.message,

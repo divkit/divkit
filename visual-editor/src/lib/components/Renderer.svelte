@@ -17,7 +17,6 @@
     import { bestSnap, type Snap } from '../utils/snap';
     import { deleteComponent, moveComponentUp, moveComponentDown, moveComponentLeft, moveComponentRight, bigMoveComponentUp, bigMoveComponentDown, bigMoveComponentRight, bigMoveComponentLeft, resizeComponentUp, resizeComponentDown, resizeComponentLeft, resizeComponentRight, bigResizeComponentUp, bigResizeComponentDown, bigResizeComponentRight, bigResizeComponentLeft, copy as copyShortcut, paste as pasteShortcut, cancel } from '../utils/keybinder/shortcuts';
     import { Lottie } from '../data/lottieExt';
-    import { templatesCheck } from '../utils/checkDivjson';
     import type { TreeLeaf } from '../ctx/tree';
     import { isEqual } from '../utils/isEqual';
     import { isRangeStyleEqual, type TextImage, type TextRange } from '../utils/range';
@@ -1253,9 +1252,7 @@
 
             instance.setData(divjson);
         } else {
-            rendererErrors.set({
-                '': templatesCheck(divjson)
-            });
+            rendererErrors.set({});
 
             globalVariablesController = createGlobalVariablesController();
             themeVariable = createVariable('theme', 'string', theme);
