@@ -2,7 +2,8 @@
   "description": "Tapping each solid or particle mask reveals its text without changing text layout.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {

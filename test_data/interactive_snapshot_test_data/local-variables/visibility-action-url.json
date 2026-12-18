@@ -2,7 +2,8 @@
   "description": "A delayed visibility action resolves an element-local variable in its set_variable URL and updates the card variable's displayed text.",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "card": {

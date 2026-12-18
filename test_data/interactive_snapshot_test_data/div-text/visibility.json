@@ -2,7 +2,8 @@
   "description": "#67 Visibility in div-base: switching visibility, showing is logged",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {

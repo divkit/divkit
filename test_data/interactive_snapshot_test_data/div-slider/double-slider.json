@@ -1,7 +1,8 @@
 {
   "description": "Drag both thumbs through four distinct value pairs (8/10, 3/10, 3/4 and 6/8), checking their positions and the recommendation text selected by their minimum.",
   "platforms": [
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {
