@@ -24,14 +24,15 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.yandex.div.compose.font.LineMetrics
+import com.yandex.div.core.type.Url
 
 private const val WORD_JOINER = '\u2060'
 
 @Immutable
-internal data class InlineImageData<Source>(
+internal data class InlineImageData(
     val id: String,
     val position: Int,
-    val url: Source,
+    val url: Url,
     val width: TextUnit,
     val placeholders: InlineImagePlaceholders,
     val contentWidth: Dp,
@@ -97,9 +98,9 @@ private fun maxTextUnit(first: TextUnit, second: TextUnit): TextUnit =
     maxOf(first.value, second.value).sp
 
 @Composable
-internal fun <Source> rememberInlineContent(
-    images: List<InlineImageData<Source>>,
-    content: @Composable (InlineImageData<Source>) -> Unit,
+internal fun rememberInlineContent(
+    images: List<InlineImageData>,
+    content: @Composable (InlineImageData) -> Unit,
 ): Map<String, InlineTextContent> {
     return remember(images, content) {
         buildMap {
@@ -155,7 +156,7 @@ internal fun Map<String, InlineTextContent>.alignedToLines(
 
 internal fun AnnotatedString.Builder.appendTextWithInlineImages(
     text: String,
-    images: List<InlineImageData<*>>,
+    images: List<InlineImageData>,
 ): OriginalTextOffsets {
     val beforeInlineContent = IntArray(text.length + 1)
     val afterInlineContent = IntArray(text.length + 1)
@@ -195,14 +196,14 @@ internal class OriginalTextOffsets(
 }
 
 @Composable
-internal fun Modifier.layoutInlineImage(image: InlineImageData<*>): Modifier {
+internal fun Modifier.layoutInlineImage(image: InlineImageData): Modifier {
     val lineBounds = LocalLineBounds.current?.takeIf { image.placeholders.alignsToLine }
     return alignedTo(image, lineBounds)
         .requiredSize(image.contentWidth, image.contentHeight)
         .offset(y = -image.baselineOffset)
 }
 
-private fun Modifier.alignedTo(image: InlineImageData<*>, lineBounds: IntRange?): Modifier {
+private fun Modifier.alignedTo(image: InlineImageData, lineBounds: IntRange?): Modifier {
     if (lineBounds == null) return wrapContentSize(image.contentAlignment, unbounded = true)
     return wrapContentSize(Alignment.TopStart, unbounded = true).offset {
         val size = IntSize(0, image.contentHeight.roundToPx())
@@ -212,5 +213,5 @@ private fun Modifier.alignedTo(image: InlineImageData<*>, lineBounds: IntRange?)
     }
 }
 
-private val InlineImageData<*>.descentPlaceholderId: String
+private val InlineImageData.descentPlaceholderId: String
     get() = "$id-descent"

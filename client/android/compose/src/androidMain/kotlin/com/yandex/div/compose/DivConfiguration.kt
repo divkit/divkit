@@ -1,6 +1,5 @@
 package com.yandex.div.compose
 
-import android.net.Uri
 import com.yandex.div.compose.actions.DivExternalActionHandler
 import com.yandex.div.compose.custom.DivCustomViewFactory
 import com.yandex.div.compose.extensions.DivExtensionHandler
@@ -18,6 +17,7 @@ import com.yandex.div.compose.video.DisabledVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPreloader
 import com.yandex.div.core.network.DivNetworkClient
+import com.yandex.div.core.type.Url
 import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.variable.DivVariableController
 
@@ -186,7 +186,7 @@ private val disabledNetworkClient = DivNetworkClient {
 }
 
 private val disabledVideoPreloader = object : DivVideoPreloader {
-    override suspend fun preloadVideoWithResult(sources: List<Uri>) = PreloadResult(true)
+    override suspend fun preloadVideoWithResult(sources: List<Url>) = PreloadResult(true)
 }
 
 private val defaultTooltipRestrictor = object : DivTooltipRestrictor {

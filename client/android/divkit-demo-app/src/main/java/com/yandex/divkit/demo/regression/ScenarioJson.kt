@@ -1,6 +1,5 @@
 package com.yandex.divkit.demo.regression
 
-import android.net.Uri
 import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.model.DivData
 import com.yandex.div.parser.json.context.DivParsingEnvironment
@@ -33,8 +32,8 @@ internal fun parseDivData(templatesJson: JSONObject?, cardJson: JSONObject): Div
     return DivData.fromJson(environment, cardJson.asJsonObject())
 }
 
-internal fun parseSetDataPath(url: Uri): String? {
-    if (url.host != SET_DATA_HOST) return null
-    val assetName = url.getQueryParameter(PATH_PARAM) ?: return null
+internal fun parseSetDataPath(host: String?, getQueryParameter: (String) -> String?): String? {
+    if (host != SET_DATA_HOST) return null
+    val assetName = getQueryParameter(PATH_PARAM) ?: return null
     return "regression_test_data/$assetName"
 }

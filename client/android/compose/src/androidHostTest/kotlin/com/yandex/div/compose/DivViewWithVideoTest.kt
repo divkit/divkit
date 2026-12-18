@@ -17,7 +17,9 @@ import com.yandex.div.compose.actions.DivExternalActionHandler
 import com.yandex.div.compose.video.DivVideoPlayer
 import com.yandex.div.compose.video.DivVideoPlayerConfig
 import com.yandex.div.compose.video.DivVideoPlayerFactory
+import com.yandex.div.compose.video.DivVideoSource
 import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.type.Url
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivData
 import com.yandex.div.model.expression.Expression
@@ -137,15 +139,14 @@ class DivViewWithVideoTest {
 
     @Test
     fun `config sources reflect sources from data`() {
-        setContent(
-            video(videoSources = listOf(videoSource(mimeType = constant("video/webm"))))
-        )
+        val url = Url.create("https://divkit.tech/video%20clip.webm?start=5")
+        val source = videoSource(url = constant(url), mimeType = constant("video/webm"))
 
+        setContent(video(videoSources = listOf(source)))
         rule.waitForIdle()
 
         val sources = playerFactory.lastCreatedPlayer!!.lastConfig!!.sources
-        assertEquals(1, sources.size)
-        assertEquals("video/webm", sources[0].mimeType)
+        assertEquals(listOf(DivVideoSource(url = url, mimeType = "video/webm")), sources)
     }
 
     @Test

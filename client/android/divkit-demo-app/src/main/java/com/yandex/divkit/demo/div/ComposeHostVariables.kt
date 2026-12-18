@@ -1,7 +1,6 @@
 package com.yandex.divkit.demo.div
 
 import android.net.Uri
-import androidx.core.net.toUri
 import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.json.asJsonArray
@@ -10,6 +9,7 @@ import com.yandex.div.core.json.asOrgJsonArray
 import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
+import com.yandex.div.core.type.toAndroidUri
 import com.yandex.div.internal.variables.DeclarationObserver
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
@@ -32,7 +32,7 @@ internal class ComposeHostVariables(private val host: HostController) : Declarat
     private val fromCompose: (Variable) -> Unit = { variable ->
         sync {
             val value = when (val current = variable.getValue()) {
-                is Url -> current.toString().toUri()
+                is Url -> current.toAndroidUri()
                 is JsonArray -> current.asOrgJsonArray()
                 is JsonObject -> current.asOrgJsonObject()
                 else -> current

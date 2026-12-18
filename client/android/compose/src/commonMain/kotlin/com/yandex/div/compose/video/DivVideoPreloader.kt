@@ -1,7 +1,7 @@
 package com.yandex.div.compose.video
 
-import android.net.Uri
 import com.yandex.div.compose.preload.PreloadResult
+import com.yandex.div.core.type.Url
 
 /**
  * Suspend-based interface for preloading video resources before playback.
@@ -16,13 +16,13 @@ public interface DivVideoPreloader {
         message = "Use preloadVideoWithResult instead.",
         replaceWith = ReplaceWith("preloadVideoWithResult(sources)"),
     )
-    public suspend fun preloadVideo(sources: List<Uri>): Unit = Unit
+    public suspend fun preloadVideo(sources: List<Url>): Unit = Unit
 
     /**
      * @return result of preloading requested video resources.
      */
     @Suppress("DEPRECATION")
-    public suspend fun preloadVideoWithResult(sources: List<Uri>): PreloadResult {
+    public suspend fun preloadVideoWithResult(sources: List<Url>): PreloadResult {
         preloadVideo(sources)
         return PreloadResult(true)
     }

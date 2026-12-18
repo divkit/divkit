@@ -1,12 +1,12 @@
 package com.yandex.div.compose
 
-import androidx.core.net.toUri
 import com.yandex.div.compose.actions.DivActionData
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.actions.DivCustomActionData
 import com.yandex.div.compose.actions.DivExternalActionHandler
 import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.type.Url
 import kotlin.test.assertEquals
 
 class TestExternalActionHandler : DivExternalActionHandler {
@@ -64,8 +64,8 @@ fun actionData(
         id = id,
         payload = payload,
         source = source,
-        url = url?.toUri(),
-        logUrl = logUrl?.toUri(),
-        referer = referer?.toUri(),
+        url = url?.let(Url::create),
+        logUrl = logUrl?.let(Url::create),
+        referer = referer?.let(Url::create),
     )
 }

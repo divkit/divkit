@@ -19,6 +19,7 @@ import com.yandex.div.core.player.DivPlayer
 import com.yandex.div.core.player.DivPlayerFactory
 import com.yandex.div.core.player.DivPlayerPlaybackConfig
 import com.yandex.div.core.player.DivPlayerView
+import com.yandex.div.core.type.toAndroidUri
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -199,7 +200,7 @@ internal class ViewBasedDivVideoPlayer(
 
 private fun List<DivVideoSource>.toPlayerSources(): List<PlayerDivVideoSource> = map { source ->
     PlayerDivVideoSource(
-        url = source.url,
+        url = source.url.toAndroidUri(),
         mimeType = source.mimeType,
         resolution = source.resolution?.let { PlayerDivVideoResolution(it.width, it.height) },
         bitrate = source.bitrate,

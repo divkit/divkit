@@ -10,7 +10,6 @@ import com.yandex.div.compose.expressions.DivComposeExpressionResolver
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.state.resolveActiveState
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
-import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.compose.video.DivVideoPreloader
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.model.Div
@@ -148,7 +147,7 @@ internal class DivPreloader(
         if (!downloadAll && !div.value.preloadRequired.evaluate(resolver)) {
             return PreloadResult(true)
         }
-        val sources = div.value.videoSources?.map { it.url.evaluate(resolver).toAndroidUri() }
+        val sources = div.value.videoSources?.map { it.url.evaluate(resolver) }
             ?: return PreloadResult(true)
         return videoPreloader.preloadVideoWithResult(sources)
     }

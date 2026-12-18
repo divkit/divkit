@@ -15,7 +15,7 @@ class RegressionComposeActionHandler(
     override fun handle(context: DivActionHandlingContext, action: DivActionData) {
         val url = action.url ?: return
         if (url.scheme != DIV_DEMO_ACTION_SCHEME) return
-        val path = parseSetDataPath(url) ?: return
+        val path = parseSetDataPath(url.authority, url::getQueryParameter) ?: return
         val (templatesJson, cardJson) = assetReader.readScenarioJson(path)
         divDataState.value = parseDivData(templatesJson, cardJson)
     }

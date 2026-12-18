@@ -1,6 +1,5 @@
 package com.yandex.div.compose.patch
 
-import android.net.Uri
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.context.DivViewCoroutineScopeProvider
 import com.yandex.div.compose.di.DivViewScope
@@ -30,7 +29,7 @@ internal class PatchDownloader(
 ) {
 
     @Suppress("TooGenericExceptionCaught")
-    fun download(url: Uri, onSuccess: () -> Unit, onFail: () -> Unit) {
+    fun download(url: String, onSuccess: () -> Unit, onFail: () -> Unit) {
         coroutineScopeProvider.get()?.launch {
             val patch = try {
                 downloadPatch(url)
@@ -45,8 +44,8 @@ internal class PatchDownloader(
         }
     }
 
-    private suspend fun downloadPatch(url: Uri): DivPatch = withContext(ioDispatcher) {
-        val request = DivNetworkRequest.Builder(url.toString()).build()
+    private suspend fun downloadPatch(url: String): DivPatch = withContext(ioDispatcher) {
+        val request = DivNetworkRequest.Builder(url).build()
         networkClient.execute(request).use { response ->
             if (!response.isSuccessful) {
                 error("Patch request failed: HTTP ${response.code}")

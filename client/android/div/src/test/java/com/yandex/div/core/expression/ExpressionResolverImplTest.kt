@@ -5,6 +5,7 @@ import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.expression.variables.VariableControllerImpl
 import com.yandex.div.core.type.DateTime
 import com.yandex.div.core.type.Url
+import com.yandex.div.core.type.toAndroidUri
 import com.yandex.div.core.util.EnableAssertsRule
 import com.yandex.div.data.Variable
 import com.yandex.div.evaluable.EvaluableType
@@ -138,7 +139,7 @@ class ExpressionResolverImplTest {
         val expression = Expression.MutableExpression<Any, Uri>(
             expressionKey = "url",
             rawExpression = "@{toUrl('https://example.org/')}",
-            converter = { (it as? Url)?.toString()?.let(Uri::parse) },
+            converter = { (it as? Url)?.toAndroidUri() },
             validator = { true },
             logger = failFastLogger,
             typeHelper = TYPE_HELPER_URI,

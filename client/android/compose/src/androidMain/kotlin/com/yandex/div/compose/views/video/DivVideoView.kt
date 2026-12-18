@@ -22,7 +22,6 @@ import com.yandex.div.compose.images.ImagePreview
 import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.utils.reportError
-import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.compose.variables.mutableStateFromIntegerVariable
 import com.yandex.div.compose.video.DivVideoPlayer
 import com.yandex.div.compose.video.DivVideoPlayerConfig
@@ -138,7 +137,7 @@ private fun DivVideo.observedConfig(): DivVideoPlayerConfig {
 @Composable
 private fun ModelVideoSource.observedPlayerSource(): DivVideoSource {
     return DivVideoSource(
-        url = url.observedValue().toAndroidUri(),
+        url = url.observedValue(),
         mimeType = mimeType.observedValue(),
         resolution = resolution?.let {
             DivVideoResolution(

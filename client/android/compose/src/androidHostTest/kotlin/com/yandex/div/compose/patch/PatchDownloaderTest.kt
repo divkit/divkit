@@ -1,6 +1,5 @@
 package com.yandex.div.compose.patch
 
-import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.utils.TestNetworkClient
@@ -32,7 +31,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class PatchDownloaderTest {
-    private val url = "https://example.test/patch?id=1&version=2".toUri()
+    private val url = "https://example.test/patch?id=1&version=2"
     private val scope = TestScope()
     private val patchCoordinator = mock<DivPatchCoordinator>()
     private val reporter = TestReporter()
@@ -53,7 +52,7 @@ class PatchDownloaderTest {
         download()
 
         val request = client.requests.single()
-        assertEquals(url.toString(), request.url)
+        assertEquals(url, request.url)
         assertEquals("GET", request.method)
     }
 

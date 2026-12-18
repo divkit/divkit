@@ -1,6 +1,5 @@
 package com.yandex.div.compose.views.image
 
-import android.net.Uri
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ColorFilter
@@ -18,7 +17,7 @@ import com.yandex.div.core.type.Color as DivColor
  */
 @Stable
 internal data class DivImageParams(
-    val imageUrl: Uri?,
+    val imageUrl: Url?,
     val contentScale: ContentScale,
     val alignment: Alignment,
     val filters: ImageFilters,

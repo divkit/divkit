@@ -6,7 +6,6 @@ import coil3.request.SuccessResult
 import com.yandex.div.compose.di.DivContextScope
 import com.yandex.div.compose.images.ImageRequestFactory
 import com.yandex.div.compose.images.ImageRequestParams
-import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.core.type.Url
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivBackground
@@ -68,7 +67,7 @@ internal class CoilImagePreloader(
     private suspend fun loadImage(url: Url?): PreloadResult {
         if (url == null) return PreloadResult(true)
 
-        val params = ImageRequestParams(data = url.toAndroidUri())
+        val params = ImageRequestParams(data = url)
         val request = imageRequestFactory.build(params)
         return when (val result = imageLoader.execute(request)) {
             is SuccessResult -> PreloadResult(true)

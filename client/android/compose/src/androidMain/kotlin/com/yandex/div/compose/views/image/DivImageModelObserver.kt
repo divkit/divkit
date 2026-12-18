@@ -17,12 +17,11 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.images.ImagePreview
 import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.ImageState
-import com.yandex.div.compose.images.isValidImageUri
+import com.yandex.div.compose.images.isValidImageUrl
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
 import com.yandex.div.compose.images.rememberState
 import com.yandex.div.compose.images.transformations.observedFallbackTransformations
-import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.model.DivBase
 import com.yandex.div.model.DivImage
 import com.yandex.div.model.DivSize
@@ -41,7 +40,7 @@ internal fun observedImageModel(
 ): DivImageModel {
     val imageState = LocalComponent.current.imageStateStorage.rememberState(data)
     val transformations = params.filters.observedFallbackTransformations()
-    val imageRequestParams = if (params.imageUrl?.isValidImageUri() == true) {
+    val imageRequestParams = if (params.imageUrl?.isValidImageUrl() == true) {
         ImageRequestParams(data = params.imageUrl, transformations = transformations)
     } else {
         null
@@ -199,7 +198,7 @@ private fun DivImageParams.observedPreview(): Any? {
     return when (decoded) {
         is ImagePreview.Url -> decoded.uri
         is ImagePreview.Base64 -> decoded.bytes
-        null -> previewUrl?.observedValue()?.toAndroidUri()
+        null -> previewUrl?.observedValue()
     }
 }
 

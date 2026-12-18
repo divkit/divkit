@@ -135,7 +135,7 @@ class DivViewWithImagesTest {
 
     @Test
     fun `gif loads preview URL when preview is absent`() {
-        val card = data(Div.GifImage(DivGifImage(previewUrl = constant(Url.createUnchecked(PREVIEW_URL)))))
+        val card = data(Div.GifImage(DivGifImage(previewUrl = constant(Url.create(PREVIEW_URL)))))
 
         rule.setContent(configuration, data = card)
 

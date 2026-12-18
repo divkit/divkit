@@ -6,13 +6,12 @@ import com.yandex.div.compose.images.observedContentScale
 import com.yandex.div.compose.images.transformations.observedImageFilters
 import com.yandex.div.compose.utils.createColorFilter
 import com.yandex.div.compose.utils.observedAlignment
-import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.model.DivImage
 
 @Composable
 internal fun DivImage.observedParams(): DivImageParams {
     return DivImageParams(
-        imageUrl = imageUrl?.observedValue()?.toAndroidUri(),
+        imageUrl = imageUrl?.observedValue(),
         contentScale = scale.observedContentScale(),
         alignment = observedAlignment(contentAlignmentHorizontal, contentAlignmentVertical),
         filters = filters.observedImageFilters(),

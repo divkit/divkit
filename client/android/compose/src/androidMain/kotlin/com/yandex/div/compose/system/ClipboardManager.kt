@@ -4,10 +4,11 @@ import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
-import android.net.Uri
 import androidx.core.content.getSystemService
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivContextScope
+import com.yandex.div.core.type.Url
+import com.yandex.div.core.type.toAndroidUri
 import dev.zacsweers.metro.Inject
 
 @DivContextScope
@@ -35,7 +36,8 @@ internal class ClipboardManager(
         )
     }
 
-    fun putUri(uri: Uri) {
+    fun putUrl(url: Url) {
+        val uri = url.toAndroidUri()
         clipboard?.setPrimaryClip(
             ClipData(
                 "Copied url",

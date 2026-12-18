@@ -1,8 +1,7 @@
 package com.yandex.div.compose.lottie
 
-import android.net.Uri
-import androidx.core.net.toUri
 import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.type.Url
 import com.yandex.div.model.expression.Expression
 import com.yandex.div.parser.json.ExtensionExpressionParser
 import com.yandex.div.parser.json.context.DivParsingEnvironment
@@ -69,7 +68,7 @@ internal class LottieExtensionParamsParser(
             }
 
             "divkit-asset" -> {
-                var assetName = url.toString().removePrefix("divkit-asset://")
+                var assetName = urlString.removePrefix("divkit-asset://")
                 if (!assetName.startsWith("divkit/")) {
                     assetName = "divkit/${assetName.removePrefix("/")}"
                 }
@@ -129,7 +128,7 @@ internal fun parseLottieUrl(
     json: JsonObject,
     expressionResolver: ExpressionResolver,
     reportError: (String) -> Unit,
-): Uri? {
+): Url? {
     val parsingEnvironment = DivParsingEnvironment(
         logger = { error -> reportError(error.message ?: error.toString()) }
     )
@@ -140,9 +139,9 @@ private fun parseLottieUrl(
     json: JsonObject,
     expressionResolver: ExpressionResolver,
     parsingEnvironment: DivParsingEnvironment,
-): Uri? {
+): Url? {
     return ExtensionExpressionParser(parsingEnvironment, json).url("lottie_url")
-        ?.evaluate(expressionResolver)?.toString()?.toUri()
+        ?.evaluate(expressionResolver)
 }
 
 private const val EMPTY_URL = "empty://"

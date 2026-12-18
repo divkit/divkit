@@ -1,6 +1,5 @@
 package com.yandex.div.compose.views.text
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.BasicText
@@ -139,7 +138,7 @@ private fun RenderTextContent(
     text: String,
     fontSize: Int,
     baseTextStyle: TextStyle,
-    inlineImages: List<InlineImageData<Uri>>,
+    inlineImages: List<InlineImageData>,
     gradientBrush: Brush?,
     ellipsis: CustomEllipsis?,
     lineLimits: TextLineLimits,
@@ -601,7 +600,7 @@ private fun DivText.observeCustomEllipsis(
 @Immutable
 private data class CustomEllipsis(
     val text: AnnotatedText,
-    val images: List<InlineImageData<Uri>>,
+    val images: List<InlineImageData>,
 )
 
 @Composable
@@ -612,7 +611,7 @@ private fun DivText.buildAnnotatedText(
     baseFontSize: Int,
     textStyle: TextStyle,
     actions: List<DivAction>? = null,
-    inlineImages: List<InlineImageData<Uri>> = emptyList()
+    inlineImages: List<InlineImageData> = emptyList()
 ): AnnotatedText? {
     if (gradientBrush == null && ranges.isEmpty() && actions.isNullOrEmpty() && inlineImages.isEmpty()) {
         return null

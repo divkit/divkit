@@ -1,9 +1,7 @@
 package com.yandex.div.compose.preload
 
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.core.net.toUri
 import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.PreloadMode
 import com.yandex.div.compose.TestReporter
@@ -56,7 +54,7 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 class DivPreloaderTest {
     private val extensionIds = mutableListOf<String>()
-    private val videoUrls = mutableListOf<List<Uri>>()
+    private val videoUrls = mutableListOf<List<Url>>()
     private val imageLoads = mutableListOf<String>()
     private val customTypes = mutableListOf<String>()
     private var imageResult = true
@@ -135,7 +133,7 @@ class DivPreloaderTest {
             wildcardExtensions = divContext.component.wildcardExtensions,
         ),
         videoPreloader = object : DivVideoPreloader {
-            override suspend fun preloadVideoWithResult(sources: List<Uri>): PreloadResult {
+            override suspend fun preloadVideoWithResult(sources: List<Url>): PreloadResult {
                 videoUrls.add(sources)
                 return PreloadResult(videoResult)
             }
@@ -216,13 +214,13 @@ class DivPreloaderTest {
     @Test
     fun `returns false when video preload fails`() = runTest {
         videoResult = false
-        val videoUri = "https://example.com/v.mp4".toUri()
+        val videoUrl = Url.create("https://example.com/v.mp4")
 
         val result = preloader.preload(
             data(
                 content = video(
                     preloadRequired = constant(true),
-                    videoSources = listOf(videoSource(url = constant(Url.createUnchecked(videoUri.toString())))),
+                    videoSources = listOf(videoSource(url = constant(videoUrl))),
                 )
             )
         )
@@ -320,10 +318,10 @@ class DivPreloaderTest {
     @Test
     fun `result preload calls legacy video preload by default`() = runTest {
         var legacyPreloadCalled = false
-        val source = "https://example.com/legacy.mp4".toUri()
+        val source = Url.create("https://example.com/legacy.mp4")
         val legacyPreloader = object : DivVideoPreloader {
             @Suppress("OVERRIDE_DEPRECATION")
-            override suspend fun preloadVideo(sources: List<Uri>) {
+            override suspend fun preloadVideo(sources: List<Url>) {
                 legacyPreloadCalled = true
             }
         }
@@ -430,15 +428,15 @@ class DivPreloaderTest {
 
     @Test
     fun `preloads video when preloadRequired is true`() = runTest {
-        val videoUri = "https://example.com/v.mp4".toUri()
+        val videoUrl = Url.create("https://example.com/v.mp4")
         val data = data(
             content = video(
                 preloadRequired = constant(true),
-                videoSources = listOf(videoSource(url = constant(Url.createUnchecked(videoUri.toString())))),
+                videoSources = listOf(videoSource(url = constant(videoUrl))),
             )
         )
         preloader.preload(data)
-        assertEquals(listOf(listOf(videoUri)), videoUrls)
+        assertEquals(listOf(listOf(videoUrl)), videoUrls)
     }
 
     @Test
@@ -447,7 +445,7 @@ class DivPreloaderTest {
             content = video(
                 preloadRequired = constant(false),
                 videoSources = listOf(
-                    videoSource(url = constant(Url.createUnchecked("https://example.com/v.mp4")))
+                    videoSource(url = constant(Url.create("https://example.com/v.mp4")))
                 ),
             )
         )
@@ -457,15 +455,15 @@ class DivPreloaderTest {
 
     @Test
     fun `preload with activeStateOnly preloads video when preloadRequired is false`() = runTest {
-        val videoUri = "https://example.com/v.mp4".toUri()
+        val videoUrl = Url.create("https://example.com/v.mp4")
         val data = data(
             content = video(
                 preloadRequired = constant(false),
-                videoSources = listOf(videoSource(url = constant(Url.createUnchecked(videoUri.toString())))),
+                videoSources = listOf(videoSource(url = constant(videoUrl))),
             )
         )
         preloader.preload(data, PreloadMode.ACTIVE_STATE_ONLY)
-        assertEquals(listOf(listOf(videoUri)), videoUrls)
+        assertEquals(listOf(listOf(videoUrl)), videoUrls)
     }
 
     @Test
@@ -715,7 +713,7 @@ class DivPreloaderTest {
         return Div.Image(
             DivImage(
                 extensions = listOf(DivExtension(id = "lottie")),
-                imageUrl = constant(Url.createUnchecked(url)),
+                imageUrl = constant(Url.create(url)),
                 preloadRequired = constant(true),
             )
         )

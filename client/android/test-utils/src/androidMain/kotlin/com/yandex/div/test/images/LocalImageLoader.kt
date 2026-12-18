@@ -10,6 +10,8 @@ import java.io.IOException
  */
 public class LocalImageLoader(private val assetManager: AssetManager) {
 
+    public fun load(url: String): ByteArray? = load(url.toUri())
+
     public fun load(uri: Uri): ByteArray? {
         val path = assetPath(uri) ?: return null
         val stream = try {

@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.core.net.toUri
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
+import com.yandex.div.core.type.toAndroidUri
 import com.yandex.div.internal.util.toBoolean
 
 typealias Converter<T, R> = (T) -> R
@@ -57,7 +58,7 @@ fun getSTRING_TO_URI() = STRING_TO_URI
 val ANY_TO_URI: Converter<Any, Uri> = { value ->
     when (value) {
         is String -> value.toUri()
-        is Url -> value.toString().toUri()
+        is Url -> value.toAndroidUri()
         else -> throw ClassCastException("Received value of wrong type")
     }
 }

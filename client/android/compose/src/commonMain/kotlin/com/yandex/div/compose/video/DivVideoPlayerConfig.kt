@@ -1,7 +1,7 @@
 package com.yandex.div.compose.video
 
-import android.net.Uri
 import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.type.Url
 import com.yandex.div.model.DivVideoScale
 
 /**
@@ -24,7 +24,7 @@ public data class DivVideoPlayerConfig(
  * Single source variant passed to a [DivVideoPlayer].
  */
 public data class DivVideoSource(
-    val url: Uri,
+    val url: Url,
     val mimeType: String = "",
     val resolution: DivVideoResolution? = null,
     val bitrate: Long? = null,

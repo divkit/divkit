@@ -1,6 +1,5 @@
 package com.yandex.div.compose.views.text
 
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,11 +26,10 @@ import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.images.ImageRequestParams
-import com.yandex.div.compose.images.isValidImageUri
+import com.yandex.div.compose.images.isValidImageUrl
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
 import com.yandex.div.compose.utils.createColorFilter
-import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.compose.utils.toDp
 import com.yandex.div.compose.utils.toTextUnit
 import com.yandex.div.model.DivFixedSize
@@ -52,7 +50,7 @@ internal fun DivText.observeInlineImages(
     textStyle: TextStyle,
     images: List<DivText.Image>? = this.images,
     imageBuilder: DivText.ImageBuilder? = this.imageBuilder,
-): List<InlineImageData<Uri>> {
+): List<InlineImageData> {
     val sourceImages = observeSourceImages(images, imageBuilder) ?: return emptyList()
     val positionedImages = sourceImages.observePositionedImages(text.length)
     if (positionedImages.isEmpty()) {
@@ -96,7 +94,7 @@ internal fun DivText.observeInlineImages(
         InlineImageData(
             id = "$INLINE_IMAGE_ID_PREFIX${positionedImage.sourceIndex}",
             position = positionedImage.position,
-            url = url.toAndroidUri(),
+            url = url,
             width = width.textUnit,
             placeholders = placeholders,
             contentWidth = width.dp,
@@ -171,12 +169,12 @@ private fun DivText.ImageBuilder.observeSelectedImage(
 }
 
 @Composable
-internal fun rememberInlineContent(images: List<InlineImageData<Uri>>): Map<String, InlineTextContent> =
+internal fun rememberInlineContent(images: List<InlineImageData>): Map<String, InlineTextContent> =
     rememberInlineContent(images) { InlineImage(it) }
 
 @Composable
-private fun InlineImage(image: InlineImageData<Uri>) {
-    if (!image.url.isValidImageUri()) {
+private fun InlineImage(image: InlineImageData) {
+    if (!image.url.isValidImageUrl()) {
         Box(modifier = Modifier.fillMaxSize().inlineImageAccessibility(image))
         return
     }
@@ -203,7 +201,7 @@ private fun InlineImage(image: InlineImageData<Uri>) {
     }
 }
 
-private fun Modifier.inlineImageAccessibility(image: InlineImageData<Uri>): Modifier {
+private fun Modifier.inlineImageAccessibility(image: InlineImageData): Modifier {
     val description = image.accessibilityDescription ?: return this
     return semantics(mergeDescendants = true) {
         contentDescription = description

@@ -1,9 +1,6 @@
 package com.yandex.div.compose.actions
 
-import android.net.Uri
-import androidx.core.net.toUri
 import com.yandex.div.compose.patch.PatchDownloader
-import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivActionDownload
 import com.yandex.div.model.DivDownloadCallbacks
@@ -23,7 +20,7 @@ internal class DownloadActionHandler(
     ) {
         download(
             context = context,
-            url = action.url.evaluate(context.originExpressionResolver).toAndroidUri(),
+            url = action.url.evaluate(context.originExpressionResolver).toString(),
             onSuccessActions = action.onSuccessActions,
             onFailActions = action.onFailActions,
         )
@@ -36,7 +33,7 @@ internal class DownloadActionHandler(
     ) {
         download(
             context = context,
-            url = action.url.toUri(),
+            url = action.url,
             onSuccessActions = callbacks?.onSuccessActions,
             onFailActions = callbacks?.onFailActions,
         )
@@ -44,7 +41,7 @@ internal class DownloadActionHandler(
 
     private fun download(
         context: DivActionHandlingContext,
-        url: Uri,
+        url: String,
         onSuccessActions: List<DivAction>?,
         onFailActions: List<DivAction>?,
     ) {

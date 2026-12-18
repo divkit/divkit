@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -93,7 +94,7 @@ class SetStoredValueActionHandlerTest {
 
             handle(action(typed = typed))
 
-            assertEquals(Url.createUnchecked(url), getValue("destination"))
+            assertEquals(url, assertIs<Url>(getValue("destination")).toString())
         }
     }
 

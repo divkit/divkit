@@ -2,7 +2,6 @@ package com.yandex.div.compose.actions
 
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Url
 import com.yandex.div.model.DivAction
@@ -116,9 +115,9 @@ internal class DivActionHandler(
             id = action.logId?.evaluate(expressionResolver),
             payload = action.payload,
             source = action.source,
-            url = url?.toAndroidUri(),
-            logUrl = action.logUrl?.evaluate(expressionResolver)?.toAndroidUri(),
-            referer = action.referer?.evaluate(expressionResolver)?.toAndroidUri(),
+            url = url,
+            logUrl = action.logUrl?.evaluate(expressionResolver),
+            referer = action.referer?.evaluate(expressionResolver),
         )
         externalActionHandler.onActionTriggered(context, actionData)
 

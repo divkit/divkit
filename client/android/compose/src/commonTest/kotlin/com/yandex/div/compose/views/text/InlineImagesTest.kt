@@ -6,6 +6,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.yandex.div.core.type.Url
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -92,7 +93,7 @@ class InlineImagesTest {
     ) = InlineImageData(
         id = id,
         position = position,
-        url = id,
+        url = Url.create("https://divkit.tech/$id.png"),
         width = 1.sp,
         placeholders = InlineImagePlaceholders(
             height = 1.sp,

@@ -30,7 +30,7 @@ class RegressionDivActionHandler(
     }
 
     private fun handleDemoActionUrl(url: Uri, view: DivViewFacade) {
-        val path = parseSetDataPath(url) ?: return
+        val path = parseSetDataPath(url.host, url::getQueryParameter) ?: return
         if (view !is Div2View) return
         val divData = assetReader.readJson(path).parseToDiv2()
         val dataTag = view.dataTag.takeIf { it != DivDataTag.INVALID }
