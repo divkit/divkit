@@ -32,9 +32,12 @@ kotlin {
         commonMain.dependencies {
             api(project(":core"))
             api(project(":model"))
+            api(project(":runtime"))
 
             implementation(project(":div-evaluable"))
+            implementation(project(":parser-json"))
             implementation(project(":render-common"))
+            implementation(project(":storage"))
             implementation(libs.compose.foundation)
             implementation(libs.coil.compose.core)
             implementation(libs.coil.core)
@@ -43,22 +46,13 @@ kotlin {
         }
 
         androidMain.dependencies {
-            api(project(":runtime"))
-
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
-            implementation(libs.androidx.compose.foundation)
-            implementation(libs.androidx.compose.foundation.layout)
-            implementation(libs.androidx.compose.ui)
-            implementation(libs.androidx.compose.ui.text)
 
             implementation(project(":coil-core"))
             implementation(project(":div-core"))
-            implementation(project(":parser-json"))
-            implementation(project(":storage"))
 
             implementation(libs.androidx.compose.material3)
             implementation(libs.androidx.core)
-            implementation(libs.coil.compose)
             implementation(libs.coil.network.okhttp)
         }
 
@@ -67,19 +61,18 @@ kotlin {
         }
 
         commonTest.dependencies {
+            implementation(project(":test-utils"))
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
         }
 
         getByName("androidHostTest").dependencies {
-            implementation(project(":div-histogram"))
             implementation(project(":fonts"))
-            implementation(project(":test-utils"))
 
             implementation(libs.androidx.compose.ui.test.junit4)
             implementation(libs.androidx.compose.ui.test.manifest)
             implementation(libs.androidx.espresso.core)
             implementation(libs.androidx.test.ext.junit)
-            implementation(libs.kotlinx.coroutines.test)
             implementation(libs.mockito.kotlin)
             implementation(libs.okhttp.mockwebserver)
             implementation(libs.robolectric)
