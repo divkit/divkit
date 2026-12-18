@@ -3,7 +3,7 @@ package com.yandex.div.compose.views.image
 import androidx.compose.runtime.Composable
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.images.observedContentScale
-import com.yandex.div.compose.images.transformations.observedTransformations
+import com.yandex.div.compose.images.transformations.observedImageFilters
 import com.yandex.div.compose.utils.createColorFilter
 import com.yandex.div.compose.utils.observedAlignment
 import com.yandex.div.compose.utils.toAndroidUri
@@ -15,7 +15,7 @@ internal fun DivImage.observedParams(): DivImageParams {
         imageUrl = imageUrl?.observedValue()?.toAndroidUri(),
         contentScale = scale.observedContentScale(),
         alignment = observedAlignment(contentAlignmentHorizontal, contentAlignmentVertical),
-        transformations = filters.observedTransformations(),
+        filters = filters.observedImageFilters(),
         colorFilter = tintColor?.observedValue()?.let {
             createColorFilter(it, tintMode.observedValue())
         },

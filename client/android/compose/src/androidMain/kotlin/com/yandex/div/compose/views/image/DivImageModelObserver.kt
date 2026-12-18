@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
+import coil3.transform.Transformation
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.expressions.observedValue
@@ -20,6 +21,7 @@ import com.yandex.div.compose.images.isValidImageUri
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
 import com.yandex.div.compose.images.rememberState
+import com.yandex.div.compose.images.transformations.observedFallbackTransformations
 import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.model.DivBase
 import com.yandex.div.model.DivImage
@@ -38,11 +40,9 @@ internal fun observedImageModel(
     params: DivImageParams,
 ): DivImageModel {
     val imageState = LocalComponent.current.imageStateStorage.rememberState(data)
+    val transformations = params.filters.observedFallbackTransformations()
     val imageRequestParams = if (params.imageUrl?.isValidImageUri() == true) {
-        ImageRequestParams(
-            data = params.imageUrl,
-            transformations = params.transformations
-        )
+        ImageRequestParams(data = params.imageUrl, transformations = transformations)
     } else {
         null
     }
@@ -64,6 +64,7 @@ internal fun observedImageModel(
 
     val previewPainter = rememberPreviewPainter(
         params = params,
+        transformations = transformations,
         isImageLoaded = isImageLoaded,
         imageState = imageState,
     )
@@ -92,6 +93,7 @@ internal fun observedImageModel(
             null
         },
         colorFilter = params.colorFilter,
+        filters = params.filters,
         adjustViewBounds = data is DivImage,
         wrapsWidth = data.width is DivSize.WrapContent,
         wrapsHeight = data.height is DivSize.WrapContent,
@@ -139,6 +141,7 @@ private fun rememberLoadedImagePainter(
 @Composable
 private fun rememberPreviewPainter(
     params: DivImageParams,
+    transformations: List<Transformation>,
     isImageLoaded: Boolean,
     imageState: ImageState,
 ): AsyncImagePainter? {
@@ -164,7 +167,7 @@ private fun rememberPreviewPainter(
         rememberImageRequest(
             ImageRequestParams(
                 data = previewModel,
-                transformations = params.transformations,
+                transformations = transformations,
                 synchronous = synchronous
             )
         )

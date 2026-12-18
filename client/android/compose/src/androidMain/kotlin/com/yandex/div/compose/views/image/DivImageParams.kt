@@ -5,7 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
-import coil3.transform.Transformation
+import com.yandex.div.compose.images.ImageFilters
 import com.yandex.div.core.type.Url
 import com.yandex.div.model.DivGifImage
 import com.yandex.div.model.DivImage
@@ -21,7 +21,7 @@ internal data class DivImageParams(
     val imageUrl: Uri?,
     val contentScale: ContentScale,
     val alignment: Alignment,
-    val transformations: List<Transformation>,
+    val filters: ImageFilters,
     val colorFilter: ColorFilter?,
     val highPriorityPreview: Expression<Boolean>?,
     val placeholderColor: Expression<DivColor>,

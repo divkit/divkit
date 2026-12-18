@@ -5,10 +5,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.GraphicsContext
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.FixedScale
@@ -25,6 +27,7 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.invalidateMeasurement
+import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -32,6 +35,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import com.yandex.div.compose.di.LocalComponent
+import com.yandex.div.compose.images.ImageFilters
+import com.yandex.div.compose.images.drawFilteredImage
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -45,6 +50,7 @@ internal fun Modifier.imageContent(model: DivImageModel): Modifier = then(
         contentScale = model.contentScale,
         alignment = model.alignment,
         colorFilter = model.colorFilter,
+        filters = model.filters,
         scaleToDensity = model.contentScale is FixedScale || model.wrapsWidth && model.wrapsHeight,
         adjustViewBounds = model.adjustViewBounds,
         wrapsWidth = model.wrapsWidth,
@@ -59,6 +65,7 @@ private data class ImageContentElement(
     val contentScale: ContentScale,
     val alignment: Alignment,
     val colorFilter: ColorFilter?,
+    val filters: ImageFilters,
     val scaleToDensity: Boolean,
     val adjustViewBounds: Boolean,
     val wrapsWidth: Boolean,
@@ -98,24 +105,30 @@ private class ImageContentNode(
     DrawModifierNode,
     LayoutModifierNode {
     private var reportedSize: IntSize? = null
+    private val blurLayers = BlurLayers()
 
     // Drawing-only changes (alignment, scaling and tint) do not affect the resolved layout size.
     override val shouldAutoInvalidate = false
+
+    override fun onDetach() {
+        blurLayers.release(requireGraphicsContext())
+    }
 
     override fun ContentDrawScope.draw() {
         if (params.imagePainter == null && params.previewPainter == null) {
             drawContent()
             return
         }
+        val blurContext = if (params.filters.needsBlurLayer) requireGraphicsContext() else null
         // Keep clipping local to drawing, without introducing a layer or a semantics shape.
         clipRect {
-            params.previewPainter?.let { drawPainter(it) }
-            params.imagePainter?.let { drawPainter(it) }
+            params.previewPainter?.let { drawPainter(it, blurLayers.preview(blurContext)) }
+            params.imagePainter?.let { drawPainter(it, blurLayers.image(blurContext)) }
             this@draw.drawContent()
         }
     }
 
-    private fun DrawScope.drawPainter(painter: Painter) {
+    private fun DrawScope.drawPainter(painter: Painter, blurLayer: GraphicsLayer?) {
         val intrinsicSize = painter.intrinsicSize
         val sourceWidth = if (intrinsicSize.isSpecified && intrinsicSize.width.isFinite()) {
             intrinsicSize.width
@@ -139,7 +152,9 @@ private class ImageContentNode(
             layoutDirection,
         )
         translate(position.x.toFloat(), position.y.toFloat()) {
-            with(painter) { draw(size = scaledSize, colorFilter = params.colorFilter) }
+            drawFilteredImage(params.filters, scaledSize, blurLayer) { imageSize ->
+                with(painter) { draw(size = imageSize, colorFilter = params.colorFilter) }
+            }
         }
     }
 
@@ -239,37 +254,63 @@ private class ImageContentNode(
             IntSize(width, height)
         }
     }
+}
 
-    private fun adjustToAspectRatio(
-        constraints: Constraints,
-        width: Int,
-        height: Int,
-        ratio: Float,
-    ): IntSize {
-        var adjustedWidth = width
-        var adjustedHeight = height
-        var widthAdjusted = false
-        if (!constraints.hasFixedWidth) {
-            val desiredWidth = (ratio * height).toInt()
-            if (constraints.hasFixedHeight) {
-                adjustedWidth = constraints.constrainWidth(desiredWidth)
-            }
-            if (desiredWidth <= adjustedWidth) {
-                adjustedWidth = constraints.constrainWidth(desiredWidth)
-                widthAdjusted = true
-            }
-        }
-        if (!widthAdjusted && !constraints.hasFixedHeight) {
-            val desiredHeight = (adjustedWidth / ratio).toInt()
-            if (constraints.hasFixedWidth) {
-                adjustedHeight = constraints.constrainHeight(desiredHeight)
-            }
-            if (desiredHeight <= adjustedHeight) {
-                adjustedHeight = constraints.constrainHeight(desiredHeight)
-            }
-        }
-        return IntSize(adjustedWidth, adjustedHeight)
+/**
+ * Graphics layers that blur the preview and the image of one node. They are separate, because
+ * the preview and the image can be drawn in one pass.
+ */
+private class BlurLayers {
+    private var preview: GraphicsLayer? = null
+    private var image: GraphicsLayer? = null
+
+    fun preview(context: GraphicsContext?): GraphicsLayer? {
+        if (context == null) return null
+        return preview ?: context.createGraphicsLayer().also { preview = it }
     }
+
+    fun image(context: GraphicsContext?): GraphicsLayer? {
+        if (context == null) return null
+        return image ?: context.createGraphicsLayer().also { image = it }
+    }
+
+    fun release(context: GraphicsContext) {
+        preview?.let(context::releaseGraphicsLayer)
+        image?.let(context::releaseGraphicsLayer)
+        preview = null
+        image = null
+    }
+}
+
+private fun adjustToAspectRatio(
+    constraints: Constraints,
+    width: Int,
+    height: Int,
+    ratio: Float,
+): IntSize {
+    var adjustedWidth = width
+    var adjustedHeight = height
+    var widthAdjusted = false
+    if (!constraints.hasFixedWidth) {
+        val desiredWidth = (ratio * height).toInt()
+        if (constraints.hasFixedHeight) {
+            adjustedWidth = constraints.constrainWidth(desiredWidth)
+        }
+        if (desiredWidth <= adjustedWidth) {
+            adjustedWidth = constraints.constrainWidth(desiredWidth)
+            widthAdjusted = true
+        }
+    }
+    if (!widthAdjusted && !constraints.hasFixedHeight) {
+        val desiredHeight = (adjustedWidth / ratio).toInt()
+        if (constraints.hasFixedWidth) {
+            adjustedHeight = constraints.constrainHeight(desiredHeight)
+        }
+        if (desiredHeight <= adjustedHeight) {
+            adjustedHeight = constraints.constrainHeight(desiredHeight)
+        }
+    }
+    return IntSize(adjustedWidth, adjustedHeight)
 }
 
 private fun Painter.finiteIntrinsicSize(): Size? = intrinsicSize.takeIf {

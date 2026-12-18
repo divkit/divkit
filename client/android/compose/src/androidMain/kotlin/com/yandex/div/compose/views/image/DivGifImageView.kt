@@ -3,6 +3,7 @@ package com.yandex.div.compose.views.image
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.yandex.div.compose.expressions.observedValue
+import com.yandex.div.compose.images.ImageFilters
 import com.yandex.div.compose.images.observedContentScale
 import com.yandex.div.compose.utils.observedAlignment
 import com.yandex.div.compose.utils.toAndroidUri
@@ -26,7 +27,7 @@ private fun DivGifImage.observedParams(): DivImageParams {
         imageUrl = gifUrl?.observedValue()?.toAndroidUri(),
         contentScale = scale.observedContentScale(),
         alignment = observedAlignment(contentAlignmentHorizontal, contentAlignmentVertical),
-        transformations = emptyList(),
+        filters = ImageFilters.None,
         colorFilter = null,
         highPriorityPreview = null,
         placeholderColor = placeholderColor,

@@ -13,6 +13,4 @@ internal class TransformationFactory(
     fun createBlur(radiusDp: Int, density: Float): Transformation {
         return BlurTransformation(context, radiusDp, density)
     }
-
-    fun createRtlMirror(): Transformation = RtlMirrorTransformation
 }

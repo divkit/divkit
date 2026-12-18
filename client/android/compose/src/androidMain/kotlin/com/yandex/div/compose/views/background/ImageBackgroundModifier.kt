@@ -7,14 +7,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.unit.IntSize
 import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.images.ImageRequestParams
+import com.yandex.div.compose.images.drawFilteredImage
 import com.yandex.div.compose.images.observedContentScale
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
-import com.yandex.div.compose.images.transformations.observedTransformations
+import com.yandex.div.compose.images.transformations.observedFallbackTransformations
+import com.yandex.div.compose.images.transformations.observedImageFilters
 import com.yandex.div.compose.utils.observedAlignment
 import com.yandex.div.compose.utils.toAndroidUri
 import com.yandex.div.model.DivImageBackground
@@ -30,11 +33,13 @@ internal fun Modifier.imageBackground(data: DivImageBackground): Modifier {
         data.contentAlignmentVertical
     )
 
+    val filters = data.filters.observedImageFilters()
+    val blurLayer = if (filters.needsBlurLayer) rememberGraphicsLayer() else null
     val painter = rememberNetworkRestoringImagePainter(
         model = rememberImageRequest(
             ImageRequestParams(
                 data = data.imageUrl.observedValue().toAndroidUri(),
-                transformations = data.filters.observedTransformations()
+                transformations = filters.observedFallbackTransformations()
             )
         )
     )
@@ -55,8 +60,9 @@ internal fun Modifier.imageBackground(data: DivImageBackground): Modifier {
             )
 
             translate(alignedOffset.x.toFloat(), alignedOffset.y.toFloat()) {
-                with(painter) {
-                    draw(size = Size(scaledWidth, scaledHeight), alpha = imageAlpha)
+                val scaledSize = Size(scaledWidth, scaledHeight)
+                drawFilteredImage(filters, scaledSize, blurLayer) { imageSize ->
+                    with(painter) { draw(size = imageSize, alpha = imageAlpha) }
                 }
             }
         }
