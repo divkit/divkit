@@ -3,7 +3,6 @@ package com.yandex.div.compose
 import androidx.compose.runtime.mutableStateOf
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.di.DivLocalComponent
-import com.yandex.div.compose.expressions.AndroidExpressionCacheResolver
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
 import com.yandex.div.compose.expressions.ExpressionCache
 import com.yandex.div.compose.images.transformations.TransformationFactory
@@ -66,7 +65,7 @@ internal fun mockLocalComponent(
         variableProvider = variableProvider
     )
     val actionHandlingContext = createActionHandlingContext(expressionResolver)
-    val expressionCache = ExpressionCache(AndroidExpressionCacheResolver(expressionResolver))
+    val expressionCache = ExpressionCache(expressionResolver)
     return mock<DivLocalComponent> {
         on { this.actionHandlingContext } doReturn actionHandlingContext
         on { this.expressionCache } doReturn expressionCache

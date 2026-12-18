@@ -2,15 +2,11 @@ package com.yandex.div.compose.di
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.context.LocalDivViewContext
-import com.yandex.div.compose.expressions.DivComposeExpressionResolver
-import com.yandex.div.compose.expressions.ExpressionCache
 import com.yandex.div.compose.triggers.DivTriggerStorage
 import com.yandex.div.compose.triggers.onComposition
-import com.yandex.div.compose.variables.DivVariableAdapter
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivBase
@@ -21,18 +17,14 @@ import dev.zacsweers.metro.Provides
 @DivLocalScope
 @GraphExtension(
     bindingContainers = [
-        DivLocalModule::class
+        DivLocalModule::class,
+        DivLocalPlatformModule::class,
     ]
 )
-internal interface DivLocalComponent : DivViewDependencies {
+internal actual interface DivLocalComponent : DivLocalDependencies, DivViewPlatformDependencies {
 
     val actionHandlingContext: DivActionHandlingContext
-    val expressionCache: ExpressionCache
-    val expressionResolver: DivComposeExpressionResolver
-    val functionProvider: FunctionProviderDecorator
     val triggerStorage: DivTriggerStorage
-    val variableAdapter: DivVariableAdapter
-    val variableProvider: VariableAndConstantProvider
 
     @GraphExtension.Factory
     interface Builder {
@@ -48,17 +40,6 @@ internal fun DivLocalComponent.handleActions(
     source: DivActionSource,
 ) {
     actionHandler.handle(actionHandlingContext, actions, source)
-}
-
-/**
- * An element with its own variables, functions or triggers is resolved in its own scope.
- */
-internal val DivBase.declaresLocalScope: Boolean
-    get() = !variables.isNullOrEmpty() || !functions.isNullOrEmpty() ||
-        !variableTriggers.isNullOrEmpty()
-
-internal val LocalComponent = staticCompositionLocalOf<DivLocalComponent> {
-    error("DivLocalComponent not provided")
 }
 
 @Composable
@@ -82,15 +63,4 @@ internal inline fun WithLocalComponent(
     CompositionLocalProvider(LocalComponent provides component) {
         content()
     }
-}
-
-@Composable
-internal inline fun WithLocalComponent(
-    component: DivLocalComponent?,
-    crossinline content: @Composable () -> Unit,
-) {
-    if (component == null || component === LocalComponent.current) {
-        return content()
-    }
-    CompositionLocalProvider(LocalComponent provides component) { content() }
 }

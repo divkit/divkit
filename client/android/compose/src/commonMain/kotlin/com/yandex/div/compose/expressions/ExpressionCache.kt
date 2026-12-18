@@ -4,7 +4,12 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.mutableStateOf
 import com.yandex.div.compose.di.DivLocalScope
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.runtime.expression.ExpressionResolver
+import com.yandex.div.runtime.expression.evaluate
+import com.yandex.div.runtime.expression.observe
 import dev.zacsweers.metro.Inject
+import kotlin.reflect.KClass
 
 /**
  * Shares an observed value within one resolver scope. Each key must identify both the expression
@@ -13,16 +18,12 @@ import dev.zacsweers.metro.Inject
  */
 @DivLocalScope
 @Inject
-internal class ExpressionCache(private val resolver: Resolver) {
+internal class ExpressionCache(private val expressionResolver: ExpressionResolver) {
 
-    interface Resolver {
-        fun <T : Any> evaluate(key: Key<T>): T
-
-        fun <T : Any> observe(key: Key<T>, onChange: (T) -> Unit): AutoCloseable
-    }
-
-    /** Identifies an expression in the resolver bound to this cache. */
-    interface Key<T : Any>
+    data class Key<T : Any>(
+        val rawExpression: String,
+        val valueType: KClass<T>,
+    )
 
     class Entry<T : Any>(
         val key: Key<T>,
@@ -37,13 +38,17 @@ internal class ExpressionCache(private val resolver: Resolver) {
     private val entries = HashMap<Key<*>, Entry<*>>()
 
     @Suppress("UNCHECKED_CAST")
-    fun <T : Any> getOrCreate(key: Key<T>): ExpressionCacheRef<T> {
+    fun <T : Any> getOrCreate(
+        expression: Expression<T>,
+        valueType: KClass<T>,
+    ): ExpressionCacheRef<T> {
+        val key = Key(expression.rawValue.toString(), valueType)
         val entry = entries.getOrPut(key) {
             Entry(
                 key = key,
-                initialValue = resolver.evaluate(key),
+                initialValue = expression.evaluate(expressionResolver),
             ).also { entry ->
-                entry.subscription = resolver.observe(key) { value ->
+                entry.subscription = expression.observe(expressionResolver) { value ->
                     entry.state.value = value
                 }
             }

@@ -20,11 +20,7 @@ import com.yandex.div.core.type.Color as DivColor
 class ExpressionCacheTest {
     private val variableController = DivVariableController()
 
-    private val expressionResolver = createExpressionResolver(
-        variableController = variableController
-    )
-
-    private val resolver = spy(AndroidExpressionCacheResolver(expressionResolver))
+    private val resolver = spy(createExpressionResolver(variableController = variableController))
     private val cache = ExpressionCache(resolver)
 
     private inline fun <reified T : Any> ExpressionCache.getOrCreate(
@@ -50,7 +46,7 @@ class ExpressionCacheTest {
         val ref2 = cache.getOrCreate(expression2)
         ref2.onRemembered()
 
-        verify(resolver).evaluate(any<ExpressionCache.Key<String>>())
+        verify(resolver).evaluate(any<Expression<String>>())
     }
 
     @Test
@@ -62,7 +58,7 @@ class ExpressionCacheTest {
         ref1.onRemembered()
         ref2.onRemembered()
 
-        verify(resolver).observe(any<ExpressionCache.Key<String>>(), any())
+        verify(resolver).observe(any<Expression<String>>(), any())
     }
 
     @Test
@@ -174,7 +170,7 @@ class ExpressionCacheTest {
         ref.onAbandoned()
         cache.getOrCreate(expression)
 
-        verify(resolver).evaluate(any<ExpressionCache.Key<String>>())
+        verify(resolver).evaluate(any<Expression<String>>())
     }
 
     @Test
