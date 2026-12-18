@@ -17,7 +17,6 @@ dependencies {
     api(libs.lottie.compose)
 
     implementation(project(":compose"))
-    implementation(project(":div-core"))
     implementation(project(":parser-json"))
 
     implementation(platform(libs.androidx.compose.bom))
