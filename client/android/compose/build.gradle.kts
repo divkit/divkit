@@ -49,7 +49,6 @@ kotlin {
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
 
             implementation(project(":coil-core"))
-            implementation(project(":div-core"))
 
             implementation(libs.androidx.compose.material3)
             implementation(libs.androidx.core)

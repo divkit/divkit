@@ -9,11 +9,11 @@ import android.widget.Chronometer
 import android.widget.EditText
 import androidx.core.view.children
 import com.yandex.div.core.Div2Context
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.core.DivKit
 import com.yandex.div.core.DivViewFacade
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.test.crossplatform.SightActionRecorder
 import com.yandex.div2.DivSightAction
 import com.yandex.divkit.demo.Container

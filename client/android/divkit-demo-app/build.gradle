@@ -95,6 +95,7 @@ dependencies {
     implementation project(path: ':logging')
     implementation project(path: ':network-ktor')
     implementation project(path: ':parser-json')
+    implementation project(path: ':render-common')
     implementation project(path: ':test-utils')
     implementation project(path: ':utils')
 

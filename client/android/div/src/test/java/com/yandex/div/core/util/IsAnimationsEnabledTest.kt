@@ -3,10 +3,10 @@ package com.yandex.div.core.util
 import android.os.Build
 import android.provider.Settings
 import com.yandex.div.core.Div2Context
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.core.DivConfiguration
 import com.yandex.div.core.images.DivImageLoader
 import com.yandex.div.core.view2.Div2View
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.test.testContextThemeWrapper
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertFalse

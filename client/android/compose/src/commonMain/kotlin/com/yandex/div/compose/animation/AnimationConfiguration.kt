@@ -3,11 +3,11 @@ package com.yandex.div.compose.animation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import kotlinx.coroutines.flow.StateFlow
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 
 internal class AnimationConfiguration(
     private val systemAnimationsEnabled: () -> Boolean,
-    private val provider: Provider,
+    private val provider: DivAnimationsEnabledProvider,
 ) {
     val isEnabled: Boolean
         get() = systemAnimationsEnabled() && provider.isAnimationsEnabled()
@@ -16,11 +16,5 @@ internal class AnimationConfiguration(
     fun isEnabledAsState(): Boolean {
         val enabled by provider.animationsEnabled.collectAsState()
         return systemAnimationsEnabled() && enabled
-    }
-
-    interface Provider {
-        val animationsEnabled: StateFlow<Boolean>
-
-        fun isAnimationsEnabled(): Boolean = animationsEnabled.value
     }
 }

@@ -15,6 +15,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":core"))
             api(project(":model"))
+            api(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
             api(libs.androidx.core)

@@ -22,7 +22,6 @@ import com.yandex.div.compose.DivView
 import com.yandex.div.compose.LocalDivContext
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivAnimationInterpolator
@@ -40,6 +39,7 @@ import com.yandex.div.model.DivTooltip
 import com.yandex.div.model.DivTransitionTrigger
 import com.yandex.div.model.DivVisibility
 import com.yandex.div.model.expression.Expression
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.test.model.action

@@ -12,7 +12,6 @@ import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
 import com.yandex.div.compose.utils.gradient.LinearGradientBrush
 import com.yandex.div.compose.utils.gradient.RadialGradientBrush
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivAnimatedTextGradient
 import com.yandex.div.model.DivRadialGradient
@@ -21,6 +20,7 @@ import com.yandex.div.model.DivText
 import com.yandex.div.model.DivTextGradient
 import com.yandex.div.model.expression.ConstantExpressionList
 import com.yandex.div.model.expression.Expression
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.render.common.gradient.AnimatedGradientMath
 import com.yandex.div.test.model.animatedTextGradient
 import com.yandex.div.test.model.data

@@ -15,7 +15,7 @@ import com.yandex.div.compose.images.AndroidImageLoaderConfiguration
 import com.yandex.div.compose.images.PlatformImageLoaderConfiguration
 import com.yandex.div.compose.tooltips.AndroidTooltipDrawObserverFactory
 import com.yandex.div.compose.tooltips.TooltipDrawObserverFactory
-import com.yandex.div.core.DivAnimationsEnabledProvider
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.render.common.animation.SystemAnimationConfiguration
 import com.yandex.div.storage.StoredValuesRepository
 import com.yandex.div.storage.createAndroidStoredValuesRepository
@@ -53,13 +53,7 @@ internal interface DivContextPlatformModule {
             animationsEnabledProvider: DivAnimationsEnabledProvider,
         ): AnimationConfiguration = AnimationConfiguration(
             systemAnimationsEnabled = SystemAnimationConfiguration(context)::isEnabled,
-            provider = object : AnimationConfiguration.Provider {
-                override val animationsEnabled get() = animationsEnabledProvider.animationsEnabled
-
-                override fun isAnimationsEnabled(): Boolean {
-                    return animationsEnabledProvider.isAnimationsEnabled()
-                }
-            },
+            provider = animationsEnabledProvider,
         )
 
         @DivContextScope

@@ -29,7 +29,6 @@ import com.yandex.div.compose.mockLocalComponent
 import com.yandex.div.compose.setContentWithDivContext
 import com.yandex.div.compose.views.DivVisibilityState
 import com.yandex.div.compose.views.observeDivVisibility
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivAnimationInterpolator
 import com.yandex.div.model.DivAppearanceTransition
@@ -41,6 +40,7 @@ import com.yandex.div.model.DivState
 import com.yandex.div.model.DivTransitionSelector
 import com.yandex.div.model.DivVisibility
 import com.yandex.div.model.DivWrapContentSize
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.test.model.constant

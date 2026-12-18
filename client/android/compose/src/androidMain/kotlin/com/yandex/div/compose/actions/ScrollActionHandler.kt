@@ -4,10 +4,10 @@ import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.scroll.ScrollTarget
 import com.yandex.div.compose.scroll.ScrollTargetStorage
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.model.DivActionScrollBy
 import com.yandex.div.model.DivActionScrollDestination
 import com.yandex.div.model.DivActionScrollTo
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 

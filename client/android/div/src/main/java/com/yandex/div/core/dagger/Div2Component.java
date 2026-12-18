@@ -9,7 +9,6 @@ import androidx.annotation.StyleRes;
 import com.yandex.div.core.Div2Logger;
 import com.yandex.div.core.DivActionHandler;
 import com.yandex.div.core.DivActionPerformer;
-import com.yandex.div.core.DivAnimationsEnabledProvider;
 import com.yandex.div.core.DivCompatibilityFeatures;
 import com.yandex.div.core.DivConfiguration;
 import com.yandex.div.core.DivCreationTracker;
@@ -47,6 +46,7 @@ import com.yandex.div.histogram.reporter.HistogramReporter;
 import com.yandex.div.internal.core.VariableMutationHandler;
 import com.yandex.div.internal.viewpool.optimization.PerformanceDependentSessionProfiler;
 import com.yandex.div.internal.viewpool.optimization.ViewPreCreationProfileRepository;
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider;
 import com.yandex.yatagan.BindsInstance;
 import com.yandex.yatagan.Component;
 

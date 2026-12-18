@@ -1,6 +1,6 @@
 package com.yandex.divkit.demo.div
 
-import com.yandex.div.core.DivAnimationsEnabledProvider
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 

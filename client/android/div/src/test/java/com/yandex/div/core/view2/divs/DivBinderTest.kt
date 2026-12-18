@@ -2,7 +2,6 @@ package com.yandex.div.core.view2.divs
 
 import com.yandex.div.DivDataTag
 import com.yandex.div.core.DivActionPerformer
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.core.DivCustomContainerViewAdapter
 import com.yandex.div.core.dagger.Div2Component
 import com.yandex.div.core.dagger.Div2ViewComponent
@@ -22,6 +21,7 @@ import com.yandex.div.internal.core.DivBlock
 import com.yandex.div.internal.viewpool.PseudoViewPool
 import com.yandex.div.internal.viewpool.ViewPreCreationProfile
 import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import org.mockito.Mockito
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull

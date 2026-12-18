@@ -6,12 +6,12 @@ import com.yandex.div.compose.actionData
 import com.yandex.div.compose.createActionHandlingContext
 import com.yandex.div.compose.scroll.ScrollTarget
 import com.yandex.div.compose.scroll.ScrollTargetStorage
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivActionScrollBy
 import com.yandex.div.model.DivActionScrollDestination
 import com.yandex.div.model.IndexDestination
 import com.yandex.div.model.OffsetDestination
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.action.DivUntypedAction
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.test.model.action

@@ -21,6 +21,7 @@ import com.yandex.div.core.state.DivStateChangeListener;
 import com.yandex.div.core.view2.divs.widgets.DivRecyclerView;
 import com.yandex.div.internal.viewpool.ViewPoolProfiler;
 import com.yandex.div.internal.viewpool.ViewPreCreationProfile;
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider;
 import com.yandex.div.state.DivStateCache;
 import com.yandex.div.state.InMemoryDivStateCache;
 import com.yandex.yatagan.Module;

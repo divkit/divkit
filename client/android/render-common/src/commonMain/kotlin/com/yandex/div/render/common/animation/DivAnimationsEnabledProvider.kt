@@ -1,7 +1,8 @@
-package com.yandex.div.core
+package com.yandex.div.render.common.animation
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.jvm.JvmField
 
 public interface DivAnimationsEnabledProvider {
 

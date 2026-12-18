@@ -3,10 +3,10 @@ package com.yandex.div.core.view2.animations
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.DivDataTag
 import com.yandex.div.core.Div2Context
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.core.DivConfiguration
 import com.yandex.div.core.expression.ExpressionResolverImpl
 import com.yandex.div.core.view2.Div2View
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.test.data.action
 import com.yandex.div.test.data.animatorStartAction
 import com.yandex.div.test.data.container

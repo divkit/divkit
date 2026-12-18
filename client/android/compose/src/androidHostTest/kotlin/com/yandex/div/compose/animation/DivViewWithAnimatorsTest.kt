@@ -18,7 +18,6 @@ import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.setContent
 import com.yandex.div.compose.setContentWithDivContext
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.core.type.Color
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivActionTyped
@@ -26,6 +25,7 @@ import com.yandex.div.model.DivAnimationDirection
 import com.yandex.div.model.DivAnimationInterpolator
 import com.yandex.div.model.DivAnimator
 import com.yandex.div.model.DivTrigger
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.test.model.action

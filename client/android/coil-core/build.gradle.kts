@@ -15,7 +15,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":div-core"))
+    implementation(project(":core"))
     implementation(libs.coil.core)
     implementation(libs.coil.gif)
 

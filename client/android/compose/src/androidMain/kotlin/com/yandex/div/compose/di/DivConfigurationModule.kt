@@ -13,8 +13,8 @@ import com.yandex.div.compose.observer.DivComponentObserver
 import com.yandex.div.compose.tooltips.DivTooltipRestrictor
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPreloader
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.core.network.DivNetworkClient
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.variable.DivVariableController
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Named

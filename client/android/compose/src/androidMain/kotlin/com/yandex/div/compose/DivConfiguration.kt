@@ -17,8 +17,8 @@ import com.yandex.div.compose.tooltips.DivTooltipShowParams
 import com.yandex.div.compose.video.DisabledVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPreloader
-import com.yandex.div.core.DivAnimationsEnabledProvider
 import com.yandex.div.core.network.DivNetworkClient
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.variable.DivVariableController
 
 /**

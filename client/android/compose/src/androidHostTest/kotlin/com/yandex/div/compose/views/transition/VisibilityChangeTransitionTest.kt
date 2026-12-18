@@ -27,6 +27,7 @@ import com.yandex.div.model.DivFadeTransition
 import com.yandex.div.model.DivScaleTransition
 import com.yandex.div.model.DivSlideTransition
 import com.yandex.div.model.DivVisibility
+import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.render.common.animation.SystemAnimationConfiguration
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
@@ -58,7 +59,7 @@ class VisibilityChangeTransitionTest {
         whenever(visibilityTransitionStorage) doReturn VisibilityTransitionStorage()
         whenever(animationConfiguration) doReturn AnimationConfiguration(
             systemAnimationsEnabled = SystemAnimationConfiguration(RuntimeEnvironment.getApplication())::isEnabled,
-            provider = object : AnimationConfiguration.Provider {
+            provider = object : DivAnimationsEnabledProvider {
                 override val animationsEnabled = this@VisibilityChangeTransitionTest.animationsEnabled
             },
         )
