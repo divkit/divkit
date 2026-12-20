@@ -1,17 +1,22 @@
 package com.yandex.div.compose.variables
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.collection.ItemVariableProvider
 import com.yandex.div.compose.rootVariableProvider
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
-import org.junit.runner.RunWith
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class ScopedVariableProviderTest {
     private val ancestor = DivVariableController()
     private val controller = DivVariableController(ancestor)
@@ -20,6 +25,12 @@ class ScopedVariableProviderTest {
         mapOf("value" to 2L, "other" to 3L),
     )
     private val provider = ScopedVariableProvider(controller, parent)
+
+    @BeforeTest
+    fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun resetMain() = Dispatchers.resetMain()
 
     @Test
     fun `undeclared variable reads the parent even when an ancestor declares the same name`() {

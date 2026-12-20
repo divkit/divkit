@@ -1,20 +1,25 @@
 package com.yandex.div.compose.layoutprovider
 
 import androidx.compose.runtime.BroadcastFrameClock
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.createExpressionResolver
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import org.junit.runner.RunWith
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class LayoutProviderStorageTest {
     private val reporter = TestReporter()
     private val storage = LayoutProviderStorage(reporter)
@@ -22,21 +27,29 @@ class LayoutProviderStorageTest {
     private val frameClock = BroadcastFrameClock()
     private val testScope = TestScope(frameClock)
 
-    private val variableController = DivVariableController().apply {
-        declare(widthVariable)
-    }
+    private val variableController = DivVariableController()
 
     private val expressionResolver = createExpressionResolver(
         reporter = reporter,
         variableController = variableController,
     )
 
-    private val width = rememberVariableHandler("width")
+    private lateinit var width: LayoutProviderStorage.VariableHandler
 
     private var frameTimeNanos = 0L
 
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScope.testScheduler))
+        variableController.declare(widthVariable)
+        width = rememberVariableHandler("width")
+    }
+
+    @AfterTest
+    fun resetMain() = Dispatchers.resetMain()
+
     @Test
-    fun `getVariableHandler() reports an error if variable is missing`() {
+    fun `getVariableHandler reports an error if variable is missing`() {
         reporter.failOnError = false
 
         val result = storage.getVariableHandler("missing", expressionResolver)
@@ -46,7 +59,7 @@ class LayoutProviderStorageTest {
     }
 
     @Test
-    fun `getVariableHandler() reports an error if variable is not an integer variable`() {
+    fun `getVariableHandler reports an error if variable is not an integer variable`() {
         reporter.failOnError = false
 
         variableController.declare(Variable.StringVariable("text", ""))

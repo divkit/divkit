@@ -1,20 +1,31 @@
 package com.yandex.div.compose.collection
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.rootVariableProvider
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
-import org.junit.runner.RunWith
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class ItemVariableProviderTest {
     private val controller = DivVariableController()
     private val provider = ItemVariableProvider(
         rootVariableProvider(controller),
         mapOf("first" to 1L, "second" to 2L),
     )
+
+    @BeforeTest
+    fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun resetMain() = Dispatchers.resetMain()
 
     @Test
     fun `constants shadow controller variables with the same name`() {

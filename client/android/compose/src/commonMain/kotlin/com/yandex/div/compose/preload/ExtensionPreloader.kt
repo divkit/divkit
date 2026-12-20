@@ -13,6 +13,7 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlin.jvm.JvmSuppressWildcards
 
 @DivContextScope
 @Inject

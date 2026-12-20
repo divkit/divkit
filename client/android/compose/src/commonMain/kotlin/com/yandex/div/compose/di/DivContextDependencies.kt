@@ -11,6 +11,7 @@ import com.yandex.div.compose.font.LineMetricsCache
 import com.yandex.div.compose.images.ImagePreviewDecoder
 import com.yandex.div.compose.images.ImageRequestFactory
 import com.yandex.div.compose.internal.DivDebugConfiguration
+import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.model.DivExtension
 import com.yandex.div.runtime.variable.DivVariableController
 import dev.zacsweers.metro.Named
@@ -26,6 +27,7 @@ internal interface DivContextDependencies {
     val imageRequestFactory: ImageRequestFactory
     val inputFocus: InputFocus
     val lineMetricsCache: LineMetricsCache
+    val playerFactory: DivVideoPlayerFactory
     val reporter: DivReporter
     val wildcardExtensions: List<Pair<DivExtension, DivExtensionHandler>>
 

@@ -8,6 +8,7 @@ import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.model.DivSizeUnit
 import com.yandex.div.model.expression.Expression
+import kotlin.jvm.JvmName
 
 @Composable
 internal fun Expression<Long>.observedDpValue(): Dp {

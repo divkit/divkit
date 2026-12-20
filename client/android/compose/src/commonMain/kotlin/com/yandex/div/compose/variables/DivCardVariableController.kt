@@ -1,8 +1,6 @@
 package com.yandex.div.compose.variables
 
 import androidx.annotation.MainThread
-import com.yandex.div.compose.DivConfiguration
-import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
@@ -17,13 +15,11 @@ import dev.zacsweers.metro.Named
  * Gives the application access to the variables of a single card.
  *
  * Variables are resolved in the card root scope: variables declared in `card.variables` first,
- * then variables of [DivConfiguration.variableController]. Variables declared on nested elements
+ * then variables of the host variable controller. Variables declared on nested elements
  * are not reachable.
  *
- * The controller is bound to one card context. After [DivContext.clearViewContext] for that card
+ * The controller is bound to one card context. After `DivContext.clearViewContext` for that card
  * the controller is released: [get] returns `null` and [set] returns `false`.
- *
- * @see DivContext.getVariableController
  */
 @ExperimentalApi
 @DivViewScope

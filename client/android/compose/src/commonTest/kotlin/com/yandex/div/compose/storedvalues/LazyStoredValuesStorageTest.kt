@@ -1,10 +1,8 @@
 package com.yandex.div.compose.storedvalues
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.runtime.storedvalue.StoredValue
 import com.yandex.div.runtime.storedvalue.StoredValueScope
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -16,7 +14,6 @@ import kotlin.time.TestTimeSource
 import kotlin.time.asClock
 
 @OptIn(ExperimentalTime::class)
-@RunWith(AndroidJUnit4::class)
 class LazyStoredValuesStorageTest {
     private val reporter = TestReporter()
     private val repository = TestStoredValuesRepository()
@@ -30,12 +27,12 @@ class LazyStoredValuesStorageTest {
     )
 
     @Test
-    fun `getValue() returns null if value is not present`() {
+    fun `getValue returns null if value is not present`() {
         assertNull(getValue("unknown"))
     }
 
     @Test
-    fun `setValue() sets string value`() {
+    fun `setValue sets string value`() {
         storage.setValue(
             value = StoredValue.StringStoredValue(name = "value", value = "stored value"),
             scope = StoredValueScope.Global,
@@ -46,7 +43,7 @@ class LazyStoredValuesStorageTest {
     }
 
     @Test
-    fun `setValue() sets double value`() {
+    fun `setValue sets double value`() {
         storage.setValue(
             value = StoredValue.DoubleStoredValue(name = "value", value = 123.45),
             scope = StoredValueScope.Global,
@@ -57,7 +54,7 @@ class LazyStoredValuesStorageTest {
     }
 
     @Test
-    fun `setValue() updates string value`() {
+    fun `setValue updates string value`() {
         storage.setValue(
             value = StoredValue.StringStoredValue(name = "value", value = "stored value"),
             scope = StoredValueScope.Global,
@@ -74,7 +71,7 @@ class LazyStoredValuesStorageTest {
     }
 
     @Test
-    fun `setValue() updates value with different value type`() {
+    fun `setValue updates value with different value type`() {
         storage.setValue(
             value = StoredValue.StringStoredValue(name = "value", value = "stored value"),
             scope = StoredValueScope.Global,
@@ -118,7 +115,7 @@ class LazyStoredValuesStorageTest {
     }
 
     @Test
-    fun `setValue() generates correct repository id for global value`() {
+    fun `setValue generates correct repository id for global value`() {
         storage.setValue(
             value = StoredValue.StringStoredValue(name = "value1", value = "stored value"),
             scope = StoredValueScope.Global,
@@ -129,7 +126,7 @@ class LazyStoredValuesStorageTest {
     }
 
     @Test
-    fun `setValue() generates correct repository id for card value`() {
+    fun `setValue generates correct repository id for card value`() {
         storage.setValue(
             value = StoredValue.StringStoredValue(name = "value1", value = "stored value"),
             scope = StoredValueScope.Card,
@@ -140,7 +137,7 @@ class LazyStoredValuesStorageTest {
     }
 
     @Test
-    fun `getValue() returns null when value is expired`() {
+    fun `getValue returns null when value is expired`() {
         storage.setValue(
             value = StoredValue.StringStoredValue(name = "value", value = "stored value"),
             scope = StoredValueScope.Global,
@@ -157,7 +154,7 @@ class LazyStoredValuesStorageTest {
     }
 
     @Test
-    fun `setValue() updates lifetime`() {
+    fun `setValue updates lifetime`() {
         storage.setValue(
             value = StoredValue.StringStoredValue(name = "value", value = "stored value"),
             scope = StoredValueScope.Global,

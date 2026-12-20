@@ -1,6 +1,5 @@
 package com.yandex.div.compose.expressions
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.collection.ItemVariableProvider
 import com.yandex.div.compose.createExpressionResolver
 import com.yandex.div.compose.rootVariableProvider
@@ -8,11 +7,17 @@ import com.yandex.div.runtime.expression.observeWithInitialValue
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.test.model.expression
-import org.junit.runner.RunWith
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class ItemExpressionResolverTest {
     private val controller = DivVariableController()
     private val provider = ItemVariableProvider(
@@ -20,6 +25,12 @@ class ItemExpressionResolverTest {
         mapOf("index" to 0L),
     )
     private val resolver = createExpressionResolver(variableProvider = provider)
+
+    @BeforeTest
+    fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun resetMain() = Dispatchers.resetMain()
 
     // `other` makes the resolver observe the controller, so only the constant check in
     // onVariableChanged keeps the shadowed `index` from notifying.

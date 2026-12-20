@@ -1,8 +1,8 @@
 package com.yandex.div.compose.views.indicator
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class NormalizePagerPositionTest {
 
@@ -54,10 +54,10 @@ class NormalizePagerPositionTest {
     @Test
     fun `offset is clamped below 1 even at the boundary`() {
         val (_, forwardOffset) = normalizePagerPosition(rawPage = 0, rawOffset = -1f, itemsCount = ITEMS)
-        assertTrue("negative branch must clamp below 1", forwardOffset < 1f)
+        assertTrue(forwardOffset < 1f, "negative branch must clamp below 1")
 
         val (_, backwardOffset) = normalizePagerPosition(rawPage = 1, rawOffset = 0.000001f, itemsCount = ITEMS)
-        assertTrue("positive branch must clamp below 1", backwardOffset < 1f)
+        assertTrue(backwardOffset < 1f, "positive branch must clamp below 1")
     }
 
     @Test

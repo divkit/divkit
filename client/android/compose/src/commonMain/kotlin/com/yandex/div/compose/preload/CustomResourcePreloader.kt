@@ -4,6 +4,7 @@ import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.custom.DivCustomViewFactory
 import com.yandex.div.compose.di.DivContextScope
 import dev.zacsweers.metro.Inject
+import kotlin.jvm.JvmSuppressWildcards
 
 @DivContextScope
 @Inject
