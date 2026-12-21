@@ -63,13 +63,11 @@ internal class CurrencyInputMask(
         super.overrideRawValue(newRawValue)
     }
 
-    override fun applyChangeFrom(newValue: String, position: Int?) {
-        if (newValue == value) return
-
-        val diff = TextDiff.build(value, newValue.withNbsp)
+    override fun applyTextChange(currentValue: String, newValue: String, position: Int?) {
+        val diff = TextDiff.build(currentValue, newValue.withNbsp)
 
         val decimalSeparator = decimalFormatSymbols.decimalSeparator
-        val oldSeparatorIndex = value.indexOfLast { it == decimalSeparator }
+        val oldSeparatorIndex = currentValue.indexOfLast { it == decimalSeparator }
         val newSeparatorIndex = newValue.indexOfLast { it == decimalSeparator }
         val needInvalidateMask = oldSeparatorIndex != newSeparatorIndex ||
                 (oldSeparatorIndex == -1 && newSeparatorIndex == -1)
@@ -93,12 +91,15 @@ internal class CurrencyInputMask(
 
         replaceChars(clearedValue, 0)
 
+        val formattedValue = value
         cursorPosition =
-            if (value.length > diff.start && value[diff.start] == decimalFormatSymbols.groupingSeparator) {
+            if (formattedValue.length > diff.start &&
+                formattedValue[diff.start] == decimalFormatSymbols.groupingSeparator
+            ) {
                 position ?: cursorPosition
             } else {
-                abs(value.length - (newValue.length - (position ?: cursorPosition)))
-            }.coerceAtMost(value.length)
+                abs(formattedValue.length - (newValue.length - (position ?: cursorPosition)))
+            }.coerceAtMost(formattedValue.length)
     }
 
     private fun NumberFormat.clearFormatter(): NumberFormat {

@@ -12,10 +12,8 @@ internal class PhoneInputMask(
         super.overrideRawValue(newRawValue)
     }
 
-    override fun applyChangeFrom(newValue: String, position: Int?) {
-        if (newValue == value) return
-
-        val textDiff = TextDiff.build(value, newValue).let { initialDiff ->
+    override fun applyTextChange(currentValue: String, newValue: String, position: Int?) {
+        val textDiff = TextDiff.build(currentValue, newValue).let { initialDiff ->
             if (position == null) return@let initialDiff
             TextDiff(
                 start = (position - initialDiff.added).coerceAtLeast(0),

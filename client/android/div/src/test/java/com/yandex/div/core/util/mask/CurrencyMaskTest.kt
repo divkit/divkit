@@ -49,6 +49,26 @@ class CurrencyMaskTest {
     }
 
     @Test
+    fun `replacing a digit with itself updates the cursor position`() {
+        val currencyMask = createCurrencyMask()
+        currencyMask.overrideRawValue("123")
+
+        currencyMask.applyChangeFrom("123", 2)
+
+        currencyMask.assertMask("123", 2)
+    }
+
+    @Test
+    fun `reapplying unchanged text without a position preserves the cursor`() {
+        val currencyMask = createCurrencyMask()
+        currencyMask.applyChangeFrom("123", 2)
+
+        currencyMask.applyChangeFrom("123")
+
+        currencyMask.assertMask("123", 2)
+    }
+
+    @Test
     fun `remove one decimal`() {
         val currencyMask = createCurrencyMask().withValue("12345")
 

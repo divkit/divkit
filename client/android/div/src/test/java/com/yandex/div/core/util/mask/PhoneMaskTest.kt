@@ -62,6 +62,16 @@ class PhoneMaskTest {
     }
 
     @Test
+    fun `replacing a digit with itself updates the cursor position`() {
+        val phoneMask = createPhoneMask()
+        phoneMask.overrideRawValue("123")
+
+        phoneMask.applyChangeFrom("+1 (23", 5)
+
+        phoneMask.assertMask("+1 (23", 5)
+    }
+
+    @Test
     fun `remove one decimal without mask changing`() {
         val phoneMask = createPhoneMask().withValue("8 (950) ")
 

@@ -329,11 +329,18 @@ internal class DivInputBinder @Inject constructor(
         removeAfterTextChangeListener()
 
         var inputMask: BaseInputMask? = null
+        var pendingMaskText: String? = null
         observeMask(div, resolver, divView) {
             inputMask = it
             inputMask?.let { mask ->
-                if (text?.toString() != mask.value) {
-                    setText(mask.value)
+                val formatted = mask.value
+                if (text?.toString() != formatted) {
+                    pendingMaskText = formatted
+                    try {
+                        setText(formatted)
+                    } finally {
+                        pendingMaskText = null
+                    }
                 }
                 setSelection(mask.cursorPosition.coerceIn(0, length()))
             }
@@ -360,7 +367,7 @@ internal class DivInputBinder @Inject constructor(
             primaryVariable = div.textVariable
         }
 
-        val callbacks = createCallbacks(resolver, inputMask, inputFilters, secondaryVariable)
+        val callbacks = createCallbacks(resolver, inputMask, inputFilters, secondaryVariable) { pendingMaskText }
         addSubscription(variableBinder.bindVariable(primaryVariable, resolver, divView.errorCollector, callbacks))
 
         observeValidators(div, resolver, divView)
@@ -371,6 +378,7 @@ internal class DivInputBinder @Inject constructor(
         inputMask: BaseInputMask?,
         filters: InputFiltersHolder?,
         secondaryVariable: String?,
+        pendingMaskText: () -> String?,
     ) = object : TwoWayStringVariableBinder.Callbacks {
 
         private var applyingText = false
@@ -428,7 +436,10 @@ internal class DivInputBinder @Inject constructor(
             val fieldValue = editable?.toString() ?: ""
 
             inputMask?.run {
-                applyChangeFrom(text?.toString() ?: "", selectionStart)
+                // setText from observeMask notifies us before it restores the cursor.
+                if (fieldValue != pendingMaskText()) {
+                    applyChangeFrom(fieldValue, selectionStart)
+                }
                 val formatted = value
                 if (formatted != fieldValue) {
                     setTextRestoringSelection(formatted)

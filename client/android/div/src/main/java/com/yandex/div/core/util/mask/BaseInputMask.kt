@@ -97,8 +97,20 @@ internal abstract class BaseInputMask(
         cursorPosition = min(cursorPosition, value.length)
     }
 
-    open fun applyChangeFrom(newValue: String, position: Int? = null) {
-        val textDiff = TextDiff.build(value, newValue)
+    fun applyChangeFrom(newValue: String, position: Int? = null) {
+        val currentValue = value
+        if (newValue == currentValue) {
+            if (position != null && position in 0..newValue.length) {
+                cursorPosition = position
+            }
+            return
+        }
+
+        applyTextChange(currentValue, newValue, position)
+    }
+
+    protected open fun applyTextChange(currentValue: String, newValue: String, position: Int?) {
+        val textDiff = TextDiff.build(currentValue, newValue)
             .let {
                 if (position != null) {
                     TextDiff(
