@@ -23,7 +23,7 @@ internal class DivStateStorage(
     private val permanentStateStorage: PermanentStateStorage,
     private val rootStates: MutableState<List<DivData.State>>,
     private val viewContextStorage: DivViewContextStorage,
-) {
+) : RootStateProvider {
     private var activeRootStateId by mutableStateOf(permanentStateStorage.getRootState(data))
     private val activeStates = mutableStateMapOf<String, String>()
     private val permanentStates = mutableStateMapOf<String, String>().apply {
@@ -33,7 +33,7 @@ internal class DivStateStorage(
     private val variableSetters = mutableMapOf<String, (String) -> Unit>()
     val renderedStates = RenderedStates()
 
-    fun getActiveRootState(states: List<DivData.State>): DivData.State? {
+    override fun getActiveRootState(states: List<DivData.State>): DivData.State? {
         return states.find { it.stateId == activeRootStateId } ?: states.firstOrNull()
     }
 

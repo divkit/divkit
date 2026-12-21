@@ -87,7 +87,7 @@ private fun observeCollectionItems(
 
 /**
  * Filters out the items that are `gone`. The visibility of an item is resolved in the scope of the
- * item itself — the same scope [com.yandex.div.compose.views.DivBlockView] renders it in — so
+ * item itself — the same scope used to render it — so
  * that an expression over the local variables of the item, or over the data of an `item_builder`
  * element, is read here exactly as it is read on render.
  */

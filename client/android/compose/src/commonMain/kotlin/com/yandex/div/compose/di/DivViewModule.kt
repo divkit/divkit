@@ -1,14 +1,9 @@
 package com.yandex.div.compose.di
 
-import android.view.View
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import com.yandex.div.compose.actions.ActionBlockLocatorFactory
-import com.yandex.div.compose.actions.AndroidActionBlockLocatorFactory
 import com.yandex.div.compose.actions.TimerCommandExecutor
 import com.yandex.div.compose.context.RootFunctions
-import com.yandex.div.compose.patch.AndroidPatchLayoutObserver
-import com.yandex.div.compose.patch.PatchLayoutObserver
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.storedvalues.LazyStoredValuesStorage
 import com.yandex.div.compose.timers.TimerStorage
@@ -27,11 +22,6 @@ import dev.zacsweers.metro.Provides
 internal interface DivViewModule {
 
     @Binds
-    fun bindActionBlockLocatorFactory(
-        impl: AndroidActionBlockLocatorFactory
-    ): ActionBlockLocatorFactory
-
-    @Binds
     fun bindStoredValueProvider(impl: LazyStoredValuesStorage): ScopedStoredValueProvider
 
     @Binds
@@ -41,9 +31,6 @@ internal interface DivViewModule {
     fun bindTimerCommandExecutor(impl: TimerStorage): TimerCommandExecutor
 
     companion object {
-
-        @Provides
-        fun providePatchLayoutObserver(): PatchLayoutObserver<View> = AndroidPatchLayoutObserver
 
         @Provides
         @Named(Names.CARD_ID)

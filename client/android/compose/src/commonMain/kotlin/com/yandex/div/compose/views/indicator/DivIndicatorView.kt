@@ -19,7 +19,7 @@ internal fun DivIndicatorView(modifier: Modifier, data: DivIndicator) {
     val viewContext = LocalDivViewContext.current
     val activeRootDiv = viewContext.activeRootState?.div
     val pager = remember(activeRootDiv, data) { activeRootDiv?.let { findNearestPager(it, data) } }
-    val pagerState = pager?.let { viewContext.pagerStateStorage.get(it) }
+    val pagerState = pager?.let { viewContext.component.pagerStateStorage.get(it) }
     val itemsCount = pagerState?.pageCount ?: 0
     val isRtlLayout = isRtlLayout
     Layout(

@@ -21,14 +21,17 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import com.yandex.div.compose.context.LocalDivViewContext
+import com.yandex.div.compose.di.LocalComponent
 
 internal val LocalTooltipContent = staticCompositionLocalOf { false }
 
 @Composable
 internal fun Modifier.tooltipBringToTop(id: String?): Modifier {
-    if (id == null || LocalTooltipContent.current) return this
-    val component = LocalDivViewContext.current.component
+    if (id == null || LocalTooltipContent.current) {
+        return this
+    }
+
+    val component = LocalComponent.current
     val storage = component.tooltipStateStorage
     if (!storage.isBringToTopTarget(id)) return this
 
@@ -49,9 +52,11 @@ internal fun Modifier.tooltipBringToTop(id: String?): Modifier {
 
 @Composable
 internal fun BringToTop(id: String?, modifier: Modifier) {
-    if (id == null) return
-    val storage = LocalDivViewContext.current.component.tooltipStateStorage
-    val entry = storage.getBringToTopEntry(id) ?: return
+    if (id == null) {
+        return
+    }
+
+    val entry = LocalComponent.current.tooltipStateStorage.getBringToTopEntry(id) ?: return
     var popupPosition by remember { mutableStateOf<Offset?>(null) }
     val sourceToScreen = remember { Matrix() }
     DisposableEffect(entry) {

@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import com.yandex.div.compose.collection.VisibleCollectionItems
 import com.yandex.div.compose.collection.observeItems
 import com.yandex.div.compose.collection.observeVisible
-import com.yandex.div.compose.context.LocalDivViewContext
+import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.pager.rememberAndStoreState
@@ -48,7 +48,7 @@ internal fun DivPagerView(
     }
 
     if (items.isEmpty()) {
-        LocalDivViewContext.current.pagerStateStorage.rememberAndStoreState(
+        LocalComponent.current.pagerStateStorage.rememberAndStoreState(
             pager = data,
             pageCount = 0,
             listState = null,
@@ -84,7 +84,7 @@ private fun PagerView(
     val isHorizontal = data.orientation.observedValue() == DivPager.Orientation.HORIZONTAL
     val defaultItem = data.defaultItem.observedIntValue().coerceIn(0, items.size - 1)
     val infiniteScroll = data.infiniteScroll.observedValue()
-    val stateStorage = LocalDivViewContext.current.pagerStateStorage
+    val stateStorage = LocalComponent.current.pagerStateStorage
 
     stateStorage.rememberAndStoreState(
         pager = data,

@@ -6,6 +6,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.context.PreparedViewContext
+import com.yandex.div.compose.context.onComposition
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.views.modifiers.bindRootFocus

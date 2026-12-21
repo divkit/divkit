@@ -14,7 +14,6 @@ import com.yandex.div.compose.actions.ActionMenuHolder
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.actions.DivActions
 import com.yandex.div.compose.actions.any
-import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedValue
@@ -34,7 +33,7 @@ internal inline fun WithActionMenu(
         return
     }
 
-    val menuHolder = LocalDivViewContext.current.component.actionMenuHolder
+    val menuHolder = LocalComponent.current.actionMenuHolder
     val menuAction = menuHolder.expandedMenuAction
     if (menuAction != null &&
         actions.any { it.hasMenuAction(menuAction) } &&

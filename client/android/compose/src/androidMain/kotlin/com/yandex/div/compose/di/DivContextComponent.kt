@@ -4,7 +4,6 @@ import android.content.Context
 import com.yandex.div.compose.DivConfiguration
 import com.yandex.div.compose.context.DivViewContextFactory
 import com.yandex.div.compose.context.DivViewContextStorage
-import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.compose.internal.DivDebugFeatures
 import com.yandex.div.compose.patch.DivPatcher
 import com.yandex.div.compose.preload.DivPreloader
@@ -30,7 +29,6 @@ internal actual interface DivContextComponent :
     val baseContext: Context
     val configuration: DivConfiguration
     val debugFeatures: DivDebugFeatures
-    val extensionHandlers: Map<String, DivExtensionHandler>
     val patcher: DivPatcher
     val preloader: DivPreloader
     val storedValuesStorageFactory: DivStoredValuesStorageFactory

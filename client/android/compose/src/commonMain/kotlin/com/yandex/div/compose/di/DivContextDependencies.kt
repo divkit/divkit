@@ -21,6 +21,7 @@ internal interface DivContextDependencies {
     val animationConfiguration: AnimationConfiguration
     val customViewFactories: Map<String, DivCustomViewFactory>
     val debugConfiguration: DivDebugConfiguration
+    val extensionHandlers: Map<String, DivExtensionHandler>
     val fontFamilyProvider: FontFamilyProvider
     val imageLoader: ImageLoader
     val imagePreviewDecoder: ImagePreviewDecoder
