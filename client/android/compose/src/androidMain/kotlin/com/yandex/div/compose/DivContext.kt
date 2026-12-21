@@ -138,7 +138,7 @@ private fun createComponent(
     debugConfiguration: DivDebugConfiguration
 ): DivContextComponent {
     return createGraphFactory<DivContextComponent.Builder>().build(
-        baseContext = baseContext,
+        platformContext = baseContext,
         configuration = DivConfigurationModule(configuration, debugConfiguration),
     )
 }

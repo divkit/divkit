@@ -20,6 +20,7 @@ import com.yandex.div.core.network.DivNetworkClient
 import com.yandex.div.core.type.Url
 import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.runtime.variable.DivVariableController
+import kotlin.jvm.JvmOverloads
 
 /**
  * Entry point of DivKit `compose` library. Provides configuration for composing [DivView]s.

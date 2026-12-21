@@ -27,7 +27,7 @@ import okhttp3.OkHttpClient
 import kotlin.math.max
 
 @BindingContainer
-internal interface DivContextPlatformModule {
+internal actual interface DivContextPlatformModule {
 
     @Binds
     fun bindFontFamilyFactory(impl: AndroidFontFamilyFactory): FontFamilyFactory
