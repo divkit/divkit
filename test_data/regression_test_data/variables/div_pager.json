@@ -68,9 +68,7 @@
         }
       ],
       "height": {
-        "type": "fixed",
-        "value": 240,
-        "unit": "sp"
+        "type": "match_parent"
       },
       "border": {
         "corner_radius": 16
@@ -90,13 +88,15 @@
       "preload_required": 1,
       "alpha": 0.8,
       "height": {
-        "type": "fixed",
-        "value": 240
+        "type": "match_parent"
       }
     },
     "pager_template": {
       "id": "pager",
       "type": "pager",
+      "height": {
+        "type": "match_parent"
+      },
       "orientation": "@{orientation}",
       "item_spacing": {
         "type": "fixed",
@@ -167,9 +167,6 @@
           ]
         }
       ],
-      "margins": {
-        "top": 8
-      },
       "paddings": {
         "top": "@{paddings.top}",
         "bottom": "@{paddings.bottom}",
@@ -233,6 +230,9 @@
         "state_id": 0,
         "div": {
           "type": "container",
+          "height": {
+            "type": "match_parent"
+          },
           "background": [
             {
               "type": "solid",
@@ -243,6 +243,15 @@
             {
               "type": "state",
               "id": "pager_container",
+              "height": {
+                "type": "match_parent",
+                "max_size": {
+                  "value": 240
+                }
+              },
+              "margins": {
+                "top": 8
+              },
               "default_state_id": "fixed",
               "states": [
                 {

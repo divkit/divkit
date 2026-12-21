@@ -2449,9 +2449,11 @@
         "DivPager"
       ],
       "steps": [
+        "On Android, enable Compose Renderer and open the card. Tap '20 dp' in 'Paddings bottom', then in 'Paddings top'. Tap '0 dp' in both rows in the same order, then tap 'ITEM'.",
         "Check different combinations of pager properties"
       ],
       "expected_results": [
+        "On Android with Compose, each tap changes the corresponding page inset. The controls stay in place and the entire 'ITEM' button remains visible. Tapping it changes 'Item 0' to 'ITEM 0'.",
         "'orientation=horizontal' - sets pager orientation to horizontal",
         "'orientation=vertical' - sets pager orientation to vertical",
         "'fixed_width=50' - sets visible width of adjacent card to 50",
