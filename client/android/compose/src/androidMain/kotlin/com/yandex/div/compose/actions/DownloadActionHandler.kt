@@ -9,12 +9,12 @@ import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class DownloadActionHandler(
+internal actual class DownloadActionHandler(
     private val actionHandler: Lazy<DivActionHandler>,
     private val patchDownloader: PatchDownloader,
 ) {
 
-    fun handle(
+    actual fun handle(
         context: DivActionHandlingContext,
         action: DivActionDownload,
     ) {
@@ -26,7 +26,7 @@ internal class DownloadActionHandler(
         )
     }
 
-    fun handle(
+    actual fun handle(
         context: DivActionHandlingContext,
         action: DivUntypedAction.Download,
         callbacks: DivDownloadCallbacks?,

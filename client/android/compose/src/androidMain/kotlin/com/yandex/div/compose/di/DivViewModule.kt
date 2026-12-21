@@ -3,6 +3,8 @@ package com.yandex.div.compose.di
 import android.view.View
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import com.yandex.div.compose.actions.ActionBlockLocatorFactory
+import com.yandex.div.compose.actions.AndroidActionBlockLocatorFactory
 import com.yandex.div.compose.actions.TimerCommandExecutor
 import com.yandex.div.compose.context.RootFunctions
 import com.yandex.div.compose.patch.AndroidPatchLayoutObserver
@@ -25,10 +27,15 @@ import dev.zacsweers.metro.Provides
 internal interface DivViewModule {
 
     @Binds
-    fun bindStoredValuesStorage(impl: LazyStoredValuesStorage): DivStoredValuesStorage
+    fun bindActionBlockLocatorFactory(
+        impl: AndroidActionBlockLocatorFactory
+    ): ActionBlockLocatorFactory
 
     @Binds
     fun bindStoredValueProvider(impl: LazyStoredValuesStorage): ScopedStoredValueProvider
+
+    @Binds
+    fun bindStoredValuesStorage(impl: LazyStoredValuesStorage): DivStoredValuesStorage
 
     @Binds
     fun bindTimerCommandExecutor(impl: TimerStorage): TimerCommandExecutor

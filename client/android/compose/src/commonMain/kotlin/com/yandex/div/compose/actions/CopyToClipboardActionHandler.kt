@@ -10,7 +10,6 @@ import dev.zacsweers.metro.Inject
 internal class CopyToClipboardActionHandler(
     private val clipboardManager: ClipboardManager,
 ) {
-
     fun handle(context: DivActionHandlingContext, action: DivActionCopyToClipboard) {
         val expressionResolver = context.expressionResolver
         when (val content = action.content) {

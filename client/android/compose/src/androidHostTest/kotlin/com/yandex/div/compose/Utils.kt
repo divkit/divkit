@@ -1,6 +1,7 @@
 package com.yandex.div.compose
 
 import androidx.compose.runtime.mutableStateOf
+import com.yandex.div.compose.actions.AndroidActionBlockLocatorFactory
 import com.yandex.div.compose.actions.DivActionHandlingContext
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
@@ -71,13 +72,15 @@ internal fun createActionHandlingContext(
     return DivActionHandlingContext(
         cardId = "test",
         expressionResolver = expressionResolver,
-        variableSource = expressionResolver.variableSource,
+        locatorFactory = AndroidActionBlockLocatorFactory(
+            collectionItemScopeStorage = mock(),
+            localComponentStorage = mock(),
+            rootLocalComponent = lazyOf(rootComponent),
+            states = mutableStateOf(rootStates),
+            stateStorage = createStateStorage(rootStates = rootStates),
+            tooltipStateStorage = tooltipStateStorage,
+        ),
         reporter = reporter,
-        stateStorage = createStateStorage(rootStates = rootStates),
-        tooltipStateStorage = tooltipStateStorage,
-        localComponentStorage = mock(),
-        collectionItemScopeStorage = mock(),
-        states = mutableStateOf(rootStates),
-        rootLocalComponent = lazyOf(rootComponent),
+        variableSource = expressionResolver.variableSource,
     )
 }

@@ -8,26 +8,26 @@ import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class TooltipActionHandler(
+internal actual class TooltipActionHandler(
     private val tooltipStateStorage: TooltipStateStorage
 ) {
 
-    fun handle(context: DivActionHandlingContext, action: DivActionShowTooltip) {
+    actual fun handle(context: DivActionHandlingContext, action: DivActionShowTooltip) {
         val id = action.id.evaluate(context.expressionResolver)
         val multiple = action.multiple?.evaluate(context.expressionResolver) ?: false
         tooltipStateStorage.show(id, multiple = multiple)
     }
 
-    fun handle(context: DivActionHandlingContext, action: DivActionHideTooltip) {
+    actual fun handle(context: DivActionHandlingContext, action: DivActionHideTooltip) {
         val id = action.id.evaluate(context.expressionResolver)
         tooltipStateStorage.hide(id)
     }
 
-    fun handle(action: DivUntypedAction.ShowTooltip) {
+    actual fun handle(action: DivUntypedAction.ShowTooltip) {
         tooltipStateStorage.show(action.id, multiple = action.isMultiple)
     }
 
-    fun handle(action: DivUntypedAction.HideTooltip) {
+    actual fun handle(action: DivUntypedAction.HideTooltip) {
         tooltipStateStorage.hide(action.id)
     }
 }

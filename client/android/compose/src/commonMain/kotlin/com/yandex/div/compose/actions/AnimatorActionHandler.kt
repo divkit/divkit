@@ -21,4 +21,3 @@ internal class AnimatorActionHandler(
         }
     }
 }
-

@@ -2,13 +2,9 @@ package com.yandex.div.compose.di
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import com.yandex.div.compose.actions.DivActionHandlingContext
-import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.context.LocalDivViewContext
-import com.yandex.div.compose.triggers.DivTriggerStorage
 import com.yandex.div.compose.triggers.onComposition
 import com.yandex.div.compose.variables.VariableAndConstantProvider
-import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivBase
 import com.yandex.div.runtime.function.FunctionProviderDecorator
 import dev.zacsweers.metro.GraphExtension
@@ -16,15 +12,11 @@ import dev.zacsweers.metro.Provides
 
 @DivLocalScope
 @GraphExtension(
-    bindingContainers = [
-        DivLocalModule::class,
-        DivLocalPlatformModule::class,
-    ]
+    bindingContainers = [DivLocalModule::class]
 )
-internal actual interface DivLocalComponent : DivLocalDependencies, DivViewPlatformDependencies {
-
-    val actionHandlingContext: DivActionHandlingContext
-    val triggerStorage: DivTriggerStorage
+internal actual interface DivLocalComponent :
+    DivLocalDependencies,
+    DivViewPlatformDependencies {
 
     @GraphExtension.Factory
     interface Builder {
@@ -33,13 +25,6 @@ internal actual interface DivLocalComponent : DivLocalDependencies, DivViewPlatf
             @Provides variableProvider: VariableAndConstantProvider
         ): DivLocalComponent
     }
-}
-
-internal fun DivLocalComponent.handleActions(
-    actions: List<DivAction>,
-    source: DivActionSource,
-) {
-    actionHandler.handle(actionHandlingContext, actions, source)
 }
 
 @Composable

@@ -13,7 +13,7 @@ import dev.zacsweers.metro.Inject
 
 @DivContextScope
 @Inject
-internal class ClipboardManager(
+internal actual class ClipboardManager(
     private val context: Context,
     private val reporter: DivReporter,
 ) {
@@ -26,7 +26,7 @@ internal class ClipboardManager(
         return@lazy clipboard
     }
 
-    fun putText(text: String) {
+    actual fun putText(text: String) {
         clipboard?.setPrimaryClip(
             ClipData(
                 "Copied text",
@@ -36,7 +36,7 @@ internal class ClipboardManager(
         )
     }
 
-    fun putUrl(url: Url) {
+    actual fun putUrl(url: Url) {
         val uri = url.toAndroidUri()
         clipboard?.setPrimaryClip(
             ClipData(

@@ -39,6 +39,7 @@ kotlin {
             implementation(project(":render-common"))
             implementation(project(":storage"))
             implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
             implementation(libs.coil.compose.core)
             implementation(libs.coil.core)
             implementation(libs.coil.network.core)
@@ -50,7 +51,6 @@ kotlin {
 
             implementation(project(":coil-core"))
 
-            implementation(libs.androidx.compose.material3)
             implementation(libs.androidx.core)
             implementation(libs.coil.network.okhttp)
         }

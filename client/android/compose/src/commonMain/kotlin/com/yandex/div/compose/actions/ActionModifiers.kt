@@ -35,14 +35,21 @@ import com.yandex.div.model.DivBase
 import com.yandex.div.runtime.expression.evaluate
 
 @Composable
-internal fun Modifier.actions(actions: DivActions, isFocusable: Boolean, actionOwner: DivBase): Modifier {
+internal fun Modifier.actions(
+    actions: DivActions,
+    isFocusable: Boolean,
+    actionOwner: DivBase,
+): Modifier {
     val focusRequester = if (isFocusable) remember { FocusRequester() } else null
     var modifier = applyIfNotNull(focusRequester) { focusRequester(it) }
 
     val localComponent = LocalComponent.current
     val namespace = LocalDivStatePath.current.namespace
     val handler = remember(actions, localComponent, focusRequester, actionOwner, namespace) {
-        val context = localComponent.actionHandlingContext.wrap(actionOwner = actionOwner, actionNamespace = namespace)
+        val context = localComponent.actionHandlingContext.wrap(
+            actionOwner = actionOwner,
+            actionNamespace = namespace,
+        )
         GestureHandler(actions, localComponent, focusRequester, context)
     }
     val pressState = remember { PressState() }

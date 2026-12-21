@@ -17,7 +17,7 @@ import com.yandex.div.runtime.expression.evaluate
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class SetStateActionHandler(
+internal actual class SetStateActionHandler(
     private val reporter: DivReporter,
     private val stateStorage: DivStateStorage,
     private val tooltipStateStorage: TooltipStateStorage,
@@ -25,7 +25,7 @@ internal class SetStateActionHandler(
     private val data: DivData,
 ) {
 
-    fun handle(context: DivActionHandlingContext, action: DivActionSetState) {
+    actual fun handle(context: DivActionHandlingContext, action: DivActionSetState) {
         val resolver = context.expressionResolver
         setState(
             path = action.stateId.evaluate(resolver),
@@ -33,7 +33,7 @@ internal class SetStateActionHandler(
         )
     }
 
-    fun handle(action: DivUntypedAction.SetState) {
+    actual fun handle(action: DivUntypedAction.SetState) {
         setState(path = action.id, temporary = action.isTemporary)
     }
 

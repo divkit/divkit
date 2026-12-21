@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 
 @DivViewScope
 @Inject
-internal class SubmitActionHandler(
+internal actual class SubmitActionHandler(
     private val actionHandler: Lazy<DivActionHandler>,
     private val coroutineScopeProvider: DivViewCoroutineScopeProvider,
     private val localComponentStorage: DivLocalComponentStorage,
@@ -29,7 +29,7 @@ internal class SubmitActionHandler(
     private val reporter: DivReporter,
     private val states: MutableState<List<DivData.State>>,
 ) {
-    fun handle(
+    actual fun handle(
         context: DivActionHandlingContext,
         action: DivActionSubmit,
     ) {
