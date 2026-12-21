@@ -43,19 +43,28 @@ kotlin {
 
 val testData = layout.projectDirectory.dir("../../../test_data")
 val parsingTestData = testData.dir("parsing_test_data")
+val templateTestData = testData.dir("template_test_data")
 val svgRegressionCard = testData.file("regression_test_data/animated_text_gradient.json")
 val testDataEnv = "DIVKIT_TEST_DATA"
 
 tasks.withType<Test>().configureEach {
     inputs.dir(parsingTestData).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(templateTestData).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(svgRegressionCard).withPathSensitivity(PathSensitivity.RELATIVE)
     environment(testDataEnv, testData.asFile.absolutePath)
 }
 
 tasks.withType<KotlinNativeSimulatorTest>().configureEach {
     inputs.dir(parsingTestData).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(templateTestData).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(svgRegressionCard).withPathSensitivity(PathSensitivity.RELATIVE)
     environment("SIMCTL_CHILD_" + testDataEnv, testData.asFile.absolutePath)
+}
+
+tasks.named {
+    it == "lintAnalyzeAndroidHostTest" || it == "generateAndroidHostTestLintModel"
+}.configureEach {
+    dependsOn("generateModel")
 }
 
 tasks.named("metalavaGenerateSignature") {
@@ -71,5 +80,15 @@ schemas {
         schemas.set(file("../../../schema"))
         config.set(file("parser-generator-config.json"))
         sourceSet.set("commonMain")
+    }
+    create("testModel") {
+        schemas.set(testData.dir("test_schema"))
+        config.set(file("../model/model-generator-config.json"))
+        sourceSet.set("commonTest")
+    }
+    create("testParser") {
+        schemas.set(testData.dir("test_schema"))
+        config.set(file("test-parser-generator-config.json"))
+        sourceSet.set("commonTest")
     }
 }

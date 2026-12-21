@@ -1,0 +1,26 @@
+{
+  "lang": "kotlin",
+  "header": [
+    "// Generated code. Do not modify.",
+    "",
+    "package com.yandex.div.parser.json.entity",
+    "",
+    "import com.yandex.div.core.json.JsonArray",
+    "import com.yandex.div.core.json.JsonObject",
+    "import com.yandex.div.core.type.Color",
+    "import com.yandex.div.core.type.Url",
+    "import com.yandex.div.model.*",
+    "import com.yandex.div.model.expression.*",
+    "import com.yandex.div.model.value.*",
+    "import com.yandex.div.model.value.json.ANY_TO_URL_REFERENCE",
+    "import com.yandex.div.model.value.json.TYPE_HELPER_URL_REFERENCE",
+    "import com.yandex.div.parser.json.*",
+    "import com.yandex.div.parser.json.context.*",
+    "import com.yandex.div.parser.json.serialization.*",
+    "import kotlin.jvm.JvmField",
+    ""
+  ],
+  "generateModels": false,
+  "generateSerializers": true,
+  "multiplatform": true
+}
