@@ -7,7 +7,6 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -24,13 +23,13 @@ import com.yandex.div.compose.extensions.shine.ShineExtensionHandler
 import com.yandex.div.compose.lottie.LottieExtensionHandler
 import com.yandex.div.compose.video.viewbased.ViewBasedDivVideoPlayerFactory
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivGallery
 import com.yandex.div.model.DivPager
 import com.yandex.div.model.DivSize
 import com.yandex.div.parser.json.DivKitJsonParser
+import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.video.m3.ExoDivPlayerFactory
 import com.yandex.div2.DivData
 import com.yandex.div2.DivPatch
@@ -47,10 +46,8 @@ import com.yandex.div.model.DivData as ComposeData
 @OptIn(InternalApi::class)
 class ComposeRendererFacade(
     container: ViewGroup,
-    variableController: DivVariableController
+    hostVariables: DivVariableController,
 ) : DemoRendererFacade {
-
-    private val variables = ComposeHostVariables(variableController)
 
     private val platformContext = ContextThemeWrapper(container.context, R.style.Div_Theme_Demo)
 
@@ -68,7 +65,7 @@ class ComposeRendererFacade(
             networkClient = Container.ktorNetworkClient
             playerFactory = ViewBasedDivVideoPlayerFactory(ExoDivPlayerFactory(container.context))
             componentObserver = DemoComponentObserver()
-            this.variableController = variables.controller
+            variableController = hostVariables
         }
     )
 
@@ -85,10 +82,6 @@ class ComposeRendererFacade(
     init {
         container.addView(composeView, 0)
         composeView.setContent {
-            DisposableEffect(Unit) {
-                if (divData.value != null) variables.bind()
-                onDispose { variables.unbind() }
-            }
             CompositionLocalProvider(LocalContext provides divContext) {
                 divData.value?.let { data ->
                     val scrollState =
@@ -114,7 +107,6 @@ class ComposeRendererFacade(
 
     override fun setData(data: DivData, tag: DivDataTag, document: JSONObject) {
         val parsed = document.parser().deserializeData(document.getJSONObject("card").asJsonObject())
-        variables.bind()
         currentData = data
         divData.value = parsed
     }
@@ -150,7 +142,6 @@ class ComposeRendererFacade(
     }
 
     override fun cleanup() {
-        variables.unbind()
         currentData = null
         divData.value = null
     }

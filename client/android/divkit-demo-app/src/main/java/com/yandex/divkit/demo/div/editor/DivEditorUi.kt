@@ -1,24 +1,20 @@
 package com.yandex.divkit.demo.div.editor
 
 import android.graphics.Bitmap
-import android.view.View
 import android.view.View.GONE
 import android.view.View.VISIBLE
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnPreDraw
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.yandex.div.DivDataTag
-import com.yandex.div.core.Div2Context
-import com.yandex.div.core.expression.variables.DivVariablesParser
-import com.yandex.div.data.Variable
-import com.yandex.div.internal.Assert
 import com.yandex.div2.DivData
 import com.yandex.div2.DivPatch
 import com.yandex.div2.DivSize
 import com.yandex.divkit.demo.Container
+import com.yandex.divkit.demo.databinding.ActivityDiv2ScenarioBinding
+import com.yandex.divkit.demo.div.DemoGlobalVariablesController
 import com.yandex.divkit.demo.div.DemoRendererFacade
 import com.yandex.divkit.demo.div.Div2MetadataBottomSheet
 import com.yandex.divkit.demo.div.editor.DivEditorScreenshot.takeScreenshot
@@ -28,33 +24,38 @@ import org.json.JSONObject
 
 class DivEditorUi(
     private val activity: AppCompatActivity,
-    private val metadataButton: FloatingActionButton,
-    private val failedTextMessage: TextView,
-    private val divContainer: ViewGroup,
-    private val scrollView: View,
-    private val composeContainer: View,
-    private val divContext: Div2Context,
+    private val binding: ActivityDiv2ScenarioBinding,
+    private val globalVariables: DemoGlobalVariablesController,
     private val viewRenderer: DemoRendererFacade,
     private val composeRenderer: DemoRendererFacade,
-    private val div2Recycler: RecyclerView,
     private val div2Adapter: DivEditorAdapter,
     private val metadataHost: Div2MetadataBottomSheet.MetadataHost,
     private val showRenderTime: Boolean,
 ) {
 
+    private val metadataButton = binding.metadataButton
+    private val failedTextMessage = binding.error
+    private val divContainer = binding.singleContainer
+    private val div2Recycler = binding.div2Recycler
+
     var onDiv2ViewDrawnListener: ((bitmap: Bitmap) -> Unit)? = null
     var hasTemplates: Boolean = false
 
+    private val composeActive: Boolean
+        get() = isSingleCard && useComposeRenderer
+
     val activeRenderer: DemoRendererFacade
-        get() = if (useComposeRenderer) composeRenderer else viewRenderer
+        get() = if (composeActive) composeRenderer else viewRenderer
 
     private val inactiveRenderer: DemoRendererFacade
-        get() = if (useComposeRenderer) viewRenderer else composeRenderer
+        get() = if (composeActive) viewRenderer else composeRenderer
 
     var useComposeRenderer: Boolean = false
         set(value) {
             field = value
-            applyRendererVisibility()
+            if (!isSingleCard) return
+            selectRenderer()
+            activateSingleCard()
         }
 
     private var isSingleCard: Boolean = false
@@ -70,6 +71,8 @@ class DivEditorUi(
     }
 
     init {
+        div2Recycler.layoutManager = LinearLayoutManager(activity)
+        div2Recycler.adapter = div2Adapter
         viewRenderer.view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val divData = viewRenderer.currentData ?: return@addOnLayoutChangeListener
             divContainer.doOnPreDraw { adjustContainerHeight(divData) }
@@ -86,9 +89,13 @@ class DivEditorUi(
     }
 
     fun setDivData(divData: DivData, document: JSONObject, tag: DivDataTag = DivDataTag(divData.logId)) {
-        isSingleCard = true
-        setRendererData(divData, tag, document)
-        applyRendererVisibility()
+        prepareDocument(document, isSingleCard = true)
+        lastDocument = document
+        lastDivData = divData
+        lastDivDataTag = tag
+        activeRenderer.setData(divData, tag, document)
+        div2Adapter.clearList()
+        activateSingleCard()
     }
 
     fun applyPatch(divPatch: DivPatch, document: JSONObject, errorCallback: () -> Unit) {
@@ -107,20 +114,10 @@ class DivEditorUi(
         }
     }
 
-    private fun setRendererData(data: DivData, tag: DivDataTag, document: JSONObject) {
-        lastDocument = document
-        lastDivData = data
-        lastDivDataTag = tag
-        activeRenderer.setData(data, tag, document)
-    }
-
-    private fun applyRendererVisibility() {
-        if (!isSingleCard) return
+    private fun activateSingleCard() {
         inactiveRenderer.deactivate()
         activeRenderer.activate(lastDivData, lastDivDataTag, lastDocument)
         activeRenderer.currentData?.let { adjustContainerHeight(it) }
-        scrollView.visibility = if (useComposeRenderer) GONE else VISIBLE
-        composeContainer.visibility = if (useComposeRenderer) VISIBLE else GONE
     }
 
     private fun adjustContainerHeight(divData: DivData) {
@@ -181,16 +178,10 @@ class DivEditorUi(
     private fun showDivReceivedState(state: DivEditorState.DivReceivedState) {
         hideAll()
 
-        tryDeclareContextVariables(state.rawDiv)
-        isSingleCard = state.isSingleCard
         if (state.isSingleCard) {
-            val card = state.divDataList.first()
-            setRendererData(card, DivDataTag(card.logId), state.rawDiv)
-            div2Recycler.visibility = GONE
-            div2Adapter.clearList()
-            applyRendererVisibility()
+            setDivData(state.divDataList.first(), state.rawDiv)
         } else {
-            div2Recycler.visibility = VISIBLE
+            prepareDocument(state.rawDiv, isSingleCard = false)
             viewRenderer.cleanup()
             composeRenderer.cleanup()
             div2Adapter.setList(state.divDataList)
@@ -201,12 +192,17 @@ class DivEditorUi(
         debounceOnViewDrawObserver.onDraw()
     }
 
-    private fun tryDeclareContextVariables(rawDiv: JSONObject) {
-        val variables = rawDiv.optJSONArray("variables") ?: return
-        val result: List<Variable> = DivVariablesParser.parse(variables) { e ->
-            Assert.fail("Error during parsing of variable", e)
-        }
-        divContext.divVariableController.declare(*result.toTypedArray())
+    private fun prepareDocument(document: JSONObject, isSingleCard: Boolean) {
+        this.isSingleCard = isSingleCard
+        selectRenderer()
+        globalVariables.loadDocumentVariables(document)
+    }
+
+    private fun selectRenderer() {
+        globalVariables.selectRenderer(composeActive)
+        binding.scrollView2.isVisible = !composeActive
+        binding.composeContainer.isVisible = composeActive
+        div2Recycler.isVisible = !isSingleCard
     }
 
     private fun hideAll() {

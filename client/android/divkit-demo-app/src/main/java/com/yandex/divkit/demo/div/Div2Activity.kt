@@ -67,7 +67,6 @@ private const val SCAN_QR_CODE_REQUEST_CODE = 103
 
 class Div2Activity : AppCompatActivity() {
     private val preferences by lazy { getSharedPreferences("div2", Context.MODE_PRIVATE) }
-    private val globalVariableController = DemoGlobalVariablesController()
 
     private lateinit var binding: ActivityDiv2Binding
 
@@ -114,8 +113,7 @@ class Div2Activity : AppCompatActivity() {
 
         val prevValue = preferences.getString(DIV2_KEY_URL, "")?.takeIf { it.isNotBlank() } ?: ""
         variable = Variable.StringVariable(DIV2_TEXT_INPUT_VARIABLE, prevValue)
-        globalVariableController.bindWith(context)
-        globalVariableController.declare(variable)
+        context.divVariableController.declare(variable)
 
         div2Adapter = DivEditorAdapter(context)
         val divData = AssetReader(context)

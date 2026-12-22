@@ -15,12 +15,9 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.yandex.div.DivDataTag
-import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivErrorsReporter
 import com.yandex.div.core.DivViewFacade
 import com.yandex.div.core.experiments.Experiment
@@ -31,6 +28,7 @@ import com.yandex.div.internal.KLog
 import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div.lottie.DivLottieExtensionHandler
+import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.zoom.DivPinchToZoomConfiguration
 import com.yandex.div.zoom.DivPinchToZoomExtensionHandler
 import com.yandex.div2.DivAction
@@ -69,11 +67,9 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
     private val metadataBottomSheet = Div2MetadataBottomSheet()
     private lateinit var editorPresenter: DivEditorPresenter
     private lateinit var editorStateKeeper: DivEditorActivityStateKeeper
-    private lateinit var div2Adapter: DivEditorAdapter
-    private lateinit var divContext: Div2Context
     private lateinit var divEditorUi: DivEditorUi
     private val actionHandler = DemoDivActionHandler(Container.uriHandler)
-    private val globalVariableController = DemoGlobalVariablesController()
+    private lateinit var globalVariableController: DemoGlobalVariablesController
     private val preferences by lazy { getSharedPreferences("div2", Context.MODE_PRIVATE) }
     private var json: String? = null
     private var url: String? = null
@@ -137,37 +133,27 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
             )
             .build()
 
-        divContext = divContext(
+        val divContext = divContext(
             baseContext = this,
             configuration = divConfiguration,
             lifecycleOwner = lifecycleOwner
         )
-        div2Adapter = DivEditorAdapter(divContext)
-        globalVariableController.bindWith(divContext)
+        val composeVariables = DivVariableController()
+        globalVariableController = DemoGlobalVariablesController(divContext.divVariableController, composeVariables)
 
         val viewRenderer = Div2RendererFacade(binding.singleContainer, divContext)
         val composeRenderer = ComposeRendererFacade(
             container = binding.composeContainer,
-            variableController = divContext.divVariableController
+            hostVariables = composeVariables
         )
-
-        with(binding.div2Recycler) {
-            layoutManager = LinearLayoutManager(this@Div2ScenarioActivity, RecyclerView.VERTICAL, false)
-            adapter = div2Adapter
-        }
 
         divEditorUi = DivEditorUi(
             this,
-            binding.metadataButton,
-            binding.error,
-            binding.singleContainer,
-            binding.scrollView2,
-            binding.composeContainer,
-            divContext,
+            binding,
+            globalVariableController,
             viewRenderer,
             composeRenderer,
-            binding.div2Recycler,
-            div2Adapter,
+            DivEditorAdapter(divContext),
             this,
             Container.flagPreferenceProvider.getExperimentFlag(Experiment.SHOW_RENDERING_TIME)
         )
