@@ -120,8 +120,8 @@
     "ru": "Referer-ссылка для логирования."
   },
   "div_action_base_scope_id": {
-    "en": "The ID of the element whose scope will be used for changing variable values when the action is performed.",
-    "ru": "Идентификатор элемента, в области видимости которого будут изменяться значения переменных при выполнении действия."
+    "en": "ID of the element that defines the scope of the action.",
+    "ru": "Идентификатор элемента, задающего область действия."
   },
   "div_action_base_url": {
     "en": "URL. Possible values: `url` or `div-action://`. To learn more, see [Interaction with elements](../../interaction).",
@@ -1740,8 +1740,8 @@
     "ru": "Ширина страницы в процентах от ширины родительского элемента."
   },
   "div_pager": {
-    "en": "Pager. It contains a horizontal set of cards that can be scrolled page by page. It shows the main page and the beginning of the next one.",
-    "ru": "Пейджер. Содержит горизонтальный набор карточек, которые можно скроллить постранично. Показывает основную страницу и начало следующей."
+    "en": "Pager. Displays cards as pages. Use `layout_mode` to set the page size and an `indicator` to show which page is active. The scroll direction is horizontal by default. Set `orientation` to `vertical` to scroll vertically.",
+    "ru": "Пейджер. Показывает карточки постранично. Размер страницы задаётся свойством `layout_mode`. Чтобы показать, какая страница активна, подключите индикатор (`indicator`). По умолчанию скролл горизонтальный. Для вертикального скролла задайте `orientation` со значением `vertical`."
   },
   "div_pager_cross_axis_alignment": {
     "en": "Aligning elements in the direction perpendicular to the scroll direction. In horizontal pager:<li>`start` — alignment to the top of the card;</li><li>`center` — to the center;</li><li>`end` — to the bottom.</li></p><p>In vertical pager:<li>`start` — alignment to the left of the card;</li><li>`center` — to the center;</li><li>`end` — to the right.</li>",
@@ -1768,8 +1768,8 @@
     "ru": "Название переменной для хранения количества элементов пейджера, доступных пользователю."
   },
   "div_pager_layout_mode": {
-    "en": "Type of calculation of the main page width:<li>`fixed` — from the fixed width of the next page `neighbour_page_width`;</li><li>`percentage` — from the percentage value `page_width`.</li>",
-    "ru": "Тип вычисления ширины основной страницы:<li>`fixed` — из фиксированной ширины следующей страницы `neighbour_page_width`;</li><li>`percentage` — из процентного значения `page_width`.</li>"
+    "en": "How to determine the page size along the scroll axis.<li>`fixed` reserves a fixed portion of the neighboring page using `neighbour_page_width`.</li><li>`percentage` sets the page size as a percentage of the pager size using `page_width`.</li><li>`wrap_content` sizes the page to fit its content.</li>",
+    "ru": "Способ определения размера страницы вдоль оси скролла.<li>`fixed` — размер видимой части соседней страницы задаётся в `neighbour_page_width`.</li><li>`percentage` — размер страницы задаётся в `page_width` в процентах от размера пейджера.</li><li>`wrap_content` — размер страницы определяется её содержимым.</li>"
   },
   "div_pager_layout_mode_neighbour_page_size": {
     "en": "Width of the visible part of a neighbouring page.",
