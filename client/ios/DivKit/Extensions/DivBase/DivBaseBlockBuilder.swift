@@ -35,7 +35,9 @@ final class DivBaseBlockBuilder {
 
   private lazy var shadow: BlockShadow? = border?.resolveShadow(expressionResolver)
 
-  private lazy var finalClipToBounds: Bool = [nil, 0.0].contains(rotation) && shadow == nil
+  private lazy var finalClipToBounds: Bool = clipToBounds
+    && [nil, 0.0].contains(rotation)
+    && shadow == nil
 
   private lazy var block: Block = switch visibility {
   case let .visible(block, _), let .invisible(block):
@@ -137,7 +139,7 @@ final class DivBaseBlockBuilder {
         return self
       }
       if case let .solidColor(color) = background {
-        block = block.addingDecorations(backgroundColor: color)
+        block = block.addingDecorations(boundary: boundary, backgroundColor: color)
         return self
       }
       block = BackgroundBlock(
