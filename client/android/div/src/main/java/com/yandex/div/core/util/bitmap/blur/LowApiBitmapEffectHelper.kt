@@ -39,8 +39,6 @@ class LowApiBitmapEffectHelper(
     ): Bitmap {
         if (!isBlurParamsValid(bitmap, radius)) return bitmap
 
-        val renderScript = getOrCreateRenderScript()
-
         var sampling = 1f
         val coercedRadius = if (radius > MAX_BLUR) {
             sampling = minOf(radius / MAX_BLUR, bitmap.width.toFloat(), bitmap.height.toFloat())
@@ -57,8 +55,9 @@ class LowApiBitmapEffectHelper(
                 height = (bitmap.height / sampling).toInt().coerceAtLeast(1),
                 filter = false,
             )
-        }
+        } ?: return bitmap
 
+        val renderScript = getOrCreateRenderScript()
         val input = Allocation.createFromBitmap(renderScript, result)
         val output = Allocation.createTyped(renderScript, input.type)
         val blur = ScriptIntrinsicBlur.create(renderScript, Element.U8_4(renderScript)).apply {
