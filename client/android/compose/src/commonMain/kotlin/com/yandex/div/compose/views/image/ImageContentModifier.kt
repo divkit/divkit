@@ -4,6 +4,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.GraphicsContext
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
+import coil3.compose.AsyncImagePainter
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.images.ImageFilters
 import com.yandex.div.compose.images.drawFilteredImage
@@ -46,7 +48,7 @@ internal fun Modifier.imageContent(model: DivImageModel): Modifier = then(
     ImageContentElement(
         imagePainter = model.imagePainter,
         previewPainter = model.previewPainter,
-        hasPlaceholder = model.placeholderColor != null,
+        placeholderColor = model.placeholderColor,
         contentScale = model.contentScale,
         alignment = model.alignment,
         colorFilter = model.colorFilter,
@@ -61,7 +63,7 @@ internal fun Modifier.imageContent(model: DivImageModel): Modifier = then(
 private data class ImageContentElement(
     val imagePainter: Painter?,
     val previewPainter: Painter?,
-    val hasPlaceholder: Boolean,
+    val placeholderColor: Color?,
     val contentScale: ContentScale,
     val alignment: Alignment,
     val colorFilter: ColorFilter?,
@@ -86,7 +88,7 @@ private data class ImageContentElement(
     private fun hasDifferentSizeProperties(previous: ImageContentElement): Boolean {
         if (imagePainter !== previous.imagePainter) return true
         if (previewPainter !== previous.previewPainter) return true
-        if (hasPlaceholder != previous.hasPlaceholder) return true
+        if ((placeholderColor != null) != (previous.placeholderColor != null)) return true
         if (scaleToDensity != previous.scaleToDensity) return true
         if (adjustViewBounds != previous.adjustViewBounds) return true
         if (wrapsWidth != previous.wrapsWidth) return true
@@ -115,6 +117,9 @@ private class ImageContentNode(
     }
 
     override fun ContentDrawScope.draw() {
+        val placeholderColor = params.placeholderColor
+        val isLoaded = params.imagePainter.isLoaded() || params.previewPainter.isLoaded()
+        if (placeholderColor != null && !isLoaded) drawRect(placeholderColor)
         if (params.imagePainter == null && params.previewPainter == null) {
             drawContent()
             return
@@ -233,7 +238,8 @@ private class ImageContentNode(
         val painterSize = params.imagePainter?.finiteIntrinsicSize()
             ?: params.previewPainter?.finiteIntrinsicSize()
         // ImageView treats a ColorDrawable placeholder as 1x1 px for adjustViewBounds.
-        val intrinsicSize = painterSize ?: if (params.hasPlaceholder) Size(1f, 1f) else Size.Zero
+        val intrinsicSize = painterSize
+            ?: if (params.placeholderColor != null) Size(1f, 1f) else Size.Zero
         val scale = if (painterSize != null && params.scaleToDensity) density else 1f
         val intrinsicWidth = (intrinsicSize.width * scale)
             .roundToInt()
@@ -312,6 +318,9 @@ private fun adjustToAspectRatio(
     }
     return IntSize(adjustedWidth, adjustedHeight)
 }
+
+private fun Painter?.isLoaded(): Boolean =
+    (this as? AsyncImagePainter)?.state?.value is AsyncImagePainter.State.Success
 
 private fun Painter.finiteIntrinsicSize(): Size? = intrinsicSize.takeIf {
     it.isSpecified && it.width.isFinite() && it.height.isFinite()

@@ -1,12 +1,15 @@
 package com.yandex.div.compose
 
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.graphics.createBitmap
+import androidx.core.view.drawToBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.ComponentRegistry
 import coil3.asImage
@@ -31,11 +34,14 @@ import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.test.model.constant
 import com.yandex.div.test.model.data
+import com.yandex.div.test.model.fixed
 import com.yandex.div.test.model.image
+import com.yandex.div.test.model.state
 import com.yandex.div.test.model.uriExpression
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Rule
 import org.junit.runner.RunWith
+import org.robolectric.annotation.GraphicsMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -202,6 +208,40 @@ class DivViewWithImagesTest {
         }
         rule.runOnIdle { replacementLoaded.complete(Unit) }
         rule.runOnIdle { assertTrue(imageLoaded) }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `image of a new state does not show the placeholder when its image is in the memory cache`() {
+        val stateId = Variable.StringVariable("state_id", "first")
+        variableController.declare(stateId)
+        val card = data(
+            state(
+                id = "state",
+                stateIdVariable = "state_id",
+                states = listOf(
+                    state(div = image(imageUrl = IMAGE_URL, height = fixed(32)), stateId = "first"),
+                    state(div = image(imageUrl = IMAGE_URL, height = fixed(32)), stateId = "second"),
+                ),
+            )
+        )
+        lateinit var view: View
+        rule.setContentWithDivContext(configuration) {
+            val currentView = LocalView.current
+            SideEffect { view = currentView }
+            DivView(card)
+        }
+        fun pixel() = rule.runOnIdle { view.drawToBitmap().getPixel(4, 4) }
+        val loaded = pixel()
+        rule.mainClock.autoAdvance = false
+
+        rule.runOnIdle { stateId.set("second") }
+        val frames = List(3) {
+            rule.mainClock.advanceTimeByFrame()
+            pixel()
+        }
+
+        assertEquals(List(3) { loaded }, frames)
     }
 
     private fun blockRequest(url: String): CompletableDeferred<Unit> {
