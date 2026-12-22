@@ -3,10 +3,10 @@ package com.yandex.div.steps
 import android.view.View
 import androidx.test.core.app.ActivityScenario
 import com.yandex.div.Div2ImageLoaderScreenshotTest
+import com.yandex.div.core.json.JsonObject
 import com.yandex.divkit.demo.screenshot.DivScreenshotActivity
 import com.yandex.test.screenshot.captureScreenshots
 import com.yandex.test.util.StepsDsl
-import org.json.JSONObject
 
 internal fun imageLoaderScreenshot(f: ImageLoaderScreenshotSteps.() -> Unit) = f(ImageLoaderScreenshotSteps())
 
@@ -18,7 +18,7 @@ internal class ImageLoaderScreenshotSteps {
     fun runTest(
         scenario: ActivityScenario<DivScreenshotActivity>,
         casePath: String,
-        testCase: JSONObject,
+        testCase: JsonObject,
         loaderName: String,
     ) {
         scenario.onActivity {

@@ -15,18 +15,18 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.RoborazziRule
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.provideRoborazziContext
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.rule.SetDataRule
 import com.yandex.div.rule.UiReadyChecker
 import com.yandex.div.test.SNAPSHOT_TEST_CASES_PATH
 import com.yandex.div.test.ScreenshotTests
 import com.yandex.div.test.chain
-import com.yandex.div.test.crossplatform.LegacyParsingUtils
 import com.yandex.div.test.crossplatform.ParsingResult
+import com.yandex.div.test.crossplatform.ParsingUtils
 import com.yandex.div.test.crossplatform.TEST_DATA_PATH
 import com.yandex.div.test.crossplatform.androidSnapshotFontScale
 import com.yandex.div.test.viewDeviceScreenshotCases
 import com.yandex.divkit.demo.Container
-import org.json.JSONObject
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -53,7 +53,7 @@ import java.util.concurrent.TimeUnit
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @OptIn(ExperimentalRoborazziApi::class)
-class ViewRoborazziScreenshotTest(private val case: String, private val testCase: JSONObject) {
+class ViewRoborazziScreenshotTest(private val case: String, private val testCase: JsonObject) {
 
     private val fontScale = testCase.androidSnapshotFontScale
     private val activityRule = ActivityScenarioRule(DivScreenshotActivity::class.java)
@@ -134,10 +134,10 @@ class ViewRoborazziScreenshotTest(private val case: String, private val testCase
 
     companion object {
         val snapshotTestCases = File(TEST_DATA_PATH, SNAPSHOT_TEST_CASES_PATH)
-        private val cases = LegacyParsingUtils.parseFiles(snapshotTestCases) { file, json ->
+        private val cases = ParsingUtils.parseJsonFiles(SNAPSHOT_TEST_CASES_PATH) { file, json ->
             val name = file.relativeTo(snapshotTestCases).invariantSeparatorsPath
             if (name in viewDeviceScreenshotCases) {
-                return@parseFiles emptyList()
+                return@parseJsonFiles emptyList()
             }
             listOf(ParsingResult.Success(arrayOf(name, json)))
         }.map { it.getOrThrow() }.also { cases ->

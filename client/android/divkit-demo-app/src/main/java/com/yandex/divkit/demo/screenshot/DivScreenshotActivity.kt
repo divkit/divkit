@@ -11,6 +11,8 @@ import androidx.core.view.children
 import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivKit
 import com.yandex.div.core.DivViewFacade
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.json.expressions.ExpressionResolver
@@ -23,7 +25,6 @@ import com.yandex.divkit.demo.div.DemoDivActionHandler
 import com.yandex.divkit.demo.div.divContext
 import com.yandex.divkit.demo.settings.Preferences
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.json.JSONObject
 
 class DivScreenshotActivity : DivDataScreenshotActivity() {
 
@@ -55,7 +56,7 @@ class DivScreenshotActivity : DivDataScreenshotActivity() {
         setContentView(divView)
     }
 
-    override fun setDivData(json: JSONObject) {
+    override fun setDivData(json: JsonObject) {
         val divData = parseScreenshotCard(json)
         Div2ViewFactory(divContext).bindViewByConfig(divView, divData) { it.onBound(json) }
     }
@@ -85,7 +86,7 @@ class DivScreenshotActivity : DivDataScreenshotActivity() {
         if (local) LocalNetworkInterceptor.start(applicationContext.assets) else LocalNetworkInterceptor.stop()
     }
 
-    private fun Div2View.onBound(testCase: JSONObject) {
+    private fun Div2View.onBound(testCase: JsonObject) {
         val matchParentWidth = getChildAt(0)?.layoutParams?.width == LayoutParams.MATCH_PARENT
         layoutParams?.width = if (matchParentWidth) {
             LayoutParams.MATCH_PARENT
@@ -127,7 +128,7 @@ class DivScreenshotActivity : DivDataScreenshotActivity() {
         }
     }
 
-    private fun View.applyConfiguration(testCase: JSONObject) {
+    private fun View.applyConfiguration(testCase: JsonObject) {
         ScreenshotTestConfiguration.from(testCase).applyTo(this)
     }
 
@@ -140,13 +141,13 @@ class DivScreenshotActivity : DivDataScreenshotActivity() {
     }
 }
 
-internal fun parseScreenshotCard(json: JSONObject): DivData {
+internal fun parseScreenshotCard(json: JsonObject): DivData {
     val configuration = ScreenshotTestConfiguration.from(json)
-    val divJson = json.optJSONObject("div_data") ?: json
-    val cardJson = divJson.getJSONObject("card")
+    val divJson = json.optObject("div_data") ?: json
+    val cardJson = divJson.getObject("card")
     val environment = DivParsingEnvironment(configuration.parsingErrorLogger)
-    divJson.optJSONObject("templates")?.let { environment.parseTemplates(it) }
-    return DivData(environment, cardJson)
+    divJson.optObject("templates")?.let { environment.parseTemplates(it.asOrgJsonObject()) }
+    return DivData(environment, cardJson.asOrgJsonObject())
 }
 
 private object DisabledAnimationsProvider : DivAnimationsEnabledProvider {

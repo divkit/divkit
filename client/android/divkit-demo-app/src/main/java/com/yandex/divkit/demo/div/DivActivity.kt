@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.state.DefaultDivStateChangeListener
 import com.yandex.div.core.util.SafeAlertDialogBuilder
 import com.yandex.div.core.view2.Div2View
@@ -29,7 +30,6 @@ import com.yandex.divkit.demo.utils.DivkitDemoPermissionHelper
 import com.yandex.divkit.demo.utils.lifecycleOwner
 import com.yandex.divkit.demo.utils.showToast
 import com.yandex.divkit.regression.utils.AssetReader
-import org.json.JSONObject
 
 open class DivActivity : AppCompatActivity() {
 
@@ -133,10 +133,10 @@ open class DivActivity : AppCompatActivity() {
 
     protected fun addItemFromAsset(assetName: String, path: String) {
         val assetFullName = if (!TextUtils.isEmpty(path)) "$path/$assetName" else assetName
-        addItemFromJson(AssetReader(this).readJson(assetFullName))
+        addItemFromJson(AssetReader(this).readJsonObject(assetFullName))
     }
 
-    private fun addItemFromJson(json: JSONObject) =
+    private fun addItemFromJson(json: JsonObject) =
         try {
             adapter.addFromJson(json)
             binding.recycler.scrollToPosition(0)

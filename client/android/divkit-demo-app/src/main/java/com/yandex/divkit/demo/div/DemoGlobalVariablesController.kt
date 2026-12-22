@@ -1,24 +1,18 @@
 package com.yandex.divkit.demo.div
 
-import android.net.Uri
 import androidx.annotation.MainThread
+import androidx.annotation.WorkerThread
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.expression.variables.DivVariablesParser
 import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
-import com.yandex.div.core.json.asJsonArray
-import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.core.json.asOrgJsonArray
 import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
 import com.yandex.div.core.type.toAndroidUri
 import com.yandex.div.data.Variable
-import com.yandex.div.json.ParsingErrorLogger
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
+import com.yandex.div.internal.variables.variableValueToEvaluableValue
 import com.yandex.div.runtime.variable.DivVariableController as ComposeVariableController
 import com.yandex.div.runtime.variable.Variable as ComposeVariable
 
@@ -38,27 +32,15 @@ class DemoGlobalVariablesController(
             compose.replaceAll(*variables.toTypedArray())
         } else {
             for (variable in compose.captureAllVariables()) {
-                view.get(variable.name)?.setValueDirectly(variable.viewValue())
+                view.get(variable.name)?.setValueDirectly(toViewVariableValue(variable.getValue()))
             }
         }
         composeActive = useCompose
     }
 
     @MainThread
-    fun loadDocumentVariables(document: JSONObject) {
-        val variables = document.optJSONArray("variables") ?: return
-        applyVariables(DivVariablesParser.parse(variables, ParsingErrorLogger.ASSERT))
-    }
-
-    @MainThread
-    suspend fun updateVariables(json: JSONObject, logger: ParsingErrorLogger) {
-        val variables = withContext(Dispatchers.IO) {
-            DivVariablesParser.parse(json.getJSONArray("variables"), logger)
-        }
-        applyVariables(variables)
-    }
-
-    private fun applyVariables(variables: List<Variable>) {
+    fun updateVariables(variables: List<Variable>) {
+        if (variables.isEmpty()) return
         view.putOrUpdate(*variables.toTypedArray())
         if (composeActive) {
             compose.putOrUpdate(*variables.map { it.toComposeVariable() }.toTypedArray())
@@ -66,19 +48,29 @@ class DemoGlobalVariablesController(
     }
 }
 
-private fun Variable.toComposeVariable(): ComposeVariable = when (val value = getValue()) {
-    is String -> ComposeVariable.StringVariable(name, value)
-    is Long -> ComposeVariable.IntegerVariable(name, value)
-    is Boolean -> ComposeVariable.BooleanVariable(name, value)
-    is Double -> ComposeVariable.DoubleVariable(name, value)
-    is Color -> ComposeVariable.ColorVariable(name, value)
-    is Uri -> ComposeVariable.UrlVariable(name, Url.createUnchecked(value.toString()))
-    is JSONArray -> ComposeVariable.ArrayVariable(name, value.asJsonArray())
-    is JSONObject -> ComposeVariable.DictVariable(name, value.asJsonObject())
-    else -> error("Unsupported host variable '$name'")
+@WorkerThread
+internal fun JsonObject.parseDocumentVariables(): List<Variable> =
+    optArray("variables")?.parseVariables().orEmpty()
+
+@WorkerThread
+internal fun JsonArray.parseVariables(): List<Variable> =
+    DivVariablesParser.parse(this) { throw it }
+
+private fun Variable.toComposeVariable(): ComposeVariable {
+    return when (val value = getValue().variableValueToEvaluableValue()) {
+        is String -> ComposeVariable.StringVariable(name, value)
+        is Long -> ComposeVariable.IntegerVariable(name, value)
+        is Boolean -> ComposeVariable.BooleanVariable(name, value)
+        is Double -> ComposeVariable.DoubleVariable(name, value)
+        is Color -> ComposeVariable.ColorVariable(name, value)
+        is Url -> ComposeVariable.UrlVariable(name, value)
+        is JsonArray -> ComposeVariable.ArrayVariable(name, value)
+        is JsonObject -> ComposeVariable.DictVariable(name, value)
+        else -> error("Unsupported host variable '$name'")
+    }
 }
 
-private fun ComposeVariable.viewValue(): Any = when (val value = getValue()) {
+internal fun toViewVariableValue(value: Any): Any = when (value) {
     is Url -> value.toAndroidUri()
     is JsonArray -> value.asOrgJsonArray()
     is JsonObject -> value.asOrgJsonObject()

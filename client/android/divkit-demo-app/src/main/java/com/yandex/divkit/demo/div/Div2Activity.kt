@@ -23,6 +23,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import com.yandex.div.DivDataTag
 import com.yandex.div.core.DivDataChangeListener
 import com.yandex.div.core.DivViewFacade
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.state.DivStateChangeListener
 import com.yandex.div.core.state.DivStateTransition
 import com.yandex.div.core.view2.Div2View
@@ -47,7 +48,6 @@ import com.yandex.divkit.demo.utils.lifecycleOwner
 import com.yandex.divkit.demo.utils.setDataByConfig
 import com.yandex.divkit.demo.utils.showToast
 import com.yandex.divkit.regression.utils.AssetReader
-import org.json.JSONObject
 import java.net.URL
 
 private const val AUTHORITY_DEMO_ACTIVITY = "demo_activity"
@@ -117,7 +117,7 @@ class Div2Activity : AppCompatActivity() {
 
         div2Adapter = DivEditorAdapter(context)
         val divData = AssetReader(context)
-            .readJson("application/demo.json")
+            .readJsonObject("application/demo.json")
             .asDiv2DataWithTemplates(componentName = DEMO_ACTIVITY_COMPONENT_NAME)
         val div = Div2View(context)
         div.setDataByConfig(divData, DivDataTag("div2")) {
@@ -223,7 +223,7 @@ class Div2Activity : AppCompatActivity() {
         }
 
         try {
-            JSONObject(input)
+            JsonObject(input)
             startActivity(Intent(this@Div2Activity,
                 Div2ScenarioActivity::class.java).apply {
                 putExtra(JSON, input)

@@ -15,6 +15,8 @@ import androidx.test.rule.ActivityTestRule
 import com.yandex.div.DivDataTag
 import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivActionHandler
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.json.ParsingErrorLogger
@@ -23,6 +25,7 @@ import com.yandex.div.zoom.DivPinchToZoomConfiguration
 import com.yandex.div.zoom.DivPinchToZoomExtensionHandler
 import com.yandex.div2.DivData
 import com.yandex.divkit.demo.div.divContext
+import com.yandex.divkit.demo.div.readJsonObject
 import com.yandex.divkit.regression.utils.AssetReader
 import com.yandex.test.util.Report.step
 import com.yandex.test.util.StepsDsl
@@ -39,18 +42,9 @@ abstract class DivTestAssetSteps {
 
     @MainThread
     fun ActivityTestRule<*>.setTestData(dataTag: DivDataTag? = null) {
-        val divJson = AssetReader(activity).readJson(testAsset)
-        val cardJson = if (divJson.has("card")) {
-            val templates = divJson.optJSONObject("templates")
-            templates?.let {
-                parsingEnvironment.parseTemplates(it)
-            }
-            divJson.getJSONObject("card")
-        } else {
-            divJson
-        }
+        val divJson = AssetReader(activity).readJsonObject(testAsset)
         div2View.setData(
-            DivData(parsingEnvironment, cardJson),
+            parseTestData(divJson),
             dataTag ?: DivDataTag(UUID.randomUUID().toString())
         )
     }
@@ -102,20 +96,21 @@ abstract class DivTestAssetSteps {
 
     @MainThread
     fun Div2Context.setTestData(dataTag: DivDataTag? = null) {
-        val divJson = AssetReader(this).readJson(testAsset)
-        val cardJson = if (divJson.has("card")) {
-            val templates = divJson.optJSONObject("templates")
-            templates?.let {
-                parsingEnvironment.parseTemplates(it)
-            }
-            divJson.getJSONObject("card")
-        } else {
-            divJson
-        }
+        val divJson = AssetReader(this).readJsonObject(testAsset)
         div2View.setData(
-            DivData(parsingEnvironment, cardJson),
+            parseTestData(divJson),
             dataTag ?: DivDataTag(UUID.randomUUID().toString())
         )
+    }
+
+    private fun parseTestData(json: JsonObject): DivData {
+        val card = if (json.has("card")) {
+            json.optObject("templates")?.let { parsingEnvironment.parseTemplates(it.asOrgJsonObject()) }
+            json.getObject("card")
+        } else {
+            json
+        }
+        return DivData(parsingEnvironment, card.asOrgJsonObject())
     }
 
     private val Div2Context.activity: Activity

@@ -1,9 +1,8 @@
 package com.yandex.divkit.demo.div
 
 import android.os.Environment
-import org.json.JSONArray
+import com.yandex.div.core.json.JsonArray
 import java.io.File
-import java.io.OutputStream
 import java.util.concurrent.TimeUnit
 
 /**
@@ -11,23 +10,12 @@ import java.util.concurrent.TimeUnit
  */
 class DivFileStorage {
 
-    fun readJsonFromFile(fileName: String) =
-            File(fileName)
-                    .inputStream()
-                    .use { it.reader().use { it.readText() } }
-                    .parseJson()
+    fun readJsonFromFile(fileName: String): JsonResult = File(fileName).readText().parseJson()
 
-    fun saveJsonToFile(divData: JSONArray) =
-            TimeUnit.MILLISECONDS
-                    .toSeconds(System.currentTimeMillis())
-                    .toString(radix = 16)
-                    .let { timeStamp -> "$filesPath/$timeStamp$JSON_FILE_EXT" }
-                    .let { fileName -> File(fileName) }
-                    .apply { createNewFile() }
-                    .outputStream()
-                    .use { divData.toStream(it) }
-
-    private fun JSONArray.toStream(stream: OutputStream) = stream.write(toString().toByteArray())
+    fun saveJsonToFile(divData: JsonArray) {
+        val timeStamp = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis()).toString(radix = 16)
+        File(filesPath, "$timeStamp$JSON_FILE_EXT").writeText(divData.toString())
+    }
 
     private val filesPath
         get() = FILES_PATH.also {

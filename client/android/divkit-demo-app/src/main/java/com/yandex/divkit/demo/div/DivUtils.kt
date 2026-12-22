@@ -12,6 +12,8 @@ import com.yandex.div.core.DivKit
 import com.yandex.div.core.DivViewFacade
 import com.yandex.div.core.experiments.Experiment
 import com.yandex.div.core.expression.evaluation.DictEvaluator
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.font.YandexSansDisplayDivTypefaceProvider
@@ -50,7 +52,6 @@ import com.yandex.divkit.demo.utils.showToast
 import com.yandex.divkit.regression.ScenarioLogDelegate
 import io.noties.markwon.AbstractMarkwonPlugin
 import io.noties.markwon.core.MarkwonTheme
-import org.json.JSONObject
 
 fun divConfiguration(
     activity: Activity,
@@ -213,69 +214,56 @@ open class DemoDivActionHandler(private val uriHandler: DemoUriHandler) : DivAct
     }
 }
 
-fun JSONObject.parseToDiv2(errorLogger: ParsingErrorLogger? = null): DivData {
+fun JsonObject.parseToDiv2(
+    errorLogger: ParsingErrorLogger? = null,
+    componentName: String? = null,
+): DivData {
     return if (isDiv2Data()) {
-        asDiv2DataWithTemplates(errorLogger)
+        asDiv2DataWithTemplates(errorLogger, componentName)
     } else {
-        asDiv2Data(errorLogger)
+        createParser(errorLogger).createDivDataWithHistograms(this, componentName)
     }
 }
 
-fun JSONObject.parseToDiv2List(errorLogger: ParsingErrorLogger? = null, componentName: String? = null): List<DivData> {
-    return when {
-        isDiv2DataList() -> asDiv2DataListWithTemplates(errorLogger, componentName)
-        isDiv2Data() -> listOf(asDiv2DataWithTemplates(errorLogger, componentName))
-        else -> listOf(asDiv2Data(errorLogger, componentName))
-    }
+fun JsonObject.parseToDiv2List(
+    errorLogger: ParsingErrorLogger? = null,
+    componentName: String? = null,
+): List<DivData> {
+    val cards = optArray("cards") ?: return listOf(parseToDiv2(errorLogger, componentName))
+    val parser = createParser(errorLogger, optObject("templates"), componentName)
+    return List(cards.size) { parser.createDivDataWithHistograms(cards.getObject(it), componentName) }
 }
 
-fun JSONObject.isDiv2Data() = optJSONObject("card") != null
+fun JsonObject.isDiv2Data() = optObject("card") != null
 
-fun JSONObject.isDiv2DataList() = optJSONArray("cards") != null
-
-fun JSONObject.asDiv2Data(errorLogger: ParsingErrorLogger? = null, componentName: String? = null): DivData {
-    return createParser(errorLogger).createDivDataWithHistograms(this, componentName)
-}
-
-fun JSONObject.asDiv2DataWithTemplates(errorLogger: ParsingErrorLogger? = null, componentName: String? = null): DivData {
-    val templates = optJSONObject("templates")
-    val card = getJSONObject("card")
-    val parser = createParser(errorLogger, templates, componentName)
+fun JsonObject.asDiv2DataWithTemplates(
+    errorLogger: ParsingErrorLogger? = null,
+    componentName: String? = null,
+): DivData {
+    val card = getObject("card")
+    val parser = createParser(errorLogger, optObject("templates"), componentName)
     return parser.createDivDataWithHistograms(card, componentName)
 }
 
-fun JSONObject.asDiv2DataListWithTemplates(errorLogger: ParsingErrorLogger? = null, componentName: String? = null): List<DivData> {
-    val templates = optJSONObject("templates")
-    val parser = createParser(errorLogger, templates, componentName)
-
-    val cards = getJSONArray("cards")
-    val divDataList = mutableListOf<DivData>()
-    for (i in 0 until cards.length()) {
-        divDataList.add(parser.createDivDataWithHistograms(cards.getJSONObject(i), componentName))
-    }
-    return divDataList
-}
-
-fun JSONObject.asDivPatchWithTemplates(errorLogger: ParsingErrorLogger? = null): DivPatch {
-    val templates = optJSONObject("templates")
-    val card = getJSONObject("patch")
-    val parser = createParser(errorLogger, templates)
-    return parser.deserializePatch(card)
+fun JsonObject.asDivPatchWithTemplates(errorLogger: ParsingErrorLogger? = null): DivPatch {
+    val patch = getObject("patch")
+    val parser = createParser(errorLogger, optObject("templates"))
+    return parser.deserializePatch(patch.asOrgJsonObject())
 }
 
 private val baseParser by lazy {
     DivKitJsonParser.Builder().withRivePropsParser().build()
 }
 
-internal fun parseDivData(templates: JSONObject?, card: JSONObject): DivData {
+internal fun parseDivData(templates: JsonObject?, card: JsonObject): DivData {
     val parser = baseParser.newBuilder().logger(ParsingErrorLogger.ASSERT).build()
-    templates?.let { parser.retainTemplates(it) }
-    return parser.deserializeData(card)
+    templates?.let { parser.retainTemplates(it.asOrgJsonObject()) }
+    return parser.deserializeData(card.asOrgJsonObject())
 }
 
 private fun createParser(
     errorLogger: ParsingErrorLogger?,
-    templates: JSONObject? = null,
+    templates: JsonObject? = null,
     componentName: String? = null,
 ): DivKitJsonParser = baseParser.newBuilder()
     .logger(errorLogger ?: ParsingErrorLogger.LOG)
@@ -294,14 +282,16 @@ private fun createMarkdownExtension(context: Activity): DivMarkdownExtensionHand
     return DivMarkdownExtensionHandler(context, listOf(plugin))
 }
 
-internal fun DivKitJsonParser.createDivDataWithHistograms(data: JSONObject, componentName: String? = null): DivData {
-    return Container.parsingHistogramReporter.measureDataParsing(data, componentName) {
-        deserializeData(data)
+private fun DivKitJsonParser.createDivDataWithHistograms(data: JsonObject, componentName: String?): DivData {
+    val card = data.asOrgJsonObject()
+    return Container.parsingHistogramReporter.measureDataParsing(card, componentName) {
+        deserializeData(card)
     }
 }
 
-internal fun DivKitJsonParser.parseTemplatesWithHistograms(templates: JSONObject, componentName: String? = null) {
-    Container.parsingHistogramReporter.measureTemplatesParsing(templates, componentName) {
-        retainTemplates(templates)
+private fun DivKitJsonParser.parseTemplatesWithHistograms(templates: JsonObject, componentName: String?) {
+    val json = templates.asOrgJsonObject()
+    Container.parsingHistogramReporter.measureTemplatesParsing(json, componentName) {
+        retainTemplates(json)
     }
 }

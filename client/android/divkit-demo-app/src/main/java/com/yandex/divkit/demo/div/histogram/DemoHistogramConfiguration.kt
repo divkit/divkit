@@ -1,11 +1,11 @@
 package com.yandex.divkit.demo.div.histogram
 
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.histogram.HistogramBridge
 import com.yandex.div.histogram.HistogramCallType
 import com.yandex.div.histogram.HistogramConfiguration
 import com.yandex.div.histogram.RenderConfiguration
 import com.yandex.div.internal.KLog
-import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import javax.inject.Provider
 
@@ -100,8 +100,8 @@ class LoggingHistogramBridge : HistogramBridge {
             return "$name.$histogramCallType: $value"
         }
 
-        fun toJSONObject(): JSONObject {
-            return JSONObject().apply {
+        fun toJsonObject(): JsonObject {
+            return JsonObject {
                 put("histogram_type", histogramCallType.lowercase())
                 put("value", value)
             }

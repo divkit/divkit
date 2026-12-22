@@ -6,8 +6,8 @@ import androidx.annotation.WorkerThread
 import androidx.core.net.toUri
 import com.neovisionaries.ws.client.WebSocket
 import com.neovisionaries.ws.client.WebSocketFactory
+import com.yandex.div.core.json.JsonObject
 import com.yandex.divkit.demo.Container
-import org.json.JSONObject
 import java.net.URI
 
 private const val WEB_SOCKET_SCHEME = "wss"
@@ -21,7 +21,7 @@ class DivEditorWebController(
 
     private var connection: Pair<URI, WebSocket>? = null
     private val socketEventListener = SocketEventListener()
-    private val messageListeners = mutableMapOf<String, (message: JSONObject) -> Unit>()
+    private val messageListeners = mutableMapOf<String, (message: JsonObject) -> Unit>()
 
     init {
         socketEventListener.disconnectListener = { socketUri: URI ->
@@ -31,12 +31,10 @@ class DivEditorWebController(
         }
         socketEventListener.onTextMessageReceive = { text: String ->
             try {
-                val response = JSONObject(text)
+                val response = JsonObject(text)
                 logger.log("received message $text")
-                val type = response.get(TYPE_PARAM)
-                    ?: throw IllegalStateException("there's no \"$TYPE_PARAM\" field in received message")
-                val message = response.get(MESSAGE_PARAM) as? JSONObject
-                    ?: throw IllegalStateException("there's no \"$MESSAGE_PARAM\" field in received message")
+                val type = response.getString(TYPE_PARAM)
+                val message = response.getObject(MESSAGE_PARAM)
                 messageListeners[type]?.invoke(message)
             } catch (ignored: Exception) {
                 logger.logError("Failed to parse message $text", ignored)
@@ -70,12 +68,13 @@ class DivEditorWebController(
     }
 
     @WorkerThread
-    fun sendMessage(@MessageType type: String, payload: JSONObject) {
+    fun sendMessage(@MessageType type: String, payload: JsonObject) {
         val webSocket: WebSocket = connection?.second
             ?: throw IllegalStateException("failed to send message, establish connection to socket first!")
-        val message = JSONObject()
-            .put(TYPE_PARAM, type)
-            .put(MESSAGE_PARAM, payload)
+        val message = JsonObject {
+            put(TYPE_PARAM, type)
+            put(MESSAGE_PARAM, payload)
+        }
         logger.log("sending message to ${webSocket.uri}: $message")
         webSocket.sendText(message.toString())
     }
@@ -83,7 +82,7 @@ class DivEditorWebController(
     @AnyThread
     fun isConnected(): Boolean = connection != null
 
-    fun addMessageListener(@MessageType type: String, callback: (JSONObject) -> Unit) {
+    fun addMessageListener(@MessageType type: String, callback: (JsonObject) -> Unit) {
         messageListeners[type] = callback
     }
 

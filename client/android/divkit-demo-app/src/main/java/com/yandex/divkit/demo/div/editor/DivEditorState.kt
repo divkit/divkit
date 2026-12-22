@@ -1,7 +1,9 @@
 package com.yandex.divkit.demo.div.editor
 
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.data.Variable
 import com.yandex.div2.DivData
-import org.json.JSONObject
+import com.yandex.divkit.demo.div.isDiv2Data
 
 sealed class DivEditorState {
 
@@ -15,7 +17,9 @@ sealed class DivEditorState {
 
     data class DivReceivedState(
         val divDataList: List<DivData>,
-        val rawDiv: JSONObject,
-        val isSingleCard: Boolean
-    ) : DivEditorState()
+        val rawDiv: JsonObject,
+        val variables: List<Variable>,
+    ) : DivEditorState() {
+        val isSingleCard: Boolean = rawDiv.isDiv2Data()
+    }
 }

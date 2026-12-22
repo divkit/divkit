@@ -4,11 +4,11 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.yandex.div.DivDataTag
 import com.yandex.div.core.Div2Context
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.core.view2.Div2View
-import com.yandex.div.internal.util.map
 import com.yandex.div2.DivData
-import org.json.JSONArray
-import org.json.JSONObject
 
 class DivViewAdapter(
     val context: Div2Context
@@ -51,9 +51,8 @@ class DivViewAdapter(
 
     override fun getItemCount() = items.size
 
-    fun addFromJson(json: JSONObject) {
-        items.addFirstItem(divItemFromJson(json))
-        notifyItemInserted(0)
+    fun addFromJson(json: JsonObject) {
+        add(json.parseToDiv2())
     }
 
     fun add(divData: DivData) {
@@ -91,28 +90,18 @@ class DivViewAdapter(
         items.clear()
     }
 
-    fun toJson() = JSONArray().also { array ->
-        items.forEach {
-            array.put(it.data.writeToJSON())
-        }
+    fun toJson() = JsonArray {
+        items.forEach { add(it.data.writeToJSON().asJsonObject()) }
     }
 
-    fun fromJson(array: JSONArray) {
+    fun fromJson(array: JsonArray) {
         items.clear()
         addArrayFromJson(array)
         notifyDataSetChanged()
     }
 
-    private fun divItemFromJson(json: JSONObject): DivItem {
-        return when {
-            json.isDiv2Data() -> DivItem(json.asDiv2DataWithTemplates())
-            else -> DivItem(json.asDiv2Data())
-        }
-    }
-
-    fun addArrayFromJson(array: JSONArray) {
-        array.map { divItemFromJson(it as JSONObject) }
-            .forEach { items.add(it) }
+    fun addArrayFromJson(array: JsonArray) {
+        items.addAll(List(array.size) { DivItem(array.getObject(it).parseToDiv2()) })
     }
 
     private fun <T> MutableList<T>.addFirstItem(t: T) = add(0, t)

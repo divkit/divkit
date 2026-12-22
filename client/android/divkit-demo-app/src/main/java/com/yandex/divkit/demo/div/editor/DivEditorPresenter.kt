@@ -8,12 +8,12 @@ import androidx.annotation.WorkerThread
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import com.neovisionaries.ws.client.WebSocketException
-import com.yandex.div2.DivData
+import com.yandex.div.core.json.JsonObject
 import com.yandex.divkit.demo.R
 import com.yandex.divkit.demo.div.Div2MetadataBottomSheet
 import com.yandex.divkit.demo.div.editor.DivEditorMessageUtils.addExceptions
 import com.yandex.divkit.demo.div.editor.DivEditorMessageUtils.addMetadata
-import com.yandex.divkit.demo.div.isDiv2Data
+import com.yandex.divkit.demo.div.parseDocumentVariables
 import com.yandex.divkit.demo.div.parseToDiv2List
 import com.yandex.divkit.demo.utils.loadText
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +21,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.UnknownHostException
@@ -73,9 +72,10 @@ class DivEditorPresenter(
                     webController.connect(userInput)
                     val uuid: String = userInput.toUri().getQueryParameter("uuid")
                         ?: throw IllegalArgumentException("failed to retrieve uuid from $userInput")
-                    val listenPayload = JSONObject()
-                        .put("uuid", uuid)
-                        .addMetadata(context)
+                    val listenPayload = JsonObject {
+                        put("uuid", uuid)
+                        addMetadata(context)
+                    }
                     webController.sendMessage(MessageType.LISTEN_MESSAGE, listenPayload)
                 } catch (e: IllegalArgumentException) {
                     updateFailedState("Uri $userInput violates RFC 2396.", e)
@@ -110,7 +110,7 @@ class DivEditorPresenter(
             withContext(Dispatchers.IO) {
                 try {
                     val data = httpClient.loadText(uri.toString())!!
-                    parseDivDataList(JSONObject(data))
+                    parseDivDataList(data)
                 } catch (e: UnknownHostException) {
                     val message = "Failed to load data for uri: $userInput\n" +
                         context.getString(R.string.unknown_host_error)
@@ -142,7 +142,7 @@ class DivEditorPresenter(
                     val data = stream.use {
                         stream.bufferedReader().readText()
                     }
-                    parseDivDataList(JSONObject(data))
+                    parseDivDataList(data)
                 } catch (e: Exception) {
                     updateFailedState("Failed to read asset for uri: $userInput", e)
                 }
@@ -152,8 +152,8 @@ class DivEditorPresenter(
     }
 
     @WorkerThread
-    private fun receiveDivMessage(message: JSONObject) {
-        val json = message.opt(JSON_PARAM) as? JSONObject
+    private fun receiveDivMessage(message: JsonObject) {
+        val json = message.optObject(JSON_PARAM)
         if (json == null) {
             updateFailedState("there's no \"$JSON_PARAM\" field in received message")
             return
@@ -163,24 +163,34 @@ class DivEditorPresenter(
     }
 
     @WorkerThread
-    fun parseDivDataList(json: JSONObject) {
-        val divDataList: List<DivData>? = try {
-            divEditorUi.hasTemplates = (json.has("templates"))
-            json.parseToDiv2List(errorLogger, DEMO_ACTIVITY_COMPONENT_NAME)
-        } catch (e: Exception) {
-            errorLogger.logError(e)
-            null
+    fun parseDivDataList(source: String) {
+        val json = try {
+            JsonObject(source)
+        } catch (e: IllegalArgumentException) {
+            updateFailedState("Parsing failed, reason: ${e.message}", e)
+            return
         }
-        if (divDataList != null) {
-            val isSingleCard = json.isDiv2Data()
-            updateState(DivEditorState.DivReceivedState(divDataList, json, isSingleCard))
-            logger.log("Successfully parsed")
-        } else {
-            updateFailedState("Parsing failed, reason: ${errorLogger.parsingExceptions().lastOrNull()?.message}")
-        }
+        parseDivDataList(json)
     }
 
-    private fun receiveErrorMessage(message: JSONObject) {
+    @WorkerThread
+    private fun parseDivDataList(json: JsonObject) {
+        val state = try {
+            DivEditorState.DivReceivedState(
+                divDataList = json.parseToDiv2List(errorLogger, DEMO_ACTIVITY_COMPONENT_NAME),
+                rawDiv = json,
+                variables = json.parseDocumentVariables(),
+            )
+        } catch (e: Exception) {
+            errorLogger.logError(e)
+            updateFailedState("Parsing failed, reason: ${e.message}")
+            return
+        }
+        updateState(state)
+        logger.log("Successfully parsed")
+    }
+
+    private fun receiveErrorMessage(message: JsonObject) {
         val errorText = message.optString(
             ERROR_TEXT_PARAM,
             "there's no \"$ERROR_TEXT_PARAM\" field in received error message"
@@ -201,25 +211,18 @@ class DivEditorPresenter(
                     ""
                 }
                 try {
-                    val message = JSONObject()
-                        .addMetadata(context)
-                        .addExceptions(errorLogger.parsingExceptions())
-                        .put("device_key", deviceKey)
-                        .put("screenshot", encodedImage)
-                        .put("rendering_time", JSONObject().apply {
-                            put(
-                                "div_render_total",
-                                metadataHost.renderingTimeMessages[DIV_RENDER_TOTAL]?.toJSONObject()
-                            )
-                            put(
-                                "div_parsing_data",
-                                metadataHost.renderingTimeMessages[DIV_PARSING_DATA]?.toJSONObject()
-                            )
-                            put(
-                                "div_parsing_templates",
-                                metadataHost.renderingTimeMessages[DIV_PARSING_TEMPLATES]?.toJSONObject()
-                            )
+                    val times = metadataHost.renderingTimeMessages
+                    val message = JsonObject {
+                        addMetadata(context)
+                        addExceptions(errorLogger.parsingExceptions())
+                        put("device_key", deviceKey)
+                        put("screenshot", encodedImage)
+                        put("rendering_time", JsonObject {
+                            put("div_render_total", times[DIV_RENDER_TOTAL]?.toJsonObject())
+                            put("div_parsing_data", times[DIV_PARSING_DATA]?.toJsonObject())
+                            put("div_parsing_templates", times[DIV_PARSING_TEMPLATES]?.toJsonObject())
                         })
+                    }
                     webController.sendMessage(MessageType.UI_STATE, message)
                 } catch (e: Exception) {
                     logger.logError("failed send uiState", e)

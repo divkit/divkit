@@ -23,7 +23,7 @@ import com.yandex.div.compose.extensions.shine.ShineExtensionHandler
 import com.yandex.div.compose.lottie.LottieExtensionHandler
 import com.yandex.div.compose.video.viewbased.ViewBasedDivVideoPlayerFactory
 import com.yandex.div.core.annotations.InternalApi
-import com.yandex.div.core.json.asJsonObject
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivGallery
 import com.yandex.div.model.DivPager
@@ -36,9 +36,8 @@ import com.yandex.div2.DivPatch
 import com.yandex.divkit.demo.Container
 import com.yandex.divkit.demo.R
 import com.yandex.divkit.demo.font.ComposeFontSourceProvider
+import com.yandex.divkit.demo.utils.parseActionJson
 import kotlinx.coroutines.launch
-import org.json.JSONException
-import org.json.JSONObject
 import com.yandex.div.compose.DivContext as ComposeDivContext
 import com.yandex.div.compose.DivView as ComposeDivView
 import com.yandex.div.model.DivData as ComposeData
@@ -105,33 +104,32 @@ class ComposeRendererFacade(
     override var currentData: DivData? = null
         private set
 
-    override fun setData(data: DivData, tag: DivDataTag, document: JSONObject) {
-        val parsed = document.parser().deserializeData(document.getJSONObject("card").asJsonObject())
+    override fun setData(data: DivData, tag: DivDataTag, document: JsonObject) {
+        val parsed = document.parser().deserializeData(document.getObject("card"))
         currentData = data
         divData.value = parsed
     }
 
     override fun performAction(action: String) {
         val data = divData.value ?: return
-        val json = try {
-            JSONObject(action)
-        } catch (_: JSONException) {
-            JSONObject().put("log_id", "menu_action").put("url", action)
+        val json = action.parseActionJson() ?: JsonObject {
+            put("log_id", "menu_action")
+            put("url", action)
         }
-        val parsed = DivKitJsonParser.Builder().build().deserializeAction(json.asJsonObject())
+        val parsed = DivKitJsonParser.Builder().build().deserializeAction(json)
         divContext.debugFeatures.performAction(data, parsed)
     }
 
     override fun applyPatch(
         divPatch: DivPatch,
-        document: JSONObject,
+        document: JsonObject,
         errorCallback: () -> Unit,
     ): Boolean {
         val data = divData.value ?: return false
         val scope = composeView.findViewTreeLifecycleOwner()?.lifecycleScope ?: return false
         scope.launch {
             if (divData.value !== data) return@launch
-            val patch = document.parser().deserializePatch(document.getJSONObject("patch").asJsonObject())
+            val patch = document.parser().deserializePatch(document.getObject("patch"))
             if (!divContext.patcher.applyPatch(data, patch)) errorCallback()
         }
         return true
@@ -147,9 +145,9 @@ class ComposeRendererFacade(
     }
 }
 
-private fun JSONObject.parser(): DivKitJsonParser {
+private fun JsonObject.parser(): DivKitJsonParser {
     val parser = DivKitJsonParser.Builder().build()
-    optJSONObject("templates")?.let { parser.retainTemplates(it.asJsonObject()) }
+    optObject("templates")?.let { parser.retainTemplates(it) }
     return parser
 }
 

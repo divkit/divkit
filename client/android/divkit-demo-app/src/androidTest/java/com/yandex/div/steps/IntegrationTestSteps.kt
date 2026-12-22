@@ -15,6 +15,9 @@ import com.yandex.div.DivDataTag
 import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivConfiguration
 import com.yandex.div.core.DivErrorsReporter
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
+import com.yandex.div.core.json.asOrgJsonArray
 import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.data.DivParsingEnvironment
@@ -36,8 +39,6 @@ import com.yandex.test.util.StepsDsl
 import com.yandex.test.util.performOnMain
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.equalTo
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 internal fun integration(
@@ -56,8 +57,8 @@ class IntegrationTestSteps(private val case: IntegrationTestCase, private val sc
     init {
         case.parseDivData { templates, card ->
             // Each case needs its own mutable arrays and dictionaries in the View renderer.
-            templates?.let { environment.parseTemplates(JSONObject(it.toString())) }
-            DivData(environment, JSONObject(card.toString()))
+            templates?.let { environment.parseTemplates(it.asOrgJsonObject()) }
+            DivData(environment, card.asOrgJsonObject())
         }?.let {
             setupTestData(it)
         }
@@ -145,10 +146,10 @@ class IntegrationTestSteps(private val case: IntegrationTestCase, private val sc
 
 private fun createVariable(type: String, name: String): Variable {
     return when (type) {
-        "array" -> Variable.ArrayVariable(name, JSONArray())
+        "array" -> Variable.ArrayVariable(name, JsonArray().asOrgJsonArray())
         "boolean" -> Variable.BooleanVariable(name, false)
         "color" -> Variable.ColorVariable(name, 0)
-        "dict" -> Variable.DictVariable(name, JSONObject())
+        "dict" -> Variable.DictVariable(name, JsonObject().asOrgJsonObject())
         "integer" -> Variable.IntegerVariable(name, 0)
         "number" -> Variable.DoubleVariable(name, 0.0)
         "string" -> Variable.StringVariable(name, "")

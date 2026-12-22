@@ -8,6 +8,7 @@ import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivAction
 import com.yandex.divkit.demo.div.DemoDivActionHandler
 import com.yandex.divkit.demo.div.parseToDiv2
+import com.yandex.divkit.demo.div.readJsonObject
 import com.yandex.divkit.demo.settings.SettingsActionHandler
 import com.yandex.divkit.demo.utils.DemoUriHandler
 import com.yandex.divkit.demo.utils.setDataByConfig
@@ -32,7 +33,7 @@ class RegressionDivActionHandler(
     private fun handleDemoActionUrl(url: Uri, view: DivViewFacade) {
         val path = parseSetDataPath(url.host, url::getQueryParameter) ?: return
         if (view !is Div2View) return
-        val divData = assetReader.readJson(path).parseToDiv2()
+        val divData = assetReader.readJsonObject(path).parseToDiv2()
         val dataTag = view.dataTag.takeIf { it != DivDataTag.INVALID }
             ?: DivDataTag(UUID.randomUUID().toString())
         view.setDataByConfig(divData, dataTag, null)

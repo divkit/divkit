@@ -8,6 +8,7 @@ import com.yandex.div.rule.screenshotRule
 import com.yandex.div.test.SNAPSHOT_TEST_CASES_PATH
 import com.yandex.div.test.viewDeviceIgnoredScreenshotCases
 import com.yandex.div.test.viewDeviceScreenshotCases
+import com.yandex.divkit.demo.div.readJsonObject
 import com.yandex.divkit.demo.screenshot.DivScreenshotActivity
 import com.yandex.divkit.regression.utils.AssetReader
 import com.yandex.test.screenshot.Screenshot
@@ -22,7 +23,7 @@ import java.io.File
 @RunWith(Parameterized::class)
 class Div2ScreenshotTest(casePath: String, escapedCase: String) {
 
-    private val testCase = assetReader.readJson(casePath)
+    private val testCase = assetReader.readJsonObject(casePath)
 
     @get:Rule
     val rule = screenshotRule(casePath, TEST_CASES_PATH, testCase, activityRule, casePath.relativePath)

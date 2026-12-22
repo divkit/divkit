@@ -7,6 +7,7 @@ import com.yandex.div.Div2ScreenshotTest.Companion.TEST_CASES_PATH
 import com.yandex.div.Div2ScreenshotTest.Companion.relativePath
 import com.yandex.div.rule.classRule
 import com.yandex.div.rule.screenshotRule
+import com.yandex.divkit.demo.div.readJsonObject
 import com.yandex.divkit.demo.screenshot.DivScreenshotActivity
 import com.yandex.divkit.regression.utils.AssetReader
 import com.yandex.test.screenshot.Screenshot
@@ -20,7 +21,7 @@ import org.junit.runners.Parameterized.Parameters
 @RunWith(Parameterized::class)
 class Div2RebindScreenshotTest(casePath: String, escapedCase: String) {
 
-    private val testCase = assetReader.readJson(casePath)
+    private val testCase = assetReader.readJsonObject(casePath)
 
     @get:Rule
     val rule = screenshotRule(casePath, TEST_CASES_PATH, testCase, activityRule, casePath.relativePath, expectedSuite)

@@ -9,6 +9,7 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yandex.div.DivDataTag
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div2.DivData
 import com.yandex.div2.DivPatch
 import com.yandex.div2.DivSize
@@ -20,7 +21,6 @@ import com.yandex.divkit.demo.div.Div2MetadataBottomSheet
 import com.yandex.divkit.demo.div.editor.DivEditorScreenshot.takeScreenshot
 import com.yandex.divkit.demo.div.editor.list.DivEditorAdapter
 import com.yandex.divkit.demo.div.histogram.LoggingHistogramBridge
-import org.json.JSONObject
 
 class DivEditorUi(
     private val activity: AppCompatActivity,
@@ -39,7 +39,7 @@ class DivEditorUi(
     private val div2Recycler = binding.div2Recycler
 
     var onDiv2ViewDrawnListener: ((bitmap: Bitmap) -> Unit)? = null
-    var hasTemplates: Boolean = false
+    private var hasTemplates: Boolean = false
 
     private val composeActive: Boolean
         get() = isSingleCard && useComposeRenderer
@@ -59,7 +59,7 @@ class DivEditorUi(
         }
 
     private var isSingleCard: Boolean = false
-    private var lastDocument: JSONObject? = null
+    private var lastDocument: JsonObject? = null
     private var lastDivData: DivData? = null
     private var lastDivDataTag: DivDataTag? = null
 
@@ -88,17 +88,18 @@ class DivEditorUi(
         }
     }
 
-    fun setDivData(divData: DivData, document: JSONObject, tag: DivDataTag = DivDataTag(divData.logId)) {
-        prepareDocument(document, isSingleCard = true)
-        lastDocument = document
+    fun setDivData(state: DivEditorState.DivReceivedState, tag: DivDataTag) {
+        prepareDocument(state)
+        val divData = state.divDataList.first()
+        lastDocument = state.rawDiv
         lastDivData = divData
         lastDivDataTag = tag
-        activeRenderer.setData(divData, tag, document)
+        activeRenderer.setData(divData, tag, state.rawDiv)
         div2Adapter.clearList()
         activateSingleCard()
     }
 
-    fun applyPatch(divPatch: DivPatch, document: JSONObject, errorCallback: () -> Unit) {
+    fun applyPatch(divPatch: DivPatch, document: JsonObject, errorCallback: () -> Unit) {
         if (isSingleCard) {
             activeRenderer.applyPatch(divPatch, document, errorCallback)
         } else {
@@ -179,9 +180,9 @@ class DivEditorUi(
         hideAll()
 
         if (state.isSingleCard) {
-            setDivData(state.divDataList.first(), state.rawDiv)
+            setDivData(state, DivDataTag(state.divDataList.first().logId))
         } else {
-            prepareDocument(state.rawDiv, isSingleCard = false)
+            prepareDocument(state)
             viewRenderer.cleanup()
             composeRenderer.cleanup()
             div2Adapter.setList(state.divDataList)
@@ -192,10 +193,11 @@ class DivEditorUi(
         debounceOnViewDrawObserver.onDraw()
     }
 
-    private fun prepareDocument(document: JSONObject, isSingleCard: Boolean) {
-        this.isSingleCard = isSingleCard
+    private fun prepareDocument(state: DivEditorState.DivReceivedState) {
+        isSingleCard = state.isSingleCard
+        hasTemplates = state.rawDiv.has("templates")
         selectRenderer()
-        globalVariables.loadDocumentVariables(document)
+        globalVariables.updateVariables(state.variables)
     }
 
     private fun selectRenderer() {

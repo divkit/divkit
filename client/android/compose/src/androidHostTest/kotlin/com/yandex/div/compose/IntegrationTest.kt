@@ -96,11 +96,12 @@ class IntegrationTest(testCaseParsingResult: ParsingResult<IntegrationTestCase>)
         // Store parsed test cases to prevent multiple parsing by
         // ParameterizedRobolectricTestRunner
         private val cases: List<ParsingResult<IntegrationTestCase>> = run {
+            val parser = IntegrationTestCaseParser()
             ParsingUtils.parseJsonFiles("integration_test_data") { file, json ->
                 if (ignoredFiles.contains(file.name)) {
                     emptyList()
                 } else {
-                    IntegrationTestCaseParser.parseCases(file.name, json)
+                    parser.parseCases(file.name, json)
                 }
             }
         }

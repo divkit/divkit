@@ -1,28 +1,27 @@
 package com.yandex.div.rule
 
-import com.yandex.div.internal.util.asList
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
 import com.yandex.test.rules.SimpleStatement
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Assert
 import org.junit.Assume
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
 
-class CheckCaseRule(private val case: JSONObject) : TestRule {
+class CheckCaseRule(private val case: JsonObject) : TestRule {
 
     override fun apply(base: Statement, description: Description): Statement = SimpleStatement {
         case.checkField<String>(DESCRIPTION_FIELD)
-        case.checkField<JSONArray>(PLATFORMS_FIELD)
+        case.checkField<JsonArray>(PLATFORMS_FIELD)
 
         checkPlatformSupported(case)
 
         base.evaluate()
     }
 
-    private fun checkPlatformSupported(json: JSONObject) {
-        val platforms = json.getJSONArray(PLATFORMS_FIELD).asList<String>()
+    private fun checkPlatformSupported(json: JsonObject) {
+        val platforms = json.getArray(PLATFORMS_FIELD)
         Assume.assumeTrue(
             "Skipping test, '$VALUE_PLATFORM_ANDROID' not listed as target platform",
             platforms.contains(VALUE_PLATFORM_ANDROID)
@@ -30,7 +29,7 @@ class CheckCaseRule(private val case: JSONObject) : TestRule {
     }
 
     companion object {
-        private inline fun <reified T> JSONObject.checkField(field: String) {
+        private inline fun <reified T> JsonObject.checkField(field: String) {
             Assert.assertTrue(
                 "In test file '$field' field was not found",
                 has(field)

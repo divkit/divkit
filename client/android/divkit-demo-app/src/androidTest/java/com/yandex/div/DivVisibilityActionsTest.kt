@@ -3,6 +3,8 @@ package com.yandex.div
 import androidx.test.espresso.IdlingRegistry
 import androidx.test.espresso.IdlingResource
 import androidx.test.rule.ActivityTestRule
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.rule.uiTestRule
 import com.yandex.div.steps.divView
 import com.yandex.div.steps.gallery
@@ -12,9 +14,8 @@ import com.yandex.div.steps.visibilityActions
 import com.yandex.divkit.demo.DummyActivity
 import com.yandex.divkit.demo.div.DemoDiv2Logger
 import com.yandex.divkit.demo.div.divContext
+import com.yandex.divkit.demo.div.readJsonObject
 import com.yandex.divkit.regression.utils.AssetReader
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Before
@@ -264,8 +265,8 @@ class VisibilityActionsTest {
         val states = commentsButtonStates("regression_test_data/visibility_actions/article.json")
 
         repeat(states.length()) { index ->
-            val state = states.getJSONObject(index)
-            val div = state.getJSONObject("div")
+            val state = states.getObject(index)
+            val div = state.getObject("div")
             assertFalse(state.has("animation_in"))
             assertFalse(state.has("animation_out"))
             assertFalse(div.has("transition_in"))
@@ -274,7 +275,7 @@ class VisibilityActionsTest {
 
         val animationsStates = commentsButtonStates("regression_test_data/animations/article.json")
         repeat(animationsStates.length()) { index ->
-            val state = animationsStates.getJSONObject(index)
+            val state = animationsStates.getObject(index)
             assertFalse(state.has("animation_in"))
             assertFalse(state.has("animation_out"))
         }
@@ -290,25 +291,18 @@ class VisibilityActionsTest {
         }
     }
 
-    private fun commentsButtonStates(asset: String): JSONArray {
-        val card = AssetReader(activityRule.activity).readJson(asset)
-        return requireNotNull(findObjectById(card, "comments_button")).getJSONArray("states")
+    private fun commentsButtonStates(asset: String): JsonArray {
+        val card = AssetReader(activityRule.activity).readJsonObject(asset)
+        return requireNotNull(findObjectById(card, "comments_button")).getArray("states")
     }
 
-    private fun findObjectById(value: Any, id: String): JSONObject? = when (value) {
-        is JSONObject -> {
-            if (value.optString("id") == id) {
-                value
-            } else {
-                value.keys().asSequence()
-                    .mapNotNull { key -> findObjectById(value.get(key), id) }
-                    .firstOrNull()
-            }
+    private fun findObjectById(value: Any?, id: String): JsonObject? = when (value) {
+        is JsonObject -> if (value.optString("id") == id) {
+            value
+        } else {
+            value.firstNotNullOfOrNull { (_, child) -> findObjectById(child, id) }
         }
-        is JSONArray -> (0 until value.length())
-            .asSequence()
-            .mapNotNull { index -> findObjectById(value.get(index), id) }
-            .firstOrNull()
+        is JsonArray -> value.firstNotNullOfOrNull { findObjectById(it, id) }
         else -> null
     }
 

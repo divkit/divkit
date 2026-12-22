@@ -13,7 +13,7 @@ import androidx.test.espresso.matcher.ViewMatchers.hasFocus
 import androidx.test.espresso.matcher.ViewMatchers.withTagValue
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.espresso.util.TreeIterables
-import com.yandex.div.core.json.asJsonObject
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.json.asOrgJsonObject
 import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.internal.KLog
@@ -38,7 +38,6 @@ import com.yandex.test.util.performOnMain
 import io.qameta.allure.kotlin.Allure.step
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.sameInstance
-import org.json.JSONObject
 
 private const val TAG = "InteractiveTestStepsPerformer"
 
@@ -50,10 +49,10 @@ internal class InteractiveScreenshotSteps {
     fun runSteps(
         scenario: ActivityScenario<DivScreenshotActivity>,
         casePath: String,
-        testCase: JSONObject,
+        testCase: JsonObject,
         artifactsRelativePath: String
     ) = step("Run interactive screenshot steps") {
-        val testData = InteractiveScreenshotTestData.parse(testCase.asJsonObject())
+        val testData = InteractiveScreenshotTestData.parse(testCase)
         var snapshotIndex = 0
         val uiReadyChecker = UiReadyChecker()
         testData.steps.forEachIndexed { index, step ->

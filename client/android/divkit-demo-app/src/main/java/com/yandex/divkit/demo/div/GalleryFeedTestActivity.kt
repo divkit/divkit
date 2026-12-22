@@ -65,6 +65,6 @@ class GalleryFeedTestActivity : AppCompatActivity() {
     }
 
     private fun loadCard(): DivData {
-        return assetReader.readJson("div2-test/pager.json").asDiv2DataWithTemplates()
+        return assetReader.readJsonObject("div2-test/pager.json").asDiv2DataWithTemplates()
     }
 }

@@ -7,6 +7,7 @@ import com.yandex.div.rule.baseScreenshotTestRule
 import com.yandex.div.rule.classRule
 import com.yandex.div.steps.imageLoaderScreenshot
 import com.yandex.div.test.IMAGE_LOADER_SCREENSHOT_CASES_PATH
+import com.yandex.divkit.demo.div.readJsonObject
 import com.yandex.divkit.demo.screenshot.DivScreenshotActivity
 import com.yandex.divkit.demo.screenshot.DivScreenshotActivity.Companion.IMAGE_LOADER_COIL
 import com.yandex.divkit.demo.screenshot.DivScreenshotActivity.Companion.IMAGE_LOADER_GLIDE
@@ -22,7 +23,7 @@ import org.junit.runners.Parameterized
 @RunWith(Parameterized::class)
 class Div2ImageLoaderScreenshotTest(private val casePath: String, escapedCase: String) {
 
-    private val testCase = assetReader.readJson(casePath)
+    private val testCase = assetReader.readJsonObject(casePath)
 
     @get:Rule
     val rule = baseScreenshotTestRule(casePath, TEST_CASES_PATH, testCase)

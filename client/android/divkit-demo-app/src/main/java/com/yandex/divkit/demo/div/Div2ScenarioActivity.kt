@@ -21,11 +21,12 @@ import com.yandex.div.DivDataTag
 import com.yandex.div.core.DivErrorsReporter
 import com.yandex.div.core.DivViewFacade
 import com.yandex.div.core.experiments.Experiment
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.util.SafeAlertDialogBuilder
+import com.yandex.div.data.VariableMutationException
 import com.yandex.div.font.YandexSansDivTypefaceProvider
 import com.yandex.div.internal.Assert
 import com.yandex.div.internal.KLog
-import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div.lottie.DivLottieExtensionHandler
 import com.yandex.div.runtime.variable.DivVariableController
@@ -40,6 +41,7 @@ import com.yandex.divkit.demo.div.editor.DivEditorActivityStateKeeper
 import com.yandex.divkit.demo.div.editor.DivEditorLogger
 import com.yandex.divkit.demo.div.editor.DivEditorParsingErrorLogger
 import com.yandex.divkit.demo.div.editor.DivEditorPresenter
+import com.yandex.divkit.demo.div.editor.DivEditorState
 import com.yandex.divkit.demo.div.editor.DivEditorUi
 import com.yandex.divkit.demo.div.editor.DivEditorWebController
 import com.yandex.divkit.demo.div.editor.list.DivEditorAdapter
@@ -54,11 +56,11 @@ import com.yandex.divkit.demo.utils.longToast
 import com.yandex.divkit.demo.utils.showToast
 import com.yandex.divkit.regression.MetadataBottomSheet
 import com.yandex.divkit.regression.PlaygroundDeepLink
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONException
-import org.json.JSONObject
+import java.io.IOException
 import java.util.UUID
 
 class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.MetadataHost {
@@ -249,25 +251,15 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
                 preferences.edit { putString(KEY_DIV2_DIV_JSON, fieldValue) }
 
                 lifecycleScope.launch {
-                    val (document, divData) = try {
-                        if (!fieldValue.trimStart().startsWith('{')) {
-                            withContext(Dispatchers.IO) {
-                                loadJson(fieldValue.toUri())
-                            }
-                        } else {
-                            JSONObject(fieldValue)
-                        }.let { it to it.asDiv2DataWithTemplates(errorLogger.apply { clear() }) }
-                    } catch (e: JSONException) {
-                        e.printStackTrace()
-                        longToast("Error while parsing div json! See logcat!")
-                        return@launch
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        longToast("Error while downloading div json! See logcat!")
-                        return@launch
-                    }
+                    val state = loadDocument(fieldValue, "div json") { document ->
+                        DivEditorState.DivReceivedState(
+                            divDataList = listOf(document.asDiv2DataWithTemplates()),
+                            rawDiv = document,
+                            variables = document.parseDocumentVariables(),
+                        )
+                    } ?: return@launch
 
-                    divEditorUi.setDivData(divData, document, DivDataTag(UUID.randomUUID().toString()))
+                    divEditorUi.setDivData(state, DivDataTag(UUID.randomUUID().toString()))
                     showToast("New div json applied!")
                 }
             }
@@ -282,8 +274,8 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
 
         json?.let {
             preferences.edit { putString(DIV2_KEY_URL, json) }
-            coroutineScope.launch {
-                editorPresenter.parseDivDataList(JSONObject(it))
+            coroutineScope.launch(Dispatchers.Default) {
+                editorPresenter.parseDivDataList(it)
             }
             return
         }
@@ -326,13 +318,14 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
                 val data = editText.text.toString()
                 preferences.edit { putString(KEY_DIV2_VARIABLES_URL, data) }
                 lifecycleScope.launch {
-                    val json = if (data.trimStart().startsWith('{')) {
-                        JSONObject(data)
-                    } else {
-                        val url = data.toUri()
-                        withContext(Dispatchers.IO) { loadJson(url) }
+                    val variables = loadDocument(data, "variables") {
+                        it.getArray("variables").parseVariables()
+                    } ?: return@launch
+                    try {
+                        globalVariableController.updateVariables(variables)
+                    } catch (e: VariableMutationException) {
+                        longToast("Error while updating variables: ${e.message}")
                     }
-                    globalVariableController.updateVariables(json, errorLogger)
                 }
             }
         adb.create().show()
@@ -348,23 +341,9 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
                 preferences.edit { putString(KEY_DIV2_PATCH_URL, fieldValue) }
 
                 lifecycleScope.launch {
-                    val (document, divPatch) = try {
-                        if (!fieldValue.trimStart().startsWith('{')) {
-                            withContext(Dispatchers.IO) {
-                                loadJson(fieldValue.toUri())
-                            }
-                        } else {
-                            JSONObject(fieldValue)
-                        }.let { it to it.asDivPatchWithTemplates(errorLogger.apply { clear() }) }
-                    } catch (e: JSONException) {
-                        e.printStackTrace()
-                        longToast("Error while parsing patch! See logcat!")
-                        return@launch
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        longToast("Error while downloading patch! See logcat!")
-                        return@launch
-                    }
+                    val (document, divPatch) = loadDocument(fieldValue, "patch") {
+                        it to it.asDivPatchWithTemplates()
+                    } ?: return@launch
 
                     divEditorUi.applyPatch(divPatch, document) {
                         longToast("Error while applying patch!")
@@ -388,14 +367,29 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
         }
     }
 
+    private suspend fun <T> loadDocument(input: String, name: String, parse: (JsonObject) -> T): T? {
+        return try {
+            withContext(Dispatchers.IO) {
+                val source = if (input.trimStart().startsWith('{')) input else loadSource(input.toUri())
+                parse(JsonObject(source))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            val operation = if (e is IOException) "downloading" else "parsing"
+            longToast("Error while $operation $name: ${e.message}")
+            null
+        }
+    }
+
     @WorkerThread
-    private suspend fun loadJson(uri: Uri): JSONObject {
-        val data = when (uri.scheme) {
+    private suspend fun loadSource(uri: Uri): String {
+        return when (uri.scheme) {
             "http", "https" -> Container.httpClient.loadText(uri.toString())
             "asset" -> loadAsset(uri.path)
             else -> null
-        }
-        return JSONObject(data)
+        } ?: throw IOException("Missing data for $uri")
     }
 
     /**
@@ -410,26 +404,6 @@ class Div2ScenarioActivity : AppCompatActivity(), Div2MetadataBottomSheet.Metada
         val stream = assets.open(assetPath.trimStart('/'))
         return stream.use {
             stream.bufferedReader().readText()
-        }
-    }
-
-    private val errorLogger = object : ParsingErrorLogger {
-        val parsingErrors = ArrayList<Exception>()
-
-        fun clear() = parsingErrors.clear()
-
-        override fun logError(e: Exception) {
-            parsingErrors.add(e)
-        }
-
-        private fun causes(e: Throwable?, list: MutableList<String> = ArrayList()): List<String> {
-            return if (e == null) {
-                list.apply { add("-----") }
-            } else {
-                val prefix = if (list.isNotEmpty()) "Caused by: " else "Error: "
-                list.add(prefix + e.message)
-                causes(e.cause, list)
-            }
         }
     }
 

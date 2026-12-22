@@ -8,6 +8,7 @@ import com.yandex.div.Div2ScreenshotTest.Companion.relativePath
 import com.yandex.div.rule.classRule
 import com.yandex.div.rule.composeScreenshotRule
 import com.yandex.div.test.composeDeviceScreenshotCases
+import com.yandex.divkit.demo.div.readJsonObject
 import com.yandex.divkit.demo.screenshot.DivComposeScreenshotActivity
 import com.yandex.divkit.regression.utils.AssetReader
 import com.yandex.test.screenshot.Screenshot
@@ -21,7 +22,7 @@ import org.junit.runners.Parameterized.Parameters
 @RunWith(Parameterized::class)
 class DivComposeScreenshotTest(casePath: String, escapedCase: String) {
 
-    private val testCase = assetReader.readJson(casePath)
+    private val testCase = assetReader.readJsonObject(casePath)
 
     @get:Rule
     val rule = composeScreenshotRule(casePath, TEST_CASES_PATH, testCase, activityRule, casePath.relativePath)

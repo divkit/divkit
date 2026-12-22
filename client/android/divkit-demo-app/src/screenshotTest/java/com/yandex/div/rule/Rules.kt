@@ -5,6 +5,7 @@ package com.yandex.div.rule
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yandex.div.Div2ScreenshotTest
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.steps.waitForUiReady
 import com.yandex.div.test.chain
 import com.yandex.divkit.demo.screenshot.DivComposeScreenshotActivity
@@ -15,7 +16,6 @@ import com.yandex.test.rules.ClosePopupsRule
 import com.yandex.test.rules.NoAnimationsRule
 import com.yandex.test.rules.NoPasswordPreviewRule
 import com.yandex.test.screenshot.ScreenshotRule
-import org.json.JSONObject
 import org.junit.rules.TestRule
 
 fun classRule(activityRule: ActivityScenarioRule<*>): TestRule {
@@ -26,13 +26,13 @@ fun classRule(activityRule: ActivityScenarioRule<*>): TestRule {
         .chain(ActivityClassRule(activityRule))
 }
 
-fun baseScreenshotTestRule(casePath: String, caseRoot: String, case: JSONObject) =
+fun baseScreenshotTestRule(casePath: String, caseRoot: String, case: JsonObject) =
     AllureMetadataRule(casePath, caseRoot).chain(CheckCaseRule(case))
 
 fun screenshotRule(
     casePath: String,
     caseRoot: String,
-    testCase: JSONObject,
+    testCase: JsonObject,
     activityRule: ActivityScenarioRule<DivScreenshotActivity>,
     relativePath: String = "",
     expectedSuite: String = "",
@@ -45,7 +45,7 @@ fun screenshotRule(
 fun composeScreenshotRule(
     casePath: String,
     caseRoot: String,
-    testCase: JSONObject,
+    testCase: JsonObject,
     activityRule: ActivityScenarioRule<DivComposeScreenshotActivity>,
     relativePath: String = "",
 ): TestRule {
@@ -59,7 +59,7 @@ fun composeScreenshotRule(
 private fun screenshotRule(
     casePath: String,
     caseRoot: String,
-    testCase: JSONObject,
+    testCase: JsonObject,
     activityRule: ActivityScenarioRule<out DivDataScreenshotActivity>,
     relativePath: String,
     expectedSuite: String,

@@ -6,13 +6,14 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.neovisionaries.ws.client.WebSocketFactory
 import com.yandex.div.coil.CoilDivImageLoader
 import com.yandex.div.core.DivKit
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div.glide.GlideDivImageLoader
 import com.yandex.div.histogram.HistogramBridge
 import com.yandex.div.histogram.HistogramFilter
 import com.yandex.div.histogram.RenderConfiguration
 import com.yandex.div.test.images.LocalImageLoader
-import com.yandex.divkit.demo.div.DemoDivDownloaderWrapper
 import com.yandex.divkit.demo.div.DemoAnimationsEnabledProvider
+import com.yandex.divkit.demo.div.DemoDivDownloaderWrapper
 import com.yandex.divkit.demo.div.DemoDivImageLoaderWrapper
 import com.yandex.divkit.demo.div.editor.NaiveSSLContext
 import com.yandex.divkit.demo.div.histogram.DemoHistogramConfiguration
@@ -31,7 +32,6 @@ import okhttp3.OkHttpClient
 import okhttp3.internal.http2.Header
 import okhttp3.internal.toHeaderList
 import okhttp3.internal.toHeaders
-import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 @SuppressLint("StaticFieldLeak")
@@ -46,7 +46,7 @@ internal object Container {
     val animationsEnabledProvider = DemoAnimationsEnabledProvider { !preferences.disableAnimations }
 
     private val httpHeaders by lazy {
-        JSONObject(BuildConfig.HTTP_HEADERS).asHostToHeadersMap()
+        JsonObject(BuildConfig.HTTP_HEADERS).asHostToHeadersMap()
     }
 
     private val httpClientBuilder = OkHttpClient.Builder()
@@ -155,14 +155,9 @@ internal object Container {
     }
 }
 
-private fun JSONObject.asHostToHeadersMap(): Map<String, List<Header>> {
-    return keys().asSequence()
-        .map { host -> host to getJSONObject(host).parseHeaders() }
-        .toMap()
-}
-
-private fun JSONObject.parseHeaders(): List<Header> {
-    return keys().asSequence()
-        .map { name -> Header(name, getString(name)) }
-        .toList()
+private fun JsonObject.asHostToHeadersMap(): Map<String, List<Header>> {
+    return keys.associateWith { host ->
+        val headers = getObject(host)
+        headers.keys.map { name -> Header(name, headers.getString(name)) }
+    }
 }

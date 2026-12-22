@@ -1,8 +1,8 @@
 package com.yandex.divkit.demo.div
 
+import com.yandex.div.core.json.JsonObject
 import com.yandex.div2.DivCustom
 import com.yandex.divkit.demo.screenshot.parseScreenshotCard
-import org.json.JSONObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -12,11 +12,14 @@ class ScenarioParserTest {
 
     @Test
     fun `Rive props are prepared for demo scenarios but not screenshots`() {
-        val templates = JSONObject("""
+        val templates = JsonObject("""
             {"animation":{"type":"custom","custom_type":"rive_animation","custom_props":{"url":"asset.riv"}}}
         """.trimIndent())
-        val card = JSONObject("""{"log_id":"test","states":[{"state_id":0,"div":{"type":"animation"}}]}""")
-        val document = JSONObject().put("templates", templates).put("card", card)
+        val card = JsonObject("""{"log_id":"test","states":[{"state_id":0,"div":{"type":"animation"}}]}""")
+        val document = JsonObject {
+            put("templates", templates)
+            put("card", card)
+        }
 
         val animation = parseDivData(templates, card).states.single().div.value() as DivCustom
         val screenshot = parseScreenshotCard(document).states.single().div.value() as DivCustom
