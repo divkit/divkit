@@ -10,6 +10,8 @@ import coil3.PlatformContext
 import coil3.network.NetworkClient
 import com.yandex.div.compose.animation.AnimationConfiguration
 import com.yandex.div.compose.font.FontFamilyFactory
+import com.yandex.div.compose.font.IosFontFamilyFactory
+import com.yandex.div.compose.font.IosLineMetricsMeasurer
 import com.yandex.div.compose.font.LineMetricsMeasurer
 import com.yandex.div.compose.images.KtorImageNetworkClient
 import com.yandex.div.compose.images.PlatformImageLoaderConfiguration
@@ -37,6 +39,12 @@ import kotlin.math.max
 internal actual interface DivContextPlatformModule {
 
     @Binds
+    fun bindFontFamilyFactory(impl: IosFontFamilyFactory): FontFamilyFactory
+
+    @Binds
+    fun bindLineMetricsMeasurer(impl: IosLineMetricsMeasurer): LineMetricsMeasurer
+
+    @Binds
     fun bindImageNetworkClient(impl: KtorImageNetworkClient): NetworkClient
 
     @Binds
@@ -54,20 +62,6 @@ internal actual interface DivContextPlatformModule {
 
         @Provides
         fun provideLifecycleOwner(): LifecycleOwner? = null
-
-        // TODO(DIVKIT-11457): bind the iOS FontFamilyFactory.
-        @DivContextScope
-        @Provides
-        fun provideFontFamilyFactory(): FontFamilyFactory {
-            return FontFamilyFactory { _, _, _ -> TODO("DIVKIT-11457") }
-        }
-
-        // TODO(DIVKIT-11457): bind the iOS LineMetricsMeasurer.
-        @DivContextScope
-        @Provides
-        fun provideLineMetricsMeasurer(): LineMetricsMeasurer {
-            return LineMetricsMeasurer { _, _ -> TODO("DIVKIT-11457") }
-        }
 
         // TODO(DIVKIT-11459): bind IosImageLoaderConfiguration. Until then the loader has only
         // Coil's built-in decoders and no divkit-asset scheme.
