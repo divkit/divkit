@@ -300,7 +300,16 @@ class KotlinEntity(Entity):
                 marker = self.internal_api.marker
                 annotation = f'@property:{marker.lstrip("@")} ' if marker else ''
                 result += f'    {annotation}public val {RAW_URL_REFERENCES_PROP_NAME}: Boolean = false,'
+            for prop in self.external_object_properties:
+                result += f'    {prop.external_object_name}: ExternalObject?,'
             result += f'){suffix}'
+        for prop in self.external_object_properties:
+            name = prop.external_object_name
+            result += EMPTY
+            result += '    @com.yandex.div.core.annotations.ExperimentalApi'
+            result += f'    @JvmField val {name}: ExternalObject? ='
+            result += f'        {name}?.takeIf {{ it.source === {prop.declaration_name} }}'
+        result += self.compatibility_constructor.lines
         return result
 
     def serializer_declaration(self) -> Text:
@@ -344,6 +353,7 @@ class KotlinEntity(Entity):
             if self.errors_collector_enabled:
                 result += f'            {PARSING_ERRORS_PROP_NAME} = context.collectedErrors'
             result += '        )'
+            result += self.external_object_preparation.lines
         else:
             result += f'        return {entity_type}()'
         result += '    }'
@@ -359,6 +369,53 @@ class KotlinEntity(Entity):
         result += '        return data.build()' if self.multiplatform else '        return data'
         result += '    }'
         result += '}'
+        return result
+
+    @property
+    def external_object_properties(self) -> List[KotlinProperty]:
+        return [prop for prop in self.instance_properties_kotlin if prop.has_external_object]
+
+    @property
+    def compatibility_constructor(self) -> Text:
+        if not self.external_object_properties:
+            return Text()
+        result = EMPTY
+        if self.internal_api.marker:
+            result += f'    {self.internal_api.marker}'
+        result += '    constructor('
+        for prop in self.instance_properties_kotlin:
+            default = ' = null' if prop.should_be_optional else (
+                f' = {prop.default_value_var_name}' if prop.default_value_declaration() is not None else '')
+            result += f'        {prop.declaration_name}: {prop.type_declaration}{default},'
+        if self.errors_collector_enabled:
+            result += f'        {PARSING_ERRORS_PROP_NAME}: List<Exception>? = null,'
+        result += '    ) : this('
+        for prop in self.instance_properties_kotlin:
+            result += f'        {prop.declaration_name} = {prop.declaration_name},'
+        if self.errors_collector_enabled:
+            result += f'        {PARSING_ERRORS_PROP_NAME} = {PARSING_ERRORS_PROP_NAME},'
+        for prop in self.external_object_properties:
+            result += f'        {prop.external_object_name} = null,'
+        result += '    )'
+        return result
+
+    @property
+    def external_object_preparation(self) -> Text:
+        properties = self.external_object_properties
+        if not properties:
+            return Text()
+        result = Text('        .let { parent ->')
+        result += '            if (component.externalObjectParsers.isEmpty) return@let parent'
+        for prop in properties:
+            expression = f'component.externalObjectParsers.parse(context, parent, "{prop.dict_field}", parent.{prop.declaration_name})'
+            result += f'            val {prop.external_object_name} = {expression}'
+        unchanged = ' && '.join(f'{p.external_object_name} == null' for p in properties)
+        result += f'            if ({unchanged}) parent else parent.copy('
+        for prop in properties:
+            name = prop.external_object_name
+            result += f'                {name} = {name},'
+        result += '            )'
+        result += '        }'
         return result
 
     def __template_serializer_declaration(self) -> Text:
@@ -411,6 +468,7 @@ class KotlinEntity(Entity):
             if self.raw_url_variable:
                 result += f'            {RAW_URL_REFERENCES_PROP_NAME} = true,'
             result += '        )'
+            result += self.external_object_preparation.lines
         else:
             result += f'        return {entity_type}()'
         result += '    }'
@@ -722,6 +780,12 @@ class KotlinEntity(Entity):
 
     @property
     def copy_declaration(self) -> Text:
+        result = self._copy_declaration(include_external_objects=True)
+        if self.external_object_properties:
+            result += self._copy_declaration(include_external_objects=False).lines
+        return result
+
+    def _copy_declaration(self, include_external_objects: bool) -> Text:
         result = EMPTY
         if self.internal_api.marker:
             result += f'    {self.internal_api.marker}'
@@ -737,10 +801,18 @@ class KotlinEntity(Entity):
             method_params.append(f'\n        {property_name}: {property_class} = this.{property_name},')
             constructor_params.append(f'\n        {property_name} = {property_name},')
 
-        if MultiplatformModels.enabled and self.errors_collector_enabled:
+        external_properties = self.external_object_properties
+        if self.errors_collector_enabled and (MultiplatformModels.enabled or external_properties):
             constructor_params.append(f'\n        {PARSING_ERRORS_PROP_NAME} = this.{PARSING_ERRORS_PROP_NAME},')
         if self.raw_url_variable:
             constructor_params.append(f'\n        {RAW_URL_REFERENCES_PROP_NAME} = this.{RAW_URL_REFERENCES_PROP_NAME},')
+        for prop in external_properties:
+            name = prop.external_object_name
+            if include_external_objects:
+                method_params.append(f'\n        {name}: ExternalObject?,')
+                constructor_params.append(f'\n        {name} = {name},')
+            else:
+                constructor_params.append(f'\n        {name} = {self._copied_external_object(prop)},')
 
         decl += ''.join(method_params)
         if len(method_params) > 0:
@@ -754,6 +826,17 @@ class KotlinEntity(Entity):
         decl += ')'
         result += decl
         return result
+
+    def _copied_external_object(self, prop: KotlinProperty) -> str:
+        value = f'this.{prop.external_object_name}'
+        key = cast(KotlinGeneratorProperties, self.generator_properties).external_object_copy_key
+        if key is None:
+            return value
+        for field in self.instance_properties_kotlin:
+            if field.dict_field == key:
+                name = field.declaration_name
+                return f'if ({name} == this.{name}) {value} else null'
+        raise ValueError(f'{self.name}: unknown external_object_copy_key {key!r}')
 
     @property
     def equality_declaration(self) -> Text:
@@ -770,7 +853,10 @@ class KotlinEntity(Entity):
             for prop in self.instance_properties_kotlin:
                 prefix = "return " if prop == self.instance_properties_kotlin[0] else "    "
                 postfix = "&&" if prop != self.instance_properties_kotlin[-1] else ""
-                result += f'         {prefix}this.{prop.declaration_name} == other.{prop.declaration_name} {postfix}'
+                comparison = f'this.{prop.declaration_name} == other.{prop.declaration_name}'
+                if prop.has_external_object:
+                    comparison += f' && {prop.external_object_name} == other.{prop.external_object_name}'
+                result += f'         {prefix}{comparison} {postfix}'
             result += '    }'
             result += EMPTY
             result += '    override fun hashCode() = hash()'
@@ -873,6 +959,8 @@ class KotlinEntity(Entity):
                 prop_hash += hash_type
             if prop.should_be_optional:
                 prop_hash += ' ?: 0)'
+            if prop.has_external_object:
+                prop_hash += f' + ({prop.external_object_name}?.hashCode() ?: 0)'
             prop_hash += " +" if prop != props[-1] else ""
             hash_text += prop_hash
         return hash_text
@@ -928,12 +1016,23 @@ class KotlinEntity(Entity):
                 prop_equality += or_null
             else:
                 prop_equality += f'{name} == other.{name}'
+            if prop.has_external_object:
+                prop_equality += f' && {prop.external_object_name} == other.{prop.external_object_name}'
             prop_equality += ' &&' if prop != props[-1] else ''
             result += prop_equality
         return result
 
 
 class KotlinProperty(Property):
+    @property
+    def has_external_object(self) -> bool:
+        return (not MultiplatformModels.enabled and not self.mode.is_template
+                and isinstance(self.property_type, RawObject) and self.property_type.external)
+
+    @property
+    def external_object_name(self) -> str:
+        return 'external' + utils.capitalize_camel_case(self.name)
+
     @property
     def is_static(self) -> bool:
         return isinstance(self.property_type, StaticString)

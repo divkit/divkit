@@ -1,6 +1,7 @@
 package com.yandex.div.serialization
 
 import com.yandex.div.core.annotations.ExperimentalApi
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.internal.parser.JsonTopologicalSorting
 import com.yandex.div.internal.parser.TemplateParsingErrorLogger
 import com.yandex.div.internal.util.arrayMap
@@ -20,6 +21,15 @@ class DivKitJsonParser private constructor(
     private val parserComponent: JsonParserComponent,
     private val context: CachingParsingContextImpl
 ) {
+
+    /**
+     * Reuses the registered parsers and logger with an empty set of templates.
+     */
+    fun newBuilder(): Builder = Builder(this)
+
+    @InternalApi
+    fun withLogger(logger: ParsingErrorLogger): DivKitJsonParser =
+        DivKitJsonParser(parserComponent, CachingParsingContextImpl(context.templates, logger))
 
     fun deserializeData(data: JSONObject): DivData {
         return parserComponent.divDataJsonEntityParser.value.deserialize(context, data)
@@ -77,16 +87,45 @@ class DivKitJsonParser private constructor(
     class Builder {
 
         private var templateProvider: CachingTemplateProvider<DivTemplate>? = null
-        private var logger: ParsingErrorLogger = ParsingErrorLogger.LOG
+        private var logger: ParsingErrorLogger
+        private var externalObjectParsers: ExternalObjectParsers
+        private var parserComponent: JsonParserComponent? = null
+
+        constructor() {
+            logger = ParsingErrorLogger.LOG
+            externalObjectParsers = ExternalObjectParsers()
+        }
+
+        internal constructor(parser: DivKitJsonParser) {
+            logger = parser.context.logger
+            externalObjectParsers = parser.parserComponent.externalObjectParsers
+            parserComponent = parser.parserComponent
+        }
 
         fun logger(logger: ParsingErrorLogger): Builder {
             this.logger = logger
             return this
         }
 
+        /**
+         * Registers a parser-local handler. The first matching handler wins.
+         * Registering the same matcher again logs an error and keeps the first handler.
+         */
+        fun <T : Any> externalObjectParser(
+            matcher: ExternalObjectMatcher<T>,
+            parser: Deserializer<JSONObject, T>,
+        ): Builder {
+            val updated = externalObjectParsers.withParser(matcher, parser, logger)
+            if (updated !== externalObjectParsers) {
+                externalObjectParsers = updated
+                parserComponent = null
+            }
+            return this
+        }
+
         fun build(): DivKitJsonParser {
             return DivKitJsonParser(
-                parserComponent = JsonParserComponent(),
+                parserComponent = parserComponent ?: JsonParserComponent(externalObjectParsers),
                 context = CachingParsingContextImpl(
                     templates = templateProvider ?: CachingTemplateProvider(
                         InMemoryTemplateProvider(),

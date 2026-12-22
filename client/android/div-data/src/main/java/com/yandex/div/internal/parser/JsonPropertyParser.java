@@ -16,6 +16,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 
 import static com.yandex.div.internal.parser.JsonParsers.alwaysValid;
 import static com.yandex.div.internal.parser.JsonParsers.alwaysValidList;
@@ -171,6 +172,8 @@ public class JsonPropertyParser {
         V result;
         try {
             result = deserializer.getValue().deserialize(context, json);
+        } catch (CancellationException e) {
+            throw e;
         } catch (Exception e) {
             throw dependencyFailed(jsonObject, key, e);
         }
@@ -267,6 +270,8 @@ public class JsonPropertyParser {
 
         try {
             return deserializer.getValue().deserialize(context, json);
+        } catch (CancellationException e) {
+            throw e;
         } catch (Exception e) {
             context.getLogger().logError(dependencyFailed(jsonObject, key, e));
             return null;
@@ -408,6 +413,8 @@ public class JsonPropertyParser {
             V item;
             try {
                 item = deserializer.getValue().deserialize(context, json);
+            } catch (CancellationException e) {
+                throw e;
             } catch (Exception e) {
                 context.getLogger().logError(dependencyFailed(array, key, i, e));
                 continue;
@@ -462,6 +469,8 @@ public class JsonPropertyParser {
             V item;
             try {
                 item = deserializer.getValue().deserialize(context, json);
+            } catch (CancellationException e) {
+                throw e;
             } catch (Exception e) {
                 context.getLogger().logError(dependencyFailed(array, key, i, e));
                 continue;
@@ -612,6 +621,8 @@ public class JsonPropertyParser {
             V item;
             try {
                 item = deserializer.getValue().deserialize(context, json);
+            } catch (CancellationException e) {
+                throw e;
             } catch (Exception e) {
                 context.getLogger().logError(dependencyFailed(array, key, i, e));
                 continue;
@@ -666,6 +677,8 @@ public class JsonPropertyParser {
             V item;
             try {
                 item = deserializer.getValue().deserialize(context, json);
+            } catch (CancellationException e) {
+                throw e;
             } catch (Exception e) {
                 context.getLogger().logError(dependencyFailed(array, key, i, e));
                 continue;

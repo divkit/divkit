@@ -3,7 +3,12 @@ package com.yandex.div.rive
 import app.rive.runtime.kotlin.core.Alignment
 import app.rive.runtime.kotlin.core.Fit
 import app.rive.runtime.kotlin.core.Loop
+import com.yandex.div.core.annotations.ExperimentalApi
 import com.yandex.div.internal.util.getStringOrNull
+import com.yandex.div.serialization.Deserializer
+import com.yandex.div.serialization.DivKitJsonParser
+import com.yandex.div.serialization.ExternalObjectMatcher
+import com.yandex.div.serialization.ParsingContext
 import com.yandex.div2.DivCustom
 import org.json.JSONObject
 
@@ -48,8 +53,29 @@ internal data class DivRiveCustomProps(
     }
 }
 
+@ExperimentalApi
+fun DivKitJsonParser.Builder.withRivePropsParser(): DivKitJsonParser.Builder =
+    externalObjectParser(RivePropsMatcher, RivePropsParser)
+
 internal val DivCustom.riveAnimationProps: DivRiveCustomProps
-    get() = customProps?.riveAnimationProps() ?: DivRiveCustomProps.DEFAULT
+    get() = externalCustomProps?.getParsedSafely<DivRiveCustomProps>()?.getOrNull()
+        ?: customProps?.riveAnimationProps()
+        ?: DivRiveCustomProps.DEFAULT
+
+private object RivePropsMatcher : ExternalObjectMatcher<DivRiveCustomProps> {
+    override fun matches(
+        parser: Deserializer<JSONObject, DivRiveCustomProps>,
+        parent: Any,
+        externalObjectKey: String,
+        externalObject: JSONObject,
+    ) = parent is DivCustom &&
+        parent.customType == CUSTOM_RIVE_ANIMATION_TYPE &&
+        externalObjectKey == "custom_props"
+}
+
+private object RivePropsParser : Deserializer<JSONObject, DivRiveCustomProps> {
+    override fun deserialize(context: ParsingContext, data: JSONObject) = data.riveAnimationProps()
+}
 
 internal fun JSONObject.riveAnimationProps(): DivRiveCustomProps = DivRiveCustomProps(
     url = getStringOrNull(RIVE_URL_KEY) ?: DivRiveCustomProps.DEFAULT.url,

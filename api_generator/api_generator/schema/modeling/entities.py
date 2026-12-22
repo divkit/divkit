@@ -911,7 +911,7 @@ class Dictionary(PropertyType):
 
 @dataclass
 class RawObject(PropertyType):
-    pass
+    external: bool = False
 
 
 @dataclass
@@ -1018,6 +1018,7 @@ class KotlinGeneratorProperties(GeneratorProperties):
     ):
         super().__init__(general_properties, lang, mode)
         self.public_default_values: bool = specific_properties.get('public_default_values', False)
+        self.external_object_copy_key: Optional[str] = specific_properties.get('external_object_copy_key')
 
 
 class DocumentationGeneratorProperties(GeneratorProperties):

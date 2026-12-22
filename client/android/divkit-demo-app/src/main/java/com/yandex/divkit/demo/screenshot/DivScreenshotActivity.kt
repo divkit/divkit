@@ -12,9 +12,11 @@ import com.yandex.div.core.Div2Context
 import com.yandex.div.core.DivKit
 import com.yandex.div.core.DivViewFacade
 import com.yandex.div.core.view2.Div2View
+import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.test.crossplatform.SightActionRecorder
+import com.yandex.div2.DivData
 import com.yandex.div2.DivSightAction
 import com.yandex.divkit.demo.Container
 import com.yandex.divkit.demo.div.DemoDivActionHandler
@@ -54,14 +56,8 @@ class DivScreenshotActivity : DivDataScreenshotActivity() {
     }
 
     override fun setDivData(json: JSONObject) {
-        val configuration = ScreenshotTestConfiguration.from(json)
-        val divJson = json.optJSONObject("div_data") ?: json
-        val cardJson = divJson.getJSONObject("card")
-        Div2ViewFactory(
-            context = divContext,
-            templatesJson = divJson.optJSONObject("templates"),
-            parsingErrorLogger = configuration.parsingErrorLogger,
-        ).bindViewByConfig(divView, cardJson) { it.onBound(json) }
+        val divData = parseScreenshotCard(json)
+        Div2ViewFactory(divContext).bindViewByConfig(divView, divData) { it.onBound(json) }
     }
 
     override fun cleanup() {
@@ -142,6 +138,15 @@ class DivScreenshotActivity : DivDataScreenshotActivity() {
         const val IMAGE_LOADER_COIL = "coil"
         const val IMAGE_LOADER_LOCAL = "local"
     }
+}
+
+internal fun parseScreenshotCard(json: JSONObject): DivData {
+    val configuration = ScreenshotTestConfiguration.from(json)
+    val divJson = json.optJSONObject("div_data") ?: json
+    val cardJson = divJson.getJSONObject("card")
+    val environment = DivParsingEnvironment(configuration.parsingErrorLogger)
+    divJson.optJSONObject("templates")?.let { environment.parseTemplates(it) }
+    return DivData(environment, cardJson)
 }
 
 private object DisabledAnimationsProvider : DivAnimationsEnabledProvider {

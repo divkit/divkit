@@ -20,7 +20,8 @@ from ...schema.modeling.entities import (
     Declarable,
     StringEnumeration,
     EntityEnumeration,
-    Entity
+    Entity,
+    RawObject
 )
 from ...schema.modeling.text import Text, EMPTY
 
@@ -63,7 +64,15 @@ class KotlinGenerator(Generator):
 
     def generate_parser_component(self, objects: List[Declarable]):
         component_declaration = Text()
-        component_declaration += 'internal class JsonParserComponent {'
+        external_objects = any(isinstance(obj, Entity) and any(
+            isinstance(prop.property_type, RawObject) and prop.property_type.external
+            for prop in obj.instance_properties) for obj in objects)
+        if external_objects:
+            component_declaration += 'internal class JsonParserComponent('
+            component_declaration += '    val externalObjectParsers: ExternalObjectParsers = ExternalObjectParsers()'
+            component_declaration += ') {'
+        else:
+            component_declaration += 'internal class JsonParserComponent {'
         for obj in objects:
             serializer_type_prefix = (obj.entity_declaration_prefix.replace('.', '')
                                       + utils.capitalize_camel_case(obj.name_for(GenerationMode.NORMAL_WITH_TEMPLATES)))

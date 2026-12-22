@@ -14,7 +14,7 @@ import com.yandex.div2.DivCustom
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-private const val CUSTOM_RIVE_ANIMATION_TYPE = "rive_animation"
+internal const val CUSTOM_RIVE_ANIMATION_TYPE = "rive_animation"
 
 class RiveCustomViewAdapter private constructor(
     context: Context,

@@ -2,8 +2,7 @@ package com.yandex.divkit.benchmark
 
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.json.asOrgJsonObject
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.json.ParsingEnvironment
+import com.yandex.div.serialization.DivKitJsonParser
 import com.yandex.div2.DivData
 import com.yandex.divkit.regression.utils.AssetReader
 
@@ -14,16 +13,16 @@ internal class Div2BenchmarkInput(json: JsonObject) {
 
     val hasTemplates: Boolean get() = templates != null && templates.length() > 0
 
-    fun parseTemplates(environment: DivParsingEnvironment) {
+    fun parseTemplates(parser: DivKitJsonParser) {
         val templates = templates ?: return
         Container.parsingHistogramReporter.measureTemplatesParsing(templates, null) {
-            environment.parseTemplates(templates)
+            parser.retainTemplates(templates)
         }
     }
 
-    fun parseDivData(environment: ParsingEnvironment): DivData {
+    fun parseDivData(parser: DivKitJsonParser): DivData {
         return Container.parsingHistogramReporter.measureDataParsing(card, null) {
-            DivData(environment, card)
+            parser.deserializeData(card)
         }
     }
 }

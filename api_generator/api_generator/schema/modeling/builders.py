@@ -281,7 +281,13 @@ def type_property_build(dictionary: Dict[str, any],
         return Dictionary(), []
     elif type_value == 'object':
         if dictionary.get('additionalProperties', False) and 'properties' not in dictionary:
-            return RawObject(), []
+            external = dictionary.get('external_object', False)
+            if not isinstance(external, bool):
+                raise ValueError('external_object must be a boolean')
+            if external and dictionary.get('supports_expressions') is not False:
+                raise ValueError('external_object requires supports_expressions: false')
+            android = config.lang == GeneratedLanguage.KOTLIN and not config.multiplatform
+            return RawObject(external=external and android), []
         entity: Entity = Entity(name=name,
                                 original_name=outer_name,
                                 dictionary=dictionary,

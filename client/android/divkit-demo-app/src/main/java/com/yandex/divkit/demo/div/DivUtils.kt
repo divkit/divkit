@@ -14,7 +14,6 @@ import com.yandex.div.core.experiments.Experiment
 import com.yandex.div.core.expression.evaluation.DictEvaluator
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.view2.Div2View
-import com.yandex.div.data.DivParsingEnvironment
 import com.yandex.div.font.YandexSansDisplayDivTypefaceProvider
 import com.yandex.div.font.YandexSansDivTypefaceProvider
 import com.yandex.div.gesture.DivGestureExtensionHandler
@@ -22,14 +21,12 @@ import com.yandex.div.gesture.ParsingErrorLoggerFactory
 import com.yandex.div.internal.KLog
 import com.yandex.div.internal.viewpool.ViewPoolProfiler
 import com.yandex.div.internal.viewpool.ViewPreCreationProfile
-import com.yandex.div.json.ParsingEnvironment
 import com.yandex.div.json.ParsingErrorLogger
 import com.yandex.div.json.expressions.Expression.Companion.constant
 import com.yandex.div.json.expressions.ExpressionResolver
-import com.yandex.div.json.templates.CachingTemplateProvider
-import com.yandex.div.json.templates.InMemoryTemplateProvider
-import com.yandex.div.json.templates.TemplateProvider
 import com.yandex.div.markdown.DivMarkdownExtensionHandler
+import com.yandex.div.rive.withRivePropsParser
+import com.yandex.div.serialization.DivKitJsonParser
 import com.yandex.div.shimmer.DivShimmerExtensionHandler
 import com.yandex.div.shine.DivShineExtensionHandler
 import com.yandex.div.shine.DivShineLogger
@@ -237,31 +234,24 @@ fun JSONObject.isDiv2Data() = optJSONObject("card") != null
 fun JSONObject.isDiv2DataList() = optJSONArray("cards") != null
 
 fun JSONObject.asDiv2Data(errorLogger: ParsingErrorLogger? = null, componentName: String? = null): DivData {
-    val environment = DivParsingEnvironment(
-        errorLogger ?: ParsingErrorLogger.LOG,
-        CachingTemplateProvider(
-            InMemoryTemplateProvider(),
-            TemplateProvider.empty(),
-        ),
-    )
-    return environment.createDivDataWithHistograms(this, componentName)
+    return createParser(errorLogger).createDivDataWithHistograms(this, componentName)
 }
 
 fun JSONObject.asDiv2DataWithTemplates(errorLogger: ParsingErrorLogger? = null, componentName: String? = null): DivData {
     val templates = optJSONObject("templates")
     val card = getJSONObject("card")
-    val environment = createEnvironment(errorLogger, templates, componentName)
-    return environment.createDivDataWithHistograms(card, componentName)
+    val parser = createParser(errorLogger, templates, componentName)
+    return parser.createDivDataWithHistograms(card, componentName)
 }
 
 fun JSONObject.asDiv2DataListWithTemplates(errorLogger: ParsingErrorLogger? = null, componentName: String? = null): List<DivData> {
     val templates = optJSONObject("templates")
-    val environment = createEnvironment(errorLogger, templates, componentName)
+    val parser = createParser(errorLogger, templates, componentName)
 
     val cards = getJSONArray("cards")
     val divDataList = mutableListOf<DivData>()
     for (i in 0 until cards.length()) {
-        divDataList.add(environment.createDivDataWithHistograms(cards.getJSONObject(i), componentName))
+        divDataList.add(parser.createDivDataWithHistograms(cards.getJSONObject(i), componentName))
     }
     return divDataList
 }
@@ -269,19 +259,30 @@ fun JSONObject.asDiv2DataListWithTemplates(errorLogger: ParsingErrorLogger? = nu
 fun JSONObject.asDivPatchWithTemplates(errorLogger: ParsingErrorLogger? = null): DivPatch {
     val templates = optJSONObject("templates")
     val card = getJSONObject("patch")
-    val environment = createEnvironment(errorLogger, templates)
-    return DivPatch(environment, card)
+    val parser = createParser(errorLogger, templates)
+    return parser.deserializePatch(card)
 }
 
-private fun createEnvironment(errorLogger: ParsingErrorLogger?, templates: JSONObject?, componentName: String? = null): DivParsingEnvironment {
-    val environment = DivParsingEnvironment(errorLogger ?: ParsingErrorLogger.LOG)
+private val baseParser by lazy {
+    DivKitJsonParser.Builder().withRivePropsParser().build()
+}
 
-    templates?.let {
-        environment.parseTemplatesWithHistograms(templates, componentName)
+internal fun parseDivData(templates: JSONObject?, card: JSONObject): DivData {
+    val parser = baseParser.newBuilder().logger(ParsingErrorLogger.ASSERT).build()
+    templates?.let { parser.retainTemplates(it) }
+    return parser.deserializeData(card)
+}
+
+private fun createParser(
+    errorLogger: ParsingErrorLogger?,
+    templates: JSONObject? = null,
+    componentName: String? = null,
+): DivKitJsonParser = baseParser.newBuilder()
+    .logger(errorLogger ?: ParsingErrorLogger.LOG)
+    .build()
+    .apply {
+        templates?.let { parseTemplatesWithHistograms(it, componentName) }
     }
-
-    return environment
-}
 
 private fun createMarkdownExtension(context: Activity): DivMarkdownExtensionHandler {
     val plugin = object : AbstractMarkwonPlugin() {
@@ -293,14 +294,14 @@ private fun createMarkdownExtension(context: Activity): DivMarkdownExtensionHand
     return DivMarkdownExtensionHandler(context, listOf(plugin))
 }
 
-internal fun ParsingEnvironment.createDivDataWithHistograms(data: JSONObject, componentName: String? = null): DivData {
+internal fun DivKitJsonParser.createDivDataWithHistograms(data: JSONObject, componentName: String? = null): DivData {
     return Container.parsingHistogramReporter.measureDataParsing(data, componentName) {
-        DivData(this, data)
+        deserializeData(data)
     }
 }
 
-internal fun DivParsingEnvironment.parseTemplatesWithHistograms(templates: JSONObject, componentName: String? = null) {
+internal fun DivKitJsonParser.parseTemplatesWithHistograms(templates: JSONObject, componentName: String? = null) {
     Container.parsingHistogramReporter.measureTemplatesParsing(templates, componentName) {
-        parseTemplates(templates)
+        retainTemplates(templates)
     }
 }

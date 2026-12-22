@@ -69,6 +69,42 @@ report these errors through the configured logger.
 Set `rawUrlVariables` in both configurations for URL variable models that accept
 raw URL references in string assignments after JSON deserialization.
 
+### Android external objects
+
+`external_object: true` marks an arbitrary JSON object (`additionalProperties: true`)
+in the schema. It applies to the Android `div-data` parser and models; KMP generation
+is unchanged. Android models keep the `JSONObject` property and add a nullable
+`ExternalObject` field alongside it: `externalCustomProps` or `externalParams`.
+Template properties retain their original types.
+Marked fields must explicitly set `supports_expressions: false`.
+
+Register a matcher and deserializer with `DivKitJsonParser.Builder.externalObjectParser`.
+The handler runs when the concrete parent model is parsed, including template resolution.
+In Kotlin, `getParsedSafely<Model>()` returns `Result<Model>`. Parsing errors and type mismatches are returned as failures.
+Java callers can use `getParsedOrThrow(Model.class)`: it returns the value or throws the error.
+Only the original JSON properties are serialized. Registrations belong to the parser
+and are checked in order. Without a matching handler, the external field is null.
+Handlers run synchronously on the calling thread, possibly concurrently. Source JSON must
+remain read-only. Return immutable models with value-based `equals/hashCode`,
+so equal results can reuse views. DivKit compares sources using `JSONObject.equals()`
+(identity for a standard `JSONObject`). For equal sources, successful results are
+compared by value and all failures are equal.
+
+Use the configured parser for both `deserializeData` and `deserializePatch`.
+`DivData(environment, json)`, built-in patch downloaders and `DivDataRepository` do not inherit
+its registrations; they retain raw JSON for the adapter's fallback. Direct model construction
+and `copy()` do not invoke handlers. By default, `copy()` reuses the prepared result only
+if the source JSON is the same instance and the field named by
+`codegen.kotlin.external_object_copy_key` is unchanged (`custom_type` for `DivCustom`,
+`id` for `DivExtension`). If you pass `externalCustomProps` or `externalParams` explicitly,
+`copy()` checks only the JSON reference. Make sure the result matches the new type or ID.
+
+`DivCustom` and `DivExtension` keep
+their original constructor and `copy()` signatures. Kotlin callable references such
+as `::DivExtension` need an expected function type to select an overload.
+
+For Rive, call `DivKitJsonParser.Builder.withRivePropsParser()` before `build()`.
+
 ### Kotlin Multiplatform models
 
 With `generateModels` enabled, `multiplatform` generates models and templates for

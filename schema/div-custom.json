@@ -1,5 +1,10 @@
 {
   "$description": "translations.json#/div_custom",
+  "codegen": {
+    "kotlin": {
+      "external_object_copy_key": "custom_type"
+    }
+  },
   "allOf": [
     {
       "$ref": "div-base.json"
@@ -27,6 +32,7 @@
         "custom_props": {
           "type": "object",
           "additionalProperties": true,
+          "external_object": true,
           "supports_expressions": false,
           "$description": "translations.json#/div_custom_custom_props"
         }

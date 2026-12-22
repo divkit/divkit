@@ -1,14 +1,9 @@
 package com.yandex.divkit.benchmark
 
 import com.yandex.div.core.Div2Context
-import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.json.ParsingEnvironment
-import com.yandex.div.json.ParsingErrorLogger
-import com.yandex.div.json.templates.CachingTemplateProvider
-import com.yandex.div.json.templates.InMemoryTemplateProvider
-import com.yandex.div.json.templates.TemplateProvider
+import com.yandex.div.rive.withRivePropsParser
+import com.yandex.div.serialization.DivKitJsonParser
 import com.yandex.div2.DivData
-import com.yandex.div2.DivTemplate
 import com.yandex.divkit.regression.utils.AssetReader
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -28,10 +23,9 @@ internal class Div2FeedBenchmark(
     private val viewController: Div2FeedBenchmarkViewController
 ) {
 
-    private val mainTemplateProvider = CachingTemplateProvider<DivTemplate>(
-        InMemoryTemplateProvider(),
-        TemplateProvider.empty(),
-    )
+    private val parser = DivKitJsonParser.Builder()
+        .withRivePropsParser()
+        .build()
     private val assetReader = AssetReader(divContext)
     private val benchmarkMetrics = linkedMapOf<String, LongArray>()
 
@@ -44,8 +38,8 @@ internal class Div2FeedBenchmark(
         GlobalScope.launch(mainContext) {
             warmUp()
             val suite = readJsonFiles(assetNames)
-            val environment = parseTemplates(suite)
-            val dataSet = parseCards(environment, suite)
+            parseTemplates(suite)
+            val dataSet = parseCards(suite)
             val feedAdapter = createFeedAdapter(dataSet)
             displayFeed(feedAdapter)
             scrollFeed()
@@ -76,20 +70,18 @@ internal class Div2FeedBenchmark(
         }
     }
 
-    private suspend fun parseTemplates(suite: List<Div2BenchmarkInput>): ParsingEnvironment {
+    private suspend fun parseTemplates(suite: List<Div2BenchmarkInput>) {
         viewController.showMessage("Parsing templates…")
-        val environment = DivParsingEnvironment(ParsingErrorLogger.LOG, mainTemplateProvider)
         withContext(backgroundContext) {
-            suite.forEach { it.parseTemplates(environment) }
+            suite.forEach { it.parseTemplates(parser) }
         }
-        return environment
     }
 
-    private suspend fun parseCards(environment: ParsingEnvironment, suite: List<Div2BenchmarkInput>): List<DivData> {
+    private suspend fun parseCards(suite: List<Div2BenchmarkInput>): List<DivData> {
         viewController.showMessage("Parsing cards…")
         return withContext(backgroundContext) {
             List(FEED_LENGTH) { index ->
-                suite[index % suite.size].parseDivData(environment)
+                suite[index % suite.size].parseDivData(parser)
             }
         }
     }

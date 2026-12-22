@@ -4,6 +4,8 @@ import com.yandex.div.core.downloader.DivPatchDownloadCallback
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.histogram.DivParsingHistogramReporter
+import com.yandex.div2.DivCustom
+import com.yandex.div2.DivPatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -18,9 +20,51 @@ import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLooper
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 @RunWith(RobolectricTestRunner::class)
 class DivNetworkDivDownloaderTest {
+
+    @Test
+    fun `downloaded patch resolves custom props without preparing them`() {
+        val response = FakeResponse("""
+            {
+                "templates": {
+                    "ad": {
+                        "type": "custom",
+                        "custom_type": "ad",
+                        "${'$'}custom_props": "data"
+                    }
+                },
+                "patch": {
+                    "changes": [{
+                        "id": "target",
+                        "items": [{"type": "ad", "data": {"name": "banner"}}]
+                    }]
+                }
+            }
+        """.trimIndent())
+        val callback = mock<DivPatchDownloadCallback>()
+        val downloader = DivNetworkDivDownloader(
+            networkClient = { response },
+            dispatcher = Dispatchers.Unconfined,
+        )
+
+        downloader.downloadPatch(
+            divView = mock<Div2View>(),
+            downloadUrl = "https://example.com/patch",
+            callback = callback,
+        )
+        ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+
+        val patch = argumentCaptor<DivPatch>()
+        verify(callback).onSuccess(patch.capture())
+        val items = assertNotNull(patch.firstValue.changes.single().items)
+        val model = items.single().value() as DivCustom
+        assertEquals("banner", model.customProps?.getString("name"))
+        assertNull(model.externalCustomProps)
+    }
 
     @Test
     fun `patch request goes through configured network client`() {

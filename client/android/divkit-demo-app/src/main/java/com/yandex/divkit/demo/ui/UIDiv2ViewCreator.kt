@@ -13,6 +13,7 @@ import com.yandex.div.zoom.DivPinchToZoomExtensionHandler
 import com.yandex.divkit.demo.div.Div2Activity
 import com.yandex.divkit.demo.div.divConfiguration
 import com.yandex.divkit.demo.div.divContext
+import com.yandex.divkit.demo.div.parseDivData
 import com.yandex.divkit.demo.screenshot.Div2ViewFactory
 import com.yandex.divkit.demo.utils.DemoUriHandler
 import com.yandex.divkit.regression.Div2ViewCreator
@@ -43,7 +44,8 @@ class UIDiv2ViewCreator(private val context: Context) : Div2ViewCreator {
         val templateJson = parseTemplates(divJson)
         val cardJson = parseCard(divJson)
 
-        Div2ViewFactory(divContext, templateJson).createAndBindViewByConfig(cardJson, onBound)
+        val divData = parseDivData(templateJson, cardJson)
+        Div2ViewFactory(divContext).createAndBindViewByConfig(divData, onBound)
     }
 
     override fun createDiv2ViewSync(
@@ -57,7 +59,8 @@ class UIDiv2ViewCreator(private val context: Context) : Div2ViewCreator {
         val templateJson = parseTemplates(divJson)
         val cardJson = parseCard(divJson)
 
-        return Div2ViewFactory(divContext, templateJson).createAndBindViewSync(cardJson)
+        val divData = parseDivData(templateJson, cardJson)
+        return Div2ViewFactory(divContext).createAndBindViewSync(divData)
     }
 
     private fun createContext(

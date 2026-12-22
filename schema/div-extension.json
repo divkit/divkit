@@ -1,6 +1,11 @@
 {
   "type": "object",
   "$description": "translations.json#/div_extension",
+  "codegen": {
+    "kotlin": {
+      "external_object_copy_key": "id"
+    }
+  },
   "properties": {
     "id": {
       "$ref": "common.json#/id",
@@ -14,6 +19,7 @@
     "params": {
       "type": "object",
       "additionalProperties": true,
+      "external_object": true,
       "supports_expressions": false,
       "$description": "translations.json#/div_extension_params"
     }
