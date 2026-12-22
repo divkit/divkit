@@ -56,6 +56,7 @@ kotlin {
         }
 
         iosMain.dependencies {
+            implementation(libs.coil.svg)
             implementation(libs.ktor.client.darwin)
         }
 

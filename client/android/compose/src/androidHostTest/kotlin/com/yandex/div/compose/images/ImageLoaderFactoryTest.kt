@@ -36,7 +36,7 @@ class ImageLoaderFactoryTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     private val platformConfiguration = object : PlatformImageLoaderConfiguration {
-        override fun createImageLoaderBuilder(): ImageLoader.Builder = ImageLoader.Builder(context)
+        override val assetRootUrl: String? = null
 
         override fun applyComponents(builder: ComponentRegistry.Builder) {
             builder.add(
@@ -115,6 +115,7 @@ class ImageLoaderFactoryTest {
         configuration: ImageLoaderConfiguration = object : ImageLoaderConfiguration {},
     ): ImageLoader {
         return ImageLoaderFactory(
+            context = context,
             externalImageLoaderConfiguration = configuration,
             platformImageLoaderConfiguration = platformConfiguration,
             networkClient = lazy { DivContextPlatformModule.provideImageNetworkClient() },

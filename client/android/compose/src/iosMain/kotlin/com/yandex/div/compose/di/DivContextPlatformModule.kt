@@ -4,9 +4,6 @@ package com.yandex.div.compose.di
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.LifecycleOwner
-import coil3.ComponentRegistry
-import coil3.ImageLoader
-import coil3.PlatformContext
 import coil3.network.NetworkClient
 import com.yandex.div.compose.animation.AnimationConfiguration
 import com.yandex.div.compose.font.FontFamilyFactory
@@ -14,6 +11,7 @@ import com.yandex.div.compose.font.IosFontFamilyFactory
 import com.yandex.div.compose.font.IosLineMetricsMeasurer
 import com.yandex.div.compose.font.LineMetricsMeasurer
 import com.yandex.div.compose.images.ImageHttpClientFactory
+import com.yandex.div.compose.images.IosImageLoaderConfiguration
 import com.yandex.div.compose.images.KtorImageNetworkClient
 import com.yandex.div.compose.images.PlatformImageLoaderConfiguration
 import com.yandex.div.compose.network.NetworkRestorationController
@@ -46,6 +44,9 @@ internal actual interface DivContextPlatformModule {
     fun bindLineMetricsMeasurer(impl: IosLineMetricsMeasurer): LineMetricsMeasurer
 
     @Binds
+    fun bindImageLoaderConfiguration(impl: IosImageLoaderConfiguration): PlatformImageLoaderConfiguration
+
+    @Binds
     fun bindImageNetworkClient(impl: KtorImageNetworkClient): NetworkClient
 
     @Binds
@@ -63,20 +64,6 @@ internal actual interface DivContextPlatformModule {
 
         @Provides
         fun provideLifecycleOwner(): LifecycleOwner? = null
-
-        // TODO(DIVKIT-11459): bind IosImageLoaderConfiguration. Until then the loader has only
-        // Coil's built-in decoders and no divkit-asset scheme.
-        @DivContextScope
-        @Provides
-        fun provideImageLoaderConfiguration(): PlatformImageLoaderConfiguration {
-            return object : PlatformImageLoaderConfiguration {
-                override fun createImageLoaderBuilder(): ImageLoader.Builder {
-                    return ImageLoader.Builder(PlatformContext.INSTANCE)
-                }
-
-                override fun applyComponents(builder: ComponentRegistry.Builder) = Unit
-            }
-        }
 
         // TODO(DIVKIT-11505): redraw tooltips with their anchors. Until then a tooltip keeps the
         // position it got when shown.

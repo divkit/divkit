@@ -17,8 +17,10 @@ import kotlin.test.assertSame
 @RunWith(AndroidJUnit4::class)
 class DivkitAssetUriMapperTest {
 
+    private val assetRootUrl = AndroidImageLoaderConfiguration(maxDisplaySize = 512).assetRootUrl
+
     private val components = ComponentRegistry.Builder()
-        .add(DivkitAssetUriMapper())
+        .add(DivkitAssetUriMapper(assetRootUrl))
         .build()
 
     private val options = Options(ApplicationProvider.getApplicationContext())
