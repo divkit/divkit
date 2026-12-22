@@ -13,6 +13,7 @@ import com.yandex.div.compose.font.FontFamilyFactory
 import com.yandex.div.compose.font.IosFontFamilyFactory
 import com.yandex.div.compose.font.IosLineMetricsMeasurer
 import com.yandex.div.compose.font.LineMetricsMeasurer
+import com.yandex.div.compose.images.ImageHttpClientFactory
 import com.yandex.div.compose.images.KtorImageNetworkClient
 import com.yandex.div.compose.images.PlatformImageLoaderConfiguration
 import com.yandex.div.compose.network.NetworkRestorationController
@@ -93,11 +94,9 @@ internal actual interface DivContextPlatformModule {
         @Provides
         fun provideStoredValuesRepository(): StoredValuesRepository = InMemoryStoredValuesRepository()
 
-        // TODO(DIVKIT-11460): create the client with the Darwin engine. Until then the client
-        // fails on the first network image: the module has no engine dependency.
         @DivContextScope
         @Provides
-        fun provideHttpClient(): HttpClient = HttpClient()
+        fun provideHttpClient(): HttpClient = ImageHttpClientFactory.create()
 
         /**
          * The longest side of the main screen in pixels. It is zero in a process without a
