@@ -9,10 +9,15 @@ module.exports = async function(step, { clipToVisible = false } = {}) {
         left: [{ x: 0.9, y: 0.5 }, { x: 0.1, y: 0.5 }],
         right: [{ x: 0.1, y: 0.5 }, { x: 0.9, y: 0.5 }],
     };
+    const { type } = step;
+    const holdDurationMs = step.hold_duration_ms ?? 0;
     let points;
-    if (step.type === 'tap') {
+    if (type === 'tap' || type === 'long_tap' || type === 'double_tap') {
         points = [step.point === undefined ? { x: 0.5, y: 0.5 } : step.point];
-    } else if (step.type === 'swipe') {
+    } else if (type === 'swipe') {
+        if (!Number.isSafeInteger(holdDurationMs) || holdDurationMs < 0) {
+            throw new Error(`Invalid swipe hold_duration_ms: ${holdDurationMs}`);
+        }
         if (step.direction !== undefined && step.from === undefined && step.to === undefined) {
             points = directions[step.direction];
         } else if (step.direction === undefined && step.from && step.to) {
@@ -62,15 +67,27 @@ module.exports = async function(step, { clipToVisible = false } = {}) {
         });
     }, target, points, clipToVisible);
 
+    const pointerDown = { type: 'pointerDown', button: 0 };
+    const pointerUp = { type: 'pointerUp', button: 0 };
     const actions = [
         { type: 'pointerMove', duration: 0, origin: 'viewport', ...coordinates[0] },
-        { type: 'pointerDown', button: 0 },
-        ...(step.type === 'swipe' ? [
+        pointerDown,
+    ];
+    if (type === 'swipe') {
+        actions.push(
             { type: 'pause', duration: 200 },
             { type: 'pointerMove', duration: 500, origin: 'viewport', ...coordinates[1] },
-        ] : []),
-        { type: 'pointerUp', button: 0 },
-    ];
+        );
+        if (holdDurationMs > 0) {
+            actions.push({ type: 'pause', duration: holdDurationMs });
+        }
+    } else if (type === 'long_tap') {
+        actions.push({ type: 'pause', duration: 500 });
+    }
+    actions.push(pointerUp);
+    if (type === 'double_tap') {
+        actions.push({ type: 'pause', duration: 50 }, pointerDown, pointerUp);
+    }
     try {
         await this.performActions([{ type: 'pointer', id: 'finger', parameters: { pointerType: 'touch' }, actions }]);
     } finally {

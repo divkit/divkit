@@ -47,6 +47,9 @@ module.exports = function(target, mode, container) {
                 !element.closest('[aria-hidden="true"]');
         });
     }
+    if (mode === 'text') {
+        return elements.length === 1 ? elements[0].innerText : null;
+    }
     if (mode !== 'get') {
         return elements.length > 0;
     }

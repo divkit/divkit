@@ -1,6 +1,8 @@
 const path = require('path');
 const fs = require('fs');
 
+const queryInteractiveTarget = require('../commands/helpers/queryInteractiveTarget');
+
 const testPaths = new Set(hermione.ctx.screenshotTestPaths);
 const filterTests = testPaths.size > 0;
 // Explicit CI mode: no changed file matches a Web test (e.g. only JSONs of
@@ -77,7 +79,7 @@ function createInteractiveTestCase(testCase, testPath) {
 
         let snapshotIndex = 0;
         for (const step of steps) {
-            if (step.type === 'tap' || step.type === 'swipe') {
+            if (['tap', 'long_tap', 'double_tap', 'swipe'].includes(step.type)) {
                 await this.browser.yaInteractiveGesture(step);
             } else if (step.type === 'scroll_to') {
                 await this.browser.yaInteractiveScrollTo(step);
@@ -94,10 +96,13 @@ function createInteractiveTestCase(testCase, testPath) {
             } else if (step.type === 'wait') {
                 await this.browser.pause(step.duration_ms);
             } else if (step.type === 'verify_text') {
-                if (!step.target || step.target.type !== 'div_id') {
+                if (!['div_id', 'text'].includes(step.target?.type)) {
                     throw new Error(`Unsupported verify_text target type: ${step.target?.type}`);
                 }
                 await this.browser.waitUntil(async () => {
+                    if (step.target.type === 'text') {
+                        return await this.browser.execute(queryInteractiveTarget, step.target, 'text') === step.text;
+                    }
                     const actualText = await this.browser.execute(id => {
                         const element = [...document.querySelectorAll('[data-test-id]')]
                             .find(candidate => candidate.getAttribute('data-test-id') === id);
@@ -114,7 +119,7 @@ function createInteractiveTestCase(testCase, testPath) {
                     return actualText === step.text;
                 }, {
                     timeout: 3000,
-                    timeoutMsg: `Expected text '${step.text}' for id '${step.target.id}'`,
+                    timeoutMsg: `Expected text '${step.text}' for target ${JSON.stringify(step.target)}`,
                 });
             } else if (step.type === 'verify_focus') {
                 if (!step.target || step.target.type !== 'div_id') {

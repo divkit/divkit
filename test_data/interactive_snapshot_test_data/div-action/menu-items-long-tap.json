@@ -2,7 +2,8 @@
   "description": "#512 Actions with menu: long tap opens a menu with two items",
   "platforms": [
     "android",
-    "ios"
+    "ios",
+    "web"
   ],
   "div_data": {
     "templates": {
