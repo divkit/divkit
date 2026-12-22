@@ -50,6 +50,7 @@ import com.yandex.div.compose.utils.observedValue
 import com.yandex.div.compose.views.modifiers.fixedIntrinsics
 import com.yandex.div.model.DivTabs
 import kotlinx.coroutines.flow.first
+import kotlin.jvm.JvmInline
 import kotlin.math.roundToInt
 
 @Composable

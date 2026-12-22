@@ -24,13 +24,13 @@ import com.yandex.div.compose.views.gallery.scroll.GalleryLayoutInfo
 import com.yandex.div.compose.views.gallery.scroll.GalleryLayoutItem
 import com.yandex.div.compose.views.gallery.scroll.GalleryScrollActionRunner
 import com.yandex.div.compose.views.gallery.scroll.GalleryScrollLayout
-import kotlin.math.abs
-import kotlin.math.sign
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.sign
 
 private const val SIGNIFICANT_SCROLL_DIVISOR = 20
 // A wheel session in a descendant has neither an ancestor scroll-state transition nor a fling callback.

@@ -1,14 +1,11 @@
 package com.yandex.div.compose.views.modifiers
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.LayoutDirection
 import com.yandex.div.compose.actions.DivActions
 import com.yandex.div.compose.actions.actions
 import com.yandex.div.compose.layoutprovider.layoutProvider
@@ -17,7 +14,6 @@ import com.yandex.div.compose.tooltips.tooltipBringToTop
 import com.yandex.div.compose.tooltips.tooltipInput
 import com.yandex.div.compose.utils.applyIf
 import com.yandex.div.compose.utils.applyIfNotNull
-import com.yandex.div.compose.utils.observeInsets
 import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.compose.views.background.background
 import com.yandex.div.compose.views.divVisibility
@@ -26,7 +22,6 @@ import com.yandex.div.compose.views.transition.StateChangeTransitionModifier
 import com.yandex.div.compose.visibility.visibilityActions
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivBorder
-import com.yandex.div.model.DivEdgeInsets
 import com.yandex.div.model.DivVisibility
 import com.yandex.div.model.expression.Expression
 
@@ -71,23 +66,6 @@ internal fun Modifier.apply(
         .applyIfNotNull(divBase.id) { testTag(it) }
         .accessibility(divBase)
         .tooltipAnchors(divBase.tooltips)
-}
-
-@Composable
-internal fun Modifier.applyPaddings(data: Div): Modifier {
-    return padding(data.value().paddings)
-}
-
-@Composable
-internal fun Modifier.padding(value: DivEdgeInsets?): Modifier {
-    if (value == null) return this
-    val insets = value.observeInsets()
-    return padding(
-        start = insets.calculateStartPadding(LayoutDirection.Ltr),
-        end = insets.calculateEndPadding(LayoutDirection.Ltr),
-        top = insets.calculateTopPadding(),
-        bottom = insets.calculateBottomPadding(),
-    )
 }
 
 private fun DivBorder?.isConstantlyEmpty(): Boolean {
