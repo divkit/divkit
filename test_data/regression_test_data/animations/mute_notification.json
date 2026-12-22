@@ -35,7 +35,14 @@
         "type": "fixed",
         "value": 24
       },
+      "paddings": {
+        "left": 10,
+        "top": 10,
+        "right": 10,
+        "bottom": 10
+      },
       "placeholder_color": "#0000",
+      "tint_color": "#FFFFFF",
       "preload_required": 1,
       "$image_url": "mute_icon_24__image_url",
       "action_animation": {
@@ -161,7 +168,7 @@
                                   "type": "fixed",
                                   "value": 44
                                 },
-                                "mute_icon_24__image_url": "https://yastatic.net/s3/zen-misc/div/dark/24/sound_off.png",
+                                "mute_icon_24__image_url": "https://yastatic.net/s3/home/divkit/mute_button.png",
                                 "actions": [
                                   {
                                     "log_id": "unmute",
@@ -210,7 +217,7 @@
                                   "type": "fixed",
                                   "value": 44
                                 },
-                                "mute_icon_24__image_url": "https://yastatic.net/s3/zen-misc/div/dark/24/sound_on.png"
+                                "mute_icon_24__image_url": "https://yastatic.net/s3/home/divkit/unmute_button.png"
                               },
                               {
                                 "type": "text_14_18_regular",
@@ -286,7 +293,7 @@
                                   "type": "fixed",
                                   "value": 44
                                 },
-                                "mute_icon_24__image_url": "https://yastatic.net/s3/zen-misc/div/dark/24/sound_on.png",
+                                "mute_icon_24__image_url": "https://yastatic.net/s3/home/divkit/unmute_button.png",
                                 "actions": [
                                   {
                                     "log_id": "mute",
