@@ -36,6 +36,7 @@ internal class TooltipStateStorage(
     private val pendingShows = mutableStateMapOf<String, PendingShow>()
     private val shownTooltips = mutableStateSetOf<String>()
     private val shownTooltipHistory = mutableSetOf<String>()
+    private val displayedTooltips = mutableSetOf<String>()
     private val bringToTopEntries = mutableStateListOf<BringToTopEntry>()
     private val bringToTopIds by derivedStateOf(structuralEqualityPolicy()) {
         anchors.values.mapNotNull { entry ->
@@ -79,6 +80,15 @@ internal class TooltipStateStorage(
 
     fun onShown(id: String) {
         shownTooltipHistory.add(id)
+        displayedTooltips.add(id)
+    }
+
+    fun onDismissed(id: String) {
+        displayedTooltips.remove(id)
+    }
+
+    fun hasDisplayedTooltips(): Boolean {
+        return displayedTooltips.isNotEmpty()
     }
 
     fun hide(id: String): Boolean {

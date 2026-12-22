@@ -25,6 +25,13 @@ public class DivTooltipController internal constructor(
         cards.get(cardId)?.component?.tooltipStateStorage?.getAnchor(tooltipId) != null
 
     /**
+     * Returns whether a tooltip of the card is on screen: from [DivTooltipEvent.Shown] to
+     * [DivTooltipEvent.Dismissed], including the exit animation.
+     */
+    public fun hasDisplayedTooltips(cardId: String): Boolean =
+        cards.get(cardId)?.component?.tooltipStateStorage?.hasDisplayedTooltips() ?: false
+
+    /**
      * Shows a tooltip once its composed anchor has been laid out.
      *
      * [multiple] allows the tooltip to be shown again after dismissal.

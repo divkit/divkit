@@ -681,6 +681,55 @@ class DivTooltipControllerTest {
         assertTrue(rule.runOnIdle { tooltips.cancelTooltips(CARD_ID) })
     }
 
+    @Test
+    fun `hasDisplayedTooltips is true during the exit animation`() {
+        val controller = setControlledContent(data(anchor())).tooltipController
+        onMain { controller.showTooltip(CARD_ID, TOOLTIP_ID, multiple = false) }
+        rule.onNodeWithText("Tooltip text").assertIsDisplayed()
+        rule.mainClock.autoAdvance = false
+
+        onMain { controller.hideTooltip(CARD_ID, TOOLTIP_ID) }
+        rule.mainClock.advanceTimeByFrame()
+
+        assertTrue(rule.runOnIdle { controller.hasDisplayedTooltips(CARD_ID) })
+    }
+
+    @Test
+    fun `hasDisplayedTooltips is false after the tooltip is dismissed`() {
+        val controller = setControlledContent(data(anchor())).tooltipController
+
+        showAndHideTooltip(controller)
+
+        assertFalse(rule.runOnIdle { controller.hasDisplayedTooltips(CARD_ID) })
+    }
+
+    @Test
+    fun `hasDisplayedTooltips is false after the card leaves composition`() {
+        val isComposed = mutableStateOf(true)
+        val card = data(anchor(action = action(typed = showTooltipAction(id = TOOLTIP_ID))))
+        val tooltips = setControlledContent {
+            if (isComposed.value) {
+                DivView(card)
+            }
+        }.tooltipController
+        rule.onNodeWithText("Anchor").performClick()
+        rule.onNodeWithText("Tooltip text").assertIsDisplayed()
+
+        rule.runOnIdle { isComposed.value = false }
+
+        assertFalse(rule.runOnIdle { tooltips.hasDisplayedTooltips(CARD_ID) })
+    }
+
+    @Test
+    fun `hasDisplayedTooltips is false when an action shows a tooltip without an anchor`() {
+        val card = data(anchor(action = action(typed = showTooltipAction(id = "missing"))))
+        val controller = setControlledContent(card).tooltipController
+
+        rule.onNodeWithText("Anchor").performClick()
+
+        assertFalse(rule.runOnIdle { controller.hasDisplayedTooltips(CARD_ID) })
+    }
+
     private fun withTooltipBeforeLayout(card: DivData, action: (DivContext) -> Unit) {
         setControlledContent {
             val divContext = LocalDivContext.current

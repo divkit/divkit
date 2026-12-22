@@ -55,6 +55,7 @@ internal fun TooltipsHost() {
                         tooltipStateStorage.hide(id)
                         displayedIds.remove(id)
                     }
+                    tooltipStateStorage.onDismissed(id)
                     tooltipController.onDismissed(cardId, id)
                 },
             )
