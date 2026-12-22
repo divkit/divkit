@@ -43,7 +43,7 @@ class LowApiBitmapEffectHelper(
 
         var sampling = 1f
         val coercedRadius = if (radius > MAX_BLUR) {
-            sampling = radius * 1f / MAX_BLUR
+            sampling = minOf(radius / MAX_BLUR, bitmap.width.toFloat(), bitmap.height.toFloat())
             MAX_BLUR
         } else {
             radius
@@ -53,8 +53,8 @@ class LowApiBitmapEffectHelper(
             bitmap.copy(bitmap.config ?: Bitmap.Config.ARGB_8888, /* isMutable = */ false)
         } else {
             bitmap.scale(
-                width = (bitmap.width / sampling).toInt(),
-                height = (bitmap.height / sampling).toInt(),
+                width = (bitmap.width / sampling).toInt().coerceAtLeast(1),
+                height = (bitmap.height / sampling).toInt().coerceAtLeast(1),
                 filter = false,
             )
         }
