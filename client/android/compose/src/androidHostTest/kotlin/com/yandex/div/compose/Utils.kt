@@ -7,7 +7,7 @@ import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
 import com.yandex.div.compose.expressions.ExpressionCache
 import com.yandex.div.compose.images.transformations.TransformationFactory
-import com.yandex.div.compose.network.NetworkRestorationController
+import com.yandex.div.compose.network.NetworkRetryScheduler
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.state.PermanentStateStorage
 import com.yandex.div.compose.tooltips.TooltipStateStorage
@@ -31,7 +31,7 @@ internal fun createStateStorage(
 
 internal fun mockLocalComponent(
     reporter: DivReporter = TestReporter(),
-    networkRestorationController: NetworkRestorationController? = null,
+    networkRetryScheduler: NetworkRetryScheduler? = null,
     stateStorage: DivStateStorage = createStateStorage(),
     transformationFactory: TransformationFactory = mock(),
     variableController: DivVariableController = DivVariableController(),
@@ -53,8 +53,8 @@ internal fun mockLocalComponent(
         on { this.transformationFactory } doReturn transformationFactory
         on { this.variableProvider } doReturn variableProvider
         on { this.visibilityActionTracker } doReturn visibilityActionTracker
-        networkRestorationController?.let {
-            on { this.networkRestorationController } doReturn it
+        networkRetryScheduler?.let {
+            on { this.networkRetryScheduler } doReturn it
         }
     }
 }

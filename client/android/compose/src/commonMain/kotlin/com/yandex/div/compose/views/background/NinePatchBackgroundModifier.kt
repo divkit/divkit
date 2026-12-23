@@ -7,7 +7,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.unit.IntRect
 import coil3.BitmapImage
 import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
@@ -44,16 +43,16 @@ private fun Modifier.ninePatchBackground(
         return this
     }
 
-    val center = IntRect(
+    val resolvedInsets = NinePatchInsets(
         left = insets.left.observedIntValue(),
-        right = image.width - insets.right.observedIntValue(),
         top = insets.top.observedIntValue(),
-        bottom = image.height - insets.bottom.observedIntValue(),
+        right = insets.right.observedIntValue(),
+        bottom = insets.bottom.observedIntValue(),
     )
-    val ninePatch = remember(image, center) {
-        NinePatchImage(image, center)
+    val ninePatch = remember(image, resolvedInsets) {
+        NinePatchImage(image, resolvedInsets)
     }
     return drawBehind {
-        ninePatch.draw(this)
+        ninePatch.draw(this, ninePatchScale(image))
     }
 }

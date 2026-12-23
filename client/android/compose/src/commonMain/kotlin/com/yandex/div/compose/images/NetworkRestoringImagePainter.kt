@@ -14,10 +14,10 @@ internal fun rememberNetworkRestoringImagePainter(
     onState: ((AsyncImagePainter.State) -> Unit)? = LocalComponent.current.debugConfiguration.imagePainterStateListener,
 ): AsyncImagePainter = key(model) {
     val component = LocalComponent.current
-    val networkRestorationController = component.networkRestorationController
-    val restoration = remember(networkRestorationController) {
+    val networkRetryScheduler = component.networkRetryScheduler
+    val restoration = remember(networkRetryScheduler) {
         ImageNetworkRestoration<AsyncImagePainter, AsyncImagePainter.State>(
-            retries = networkRestorationController,
+            retries = networkRetryScheduler,
             currentInput = { it.input.value },
             currentState = { it.state.value },
             isNetworkError = { state ->

@@ -13,6 +13,8 @@ import com.yandex.div.compose.font.FontFamilyFactory
 import com.yandex.div.compose.font.LineMetricsMeasurer
 import com.yandex.div.compose.images.AndroidImageLoaderConfiguration
 import com.yandex.div.compose.images.PlatformImageLoaderConfiguration
+import com.yandex.div.compose.network.NetworkRestorationController
+import com.yandex.div.compose.network.NetworkRetryScheduler
 import com.yandex.div.compose.tooltips.AndroidTooltipDrawObserverFactory
 import com.yandex.div.compose.tooltips.TooltipDrawObserverFactory
 import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
@@ -39,6 +41,9 @@ internal actual interface DivContextPlatformModule {
     fun bindImageLoaderConfiguration(
         impl: AndroidImageLoaderConfiguration
     ): PlatformImageLoaderConfiguration
+
+    @Binds
+    fun bindNetworkRetryScheduler(impl: NetworkRestorationController): NetworkRetryScheduler
 
     @Binds
     fun bindTooltipDrawObserverFactory(

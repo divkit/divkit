@@ -7,9 +7,12 @@ import com.yandex.div.compose.expressions.observedColorValue
 import com.yandex.div.compose.utils.gradient.observeLinearGradient
 import com.yandex.div.compose.utils.gradient.observeRadialGradient
 import com.yandex.div.model.DivBackground
+import com.yandex.div.model.DivBase
 
 @Composable
-internal fun Modifier.background(backgrounds: List<DivBackground>?): Modifier {
+internal fun Modifier.background(data: DivBase, isFocused: Boolean): Modifier {
+    val backgrounds = data.focus?.background?.takeIf { isFocused && it.isNotEmpty() }
+        ?: data.background
     var modifier = this
     backgrounds.orEmpty().forEach {
         modifier = modifier.background(it)

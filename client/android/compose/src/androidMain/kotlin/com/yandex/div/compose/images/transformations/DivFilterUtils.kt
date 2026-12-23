@@ -5,22 +5,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import coil3.transform.Transformation
 import com.yandex.div.compose.di.LocalComponent
-import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.images.ImageFilters
+import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.isBlurEffectSupported
-import com.yandex.div.compose.images.toImageFilters
-import com.yandex.div.compose.utils.isRtlLayout
-import com.yandex.div.model.DivFilter
+import com.yandex.div.core.type.Url
 import kotlin.math.roundToInt
 
-/**
- * Observes the filters to apply while the image is drawn. See [toImageFilters] for how several
- * filters are combined.
- */
 @Composable
-internal fun List<DivFilter>?.observedImageFilters(): ImageFilters {
-    return toImageFilters(isRtl = isRtlLayout) { blur -> blur.radius.observedIntValue() }
-}
+internal actual fun ImageFilters.observedImageRequestParams(url: Url): ImageRequestParams =
+    ImageRequestParams(data = url, transformations = observedFallbackTransformations())
 
 /**
  * Observes the transformations that replace the filters the platform cannot apply while the image

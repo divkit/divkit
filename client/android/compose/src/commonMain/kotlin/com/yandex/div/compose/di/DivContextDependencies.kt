@@ -14,6 +14,7 @@ import com.yandex.div.compose.images.ImagePreviewDecoder
 import com.yandex.div.compose.images.ImageRequestFactory
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.compose.internal.DivDebugFeatures
+import com.yandex.div.compose.network.NetworkRetryScheduler
 import com.yandex.div.compose.tooltips.DivTooltipController
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.model.DivExtension
@@ -33,6 +34,7 @@ internal interface DivContextDependencies {
     val imageRequestFactory: ImageRequestFactory
     val inputFocus: InputFocus
     val lineMetricsCache: LineMetricsCache
+    val networkRetryScheduler: NetworkRetryScheduler
     val playerFactory: DivVideoPlayerFactory
     val reporter: DivReporter
     val tooltipController: DivTooltipController

@@ -54,7 +54,7 @@ class ImageNetworkRestorationTest {
     )
 
     private val localComponent = mockLocalComponent(
-        networkRestorationController = NetworkRestorationController(
+        networkRetryScheduler = NetworkRestorationController(
             context = context,
             mainCoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
         )

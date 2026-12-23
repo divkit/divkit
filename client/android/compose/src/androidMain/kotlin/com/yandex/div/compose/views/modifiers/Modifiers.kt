@@ -40,8 +40,6 @@ internal fun Modifier.apply(
     val focus = divBase.focus
     val border = focus?.border?.takeIf { isFocused && !it.isConstantlyEmpty() }
         ?: divBase.border
-    val background = focus?.background?.takeIf { isFocused && it.isNotEmpty() }
-        ?: divBase.background
     return this
         .tooltipBringToTop(divBase.id)
         .divVisibility(visibility)
@@ -62,7 +60,7 @@ internal fun Modifier.apply(
         // The actions must be applied BEFORE the background so that the action animation is applied
         // to the background.
         .applyIfNotNull(actions) { actions(it, isFocusable = focus != null, actionOwner = divBase) }
-        .background(background)
+        .background(divBase, isFocused)
         .applyIfNotNull(divBase.id) { testTag(it) }
         .accessibility(divBase)
         .tooltipAnchors(divBase.tooltips)

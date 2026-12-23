@@ -11,13 +11,12 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.unit.IntSize
 import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedValue
-import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.drawFilteredImage
 import com.yandex.div.compose.images.observedContentScale
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
-import com.yandex.div.compose.images.transformations.observedFallbackTransformations
 import com.yandex.div.compose.images.transformations.observedImageFilters
+import com.yandex.div.compose.images.transformations.observedImageRequestParams
 import com.yandex.div.compose.utils.observedAlignment
 import com.yandex.div.model.DivImageBackground
 import kotlin.math.roundToInt
@@ -34,14 +33,8 @@ internal fun Modifier.imageBackground(data: DivImageBackground): Modifier {
 
     val filters = data.filters.observedImageFilters()
     val blurLayer = if (filters.needsBlurLayer) rememberGraphicsLayer() else null
-    val painter = rememberNetworkRestoringImagePainter(
-        model = rememberImageRequest(
-            ImageRequestParams(
-                data = data.imageUrl.observedValue(),
-                transformations = filters.observedFallbackTransformations()
-            )
-        )
-    )
+    val params = filters.observedImageRequestParams(data.imageUrl.observedValue())
+    val painter = rememberNetworkRestoringImagePainter(rememberImageRequest(params))
 
     return drawBehind {
         val srcSize = painter.intrinsicSize

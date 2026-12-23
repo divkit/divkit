@@ -10,15 +10,11 @@ import androidx.compose.ui.unit.IntRect
 import coil3.BitmapImage
 import kotlin.math.roundToInt
 
-internal class NinePatchImage(private val image: BitmapImage, center: IntRect) {
+internal class NinePatchImage(image: BitmapImage, insets: NinePatchInsets) {
+    private val stretch = insets.stretchBounds(image.width, image.height)
 
-    private val bounds = IntRect(0, 0, image.width, image.height)
-
-    // Invalid slice boundaries stretch the whole image
-    private val stretch = center.takeIf { !it.isEmpty && bounds.intersect(it) == it } ?: bounds
-
-    private val xs = intArrayOf(0, stretch.left, stretch.right, bounds.right)
-    private val ys = intArrayOf(0, stretch.top, stretch.bottom, bounds.bottom)
+    private val xs = intArrayOf(0, stretch.left, stretch.right, image.width)
+    private val ys = intArrayOf(0, stretch.top, stretch.bottom, image.height)
     private val dstX = FloatArray(xs.size)
     private val dstY = FloatArray(ys.size)
 
@@ -36,10 +32,9 @@ internal class NinePatchImage(private val image: BitmapImage, center: IntRect) {
         filterQuality = FilterQuality.Low
     }
 
-    fun draw(scope: DrawScope) = with(scope) {
-        val scale = image.densityScale(drawContext.canvas)
-        xs.updateDestination(dstX, size.width.roundToInt(), scale)
-        ys.updateDestination(dstY, size.height.roundToInt(), scale)
+    fun draw(scope: DrawScope, densityScale: Float) = with(scope) {
+        xs.updateNinePatchDestination(dstX, size.width.roundToInt(), densityScale)
+        ys.updateNinePatchDestination(dstY, size.height.roundToInt(), densityScale)
         for (index in patches.indices) {
             val (row, col, bitmap) = patches[index]
             val width = dstX[col + 1] - dstX[col]
@@ -59,7 +54,16 @@ internal class NinePatchImage(private val image: BitmapImage, center: IntRect) {
     private data class Patch(val row: Int, val column: Int, val bitmap: ImageBitmap)
 }
 
-private fun IntArray.updateDestination(destination: FloatArray, target: Int, scale: Float) {
+internal data class NinePatchInsets(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    fun stretchBounds(width: Int, height: Int): IntRect {
+        val bounds = IntRect(0, 0, width, height)
+        val center = IntRect(left, top, width - right, height - bottom)
+        // Invalid slice boundaries stretch the whole image.
+        return center.takeIf { !it.isEmpty && bounds.intersect(it) == it } ?: bounds
+    }
+}
+
+internal fun IntArray.updateNinePatchDestination(destination: FloatArray, target: Int, scale: Float) {
     val first = this[1]
     val last = this[3] - this[2]
     val fixed = first + last
