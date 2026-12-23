@@ -57,20 +57,22 @@ public actual class DivContext private actual constructor(
 
     @InternalApi
     @VisibleForTesting
-    public val debugFeatures: DivDebugFeatures
+    public actual val debugFeatures: DivDebugFeatures
         get() = component.debugFeatures
 
-    /** Applies patches to this context's cards. */
+    /**
+     * Applies patches to this context's cards.
+     */
     @ExperimentalApi
     public val patcher: DivPatcher
         get() = component.patcher
 
-    /** Exposes tooltip controls and lifecycle events for all cards composed in this [DivContext]. */
-    public val tooltipController: DivTooltipController by lazy {
-        DivTooltipController(component.viewContextStorage, component.mainCoroutineScope)
-    }
+    public actual val tooltipController: DivTooltipController
+        get() = component.tooltipController
 
-    /** Returns a stored-values storage bound to [cardId]. */
+    /**
+     * Returns a stored-values storage bound to [cardId].
+     */
     public fun getStoredValuesStorage(cardId: String): DivStoredValuesStorage =
         component.storedValuesStorageFactory.create(cardId)
 
@@ -125,11 +127,16 @@ public actual class DivContext private actual constructor(
      * [DivContext].
      */
     public fun clearViewContext(data: DivData) {
+        component.asyncViewBindingStorage.invalidate(data)
         component.viewContextStorage.remove(data)
     }
 
-    internal fun getViewContext(data: DivData, prepared: PreparedViewContext? = null): DivViewContext =
-        component.viewContextFactory.getOrCreate(data, prepared)
+    internal fun getViewContext(
+        data: DivData,
+        prepared: PreparedViewContext? = null,
+    ): DivViewContext {
+        return component.viewContextFactory.getOrCreate(data, prepared)
+    }
 }
 
 private fun createComponent(

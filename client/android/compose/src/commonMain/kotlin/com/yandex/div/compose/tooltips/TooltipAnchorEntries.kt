@@ -7,10 +7,10 @@ import com.yandex.div.model.DivTooltip
 
 internal class TooltipAnchorEntries(
     tooltips: List<DivTooltip>,
-    localComponent: DivLocalComponent,
-    private val tooltipStateStorage: TooltipStateStorage,
+    component: DivLocalComponent,
 ) : RememberObserver {
-    private val entries = tooltips.map { TooltipAnchorEntry(it, localComponent) }
+    private val entries = tooltips.map { TooltipAnchorEntry(it, component) }
+    private val tooltipStateStorage = component.tooltipStateStorage
 
     fun updateBounds(bounds: Rect) {
         entries.forEach { it.bounds.value = bounds }

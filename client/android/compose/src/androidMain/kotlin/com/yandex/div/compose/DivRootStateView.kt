@@ -48,11 +48,17 @@ internal fun DivRootStateView(
         }
     }
     val sceneUsage = remember { RootSceneUsage() }
-    val allowsTransitions = viewContext.component.data.transitionAnimationSelector.observedValue().allowsDataChange()
+    val allowsTransitions = viewContext.component.data.transitionAnimationSelector
+        .observedValue()
+        .allowsDataChange()
     val useScene = LocalComponent.current.animationConfiguration.isEnabledAsState() &&
         sceneUsage.isNeeded(sceneState, allowsTransitions)
     if (useScene) {
-        RootStateScene(modifier, initialState = sceneUsage.shownState ?: sceneState, activeState = sceneState)
+        RootStateScene(
+            modifier = modifier,
+            initialState = sceneUsage.shownState ?: sceneState,
+            activeState = sceneState,
+        )
     } else {
         RootStateContent(state, modifier)
     }

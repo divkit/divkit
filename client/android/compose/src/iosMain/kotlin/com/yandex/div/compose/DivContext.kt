@@ -1,9 +1,12 @@
 package com.yandex.div.compose
 
+import androidx.annotation.VisibleForTesting
 import coil3.PlatformContext
 import com.yandex.div.compose.di.DivConfigurationModule
 import com.yandex.div.compose.di.DivContextComponent
 import com.yandex.div.compose.internal.DivDebugConfiguration
+import com.yandex.div.compose.internal.DivDebugFeatures
+import com.yandex.div.compose.tooltips.DivTooltipController
 import com.yandex.div.core.annotations.InternalApi
 import dev.zacsweers.metro.createGraphFactory
 
@@ -28,6 +31,14 @@ public actual class DivContext private actual constructor(
         configuration: DivConfiguration,
         debugConfiguration: DivDebugConfiguration
     ) : this(createComponent(configuration, debugConfiguration))
+
+    @InternalApi
+    @VisibleForTesting
+    public actual val debugFeatures: DivDebugFeatures
+        get() = component.debugFeatures
+
+    public actual val tooltipController: DivTooltipController
+        get() = component.tooltipController
 }
 
 private fun createComponent(

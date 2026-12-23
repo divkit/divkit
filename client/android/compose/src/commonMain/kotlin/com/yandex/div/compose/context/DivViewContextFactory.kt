@@ -33,9 +33,14 @@ internal class DivViewContextFactory(
     fun prepareOnDemand(data: DivData): PreparedViewContext =
         PreparedViewContext(this, data) { create(data) }
 
-    fun getOrCreate(data: DivData, prepared: PreparedViewContext? = null): DivViewContext =
-        storage.get(data) ?: (prepared?.consume(this, data) ?: create(data)).also { storage.put(data, it) }
+    fun getOrCreate(data: DivData, prepared: PreparedViewContext? = null): DivViewContext {
+        return storage.get(data)
+            ?: (prepared?.consume(this, data) ?: create(data)).also { storage.put(data, it) }
+    }
 
-    private fun create(data: DivData): DivViewContext =
-        DivViewContext(viewComponentBuilderProvider().build(data, RootFunctions.OnDemand))
+    private fun create(data: DivData): DivViewContext {
+        return DivViewContext(
+            component = viewComponentBuilderProvider().build(data, RootFunctions.OnDemand)
+        )
+    }
 }

@@ -59,10 +59,10 @@ private fun rememberBinding(
 ): Binding {
     val hostContent = LocalDivViewHostContentBinding.current
     val host = LocalVisibilityHost.current
-    val storage = context.component.viewContextStorage
     val binding = remember(context, requestKey, hostContent) {
-        val cached = readyData?.takeIf { hostContent?.isUnbound != true && storage.get(it) != null }
-        Binding(storage, cached)
+        val viewContextStorage = context.component.viewContextStorage
+        val cached = readyData?.takeIf { hostContent?.isUnbound != true && viewContextStorage.get(it) != null }
+        Binding(viewContextStorage, context.component.asyncViewBindingStorage, cached)
     }
     val scope = rememberCoroutineScope()
     DisposableEffect(binding, host) {
@@ -100,8 +100,12 @@ internal suspend fun prepareBinding(context: DivContext, data: DivData): Binding
     return BindingState.Prepared(data, renderContext)
 }
 
-private class Binding(private val storage: DivViewContextStorage, cachedData: DivData?) {
-    private val generation = storage.clearGeneration
+private class Binding(
+    private val viewContextStorage: DivViewContextStorage,
+    private val bindingStorage: AsyncDivViewBindingStorage,
+    cachedData: DivData?,
+) {
+    private val generation = bindingStorage.clearGeneration
 
     var state by mutableStateOf<BindingState>(
         cachedData?.let { BindingState.Prepared(it, preparedContext = null) }
@@ -110,8 +114,8 @@ private class Binding(private val storage: DivViewContextStorage, cachedData: Di
         private set
 
     fun isCurrent(prepared: BindingState.Prepared): Boolean =
-        !storage.wasClearedSince(prepared.data, generation) &&
-            (prepared.preparedContext != null || storage.get(prepared.data) != null)
+        !bindingStorage.wasClearedSince(prepared.data, generation) &&
+            (prepared.preparedContext != null || viewContextStorage.get(prepared.data) != null)
 
     fun complete(prepared: BindingState.Prepared) {
         if (state !== BindingState.Pending) return
