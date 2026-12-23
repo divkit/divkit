@@ -1509,6 +1509,7 @@
   "client/android/compose/src/iosMain/kotlin/com/yandex/div/compose/network/NetworkRestorationController.kt":"divkit/public/client/android/compose/src/iosMain/kotlin/com/yandex/div/compose/network/NetworkRestorationController.kt",
   "client/android/compose/src/iosMain/kotlin/com/yandex/div/compose/system/ClipboardManager.kt":"divkit/public/client/android/compose/src/iosMain/kotlin/com/yandex/div/compose/system/ClipboardManager.kt",
   "client/android/compose/src/iosMain/kotlin/com/yandex/div/compose/views/background/BitmapImageUtils.ios.kt":"divkit/public/client/android/compose/src/iosMain/kotlin/com/yandex/div/compose/views/background/BitmapImageUtils.ios.kt",
+  "client/android/compose/src/iosTest/kotlin/com/yandex/div/compose/actions/CopyToClipboardActionHandlerTest.kt":"divkit/public/client/android/compose/src/iosTest/kotlin/com/yandex/div/compose/actions/CopyToClipboardActionHandlerTest.kt",
   "client/android/compose/src/iosTest/kotlin/com/yandex/div/compose/font/IosLineMetricsMeasurerTest.kt":"divkit/public/client/android/compose/src/iosTest/kotlin/com/yandex/div/compose/font/IosLineMetricsMeasurerTest.kt",
   "client/android/compose/src/iosTest/kotlin/com/yandex/div/compose/images/CoilSkikoCompatibilityTest.kt":"divkit/public/client/android/compose/src/iosTest/kotlin/com/yandex/div/compose/images/CoilSkikoCompatibilityTest.kt",
   "client/android/compose/src/iosTest/kotlin/com/yandex/div/compose/images/ImageFiltersTest.kt":"divkit/public/client/android/compose/src/iosTest/kotlin/com/yandex/div/compose/images/ImageFiltersTest.kt",
