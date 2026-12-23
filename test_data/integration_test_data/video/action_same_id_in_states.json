@@ -5,6 +5,11 @@
       "log_id": "video_action_same_id_in_states",
       "variables": [
         {
+          "name": "test_video_url",
+          "type": "url",
+          "value": "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMPbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAl50cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAHWbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAQABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABgW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAUFzdGJsAAAAuXN0c2QAAAAAAAAAAQAAAKlhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGP//AAAAL2F2Y0MBQsAK/+EAF2dCwArZBCbARAAAAwAEAAADACA8SJkgAQAFaMuDyyAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAB0AAAAdAAAAAYc3R0cwAAAAAAAAABAAAABAAAEAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAABAAAAAEAAAAkc3RzegAAAAAAAAAAAAAABAAAABsAAAAKAAAACwAAAAoAAAAUc3RjbwAAAAAAAAABAAADPwAAAD11ZHRhAAAANW1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAACGlsc3QAAAAIZnJlZQAAAEJtZGF0AAAAF2WIhAS8mKAAOKMnJyddddddddddddeAAAAABkGaOAl4RgAAAAdBmlQCPhGAAAAABkGaYBDwjA=="
+        },
+        {
           "name": "normal_video_started",
           "type": "boolean",
           "value": false
@@ -46,7 +51,7 @@
                   "video_sources": [
                     {
                       "type": "video_source",
-                      "url": "https://yastatic.net/s3/home/divkit/bears.mp4",
+                      "url": "@{test_video_url}",
                       "mime_type": "video/mp4"
                     }
                   ],
@@ -78,7 +83,7 @@
                   "video_sources": [
                     {
                       "type": "video_source",
-                      "url": "https://yastatic.net/s3/home/divkit/bears.mp4",
+                      "url": "@{test_video_url}",
                       "mime_type": "video/mp4"
                     }
                   ],
@@ -115,7 +120,7 @@
                       "video_sources": [
                         {
                           "type": "video_source",
-                          "url": "https://yastatic.net/s3/home/divkit/bears.mp4",
+                          "url": "@{test_video_url}",
                           "mime_type": "video/mp4"
                         }
                       ],
@@ -138,7 +143,7 @@
                       "video_sources": [
                         {
                           "type": "video_source",
-                          "url": "https://yastatic.net/s3/home/divkit/bears.mp4",
+                          "url": "@{test_video_url}",
                           "mime_type": "video/mp4"
                         }
                       ],
@@ -206,7 +211,8 @@
         }
       ],
       "platforms": [
-        "android"
+        "android",
+        "web"
       ]
     },
     {
@@ -263,7 +269,8 @@
         }
       ],
       "platforms": [
-        "android"
+        "android",
+        "web"
       ]
     }
   ]

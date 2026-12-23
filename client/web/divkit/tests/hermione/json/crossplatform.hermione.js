@@ -1,5 +1,6 @@
 const path = require('path');
 const fs = require('fs');
+const { isDeepStrictEqual } = require('util');
 
 const queryInteractiveTarget = require('../commands/helpers/queryInteractiveTarget');
 
@@ -164,6 +165,45 @@ function createInteractiveTestCase(testCase, testPath) {
     });
 }
 
+function readIntegrationVariable(browser, variableName) {
+    return browser.execute(name => {
+        const inst = window.divkitRoot.getDebugAllVariables().get(name);
+        if (!inst) {
+            return null;
+        }
+
+        const type = inst.getType();
+        let value = inst.getValue();
+        if (typeof value === 'bigint') {
+            value = Number(value);
+        } else if (type === 'boolean') {
+            value = Boolean(value);
+        }
+
+        return { type, value };
+    }, variableName);
+}
+
+async function verifyIntegrationVariable(browser, step) {
+    const { variable_name: name, value: expected } = step;
+    let actual;
+    try {
+        await browser.waitUntil(async () => {
+            actual = await readIntegrationVariable(browser, name);
+            return actual !== null && actual.type === expected.type && isDeepStrictEqual(actual.value, expected.value);
+        }, {
+            timeout: 3000,
+            interval: 100,
+            timeoutMsg: `Expected integration variable '${name}' to reach ${JSON.stringify(expected)}`,
+        });
+    } catch (error) {
+        if (actual !== undefined) {
+            console.error({ name, expected, actual });
+        }
+        throw error;
+    }
+}
+
 function createIntegrationTestCase(testCase, testPath) {
     const testData = JSON.parse(fs.readFileSync(path.join(path.resolve(__dirname, '../../..'), testPath), 'utf8'));
     const cases = testData.steps ? [testData] : testData.cases;
@@ -214,6 +254,10 @@ function createIntegrationTestCase(testCase, testPath) {
                     }, action);
                 }
 
+                for (const step of expectedVariables) {
+                    await verifyIntegrationVariable(this.browser, step);
+                }
+
                 const errors = await this.browser.execute(() => {
                     return (window.errors || []).filter(error => {
                         // Filter video errors
@@ -239,28 +283,6 @@ function createIntegrationTestCase(testCase, testPath) {
                     }
 
                     errors[j].should.equal(expectedErrors[j]);
-                }
-
-                for (const expected of expectedVariables) {
-                    const result = await this.browser.execute(variableName => {
-                        const inst = window.divkitRoot.getDebugAllVariables().get(variableName);
-                        const type = inst.getType();
-                        let value = inst.getValue();
-
-                        if (typeof value === 'bigint') {
-                            value = Number(value);
-                        } else if (type === 'boolean') {
-                            value = Boolean(value);
-                        }
-
-                        return {
-                            type,
-                            value
-                        };
-                    }, expected.variable_name);
-
-                    result.type.should.equal(expected.value.type);
-                    result.value.should.deep.equal(expected.value.value);
                 }
             });
         });
