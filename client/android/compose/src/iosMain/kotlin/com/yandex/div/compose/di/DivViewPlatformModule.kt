@@ -1,9 +1,7 @@
 package com.yandex.div.compose.di
 
 import com.yandex.div.compose.actions.ActionBlockLocatorFactory
-import com.yandex.div.compose.state.RootStateProvider
 import com.yandex.div.core.state.DivStatePath
-import com.yandex.div.model.DivData
 import com.yandex.div.runtime.action.DivBlock
 import com.yandex.div.runtime.action.DivBlockLocator
 import com.yandex.div.runtime.action.DivBlockSearchEnvironment
@@ -15,15 +13,6 @@ import dev.zacsweers.metro.Provides
 internal actual interface DivViewPlatformModule {
 
     companion object {
-        // TODO(DIVKIT-11500): bind the iOS state storage. Until then the card shows its first
-        // root state.
-        @Provides
-        fun provideRootStateProvider(): RootStateProvider {
-            return object : RootStateProvider {
-                override fun getActiveRootState(states: List<DivData.State>) = states.firstOrNull()
-            }
-        }
-
         // TODO(DIVKIT-11500): search the card tree. Until then actions report their targets as
         // missing.
         @Provides

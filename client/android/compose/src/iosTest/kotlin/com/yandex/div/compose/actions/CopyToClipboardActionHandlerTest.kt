@@ -49,7 +49,7 @@ class CopyToClipboardActionHandlerTest {
 
     @Test
     fun `url is copied as a URL and as the string from the card`() {
-        handle(copyUrlToClipboardAction(constant(Url.createUnchecked("https://example.com/a b"))))
+        handle(copyUrlToClipboardAction(constant(Url.wrap("https://example.com/a b"))))
 
         assertEquals("https://example.com/a%20b", pasteboard.URL?.absoluteString)
         assertEquals("https://example.com/a b", pasteboard.string)
@@ -60,7 +60,7 @@ class CopyToClipboardActionHandlerTest {
     fun `url that NSURL cannot represent is copied as a text and reported`() {
         reporter.failOnError = false
 
-        handle(copyUrlToClipboardAction(constant(Url.createUnchecked("ht tp://example.com"))))
+        handle(copyUrlToClipboardAction(constant(Url.wrap("ht tp://example.com"))))
 
         assertEquals("ht tp://example.com", pasteboard.string)
         assertNull(pasteboard.URL)

@@ -15,7 +15,6 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.model.DivData
 import com.yandex.div.test.model.action
-import com.yandex.div.test.model.container
 import com.yandex.div.test.model.data
 import com.yandex.div.test.model.expression
 import com.yandex.div.test.model.setStateAction
@@ -171,123 +170,6 @@ class DivViewRecompositionTest {
     }
 
     @Test
-    fun `permanent state is restored when ComposeView is recreated and context is cleared`() {
-        val data = stateCard(temporary = false)
-
-        setContent(data)
-
-        rule.onNodeWithTag("button").performClick()
-        rule.onNodeWithText("Second").assertIsDisplayed()
-
-        activity.setContentView(View(activity))
-        divContext.clearViewContext(data)
-        setContent(data)
-
-        rule.onNodeWithText("Second").assertIsDisplayed()
-    }
-
-    @Test
-    fun `permanent state is not applied to another data with the same log id`() {
-        setContent(stateCard(temporary = false))
-
-        rule.onNodeWithTag("button").performClick()
-        rule.onNodeWithText("Second").assertIsDisplayed()
-
-        activity.setContentView(View(activity))
-        setContent(stateCard(temporary = false))
-
-        rule.onNodeWithText("First").assertIsDisplayed()
-    }
-
-    @Test
-    fun `permanent state of a state bound to a variable is restored when context is cleared`() {
-        val data = data(
-            state(
-                id = "sample",
-                stateIdVariable = "sample_state",
-                states = listOf(
-                    state(
-                        div = text(
-                            action = action(
-                                typed = setStateAction("0/sample/second", temporary = false)
-                            ),
-                            id = "button",
-                            text = "First"
-                        ),
-                        stateId = "first"
-                    ),
-                    state(
-                        div = text(text = expression("Second, variable = @{sample_state}")),
-                        stateId = "second"
-                    )
-                )
-            ),
-            variables = listOf(variable("sample_state", "first"))
-        )
-
-        setContent(data)
-
-        rule.onNodeWithTag("button").performClick()
-        rule.onNodeWithText("Second, variable = second").assertIsDisplayed()
-
-        activity.setContentView(View(activity))
-        divContext.clearViewContext(data)
-        setContent(data)
-
-        rule.onNodeWithText("Second, variable = second").assertIsDisplayed()
-    }
-
-    @Test
-    fun `permanent state is kept when a later permanent action names a state that is not declared`() {
-        divContext = DivContext(
-            baseContext = activity,
-            configuration = divConfiguration {
-                reporter = TestReporter().apply { failOnError = false }
-            }
-        )
-        val data = data(
-            container(
-                items = listOf(
-                    text(
-                        action = action(
-                            typed = setStateAction("0/sample/second", temporary = false)
-                        ),
-                        id = "select",
-                        text = "Select"
-                    ),
-                    text(
-                        action = action(
-                            typed = setStateAction("0/sample/removed", temporary = false)
-                        ),
-                        id = "break",
-                        text = "Break"
-                    ),
-                    state(
-                        id = "sample",
-                        states = listOf(
-                            state(div = text(text = "First"), stateId = "first"),
-                            state(div = text(text = "Second"), stateId = "second")
-                        )
-                    )
-                )
-            )
-        )
-
-        setContent(data)
-
-        rule.onNodeWithTag("select").performClick()
-        rule.onNodeWithText("Second").assertIsDisplayed()
-        rule.onNodeWithTag("break").performClick()
-        rule.onNodeWithText("First").assertIsDisplayed()
-
-        activity.setContentView(View(activity))
-        divContext.clearViewContext(data)
-        setContent(data)
-
-        rule.onNodeWithText("Second").assertIsDisplayed()
-    }
-
-    @Test
     fun `temporary state of a state bound to a variable is not restored when context is cleared`() {
         val data = data(
             state(
@@ -322,7 +204,7 @@ class DivViewRecompositionTest {
 
     @Test
     fun `temporary state is not restored when ComposeView is recreated and context is cleared`() {
-        val data = stateCard(temporary = true)
+        val data = stateCard()
 
         setContent(data)
 
@@ -336,43 +218,13 @@ class DivViewRecompositionTest {
         rule.onNodeWithText("First").assertIsDisplayed()
     }
 
-    @Test
-    fun `permanent root state is restored when ComposeView is recreated and context is cleared`() {
-        val data = data(
-            states = listOf(
-                DivData.State(
-                    div = text(
-                        action = action(typed = setStateAction("1", temporary = false)),
-                        id = "button",
-                        text = "Root 0"
-                    ),
-                    stateId = 0
-                ),
-                DivData.State(div = text(text = "Root 1"), stateId = 1)
-            )
-        )
-
-        setContent(data)
-
-        rule.onNodeWithTag("button").performClick()
-        rule.onNodeWithText("Root 1").assertIsDisplayed()
-
-        activity.setContentView(View(activity))
-        divContext.clearViewContext(data)
-        setContent(data)
-
-        rule.onNodeWithText("Root 1").assertIsDisplayed()
-    }
-
-    private fun stateCard(temporary: Boolean) = data(
+    private fun stateCard() = data(
         state(
             id = "sample",
             states = listOf(
                 state(
                     div = text(
-                        action = action(
-                            typed = setStateAction("0/sample/second", temporary = temporary)
-                        ),
+                        action = action(typed = setStateAction("0/sample/second")),
                         id = "button",
                         text = "First"
                     ),

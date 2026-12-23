@@ -14,6 +14,7 @@ import com.yandex.div.compose.observer.DivComponentObserver
 import com.yandex.div.compose.pager.DivPagerStateStorage
 import com.yandex.div.compose.patch.DivPatchCoordinator
 import com.yandex.div.compose.scroll.ScrollTargetStorage
+import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.text.LabelTextStorage
 import com.yandex.div.compose.tooltips.TooltipDrawObserverFactory
@@ -40,6 +41,7 @@ internal interface DivViewDependencies : DivContextDependencies, DivViewPlatform
     val rootFocusBindingStorage: RootFocusBindingStorage
     val scrollTargetStorage: ScrollTargetStorage
     val states: MutableState<List<DivData.State>>
+    val stateStorage: DivStateStorage
     val storedValuesStorage: DivStoredValuesStorage
     val tooltipDrawObserverFactory: TooltipDrawObserverFactory
     val tooltipStateStorage: TooltipStateStorage

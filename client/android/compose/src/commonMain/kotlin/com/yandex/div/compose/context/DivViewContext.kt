@@ -28,7 +28,7 @@ internal class DivViewContext(
     private val root = component.rootLocalComponent
 
     val activeRootState: DivData.State?
-        get() = component.rootStateProvider.getActiveRootState(component.states.value)
+        get() = component.stateStorage.getActiveRootState(component.states.value)
 
     val rootLocalComponent: DivLocalComponent
         get() = root.value

@@ -9,7 +9,6 @@ import com.yandex.div.compose.expressions.ExpressionCache
 import com.yandex.div.compose.images.transformations.TransformationFactory
 import com.yandex.div.compose.network.NetworkRetryScheduler
 import com.yandex.div.compose.state.DivStateStorage
-import com.yandex.div.compose.state.PermanentStateStorage
 import com.yandex.div.compose.tooltips.TooltipStateStorage
 import com.yandex.div.compose.visibility.VisibilityActionTracker
 import com.yandex.div.model.Div
@@ -18,14 +17,8 @@ import com.yandex.div.runtime.variable.DivVariableController
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
-internal fun createStateStorage(
-    data: DivData = mock(),
-    permanentStateStorage: PermanentStateStorage = PermanentStateStorage(),
-    rootStates: List<DivData.State> = emptyList(),
-): DivStateStorage = DivStateStorage(
+internal fun createStateStorage(data: DivData = mock()): DivStateStorage = DivStateStorage(
     data = data,
-    permanentStateStorage = permanentStateStorage,
-    rootStates = mutableStateOf(rootStates),
     viewContextStorage = mock(),
 )
 
@@ -77,7 +70,7 @@ internal fun createActionHandlingContext(
             localComponentStorage = mock(),
             rootLocalComponent = lazyOf(rootComponent),
             states = mutableStateOf(rootStates),
-            stateStorage = createStateStorage(rootStates = rootStates),
+            stateStorage = createStateStorage(),
             tooltipStateStorage = tooltipStateStorage,
         ),
         reporter = reporter,

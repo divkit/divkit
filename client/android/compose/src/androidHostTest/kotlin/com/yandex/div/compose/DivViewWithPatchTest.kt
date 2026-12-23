@@ -55,7 +55,6 @@ import com.yandex.div.test.model.jsonArray
 import com.yandex.div.test.model.jsonObject
 import com.yandex.div.test.model.pager
 import com.yandex.div.test.model.prototype
-import com.yandex.div.test.model.setStateAction
 import com.yandex.div.test.model.state
 import com.yandex.div.test.model.text
 import com.yandex.div.test.model.trigger
@@ -324,46 +323,6 @@ class DivViewWithPatchTest {
         rule.runOnIdle { visible.value = true }
 
         rule.onNodeWithTag("target").assertTextEquals("After")
-    }
-
-    @Test
-    fun `permanent state is kept when patches replace a sibling and the state element`() {
-        fun sample(secondText: String) = state(id = "sample", states = listOf(
-            state(stateId = "first", div = text(
-                id = "button",
-                text = "First",
-                action = action(typed = setStateAction("0/sample/second", temporary = false)),
-            )),
-            state(stateId = "second", div = text(text = secondText)),
-        ))
-        val data = data(container(items = listOf(
-            text(id = "sibling", text = "Sibling"),
-            sample("Second"),
-        )))
-        val isShown = mutableStateOf(true)
-        rule.setContent {
-            CompositionLocalProvider(LocalDivContext provides divContext) {
-                if (isShown.value) {
-                    DivView(data)
-                }
-            }
-        }
-        rule.onNodeWithTag("button").performClick()
-        isShown.value = false
-        rule.waitForIdle()
-        divContext.clearViewContext(data)
-        isShown.value = true
-        rule.onNodeWithText("Second").assertIsDisplayed()
-
-        assertTrue(applyPatch(data, DivPatch(changes = listOf(
-            DivPatch.Change("sibling", listOf(text(id = "sibling", text = "Patched sibling")))
-        ))))
-        rule.onNodeWithText("Second").assertIsDisplayed()
-        assertTrue(applyPatch(data, DivPatch(changes = listOf(
-            DivPatch.Change("sample", listOf(sample("Patched second")))
-        ))))
-
-        rule.onNodeWithText("Patched second").assertIsDisplayed()
     }
 
     @Test

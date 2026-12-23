@@ -4,7 +4,6 @@ import com.yandex.div.compose.collection.CollectionItemScopeStorage
 import com.yandex.div.compose.context.DivLocalComponentStorage
 import com.yandex.div.compose.context.RootFunctions
 import com.yandex.div.compose.histogram.DivViewHistogramReporter
-import com.yandex.div.compose.state.RootStateProvider
 import com.yandex.div.compose.system.HapticFeedbackStorage
 import com.yandex.div.compose.timers.TimerStorage
 import com.yandex.div.compose.variables.DivCardVariableController
@@ -28,7 +27,6 @@ internal interface DivViewComponent : DivViewDependencies {
     val hapticFeedbackStorage: HapticFeedbackStorage
     val histogramReporter: DivViewHistogramReporter
     val localComponentStorage: DivLocalComponentStorage
-    val rootStateProvider: RootStateProvider
     val timerStorage: TimerStorage
 
     @get:Named(Names.ROOT_LOCAL_COMPONENT)
