@@ -31,7 +31,7 @@ public fun image(
         extensions = extensions,
         height = height,
         id = id,
-        imageUrl = imageUrl?.let { constant(Url.createUnchecked(it)) },
+        imageUrl = imageUrl?.let { constant(Url.wrap(it)) },
         preloadRequired = preloadRequired,
         preview = preview?.let { constant(it) },
         transitionOut = transitionOut,

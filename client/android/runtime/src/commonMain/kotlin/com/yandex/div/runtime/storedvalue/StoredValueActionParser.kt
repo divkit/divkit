@@ -65,7 +65,7 @@ public class StoredValueActionParser(
             }
             Type.URL -> {
                 try {
-                    UrlStoredValue(name, Url.create(value))
+                    UrlStoredValue(name, Url.absolute(value))
                 } catch (_: IllegalArgumentException) {
                     reportError("Failed to parse stored value: $value")
                     null

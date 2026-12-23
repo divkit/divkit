@@ -214,7 +214,7 @@ class DivPreloaderTest {
     @Test
     fun `returns false when video preload fails`() = runTest {
         videoResult = false
-        val videoUrl = Url.create("https://example.com/v.mp4")
+        val videoUrl = Url.absolute("https://example.com/v.mp4")
 
         val result = preloader.preload(
             data(
@@ -318,7 +318,7 @@ class DivPreloaderTest {
     @Test
     fun `result preload calls legacy video preload by default`() = runTest {
         var legacyPreloadCalled = false
-        val source = Url.create("https://example.com/legacy.mp4")
+        val source = Url.absolute("https://example.com/legacy.mp4")
         val legacyPreloader = object : DivVideoPreloader {
             @Suppress("OVERRIDE_DEPRECATION")
             override suspend fun preloadVideo(sources: List<Url>) {
@@ -428,7 +428,7 @@ class DivPreloaderTest {
 
     @Test
     fun `preloads video when preloadRequired is true`() = runTest {
-        val videoUrl = Url.create("https://example.com/v.mp4")
+        val videoUrl = Url.absolute("https://example.com/v.mp4")
         val data = data(
             content = video(
                 preloadRequired = constant(true),
@@ -445,7 +445,7 @@ class DivPreloaderTest {
             content = video(
                 preloadRequired = constant(false),
                 videoSources = listOf(
-                    videoSource(url = constant(Url.create("https://example.com/v.mp4")))
+                    videoSource(url = constant(Url.absolute("https://example.com/v.mp4")))
                 ),
             )
         )
@@ -455,7 +455,7 @@ class DivPreloaderTest {
 
     @Test
     fun `preload with activeStateOnly preloads video when preloadRequired is false`() = runTest {
-        val videoUrl = Url.create("https://example.com/v.mp4")
+        val videoUrl = Url.absolute("https://example.com/v.mp4")
         val data = data(
             content = video(
                 preloadRequired = constant(false),
@@ -713,7 +713,7 @@ class DivPreloaderTest {
         return Div.Image(
             DivImage(
                 extensions = listOf(DivExtension(id = "lottie")),
-                imageUrl = constant(Url.create(url)),
+                imageUrl = constant(Url.absolute(url)),
                 preloadRequired = constant(true),
             )
         )

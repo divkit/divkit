@@ -9,9 +9,9 @@ class DivKitJsonUrlTest {
 
     @Test
     fun `DivKit JSON preserves relative references`() {
-        val relative = Url.createUnchecked("details?next=https://divkit.tech")
-        val networkPath = Url.createUnchecked("//divkit.tech/details")
-        val empty = Url.createUnchecked("")
+        val relative = Url.wrap("details?next=https://divkit.tech")
+        val networkPath = Url.wrap("//divkit.tech/details")
+        val empty = Url.wrap("")
 
         assertEquals("details?next=https://divkit.tech", relative.toString())
         assertEquals("", relative.scheme)
@@ -32,8 +32,8 @@ class DivKitJsonUrlTest {
             "data:image/svg+xml,%3Csvg width='10'/%3E",
         )
         for (rawUrl in rawUrls) {
-            assertEquals(rawUrl, Url.createUnchecked(rawUrl).toString())
-            assertFailsWith<IllegalArgumentException> { Url.create(rawUrl) }
+            assertEquals(rawUrl, Url.wrap(rawUrl).toString())
+            assertFailsWith<IllegalArgumentException> { Url.absolute(rawUrl) }
         }
     }
 
@@ -48,7 +48,7 @@ class DivKitJsonUrlTest {
             "%０1" to "\uFFFD",
         )
         for ((raw, decoded) in cases) {
-            val url = Url.createUnchecked("div-action://set_variable?value=$raw&other=1")
+            val url = Url.wrap("div-action://set_variable?value=$raw&other=1")
             assertEquals(decoded, url.getQueryParameter("value"), raw)
             assertEquals("1", url.getQueryParameter("other"), raw)
         }

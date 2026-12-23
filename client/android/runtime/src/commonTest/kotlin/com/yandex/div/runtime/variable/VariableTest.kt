@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.test.fail
 
 private const val VARIABLE_NAME_1 = "variable#1"
@@ -159,7 +160,7 @@ class VariableTest {
     @Test
     fun `string value is parsed according to variable type`() {
         val color = Variable.ColorVariable("color", Color.create(0))
-        val url = Variable.UrlVariable("url", Url.create("https://example.com"))
+        val url = Variable.UrlVariable("url", Url.absolute("https://example.com"))
         val dict = Variable.DictVariable("dict", JsonObject())
 
         color.set("#FF0000")
@@ -167,7 +168,7 @@ class VariableTest {
         dict.set("""{"key":"value"}""")
 
         assertEquals(Color.parse("#FF0000"), color.getValue())
-        assertEquals(Url.create("https://example.com/path"), url.getValue())
+        assertEquals(Url.absolute("https://example.com/path"), url.getValue())
         assertEquals("value", (dict.getValue() as JsonObject).getString("key"))
     }
 
@@ -196,52 +197,40 @@ class VariableTest {
 
     @Test
     fun `numeric property setters pass the converted value to actions`() {
-        val values = mutableListOf<Any>()
-        val executor = object : PropertyVariableExecutor by PropertyVariableExecutor.STUB {
-            override fun performSet(
-                propertyName: String,
-                newValueVarName: String,
-                actions: List<DivAction>,
-                newValue: Any,
-            ) {
-                values += newValue
-            }
-        }
+        val executor = RecordingPropertyExecutor()
         val integer = numericProperty(DivEvaluableType.INTEGER, executor)
         val number = numericProperty(DivEvaluableType.NUMBER, executor)
 
         integer.setValueDirectly(2.5)
         number.setValueDirectly(3L)
 
-        assertEquals(listOf<Any>(2L, 3.0), values)
+        assertEquals(listOf<Any>(2L, 3.0), executor.values)
     }
 
     @Test
-    fun `property copy keeps URL parser when getter changes`() {
-        val originalUrl = Url.create("https://example.test/")
-        val parsedValues = mutableListOf<String>()
+    fun `copied property still requires an absolute URL when its getter returns a relative URL`() {
+        val executor = RecordingPropertyExecutor()
         val setActions = listOf(DivAction())
         val delegate = PropertyDelegate(
             variableName = "url",
             valueType = DivEvaluableType.URL,
-            getExpression = Expression.constant(originalUrl),
+            getExpression = Expression.constant(Url.absolute("https://example.test/")),
             setActions = setActions,
             newValueVarName = "new_value",
-            executor = PropertyVariableExecutor.STUB,
-            urlParser = {
-                parsedValues += it
-                originalUrl
-            },
+            executor = executor,
         )
 
         val copy = delegate.copy(
-            getExpression = Expression.constant(Url.create("https://example.test/other")),
+            getExpression = Expression.constant(Url.relative("details")),
             setActions = setActions,
             newValueVarName = "new_value",
         )
-        copy.set("details")
 
-        assertEquals(listOf("details"), parsedValues)
+        assertFailsWith<VariableMutationException> { copy.set("details") }
+        assertTrue(executor.values.isEmpty())
+
+        copy.set("app://details")
+        assertEquals(listOf<Any>(Url.absolute("app://details")), executor.values)
     }
 
     private fun numericProperty(type: DivEvaluableType, executor: PropertyVariableExecutor): Variable =
@@ -265,12 +254,25 @@ class VariableTest {
             Variable.DoubleVariable("double_var", Random.nextDouble()),
             Variable.BooleanVariable("boolean_var", Random.nextBoolean()),
             Variable.ColorVariable("color_var", Color.create(Random.nextInt())),
-            Variable.UrlVariable("url_var", Url.create("https://example.com/${Random.nextLong()}")),
+            Variable.UrlVariable("url_var", Url.absolute("https://example.com/${Random.nextLong()}")),
             Variable.DictVariable(
                 "dict_var",
                 JsonObject { put(Random.nextLong().toString(), Random.nextLong()) }
             ),
             Variable.ArrayVariable("array_var", JsonArray { add(Random.nextLong().toString()) }),
         )
+    }
+
+    private class RecordingPropertyExecutor : PropertyVariableExecutor by PropertyVariableExecutor.STUB {
+        val values = mutableListOf<Any>()
+
+        override fun performSet(
+            propertyName: String,
+            newValueVarName: String,
+            actions: List<DivAction>,
+            newValue: Any,
+        ) {
+            values += newValue
+        }
     }
 }

@@ -19,9 +19,9 @@ public fun visibilityAction(
         isEnabled = constant(isEnabled),
         logId = id?.let { constant(it) },
         logLimit = constant(limit.toLong()),
-        referer = referer?.let { constant(Url.createUnchecked(it)) },
+        referer = referer?.let { constant(Url.wrap(it)) },
         typed = typed,
-        url = url?.let { constant(Url.createUnchecked(it)) },
+        url = url?.let { constant(Url.wrap(it)) },
         visibilityDuration = constant(delayMs),
         visibilityPercentage = constant(percentage.toLong())
     )
@@ -42,9 +42,9 @@ public fun disappearAction(
         isEnabled = constant(isEnabled),
         logId = id?.let { constant(it) },
         logLimit = constant(limit.toLong()),
-        referer = referer?.let { constant(Url.createUnchecked(it)) },
+        referer = referer?.let { constant(Url.wrap(it)) },
         typed = typed,
-        url = url?.let { constant(Url.createUnchecked(it)) },
+        url = url?.let { constant(Url.wrap(it)) },
         visibilityPercentage = constant(percentage.toLong())
     )
 }

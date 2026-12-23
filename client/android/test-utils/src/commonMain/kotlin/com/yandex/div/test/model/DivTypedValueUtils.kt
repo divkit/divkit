@@ -47,5 +47,5 @@ public fun typedColorValue(value: Long): DivTypedValue {
 }
 
 public fun typedUriValue(value: String): DivTypedValue {
-    return DivTypedValue.Url(UrlValue(value = constant(Url.createUnchecked(value))))
+    return DivTypedValue.Url(UrlValue(value = constant(Url.wrap(value))))
 }

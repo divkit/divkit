@@ -13,7 +13,6 @@ import com.yandex.div.evaluable.REASON_CONVERT_TO_COLOR
 import com.yandex.div.evaluable.REASON_CONVERT_TO_URL
 import com.yandex.div.evaluable.throwExceptionOnEvaluationFailed
 import com.yandex.div.evaluable.toMessageFormat
-import com.yandex.div.evaluable.types.createForExpression
 import kotlin.math.roundToLong
 
 internal abstract class ArrayFunction(
@@ -309,8 +308,7 @@ internal abstract class ArrayOptUrlWithStringFallback : ArrayOptFunction(Evaluab
     }
 }
 
-internal fun String?.safeConvertToUrl() =
-    this?.runCatching { Url.createForExpression(this) }?.getOrNull()
+internal fun String?.safeConvertToUrl() = this?.runCatching { Url.absolute(this) }?.getOrNull()
 
 internal object GetArrayOptUrlWithStringFallback : ArrayOptUrlWithStringFallback() {
     override val name: String = "getArrayOptUrl"

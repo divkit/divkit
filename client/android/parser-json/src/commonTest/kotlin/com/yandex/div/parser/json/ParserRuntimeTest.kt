@@ -6,7 +6,6 @@ import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
-import com.yandex.div.evaluable.types.createForExpression
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivBackground
@@ -158,7 +157,7 @@ class ParserRuntimeTest {
             val errors = mutableListOf<Exception>()
             val logger = EvaluationErrorLogger { errors.add(it) }
             val controller = DivVariableController()
-            controller.declare(Variable.UrlVariable("initial_url", Url.create(absoluteUrl)))
+            controller.declare(Variable.UrlVariable("initial_url", Url.absolute(absoluteUrl)))
             val variableSource = controller.variableSource
 
             ExpressionResolverImpl(ExpressionScope(variableSource, logger = logger)).use { resolver ->
@@ -184,7 +183,7 @@ class ParserRuntimeTest {
 
     @Test
     fun keepsProgrammaticUrlVariablesStrictWhenSetFromString() {
-        val initialUrl = Url.create("https://example.test/")
+        val initialUrl = Url.absolute("https://example.test/")
         val variableSource = DivVariableController().variableSource
         val logger = EvaluationErrorLogger.LOG
         val modelVariable = DivVariable.Url(ModelUrlVariable("model_url", Expression.constant(initialUrl)))
@@ -203,7 +202,7 @@ class ParserRuntimeTest {
 
     @Test
     fun keepsUrlAssignmentModeOnDeclarationWhenChangingValue() {
-        val initialUrl = Url.create("https://example.test/")
+        val initialUrl = Url.absolute("https://example.test/")
         val environment = DivParsingEnvironment(logger = ParsingErrorLogger { throw it })
         val parsed = assertIs<DivVariable.Url>(environment.parseVariable(
             JsonObject("""{"type":"url","name":"parsed","value":"$initialUrl"}"""),
@@ -292,27 +291,17 @@ class ParserRuntimeTest {
     }
 
     @Test
-    fun parsedUrlPropertySetterUsesEvaluatorUrlValidation() {
+    fun parsedUrlPropertySetterRequiresAValidAbsoluteUrl() {
         withUrlProperty("https://example.test/") {
-            val scopedUrl = "https://[fe80::a%25en0]/"
-            val expectedWrites = mutableListOf<String>()
-            // The evaluator's URL validator uses the target platform's URL implementation.
-            if (runCatching { Url.createForExpression(scopedUrl) }.isSuccess) {
-                property.set(scopedUrl)
-                expectedWrites.add(scopedUrl)
-                assertUrl(scopedUrl)
-            } else {
-                assertFailsWith<VariableMutationException> { property.set(scopedUrl) }
+            for (url in listOf("details", "https://[fe80::a%25en0]/", "https://example.test/%ZZ")) {
+                assertFailsWith<VariableMutationException>(url) { property.set(url) }
             }
-            assertEquals(expectedWrites, setterValues)
+            assertTrue(setterValues.isEmpty())
+            assertUrl("https://example.test/")
 
-            assertFailsWith<VariableMutationException> { property.set("details") }
-            assertEquals(expectedWrites, setterValues)
-
-            val updatedUrl = "https://example.test/updated"
+            val updatedUrl = "app://details"
             property.set(updatedUrl)
-            expectedWrites.add(updatedUrl)
-            assertEquals(expectedWrites, setterValues)
+            assertEquals(listOf(updatedUrl), setterValues)
             assertUrl(updatedUrl)
             assertTrue(errors.isEmpty(), errors.toString())
         }
@@ -333,7 +322,7 @@ class ParserRuntimeTest {
         val errors = mutableListOf<Exception>()
         val logger = EvaluationErrorLogger { errors.add(it) }
         val controller = DivVariableController()
-        val reference = Url.createUnchecked("details")
+        val reference = Url.relative("details")
         assertFailsWith<IllegalArgumentException> { ANY_TO_URL(reference) }
         assertEquals(reference, ANY_TO_URL_REFERENCE(reference))
         controller.declare(Variable.UrlVariable("destination", reference))
@@ -363,7 +352,7 @@ class ParserRuntimeTest {
     fun stillValidatesUrlFieldAfterParserConversion() {
         val errors = mutableListOf<Exception>()
         val controller = DivVariableController()
-        controller.declare(Variable.UrlVariable("destination", Url.create("http://example.test/")))
+        controller.declare(Variable.UrlVariable("destination", Url.absolute("http://example.test/")))
         val expression = MutableExpression(
             expressionKey = "https_url",
             rawExpression = "@{destination}",

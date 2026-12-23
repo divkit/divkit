@@ -28,7 +28,7 @@ class DivkitAssetUriMapperTest {
     @Test
     fun `maps DivKit asset URL to bundled asset`() {
         val factory = ImageRequestFactory(options.context, mock(), maxDisplaySize = 512)
-        val url = Url.create("divkit-asset://images/preview%20one.png")
+        val url = Url.absolute("divkit-asset://images/preview%20one.png")
         val request = factory.build(ImageRequestParams(data = url))
 
         val mapped = components.map(request.data, options)

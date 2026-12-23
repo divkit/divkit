@@ -106,7 +106,7 @@ private fun JSONObject.toStoredValue(type: StoredValue.Type, name: String): Stor
         StoredValue.Type.URL -> {
             val url = get(KEY_VALUE) as? String
                 ?: throw StoredValueException("Expected a string for stored URL: $name")
-            UrlStoredValue(name, Url.createUnchecked(url))
+            UrlStoredValue(name, Url.wrap(url))
         }
     }
 }

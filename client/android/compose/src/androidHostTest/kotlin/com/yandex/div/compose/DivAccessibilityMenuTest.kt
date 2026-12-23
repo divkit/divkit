@@ -203,7 +203,7 @@ class DivAccessibilityMenuTest {
         setContent(text(id = "target", text = "Card", accessibility = accessibility(
             menu = listOf(accessibilityMenuItem("Run", listOf(DivAction(
                 isEnabled = booleanExpression("@{enabled}"),
-                url = constant(Url.create("div-action://set_variable?name=last_action&value=command")),
+                url = constant(Url.absolute("div-action://set_variable?name=last_action&value=command")),
             )))),
         )))
         val command = commands().single()

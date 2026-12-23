@@ -9,7 +9,7 @@ public fun gifImage(
     preloadRequired: Boolean = false
 ): Div.GifImage = Div.GifImage(
     DivGifImage(
-        gifUrl = url?.let { constant(Url.createUnchecked(it)) },
+        gifUrl = url?.let { constant(Url.wrap(it)) },
         preloadRequired = constant(preloadRequired)
     )
 )

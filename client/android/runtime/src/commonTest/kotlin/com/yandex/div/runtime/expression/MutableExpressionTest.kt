@@ -57,7 +57,7 @@ class MutableExpressionTest {
 
     @Test
     fun `a URL rejected by the model uses the last valid URL`() {
-        val initialValue = Url.create("https://example.com")
+        val initialValue = Url.absolute("https://example.com")
         val expression = MutableExpression<Any, Url>(
             expressionKey = "url",
             rawExpression = "@{url}",
@@ -69,7 +69,7 @@ class MutableExpressionTest {
         val scope = ExpressionScope(ScopeTestVariables(), TestExpressionConstants(values))
         ExpressionResolverImpl(scope).use { resolver ->
             assertEquals(initialValue, expression.evaluate(resolver))
-            values["url"] = Url.createUnchecked("https://")
+            values["url"] = Url.wrap("https://")
             assertEquals(initialValue, expression.evaluate(resolver))
         }
     }

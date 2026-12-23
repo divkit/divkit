@@ -47,7 +47,7 @@ class StoredValuesStorageTest {
 
         val value = storage.getValue("url", StoredValueScope.Global, "")
 
-        assertEquals(UrlStoredValue("url", Url.createUnchecked(url)), value)
+        assertEquals(UrlStoredValue("url", Url.relative(url)), value)
     }
 
     @Test

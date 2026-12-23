@@ -245,7 +245,7 @@ class DivTextInlineImagesTest {
                     images = listOf(
                         inlineImage(
                             start = constant(0L),
-                            url = constant(Url.create("https://divkit.tech/image.png")),
+                            url = constant(Url.absolute("https://divkit.tech/image.png")),
                             accessibility = DivText.Image.Accessibility(
                                 type = DivText.Image.Accessibility.Type.NONE,
                             ),
@@ -270,7 +270,7 @@ class DivTextInlineImagesTest {
                     images = DivText.Image.Accessibility.Type.entries.mapIndexed { index, type ->
                         inlineImage(
                             start = constant(index.toLong()),
-                            url = constant(Url.create("https://divkit.tech/$index.png")),
+                            url = constant(Url.absolute("https://divkit.tech/$index.png")),
                             accessibility = DivText.Image.Accessibility(
                                 description = constant(type.name),
                                 type = type,
@@ -510,7 +510,7 @@ class DivTextInlineImagesTest {
     private fun inlineImage(
         start: Expression<Long>,
         accessibility: DivText.Image.Accessibility? = null,
-        url: Expression<Url> = constant(Url.create("empty://")),
+        url: Expression<Url> = constant(Url.absolute("empty://")),
         baselineOffset: Expression<Double>? = null,
         height: DivFixedSize = DivFixedSize(value = constant(20L)),
         indexingDirection: Expression<DivText.Image.IndexingDirection> =

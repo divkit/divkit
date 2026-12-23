@@ -19,7 +19,7 @@ class EntityWithComplexPropertyTest {
 
         val entity = parser.parse(json)
 
-        assertEquals(Url.create("https://ya.ru"), entity.property.value.evaluate())
+        assertEquals(Url.absolute("https://ya.ru"), entity.property.value.evaluate())
     }
 
     @Test

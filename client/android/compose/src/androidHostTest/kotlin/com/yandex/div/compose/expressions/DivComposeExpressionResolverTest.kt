@@ -70,7 +70,7 @@ class DivComposeExpressionResolverTest {
             typeHelper = TYPE_HELPER_URL,
         )
 
-        assertEquals(Url.create("https://example.org/"), expression.evaluate(expressionResolver))
+        assertEquals(Url.absolute("https://example.org/"), expression.evaluate(expressionResolver))
     }
 
     @Test

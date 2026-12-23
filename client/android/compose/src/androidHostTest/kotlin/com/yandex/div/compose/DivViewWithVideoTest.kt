@@ -139,7 +139,7 @@ class DivViewWithVideoTest {
 
     @Test
     fun `config sources reflect sources from data`() {
-        val url = Url.create("https://divkit.tech/video%20clip.webm?start=5")
+        val url = Url.absolute("https://divkit.tech/video%20clip.webm?start=5")
         val source = videoSource(url = constant(url), mimeType = constant("video/webm"))
 
         setContent(video(videoSources = listOf(source)))

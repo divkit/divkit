@@ -8,7 +8,6 @@ import com.yandex.div.evaluable.Function
 import com.yandex.div.evaluable.FunctionArgument
 import com.yandex.div.evaluable.REASON_CONVERT_TO_URL
 import com.yandex.div.evaluable.throwExceptionOnFunctionEvaluationFailed
-import com.yandex.div.evaluable.types.createForExpression
 
 private const val FUNCTION_NAME = "toUrl"
 
@@ -29,7 +28,7 @@ internal object StringToUrl : Function() {
     ): Any {
         val urlString = args.first() as String
         return try {
-            Url.createForExpression(urlString)
+            Url.absolute(urlString)
         } catch (e: IllegalArgumentException) {
             throwExceptionOnFunctionEvaluationFailed(name, args, REASON_CONVERT_TO_URL, e)
         }

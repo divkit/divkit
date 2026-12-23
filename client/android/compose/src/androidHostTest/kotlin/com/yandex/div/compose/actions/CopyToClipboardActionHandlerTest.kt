@@ -60,7 +60,7 @@ class CopyToClipboardActionHandlerTest {
     fun `url is copied as a URI clip`() {
         environment.handle(
             action(
-                typed = copyUrlToClipboardAction(constant(Url.create("https://divkit.tech/path?q=1")))
+                typed = copyUrlToClipboardAction(constant(Url.absolute("https://divkit.tech/path?q=1")))
             )
         )
 

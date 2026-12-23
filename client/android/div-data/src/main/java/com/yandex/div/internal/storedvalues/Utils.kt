@@ -31,7 +31,7 @@ fun DivTypedValue.toStoredValue(
         is DivTypedValue.Url ->
             StoredValue.UrlStoredValue(
                 name,
-                Url.createUnchecked(value.value.evaluate(expressionResolver).toString())
+                Url.wrap(value.value.evaluate(expressionResolver).toString())
             )
 
         is DivTypedValue.Array ->

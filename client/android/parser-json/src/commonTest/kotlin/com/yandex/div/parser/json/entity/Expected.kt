@@ -23,7 +23,7 @@ internal fun assertStringEnumProperty(actual: Entity) {
 
 internal fun assertComplexProperty(actual: Entity) {
     val entity = assertIs<Entity.WithComplexProperty>(actual).value
-    assertEquals(Expression.constant(Url.create("https://ya.ru")), entity.property.value)
+    assertEquals(Expression.constant(Url.absolute("https://ya.ru")), entity.property.value)
 }
 
 internal fun assertOptionalProperty(actual: Entity) {
@@ -40,7 +40,7 @@ internal fun assertOptionalStringEnumProperty(actual: Entity) {
 internal fun assertOptionalComplexProperty(actual: Entity) {
     val entity = assertIs<Entity.WithOptionalComplexProperty>(actual).value
     val property = assertNotNull(entity.property)
-    assertEquals(Expression.constant(Url.create("https://ya.ru")), property.value)
+    assertEquals(Expression.constant(Url.absolute("https://ya.ru")), property.value)
 }
 
 internal fun assertArray(actual: Entity) {

@@ -70,7 +70,7 @@ object DivExpressionParser {
     }
 
     private val TYPE_HELPER_URL = object : TypeHelper<Url> {
-        override val typeDefault = Url.createUnchecked("")
+        override val typeDefault = Url.relative("")
         override fun isTypeValid(value: Any) = value is Url
     }
 
@@ -87,7 +87,7 @@ object DivExpressionParser {
     private val ANY_TO_URL: Converter<Any, Url> = { value ->
         when (value) {
             is Url -> value
-            is String, is Uri -> Url.createUnchecked(value.toString())
+            is String, is Uri -> Url.wrap(value.toString())
             else -> throw ClassCastException("Received value of wrong type")
         }
     }

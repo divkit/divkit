@@ -54,7 +54,7 @@ private fun Variable.PropertyVariable.checkValueAndCast(value: Any): Any {
         DivEvaluableType.INTEGER -> checkValueAndCast<Long>(variableName = name, value = value)
         DivEvaluableType.NUMBER -> checkValueAndCast<Double>(variableName = name, value = value)
         DivEvaluableType.STRING -> checkValueAndCast<String>(variableName = name, value = value)
-        DivEvaluableType.URL -> Url.createUnchecked(
+        DivEvaluableType.URL -> Url.wrap(
             checkValueAndCast<Uri>(variableName = name, value = value).toString()
         )
     }

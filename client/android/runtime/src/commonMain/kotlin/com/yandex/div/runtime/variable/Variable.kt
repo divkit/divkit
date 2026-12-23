@@ -297,7 +297,7 @@ public sealed class Variable {
             is DoubleVariable -> value = newValue.parseAsDouble()
             is ColorVariable -> value = newValue.parseAsColor()
             is UrlVariable -> value = if (acceptsRawUrlReferences) {
-                Url.createUnchecked(newValue)
+                Url.wrap(newValue)
             } else {
                 newValue.parseAsUrl()
             }

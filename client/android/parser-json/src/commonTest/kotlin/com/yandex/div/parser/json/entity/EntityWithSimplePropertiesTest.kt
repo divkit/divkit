@@ -117,7 +117,7 @@ class EntityWithSimplePropertiesTest {
 
         val entity = parser.parse(json)
 
-        assertEquals(Url.create("https://yandex.ru"), assertNotNull(entity.url).evaluate())
+        assertEquals(Url.absolute("https://yandex.ru"), assertNotNull(entity.url).evaluate())
     }
 
     @Test

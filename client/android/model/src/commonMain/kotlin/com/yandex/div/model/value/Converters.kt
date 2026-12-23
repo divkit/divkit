@@ -44,8 +44,8 @@ public val ANY_TO_BOOLEAN: Converter<Any, Boolean> = { value ->
 @JvmField
 public val ANY_TO_URL: Converter<Any, Url> = { value ->
     when (value) {
-        is String -> Url.create(value)
-        is Url -> Url.create(value.toString())
+        is String -> Url.absolute(value)
+        is Url -> Url.absolute(value.toString())
         else -> throw ClassCastException("Received value of wrong type")
     }
 }

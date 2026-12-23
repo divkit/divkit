@@ -40,9 +40,9 @@ internal fun String.parseAsColor(): Color {
     }
 }
 
-internal inline fun String.parseAsUrl(create: (String) -> Url = Url::create): Url {
+internal fun String.parseAsUrl(): Url {
     return try {
-        create(this)
+        Url.absolute(this)
     } catch (e: IllegalArgumentException) {
         throw VariableMutationException(cause = e)
     }

@@ -140,7 +140,7 @@ class DivKitJsonParserTest {
         val convert = assertNotNull(expression.converter)
 
         assertEquals("", expression.typeHelper.typeDefault.toString())
-        assertEquals("details", convert(Url.createUnchecked("details")).toString())
+        assertEquals("details", convert(Url.relative("details")).toString())
     }
 
     @Test
@@ -270,7 +270,7 @@ class DivKitJsonParserTest {
             "div-action://set_variable?name=var&value=one^two#fragment?value=ignored" to "one^two",
         )
         for ((rawUrl, decodedValue) in cases) {
-            assertFailsWith<IllegalArgumentException> { Url.create(rawUrl) }
+            assertFailsWith<IllegalArgumentException> { Url.absolute(rawUrl) }
 
             val data = parser.deserializeData(cardWithAction(rawUrl))
             val serialized = parser.serializeData(data)

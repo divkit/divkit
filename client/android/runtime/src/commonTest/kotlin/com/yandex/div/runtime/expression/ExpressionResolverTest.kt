@@ -134,7 +134,7 @@ class ExpressionResolverTest {
 
     @Test
     fun `URL property getter passes the evaluator value to a plain converter`() {
-        val relativeUrl = Url.createUnchecked("details")
+        val relativeUrl = Url.relative("details")
         val variables = ScopeTestVariables().apply {
             declare(Variable.UrlVariable("destination", relativeUrl))
         }
@@ -149,7 +149,6 @@ class ExpressionResolverTest {
                     urlConverter = { ANY_TO_URL_REFERENCE(it) },
                     urlTypeHelper = TYPE_HELPER_URL_REFERENCE,
                     colorTypeHelper = TYPE_HELPER_COLOR,
-                    propertyUrlParser = Url::create,
                 ),
             ),
             name = "property",

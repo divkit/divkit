@@ -34,7 +34,7 @@ class ModelFactoriesTest {
     @Test
     fun preservesRelativeUrlsAndPackedColors() {
         val url = "images/icon%20red.svg"
-        assertEquals(Url.createUnchecked(url), image(imageUrl = url).value.imageUrl?.rawValue)
+        assertEquals(Url.relative(url), image(imageUrl = url).value.imageUrl?.rawValue)
         val typed = assertIs<DivTypedValue.Color>(typedColorValue(0x80123456))
         assertEquals(Color.argb(128, 18, 52, 86), typed.value.value.rawValue)
     }

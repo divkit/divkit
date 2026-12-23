@@ -20,7 +20,7 @@ internal fun Any.evaluableValueToFieldValue(
     urlConverter: Converter<Any, Url>,
 ): Any = when (this) {
     is Url if fieldType.typeDefault is String -> urlConverter(this)
-    is Url -> Url.create(toString())
+    is Url -> Url.absolute(toString())
     is DataObject if fieldType.typeDefault is JsonObject ->
         this as? JsonObject ?: JsonObject(toKtxObject())
     is DataArray if fieldType.typeDefault is JsonArray ->

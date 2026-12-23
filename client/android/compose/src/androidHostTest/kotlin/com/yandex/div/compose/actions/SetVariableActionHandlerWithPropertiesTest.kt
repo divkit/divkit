@@ -111,7 +111,7 @@ class SetVariableActionHandlerWithPropertiesTest {
 
     @Test
     fun `set url property`() {
-        val variable = Variable.UrlVariable("var", Url.create("https://example.com/initial"))
+        val variable = Variable.UrlVariable("var", Url.absolute("https://example.com/initial"))
         variableController.declare(variable)
         declareProperty(DivEvaluableType.URL)
 
@@ -124,11 +124,26 @@ class SetVariableActionHandlerWithPropertiesTest {
             )
         )
 
-        assertEquals(Url.create("https://example.com/updated"), variable.getValue())
+        assertEquals(Url.absolute("https://example.com/updated"), variable.getValue())
         val propertyVariable = assertNotNull(
             actionHandlerEnvironment.expressionResolver.variableSource.getMutableVariable("property"),
         )
-        assertEquals(Url.create("https://example.com/updated"), propertyVariable.getValue())
+        assertEquals(Url.absolute("https://example.com/updated"), propertyVariable.getValue())
+    }
+
+    @Test
+    fun `set url property from a string accepts custom schemes and rejects malformed URLs`() {
+        val variable = Variable.UrlVariable("var", Url.absolute("https://example.com/initial"))
+        variableController.declare(variable)
+        declareProperty(DivEvaluableType.URL)
+
+        handle(action(url = "div-action://set_variable?name=property&value=app://details"))
+        assertEquals(Url.absolute("app://details"), variable.getValue())
+
+        reporter.failOnError = false
+        handle(action(url = "div-action://set_variable?name=property&value=https://example.com/a%20b"))
+        assertEquals(Url.absolute("app://details"), variable.getValue())
+        assertEquals("Invalid url https://example.com/a b", reporter.errors.single().substringBefore('\n'))
     }
 
     @Test

@@ -15,13 +15,20 @@ class StoredValueParserTest {
     private val parser = StoredValueParser { errors += it }
 
     @Test
-    fun `untyped action preserves the exact URL`() {
-        val url = "https://example.org/a%20b?x=1"
-
-        val result = parser.parse(Type.URL, "destination", url)
-
-        assertEquals(StoredValue.UrlStoredValue("destination", Url.create(url)), result)
+    fun `untyped action preserves absolute URLs including custom schemes`() {
+        for (url in listOf("https://example.org/a%20b?x=1", "app://details")) {
+            val result = parser.parse(Type.URL, "destination", url)
+            assertEquals(StoredValue.UrlStoredValue("destination", Url.absolute(url)), result)
+        }
         assertTrue(errors.isEmpty())
+    }
+
+    @Test
+    fun `untyped action rejects malformed URL escapes with one error`() {
+        val result = parser.parse(Type.URL, "destination", "https://example.org/%ZZ")
+
+        assertNull(result)
+        assertEquals(listOf("Failed to parse stored value: https://example.org/%ZZ"), errors)
     }
 
     @Test

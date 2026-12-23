@@ -145,7 +145,7 @@ private fun createVariable(type: String, name: String): Variable {
         "integer" -> Variable.IntegerVariable(name, 0)
         "number" -> Variable.DoubleVariable(name, 0.0)
         "string" -> Variable.StringVariable(name, "")
-        "url" -> Variable.UrlVariable(name, Url.create("empty://"))
+        "url" -> Variable.UrlVariable(name, Url.absolute("empty://"))
         else -> throw IllegalAccessException("Unknown variable type: $type")
     }
 }

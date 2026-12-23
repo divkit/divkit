@@ -21,7 +21,7 @@ public fun imageBackground(
     return DivBackground.Image(
         value = DivImageBackground(
             filters = filters,
-            imageUrl = constant(Url.createUnchecked(imageUrl)),
+            imageUrl = constant(Url.wrap(imageUrl)),
             preloadRequired = constant(preloadRequired)
         )
     )
@@ -30,7 +30,7 @@ public fun imageBackground(
 public fun ninePatchBackground(
     imageUrl: String,
     insets: DivAbsoluteEdgeInsets = DivAbsoluteEdgeInsets()
-): DivBackground.NinePatch = ninePatchBackground(constant(Url.createUnchecked(imageUrl)), insets)
+): DivBackground.NinePatch = ninePatchBackground(constant(Url.wrap(imageUrl)), insets)
 
 public fun ninePatchBackground(
     imageUrl: Expression<Url>,

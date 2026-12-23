@@ -45,7 +45,7 @@ public val TYPE_HELPER_DOUBLE: TypeHelper<Double> = TypeHelper.from(0.0) { it is
  */
 @JvmField
 public val TYPE_HELPER_URL: TypeHelper<Url> =
-    TypeHelper.from(Url.create("about:blank")) { it is Url }
+    TypeHelper.from(Url.absolute("about:blank")) { it is Url }
 
 @JvmField
 public val TYPE_HELPER_COLOR: TypeHelper<Color> =

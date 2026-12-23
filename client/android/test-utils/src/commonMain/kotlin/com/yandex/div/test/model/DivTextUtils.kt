@@ -238,7 +238,7 @@ public fun textImage(
     height = DivFixedSize(value = constant(height)),
     preloadRequired = constant(preloadRequired),
     start = constant(start.toLong()),
-    url = constant(Url.createUnchecked(url))
+    url = constant(Url.wrap(url))
 )
 
 public fun textRange(

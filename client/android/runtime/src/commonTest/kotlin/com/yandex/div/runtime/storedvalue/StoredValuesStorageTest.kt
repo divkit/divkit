@@ -54,7 +54,7 @@ class StoredValuesStorageTest {
             StoredValue.BooleanStoredValue("boolean", true),
             StoredValue.DoubleStoredValue("number", 1.5),
             StoredValue.ColorStoredValue("color", Color.parse("#FF00FF00")),
-            StoredValue.UrlStoredValue("url", Url.create("https://example.com")),
+            StoredValue.UrlStoredValue("url", Url.absolute("https://example.com")),
             StoredValue.ArrayStoredValue("array", JsonArray("""[1,"two"]""")),
             StoredValue.DictStoredValue("dict", JsonObject("""{"key":"value"}""")),
         )
@@ -75,7 +75,7 @@ class StoredValuesStorageTest {
 
     @Test
     fun `relative URL survives a round trip`() {
-        val value = StoredValue.UrlStoredValue("url", Url.createUnchecked("details/item?from=feed"))
+        val value = StoredValue.UrlStoredValue("url", Url.relative("details/item?from=feed"))
 
         underTest.setValue(value, lifetime = 60, StoredValueScope.Global, cardId = "")
 

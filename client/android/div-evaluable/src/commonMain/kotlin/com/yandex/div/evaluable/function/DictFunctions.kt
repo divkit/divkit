@@ -12,6 +12,7 @@ import com.yandex.div.evaluable.FunctionArgument
 import com.yandex.div.evaluable.REASON_CONVERT_TO_COLOR
 import com.yandex.div.evaluable.REASON_CONVERT_TO_URL
 import com.yandex.div.evaluable.throwExceptionOnEvaluationFailed
+import com.yandex.div.evaluable.throwExceptionOnFunctionEvaluationFailed
 import com.yandex.div.evaluable.toMessageFormat
 import kotlin.math.roundToLong
 
@@ -153,7 +154,7 @@ internal abstract class ColorFromDict : Function() {
         return runCatching {
             Color.parse(result)
         }.getOrElse {
-            throwDictException(name, args, "Unable to convert value to Color, expected format #AARRGGBB.")
+            throwException(name, args, REASON_CONVERT_TO_COLOR, isMethod)
         }
     }
 }
@@ -457,7 +458,7 @@ internal abstract class DictOptColorWithStringFallback : Function() {
         val result = evaluateSafe(args, fallback)
         return (result as? String).safeConvertToColor()
             ?: fallback.safeConvertToColor()
-            ?: throwDictException(name, args, REASON_CONVERT_TO_COLOR)
+            ?: throwExceptionOnFunctionEvaluationFailed(name, args, REASON_CONVERT_TO_COLOR)
     }
 }
 
@@ -519,7 +520,7 @@ internal abstract class DictOptUrlWithStringFallback : Function() {
         val result = evaluateSafe(args, fallback)
         return (result as? String).safeConvertToUrl()
             ?: fallback.safeConvertToUrl()
-            ?: throwDictException(name, args, REASON_CONVERT_TO_URL)
+            ?: throwExceptionOnFunctionEvaluationFailed(name, args, REASON_CONVERT_TO_URL)
     }
 }
 
@@ -767,6 +768,3 @@ internal fun evaluateSafe(args: List<Any>, fallback: Any, defaultFallback: Boole
     }
     return dict.opt(args.last() as String)
 }
-
-internal fun throwDictException(functionName: String, args: List<Any>, message: String): Nothing =
-    throwException("dict", functionName, args, message)

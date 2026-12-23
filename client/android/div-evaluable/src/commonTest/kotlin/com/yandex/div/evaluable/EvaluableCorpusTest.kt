@@ -129,7 +129,7 @@ class EvaluableCorpusTest {
             else -> error("Unsupported boolean fixture value: $value")
         }
         "color" -> Color.parse(getString("value"))
-        "url" -> Url.createUnchecked(getString("value"))
+        "url" -> Url.wrap(getString("value"))
         "array" -> getArray("value")
         "dict" -> getObject("value")
         else -> error("Unsupported expression fixture type: $type")

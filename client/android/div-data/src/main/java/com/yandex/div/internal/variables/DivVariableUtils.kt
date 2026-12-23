@@ -105,7 +105,7 @@ val DivVariable.name: String
 @InternalApi
 fun Any?.variableValueToEvaluableValue(): Any? {
     return when(this) {
-        is Uri -> Url.createUnchecked(toString())
+        is Uri -> Url.wrap(toString())
         is JSONObject -> JsonObject(this)
         is JSONArray -> JsonArray(this)
         else -> this

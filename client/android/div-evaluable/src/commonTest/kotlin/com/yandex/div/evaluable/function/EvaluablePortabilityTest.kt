@@ -1,5 +1,6 @@
 package com.yandex.div.evaluable.function
 
+import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.type.Url
 import com.yandex.div.evaluable.Evaluable
 import com.yandex.div.evaluable.EvaluableException
@@ -12,7 +13,6 @@ import com.yandex.div.evaluable.FunctionArgument
 import com.yandex.div.evaluable.FunctionProvider
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.builtinFunctionProvider
-import com.yandex.div.evaluable.types.createForExpression
 import com.yandex.div.evaluable.warmUpBuiltinFunctionProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,15 +62,48 @@ class EvaluablePortabilityTest {
     }
 
     @Test
-    fun validatesAbsoluteUrls() {
-        assertEquals("https://ya.ru", Url.createForExpression("https://ya.ru").toString())
-        assertFailsWith<IllegalArgumentException> { Url.createForExpression("relative/path") }
-        assertFailsWith<IllegalArgumentException> { Url.createForExpression("") }
+    fun toUrlAcceptsAbsoluteUrlsIncludingCustomSchemes() {
+        val evaluator = createEvaluator()
+        for (url in listOf("https://ya.ru", "div-action://set_variable?name=x&value=1")) {
+            val result = evaluator.eval<Url>(Evaluable.prepare("@{toUrl('$url')}"))
+            assertEquals(url, result.toString())
+        }
+    }
+
+    @Test
+    fun toUrlRejectsRelativeAndMalformedUrls() {
+        val evaluator = createEvaluator()
+        val invalidUrls = listOf(
+            "",
+            "relative/path",
+            "https://ya.ru/a b",
+            "https://ya.ru/%ZZ",
+            "https://ya.ru:65536/",
+        )
+        for (url in invalidUrls) {
+            val failure = assertFailsWith<EvaluableException>(url) {
+                evaluator.eval<Url>(Evaluable.prepare("@{toUrl('$url')}"))
+            }
+            assertEquals("Failed to evaluate [toUrl('$url')]. Unable to convert value to Url.", failure.message)
+        }
+    }
+
+    @Test
+    fun arrayUrlConversionAcceptsCustomSchemesAndFallsBackForMalformedUrls() {
+        val evaluator = createEvaluator(variable = JsonArray {
+            add("app://details")
+            add("https://ya.ru/%ZZ")
+        })
+        val valid = Evaluable.prepare("@{getUrlFromArray(destination, 0)}")
+        val invalid = Evaluable.prepare("@{getOptUrlFromArray(destination, 1, 'app://fallback')}")
+
+        assertEquals(Url.absolute("app://details"), evaluator.eval<Url>(valid))
+        assertEquals(Url.absolute("app://fallback"), evaluator.eval<Url>(invalid))
     }
 
     @Test
     fun variableKeepsItsUrlType() {
-        val destination = Url.create("https://example.org/destination")
+        val destination = Url.absolute("https://example.org/destination")
         val evaluator = createEvaluator(variable = destination)
         val expressions = listOf(
             Evaluable.prepare("@{destination}"),
@@ -86,7 +119,7 @@ class EvaluablePortabilityTest {
 
     @Test
     fun urlFromVariableReachesCustomFunction() {
-        val variable = Url.create("https://example.org/variable")
+        val variable = Url.absolute("https://example.org/variable")
         val echoUrl = object : Function() {
             override val name = "echoUrl"
             override val declaredArgs = listOf(FunctionArgument(type = EvaluableType.URL))
@@ -117,7 +150,7 @@ class EvaluablePortabilityTest {
 
     @Test
     fun storedUrlTakesPrecedenceOverFallback() {
-        val stored = Url.create("https://example.org/stored")
+        val stored = Url.absolute("https://example.org/stored")
         val evaluator = createEvaluator(stored = stored)
         val expression = Evaluable.prepare(
             "@{getStoredUrlValue('saved', 'global', toUrl('https://example.org/fallback'))}"
@@ -144,7 +177,7 @@ class EvaluablePortabilityTest {
         createEvaluator().eval(Evaluable.prepare("@{$expression}"))
 
     private fun createEvaluator(
-        variable: Url? = null,
+        variable: Any? = null,
         stored: Url? = null,
         functions: FunctionProvider = builtinFunctionProvider,
     ): Evaluator {

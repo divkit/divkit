@@ -64,8 +64,8 @@ fun actionData(
         id = id,
         payload = payload,
         source = source,
-        url = url?.let(Url::create),
-        logUrl = logUrl?.let(Url::create),
-        referer = referer?.let(Url::create),
+        url = url?.let(Url::absolute),
+        logUrl = logUrl?.let(Url::absolute),
+        referer = referer?.let(Url::absolute),
     )
 }

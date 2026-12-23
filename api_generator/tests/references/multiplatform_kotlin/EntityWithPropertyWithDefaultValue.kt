@@ -40,7 +40,7 @@ public class EntityWithPropertyWithDefaultValue @InternalApi constructor (
         private val COLOR_AARRGGBB_DEFAULT_VALUE: Expression<Color> = Expression.constant(Color.create(0x80FF0000.toInt()))
         private val COLOR_RRGGBB_DEFAULT_VALUE: Expression<Color> = Expression.constant(Color.create(0xFFFF0000.toInt()))
         private val INT_DEFAULT_VALUE: Expression<Long> = Expression.constant(0L)
-        private val URL_DEFAULT_VALUE: Expression<Url> = Expression.constant(Url.create("https://yandex.ru"))
+        private val URL_DEFAULT_VALUE: Expression<Url> = Expression.constant(Url.absolute("https://yandex.ru"))
     }
 
     public class Nested @InternalApi constructor (
@@ -62,7 +62,7 @@ public class EntityWithPropertyWithDefaultValue @InternalApi constructor (
 
         public companion object {
             private val INT_DEFAULT_VALUE: Expression<Long> = Expression.constant(0L)
-            private val URL_DEFAULT_VALUE: Expression<Url> = Expression.constant(Url.create("https://yandex.ru"))
+            private val URL_DEFAULT_VALUE: Expression<Url> = Expression.constant(Url.absolute("https://yandex.ru"))
         }
     }
 }

@@ -190,7 +190,7 @@ class JSONObjectEvaluatorTest {
             "Expecting Url type, instead got '${value?.javaClass?.simpleName}'",
             value is Url
         )
-        Assert.assertEquals(Url.create("https://wikipedia.org"), value as Url)
+        Assert.assertEquals(Url.absolute("https://wikipedia.org"), value as Url)
     }
 
     private fun createSUT(

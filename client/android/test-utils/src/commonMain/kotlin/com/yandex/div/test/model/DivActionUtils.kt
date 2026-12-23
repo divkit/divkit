@@ -54,13 +54,13 @@ public fun action(
         isEnabled = constant(isEnabled),
         downloadCallbacks = downloadCallbacks,
         logId = id?.let { constant(it) },
-        logUrl = logUrl?.let { constant(Url.createUnchecked(it)) },
+        logUrl = logUrl?.let { constant(Url.wrap(it)) },
         menuItems = menuItems,
         payload = payload,
-        referer = referer?.let { constant(Url.createUnchecked(it)) },
+        referer = referer?.let { constant(Url.wrap(it)) },
         scopeId = scopeId?.let { constant(it) },
         typed = typed,
-        url = url?.let { constant(Url.createUnchecked(it)) }
+        url = url?.let { constant(Url.wrap(it)) }
     )
 }
 
@@ -80,10 +80,10 @@ public fun action(
         isEnabled = constant(isEnabled),
         downloadCallbacks = downloadCallbacks,
         logId = id?.let { constant(it) },
-        logUrl = logUrl?.let { constant(Url.createUnchecked(it)) },
+        logUrl = logUrl?.let { constant(Url.wrap(it)) },
         menuItems = menuItems,
         payload = payload,
-        referer = referer?.let { constant(Url.createUnchecked(it)) },
+        referer = referer?.let { constant(Url.wrap(it)) },
         scopeId = scopeId?.let { constant(it) },
         typed = typed,
         url = url
@@ -182,7 +182,7 @@ public fun downloadAction(
     onFailActions: List<DivAction>? = null
 ): DivActionTyped = DivActionTyped.Download(
     DivActionDownload(
-        url = constant(Url.createUnchecked(url)),
+        url = constant(Url.wrap(url)),
         onSuccessActions = onSuccessActions,
         onFailActions = onFailActions
     )
@@ -291,7 +291,7 @@ public fun submitAction(
 ): DivActionTyped {
     return submitAction(
         containerId = constant(containerId),
-        url = constant(Url.createUnchecked(url)),
+        url = constant(Url.wrap(url)),
         headers = headers,
         method = method,
     )

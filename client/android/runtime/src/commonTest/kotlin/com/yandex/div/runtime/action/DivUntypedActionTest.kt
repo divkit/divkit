@@ -14,8 +14,8 @@ class DivUntypedActionTest {
     @Test
     fun `non div-action url`() {
         assertNull(parse("non-div-action://"))
-        assertFalse(Url.create("non-div-action://").isDivAction)
-        assertTrue(Url.create("div-action://set_state?state_id=0").isDivAction)
+        assertFalse(Url.absolute("non-div-action://").isDivAction)
+        assertTrue(Url.absolute("div-action://set_state?state_id=0").isDivAction)
     }
 
     @Test
@@ -172,4 +172,4 @@ class DivUntypedActionTest {
     }
 }
 
-private fun parse(url: String): DivUntypedAction? = DivUntypedAction.parse(Url.create(url))
+private fun parse(url: String): DivUntypedAction? = DivUntypedAction.parse(Url.absolute(url))

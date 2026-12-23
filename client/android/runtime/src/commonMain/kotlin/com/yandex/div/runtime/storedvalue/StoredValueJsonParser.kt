@@ -34,7 +34,7 @@ internal object StoredValueJsonParser {
             StoredValue.Type.STRING -> StringStoredValue(name, jsonObject.getString(KEY_VALUE))
             StoredValue.Type.URL -> {
                 val url = jsonObject.get(KEY_VALUE) as String
-                UrlStoredValue(name, Url.createUnchecked(url))
+                UrlStoredValue(name, Url.wrap(url))
             }
         }
     }

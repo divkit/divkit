@@ -11,7 +11,7 @@ import kotlin.jvm.JvmField
  */
 @InternalApi
 @JvmField
-public val TYPE_HELPER_URL_REFERENCE: TypeHelper<Url> = TypeHelper.from(Url.createUnchecked("")) { it is Url }
+public val TYPE_HELPER_URL_REFERENCE: TypeHelper<Url> = TypeHelper.from(Url.relative("")) { it is Url }
 
 /**
  * Preserves the URL string used by DivKit JSON fields.
@@ -20,7 +20,7 @@ public val TYPE_HELPER_URL_REFERENCE: TypeHelper<Url> = TypeHelper.from(Url.crea
 @JvmField
 public val ANY_TO_URL_REFERENCE: EvaluableValueConverter<Any, Url> = EvaluableValueConverter { value ->
     when (value) {
-        is String -> Url.createUnchecked(value)
+        is String -> Url.wrap(value)
         is Url -> value
         else -> throw ClassCastException("Expected a URL")
     }

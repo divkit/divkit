@@ -91,7 +91,7 @@ object ExpressionTestCaseUtils {
     private fun JSONObject.getValue(): Any {
         val value: Any = when (type) {
             VALUE_TYPE_STRING -> getString(VALUE_FIELD)
-            VALUE_TYPE_URL -> Url.createUnchecked(getString(VALUE_FIELD))
+            VALUE_TYPE_URL -> Url.wrap(getString(VALUE_FIELD))
             VALUE_TYPE_COLOR -> Color.parse(getString(VALUE_FIELD))
             VALUE_TYPE_INTEGER -> getLong(VALUE_FIELD)
             VALUE_TYPE_DECIMAL -> getDouble(VALUE_FIELD)

@@ -5,8 +5,6 @@ package com.yandex.div.parser.json
 import com.yandex.div.core.json.JsonArray
 import com.yandex.div.core.json.JsonObject
 import com.yandex.div.core.type.Color
-import com.yandex.div.core.type.Url
-import com.yandex.div.evaluable.types.createForExpression
 import com.yandex.div.model.expression.ConstantExpression
 import com.yandex.div.model.expression.ConstantExpressionList
 import com.yandex.div.model.expression.Expression
@@ -33,7 +31,6 @@ internal object JsonExpressionParser {
         urlConverter = ANY_TO_URL_REFERENCE,
         urlTypeHelper = TYPE_HELPER_URL_REFERENCE,
         colorTypeHelper = TypeHelper.from(Color.create(0)) { it is Color },
-        propertyUrlParser = Url::createForExpression,
     )
 
     @JvmStatic

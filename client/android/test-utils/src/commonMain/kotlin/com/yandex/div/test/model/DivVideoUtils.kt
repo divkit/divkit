@@ -50,7 +50,7 @@ public fun video(
 }
 
 public fun videoSource(
-    url: Expression<Url> = constant(Url.createUnchecked("empty://")),
+    url: Expression<Url> = constant(Url.relative("empty://")),
     mimeType: Expression<String> = constant("video/mp4"),
     bitrate: Expression<Long>? = null,
     resolution: DivVideoSource.Resolution? = null,

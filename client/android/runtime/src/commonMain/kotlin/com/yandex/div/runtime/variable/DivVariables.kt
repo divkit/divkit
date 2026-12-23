@@ -100,7 +100,6 @@ private fun PropertyVariable.toVariable(
         set,
         newValueVariableName,
         propertyVariableExecutor,
-        urlParser = valueConversion.propertyUrlParser,
     )
     return Variable.PropertyVariable(name, valueType, delegate)
 }

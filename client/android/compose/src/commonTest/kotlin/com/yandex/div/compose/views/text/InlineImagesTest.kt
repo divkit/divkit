@@ -93,7 +93,7 @@ class InlineImagesTest {
     ) = InlineImageData(
         id = id,
         position = position,
-        url = Url.create("https://divkit.tech/$id.png"),
+        url = Url.absolute("https://divkit.tech/$id.png"),
         width = 1.sp,
         placeholders = InlineImagePlaceholders(
             height = 1.sp,

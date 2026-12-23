@@ -115,7 +115,7 @@ class DivStoredValuesStorageIntegrationTest {
     fun `stored action URL can be read and used in an expression`() {
         val valueName = uniqueName("url")
         val uri = "div-action://set_state?state_id=0"
-        val storedValue = UrlStoredValue(valueName, Url.create(uri))
+        val storedValue = UrlStoredValue(valueName, Url.absolute(uri))
         val card = data(content = text(text = expression(
             "@{toString(getStoredUrlValue('$valueName', 'card', 'https://example.org/'))}",
         ))).copy(logId = uniqueName("card"))

@@ -1417,7 +1417,7 @@ class KotlinPropertyType(PropertyType):
             return wrap(f'"{escaping}"')
         elif isinstance(self, Url):
             if MultiplatformModels.enabled:
-                return wrap(f'Url.create("{default_value}")')
+                return wrap(f'Url.absolute("{default_value}")')
             return wrap(f'Uri.parse("{default_value}")')
         elif isinstance(self, Array):
             without_whitespaces = default_value.replace(' ', '').replace('\n', '')

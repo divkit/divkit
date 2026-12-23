@@ -87,8 +87,8 @@ class EntityTemplateTest {
         val nested = assertNotNull(entity.nested)
         assertEquals(0L, entity.int.evaluate())
         assertEquals(0L, nested.int.evaluate())
-        assertEquals(Url.create("https://yandex.ru"), entity.url.evaluate())
-        assertEquals(Url.create("https://yandex.ru"), nested.url.evaluate())
+        assertEquals(Url.absolute("https://yandex.ru"), entity.url.evaluate())
+        assertEquals(Url.absolute("https://yandex.ru"), nested.url.evaluate())
         assertEquals("Some text", nested.nonOptional.evaluate())
     }
 }
