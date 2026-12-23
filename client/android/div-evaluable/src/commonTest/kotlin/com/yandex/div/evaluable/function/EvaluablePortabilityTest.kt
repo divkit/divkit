@@ -11,13 +11,27 @@ import com.yandex.div.evaluable.Function
 import com.yandex.div.evaluable.FunctionArgument
 import com.yandex.div.evaluable.FunctionProvider
 import com.yandex.div.evaluable.ScopedStoredValueProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.evaluable.types.createForExpression
+import com.yandex.div.evaluable.warmUpBuiltinFunctionProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertSame
 
 class EvaluablePortabilityTest {
+
+    @Test
+    fun repeatedWarmUpPreservesBuiltinProvider() {
+        val provider = builtinFunctionProvider
+        warmUpBuiltinFunctionProvider()
+        warmUpBuiltinFunctionProvider()
+
+        assertSame(provider, builtinFunctionProvider)
+        assertEquals(EvaluableType.INTEGER, provider.get("abs", listOf(EvaluableType.INTEGER)).resultType)
+        assertEquals(EvaluableType.BOOLEAN, provider.getMethod("isEmpty", listOf(EvaluableType.DICT)).resultType)
+    }
 
     @Test
     fun resolvesLeapYearMonthBoundaries() {
@@ -85,12 +99,12 @@ class EvaluablePortabilityTest {
                 args: List<Any>,
             ): Any = assertIs<Url>(args.single())
         }
-        val functions = object : FunctionProvider by GeneratedBuiltinFunctionProvider {
+        val functions = object : FunctionProvider by builtinFunctionProvider {
             override fun get(name: String, args: List<EvaluableType>): Function =
                 if (name == echoUrl.name) {
                     echoUrl
                 } else {
-                    GeneratedBuiltinFunctionProvider.get(name, args)
+                    builtinFunctionProvider.get(name, args)
                 }
         }
         val evaluator = createEvaluator(variable = variable, functions = functions)
@@ -132,7 +146,7 @@ class EvaluablePortabilityTest {
     private fun createEvaluator(
         variable: Url? = null,
         stored: Url? = null,
-        functions: FunctionProvider = GeneratedBuiltinFunctionProvider,
+        functions: FunctionProvider = builtinFunctionProvider,
     ): Evaluator {
         val context = EvaluationContext(
             variableProvider = { if (it == "destination") variable else null },

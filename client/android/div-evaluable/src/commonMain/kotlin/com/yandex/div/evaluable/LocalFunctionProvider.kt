@@ -1,5 +1,8 @@
 package com.yandex.div.evaluable
 
+import com.yandex.div.core.annotations.InternalApi
+
+@InternalApi
 public class LocalFunctionProvider(private val functions: List<Function>) : FunctionProvider {
 
     override fun get(name: String, args: List<EvaluableType>): Function {

@@ -5,7 +5,6 @@ import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
 import com.yandex.div.core.type.DateTime
 import com.yandex.div.core.type.Url
-import kotlin.jvm.JvmStatic
 
 public enum class EvaluableType(internal val typeName: String) {
     INTEGER("Integer"),
@@ -23,11 +22,10 @@ public enum class EvaluableType(internal val typeName: String) {
         return typeName
     }
 
-    public companion object {
+    internal companion object {
 
         @Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
-        @JvmStatic
-        public inline fun <reified T> of(value: T): EvaluableType {
+        internal inline fun <reified T> of(value: T): EvaluableType {
             return when (value) {
                 is Long -> INTEGER
                 is Double -> NUMBER

@@ -7,7 +7,6 @@ import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
 import com.yandex.div.core.type.DateTime
 import com.yandex.div.core.type.Url
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import com.yandex.div.evaluable.internal.LiteralsEscaper
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -77,7 +76,7 @@ class EvaluableCorpusTest {
             EvaluationContext(
                 variableProvider = { name -> values[name] },
                 storedValueProvider = EmptyStoredValues,
-                functionProvider = GeneratedBuiltinFunctionProvider,
+                functionProvider = builtinFunctionProvider,
                 warningSender = { _, message -> warnings += message },
             )
         )

@@ -1,17 +1,6 @@
 package com.yandex.div.evaluable.function
 
-import com.yandex.div.evaluable.EvaluableType
-import com.yandex.div.evaluable.Function
-import com.yandex.div.evaluable.FunctionProvider
-
-@Deprecated(
-    "Use `GeneratedBuiltinFunctionProvider` instead",
-    ReplaceWith(
-        "GeneratedBuiltinFunctionProvider",
-        "com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider"
-    )
-)
-internal object BuiltinFunctionProvider : FunctionProvider {
+internal object BuiltinFunctionProvider {
 
     private val registry = FunctionRegistry()
 
@@ -320,13 +309,5 @@ internal object BuiltinFunctionProvider : FunctionProvider {
         registry.registerMethod(ArrayGetString)
         registry.registerMethod(ArrayGetUrl)
         registry.registerMethod(ArrayIsEmpty)
-    }
-
-    override fun get(name: String, args: List<EvaluableType>): Function {
-        return registry.get(name, args)
-    }
-
-    override fun getMethod(name: String, args: List<EvaluableType>): Function {
-        return registry.getMethod(name, args)
     }
 }

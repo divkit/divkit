@@ -3,7 +3,7 @@ package com.yandex.div.core.expression
 import com.yandex.div.evaluable.EvaluableException
 import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.FunctionArgument
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.test.crossplatform.LegacyParsingUtils
 import com.yandex.div.test.crossplatform.ParsingResult
 import com.yandex.div.test.crossplatform.isForAndroid
@@ -18,7 +18,7 @@ import java.io.File
 
 @RunWith(Parameterized::class)
 class SignaturesMultiplatformTest(testCaseParsingResult: ParsingResult<SignatureTestCase>) {
-    private val functionProvider = GeneratedBuiltinFunctionProvider
+    private val functionProvider = builtinFunctionProvider
     private val signature = testCaseParsingResult.getOrThrow()
 
     @Test

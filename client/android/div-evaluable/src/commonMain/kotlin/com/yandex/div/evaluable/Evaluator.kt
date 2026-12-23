@@ -1,5 +1,6 @@
 package com.yandex.div.evaluable
 
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.json.JsonElement
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.DataArray
@@ -8,7 +9,9 @@ import com.yandex.div.core.type.DateTime
 import com.yandex.div.evaluable.internal.Token
 import kotlin.math.abs
 
-public class Evaluator(public val evaluationContext: EvaluationContext) {
+public class Evaluator(
+    @property:InternalApi public val evaluationContext: EvaluationContext
+) {
 
     @Throws(EvaluableException::class)
     @Suppress("UNCHECKED_CAST")
@@ -262,7 +265,7 @@ public class Evaluator(public val evaluationContext: EvaluationContext) {
             ?: throw MissingVariableException(variableName = call.token.name)
     }
 
-    public companion object {
+    internal companion object {
         internal fun evalSum(operator: Token.Operator.Binary.Sum, left: Any, right: Any): Any {
             return when (operator) {
                 is Token.Operator.Binary.Sum.Plus if left is String && right is String -> {

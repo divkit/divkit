@@ -18,7 +18,7 @@ import com.yandex.div.evaluable.FunctionProvider
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.StoredValueProvider
 import com.yandex.div.evaluable.WarningSender
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.internal.data.PropertyVariableExecutor
 import com.yandex.div.internal.expressions.FunctionProviderDecorator
 import com.yandex.div.internal.expressions.toLocalFunctions
@@ -55,7 +55,7 @@ internal class ExpressionsRuntimeProvider @Inject constructor(
                 )?.getValue().variableValueToEvaluableValue()
             }
         }
-        var functionProvider = FunctionProviderDecorator(GeneratedBuiltinFunctionProvider)
+        var functionProvider = FunctionProviderDecorator(builtinFunctionProvider)
         val functions = data.functions
         if (!functions.isNullOrEmpty()) {
             functionProvider += functions.toLocalFunctions()

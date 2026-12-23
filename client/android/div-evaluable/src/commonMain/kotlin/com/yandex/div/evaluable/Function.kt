@@ -1,7 +1,5 @@
 package com.yandex.div.evaluable
 
-import kotlin.jvm.JvmField
-
 public abstract class Function {
 
     public abstract val name: String
@@ -15,7 +13,7 @@ public abstract class Function {
         args: List<Any>
     ): Any
 
-    public operator fun invoke(
+    internal operator fun invoke(
         evaluationContext: EvaluationContext,
         expressionContext: ExpressionContext,
         args: List<Any>
@@ -63,23 +61,6 @@ public abstract class Function {
     override fun toString(): String {
         return declaredArgs.joinToString(prefix = "${name}(", postfix = ")") { arg ->
             if (arg.isVariadic) "vararg ${arg.type}" else arg.type.toString()
-        }
-    }
-
-    public companion object {
-        @JvmField
-        public val STUB: Function = object : Function() {
-
-            override val name = "stub"
-            override val declaredArgs = emptyList<FunctionArgument>()
-            override val resultType = EvaluableType.BOOLEAN
-            override val isPure = true
-
-            override fun evaluate(
-                evaluationContext: EvaluationContext,
-                expressionContext: ExpressionContext,
-                args: List<Any>
-            ): Any = true
         }
     }
 

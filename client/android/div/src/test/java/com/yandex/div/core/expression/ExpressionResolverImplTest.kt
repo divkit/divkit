@@ -13,7 +13,7 @@ import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.Evaluator
 import com.yandex.div.evaluable.Function
 import com.yandex.div.evaluable.FunctionProvider
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.internal.expressions.FunctionProviderDecorator
 import com.yandex.div.internal.parser.Converter
 import com.yandex.div.internal.parser.NUMBER_TO_DOUBLE
@@ -92,7 +92,7 @@ class ExpressionResolverImplTest {
     private val evaluationContext = EvaluationContext(
         variableProvider = { externalVariables.getMutableVariable(it)?.getValue() },
         storedValueProvider = mock(),
-        functionProvider = GeneratedBuiltinFunctionProvider,
+        functionProvider = builtinFunctionProvider,
         warningSender = { _, _ -> }
     )
 

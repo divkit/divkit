@@ -1,8 +1,9 @@
 package com.yandex.div.evaluable
 
-import com.yandex.div.evaluable.internal.Token
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
+import com.yandex.div.evaluable.internal.Token
 
 internal const val REASON_DIVISION_BY_ZERO = "Division by zero is not supported."
 internal const val REASON_EMPTY_ARGUMENT_LIST = "Function requires non empty argument list."
@@ -16,12 +17,12 @@ internal const val REASON_CONVERT_TO_COLOR = "Unable to convert value to Color, 
 internal const val REASON_CONVERT_TO_URL = "Unable to convert value to Url."
 internal const val REASON_OUT_OF_RANGE = "Value out of range 0..1."
 
-public open class EvaluableException(
+public open class EvaluableException internal constructor(
     message: String,
     cause: Exception? = null
 ) : RuntimeException(message, cause)
 
-public class TokenizingException(
+internal class TokenizingException(
     message: String,
     cause: Exception? = null
 ) : EvaluableException(message, cause)
@@ -31,12 +32,13 @@ public class MissingVariableException(
     cause: Exception? = null
 ) : EvaluableException("Variable '${variableName}' is missing.", cause)
 
-public class IntegerOverflow(
-    public val expression: String,
+internal class IntegerOverflow(
+    val expression: String,
     cause: Exception? = null
 ) : EvaluableException("Failed to evaluate [$expression]. $REASON_INTEGER_OVERFLOW", cause)
 
-public class MissingLocalFunctionException(
+@InternalApi
+public class MissingLocalFunctionException internal constructor(
     name: String,
     args: List<EvaluableType>,
 ): EvaluableException("Function '$name(${args.toMessageFormat()})' is missing.")

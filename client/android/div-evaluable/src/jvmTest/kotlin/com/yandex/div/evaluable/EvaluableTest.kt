@@ -6,7 +6,6 @@ import com.yandex.div.core.json.asJsonArray
 import com.yandex.div.core.json.asJsonObject
 import com.yandex.div.core.type.DataArray
 import com.yandex.div.core.type.DataObject
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -26,7 +25,7 @@ class EvaluableTest {
     private val evaluationContext = EvaluationContext(
         variableProvider = variableProvider,
         storedValueProvider = mock(),
-        functionProvider = GeneratedBuiltinFunctionProvider,
+        functionProvider = builtinFunctionProvider,
         warningSender = { _, _ -> }
     )
 

@@ -3,7 +3,7 @@ package com.yandex.div.runtime.expression
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.ScopedStoredValueProvider
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.model.DivFunction
 import com.yandex.div.runtime.function.FunctionProviderDecorator
 import com.yandex.div.runtime.function.toLocalFunctions
@@ -29,7 +29,7 @@ public class ExpressionScope(
             override fun get(name: String, scope: String): Any? = storedValues(name, scope)
         },
         functionProvider = functionProvider
-            ?: (FunctionProviderDecorator(GeneratedBuiltinFunctionProvider) + functions.toLocalFunctions()),
+            ?: (FunctionProviderDecorator(builtinFunctionProvider) + functions.toLocalFunctions()),
         warningSender = { context, message -> reportWarning(context.evaluable.rawExpr, message) },
     )
 

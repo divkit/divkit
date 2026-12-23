@@ -9,7 +9,7 @@ import com.yandex.div.compose.storedvalues.LazyStoredValuesStorage
 import com.yandex.div.compose.timers.TimerStorage
 import com.yandex.div.compose.variables.ScopedVariableProvider
 import com.yandex.div.evaluable.ScopedStoredValueProvider
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.model.DivData
 import com.yandex.div.runtime.function.FunctionProviderDecorator
 import com.yandex.div.runtime.variable.DivVariableController
@@ -50,7 +50,7 @@ internal interface DivViewModule {
                 controller = DivVariableController(hostVariableController),
                 parent = null,
             )
-            val baseFunctionProvider = FunctionProviderDecorator(GeneratedBuiltinFunctionProvider)
+            val baseFunctionProvider = FunctionProviderDecorator(builtinFunctionProvider)
             val component = componentBuilder.build(
                 functionProvider = baseFunctionProvider + rootFunctions.get(data),
                 variableProvider = variableProvider,

@@ -1,5 +1,6 @@
 package com.yandex.div.evaluable
 
+import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.evaluable.function.GetBooleanValue
 import com.yandex.div.evaluable.function.GetColorValue
 import com.yandex.div.evaluable.function.GetColorValueString
@@ -13,7 +14,7 @@ import com.yandex.div.evaluable.internal.Token
 import com.yandex.div.evaluable.internal.Tokenizer
 import kotlin.jvm.JvmStatic
 
-public abstract class Evaluable(public val rawExpr: String) {
+public abstract class Evaluable internal constructor(public val rawExpr: String) {
 
     public abstract val variables: List<String>
     public abstract val dynamicVariables: List<Evaluable>
@@ -29,6 +30,7 @@ public abstract class Evaluable(public val rawExpr: String) {
         isCacheable = isCacheable && value
     }
 
+    @InternalApi
     public fun checkIsCacheable(): Boolean {
         check(evalCalled) { "checkIsCacheable() must be called after eval()" }
         return isCacheable
@@ -40,7 +42,7 @@ public abstract class Evaluable(public val rawExpr: String) {
     }
 
     @Throws(EvaluableException::class)
-    protected abstract fun evalImpl(evaluator: Evaluator): Any
+    internal abstract fun evalImpl(evaluator: Evaluator): Any
 
     internal class Lazy(private val expr: String): Evaluable(expr) {
         private val tokens = Tokenizer.tokenize(expr)

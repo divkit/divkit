@@ -4,7 +4,7 @@ import com.yandex.div.compose.expressions.DivComposeExpressionResolver
 import com.yandex.div.compose.variables.ScopedVariableProvider
 import com.yandex.div.compose.variables.VariableAndConstantProvider
 import com.yandex.div.evaluable.ScopedStoredValueProvider
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.runtime.function.FunctionProviderDecorator
 import com.yandex.div.runtime.variable.DivVariableController
 
@@ -15,7 +15,7 @@ internal fun createExpressionResolver(
     variableProvider: VariableAndConstantProvider = rootVariableProvider(variableController),
 ): DivComposeExpressionResolver {
     return DivComposeExpressionResolver(
-        functionProvider = FunctionProviderDecorator(GeneratedBuiltinFunctionProvider),
+        functionProvider = FunctionProviderDecorator(builtinFunctionProvider),
         reporter = reporter,
         storedValueProvider = storedValueProvider,
         variableProvider = variableProvider,

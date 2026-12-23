@@ -3,7 +3,6 @@ package com.yandex.div.core.expression
 import com.yandex.div.core.type.Color
 import com.yandex.div.core.type.Url
 import com.yandex.div.data.DivParsingEnvironment
-import com.yandex.div.evaluable.EvaluableException
 import com.yandex.div.internal.parser.ANY_TO_BOOLEAN
 import com.yandex.div.internal.util.map
 import com.yandex.div.json.ParsingErrorLogger
@@ -102,7 +101,7 @@ object ExpressionTestCaseUtils {
             VALUE_TYPE_BOOLEAN, VALUE_TYPE_BOOL_INT -> ANY_TO_BOOLEAN(get(VALUE_FIELD))
             VALUE_TYPE_DATE_TIME -> parseDateTime(getString(VALUE_FIELD))
             VALUE_TYPE_UNIT -> Unit
-            VALUE_TYPE_ERROR -> EvaluableException(optString(VALUE_FIELD))
+            VALUE_TYPE_ERROR -> Exception(optString(VALUE_FIELD))
             else -> throw IllegalAccessException("Unknown variable type: $type")
         }
         return value

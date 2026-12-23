@@ -10,18 +10,22 @@ import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.asClassName
-import com.yandex.div.evaluable.Function
 import com.yandex.div.evaluable.EvaluableException
 import com.yandex.div.evaluable.EvaluableType
+import com.yandex.div.evaluable.Function
 import com.yandex.div.evaluable.FunctionProvider
 import java.io.File
 
 object BuiltinFunctionProviderGenerator {
+
+    private val provider = ClassName("com.yandex.div.evaluable.function", "GeneratedBuiltinFunctionProvider")
+
     private val nameAndFunctions = BuiltinFunctionProvider.exposedFunctions.entries
         .map { (name, functions) ->
             name to functions.map { it::class.asClassName() }.sorted()
         }
         .sortedBy { (id, _) -> id }
+
     private val nameAndMethods = BuiltinFunctionProvider.exposedMethods.entries
         .map { (name, functions) ->
             name to functions.map { it::class.asClassName() }.sorted()
@@ -37,15 +41,13 @@ object BuiltinFunctionProviderGenerator {
     }
 
     private fun prepareGeneratedBuiltinFunctionProviderFile(): FileSpec =
-        FileSpec.builder(
-            packageName = "com.yandex.div.evaluable.function",
-            fileName = "GeneratedBuiltinFunctionProvider"
-        )
+        FileSpec.builder(provider.packageName, provider.simpleName)
             .addType(prepareTypeSpec())
             .build()
 
     private fun prepareTypeSpec(): TypeSpec =
-        TypeSpec.objectBuilder("GeneratedBuiltinFunctionProvider")
+        TypeSpec.objectBuilder(provider)
+            .addModifiers(KModifier.INTERNAL)
             .addSuperinterface(FunctionProvider::class)
             .addFunctions(
                 listOf(
@@ -138,6 +140,7 @@ object BuiltinFunctionProviderGenerator {
             .flatMap { (_, functions) -> functions }
             .sorted()
 
+        // Reading each singleton triggers its initialization without evaluating the function.
         functions.forEach { function ->
             code.addStatement("%T", function)
         }
@@ -145,7 +148,7 @@ object BuiltinFunctionProviderGenerator {
         return FunSpec.builder("warmUp")
             .addAnnotation(
                 AnnotationSpec.builder(Suppress::class)
-                    .addMember("%S", "UnusedExpression")
+                    .addMember("%S", "UNUSED_EXPRESSION")
                     .build()
             )
             .addCode(code.build())

@@ -9,7 +9,7 @@ import com.yandex.div.BuildConfig
 import com.yandex.div.DivDataTag
 import com.yandex.div.core.dagger.DivKitComponent
 import com.yandex.div.core.dagger.YataganDivKitComponent
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.warmUpBuiltinFunctionProvider
 import com.yandex.div.histogram.DivParsingHistogramReporter
 import com.yandex.div.histogram.reporter.HistogramReporterDelegate
 import com.yandex.div.internal.Assert
@@ -131,7 +131,7 @@ class DivKit @VisibleForTesting internal constructor(
         @AnyThread
         fun warmUpStatics() {
             // Bootstraps all built in expression functions.
-            GeneratedBuiltinFunctionProvider.warmUp()
+            warmUpBuiltinFunctionProvider()
         }
 
         @JvmStatic

@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.evaluable.Evaluable
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.Evaluator
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,7 +18,7 @@ class ParsingConvertersTest {
             EvaluationContext(
                 variableProvider = { null },
                 storedValueProvider = { null },
-                functionProvider = GeneratedBuiltinFunctionProvider,
+                functionProvider = builtinFunctionProvider,
                 warningSender = { _, _ -> },
             ),
         )

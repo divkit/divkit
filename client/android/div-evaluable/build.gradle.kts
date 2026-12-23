@@ -31,6 +31,7 @@ kotlin {
     // The generator needs common declarations without its own generated output as an input.
     val generatorCommonMain = sourceSets.create("generatorCommonMain") {
         kotlin.srcDir("src/commonMain/kotlin")
+        kotlin.exclude("com/yandex/div/evaluable/BuiltinFunctions.kt")
         dependencies {
             implementation(project(":core"))
         }

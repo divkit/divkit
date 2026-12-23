@@ -11,7 +11,7 @@ import com.yandex.div.evaluable.FunctionProvider
 import com.yandex.div.evaluable.ScopedStoredValueProvider
 import com.yandex.div.evaluable.VariableProvider
 import com.yandex.div.evaluable.WarningSender
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.runtime.variable.Variable
 import kotlinx.coroutines.CancellationException
 
@@ -30,7 +30,7 @@ internal class PreparedExpressionPlan private constructor(
 
     fun evaluate(
         variables: Map<String, Any>,
-        functions: FunctionProvider = GeneratedBuiltinFunctionProvider,
+        functions: FunctionProvider = builtinFunctionProvider,
     ): PreparedExpression? = try {
         val pureFunctions = PureFunctions(functions)
         val context = EvaluationContext(

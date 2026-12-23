@@ -6,7 +6,7 @@ import com.yandex.div.evaluable.EvaluableType
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.StoredValueProvider
 import com.yandex.div.evaluable.VariableProvider
-import com.yandex.div.evaluable.function.GeneratedBuiltinFunctionProvider
+import com.yandex.div.evaluable.builtinFunctionProvider
 import com.yandex.div.evaluable.internal.Parser
 import com.yandex.div.evaluable.internal.Token
 import com.yandex.div.evaluable.internal.Tokenizer
@@ -22,7 +22,7 @@ internal object EvaluableReplRuntime {
     private val evaluationContext = EvaluationContext(
         variableProvider = variableProvider,
         storedValueProvider = storedValueProvider,
-        functionProvider = GeneratedBuiltinFunctionProvider,
+        functionProvider = builtinFunctionProvider,
         warningSender = { _, _ -> }
     )
 

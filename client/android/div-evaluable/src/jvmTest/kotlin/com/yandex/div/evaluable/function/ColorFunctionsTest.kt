@@ -3,6 +3,7 @@ package com.yandex.div.evaluable.function
 import com.yandex.div.core.type.Color
 import com.yandex.div.evaluable.EvaluationContext
 import com.yandex.div.evaluable.ExpressionContext
+import com.yandex.div.evaluable.builtinFunctionProvider
 import org.mockito.kotlin.mock
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,7 +14,7 @@ class ColorFunctionsTest {
     private val evaluationContext = EvaluationContext(
         variableProvider = { null },
         storedValueProvider = { null },
-        functionProvider = GeneratedBuiltinFunctionProvider,
+        functionProvider = builtinFunctionProvider,
         warningSender = { _, message -> fail(message) },
     )
     private val expressionContext = ExpressionContext(mock())
