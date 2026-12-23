@@ -1,5 +1,6 @@
 package com.yandex.div.compose.patch
 
+import android.view.View
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -55,7 +56,6 @@ class DivPatchCoordinatorTest {
     }
     private val states = mutableStateOf(data(text(id = "target", text = "Before")).states)
     private val localComponentStorage = DivLocalComponentStorage()
-    private val layoutCallbacks = mutableListOf<() -> Unit>()
 
     private val coordinator = DivPatchCoordinator(
         collectionItemScopeStorage = CollectionItemScopeStorage(),
@@ -65,10 +65,6 @@ class DivPatchCoordinatorTest {
         rootLocalComponent = lazyOf(rootComponent),
         states = states,
         visibilityTransitionStorage = VisibilityTransitionStorage(),
-        layoutObserver = PatchLayoutObserver { _, onLayoutApplied ->
-            layoutCallbacks.add(onLayoutApplied)
-            AutoCloseable { layoutCallbacks.remove(onLayoutApplied) }
-        },
     )
 
     @Test
@@ -108,7 +104,12 @@ class DivPatchCoordinatorTest {
         val completedPatches = mutableListOf<String>()
         val firstPatch = replaceTarget(text(id = "target", text = "First"))
         val secondPatch = replaceTarget(text(text = "Second"))
-        setContent { coordinator.onComposition(LocalView.current) }
+        val layoutCallbacks = mutableListOf<() -> Unit>()
+        val layoutObserver = PatchLayoutObserver<View> { _, onLayoutApplied ->
+            layoutCallbacks.add(onLayoutApplied)
+            AutoCloseable { layoutCallbacks.remove(onLayoutApplied) }
+        }
+        setContent { coordinator.onComposition(LocalView.current, layoutObserver) }
 
         runOnIdle { coordinator.applyPatch(firstPatch) { completedPatches.add("first") } }
         val firstWait = runOnIdle { layoutCallbacks.single() }

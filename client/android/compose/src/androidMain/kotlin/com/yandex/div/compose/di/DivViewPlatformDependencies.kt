@@ -1,9 +1,10 @@
 package com.yandex.div.compose.di
 
-import com.yandex.div.compose.patch.DivPatchCoordinator
+import android.view.View
+import com.yandex.div.compose.patch.PatchLayoutObserver
 import com.yandex.div.compose.state.DivStateStorage
 
 internal actual interface DivViewPlatformDependencies : DivContextPlatformDependencies {
-    val patchCoordinator: DivPatchCoordinator
+    val patchLayoutObserver: PatchLayoutObserver<View>
     val stateStorage: DivStateStorage
 }

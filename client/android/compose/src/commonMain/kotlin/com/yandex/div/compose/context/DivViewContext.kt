@@ -1,11 +1,19 @@
 package com.yandex.div.compose.context
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.yandex.div.compose.animation.onComposition
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewComponent
 import com.yandex.div.compose.di.declaresLocalScope
+import com.yandex.div.compose.layoutprovider.onComposition
+import com.yandex.div.compose.system.onComposition
+import com.yandex.div.compose.timers.onComposition
+import com.yandex.div.compose.triggers.onComposition
 import com.yandex.div.compose.variables.ScopedVariableProvider
 import com.yandex.div.compose.variables.VariableAndConstantProvider
+import com.yandex.div.compose.visibility.onComposition
 import com.yandex.div.model.DivBase
 import com.yandex.div.model.DivData
 import com.yandex.div.runtime.function.FunctionProviderDecorator
@@ -127,3 +135,28 @@ internal class DivViewContext(
 internal val LocalDivViewContext = staticCompositionLocalOf<DivViewContext> {
     error("DivViewContext not provided")
 }
+
+@Suppress("ComposableNaming")
+@Composable
+internal fun DivViewContext.onComposition() {
+    DisposableEffect(this) {
+        enterComposition()
+        onDispose(::leaveComposition)
+    }
+
+    component.apply {
+        // Other components may need the coroutine scope as soon as they attach.
+        coroutineScopeProvider.onComposition()
+        animatorStorage.onComposition()
+        hapticFeedbackStorage.onComposition()
+        layoutProviderStorage.onComposition()
+        timerStorage.onComposition()
+        visibilityActionTracker.onComposition()
+    }
+    rootLocalComponent.triggerStorage.onComposition()
+    onPlatformComposition()
+}
+
+@Suppress("ComposableNaming")
+@Composable
+internal expect fun DivViewContext.onPlatformComposition()

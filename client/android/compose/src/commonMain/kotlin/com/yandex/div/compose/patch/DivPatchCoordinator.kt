@@ -1,8 +1,5 @@
 package com.yandex.div.compose.patch
 
-import android.view.View
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -41,7 +38,6 @@ internal class DivPatchCoordinator(
     private val rootLocalComponent: Lazy<DivLocalComponent>,
     private val states: MutableState<List<DivData.State>>,
     private val visibilityTransitionStorage: VisibilityTransitionStorage,
-    private val layoutObserver: PatchLayoutObserver<View>
 ) {
     var revision: Long by mutableLongStateOf(0L)
         private set
@@ -111,18 +107,6 @@ internal class DivPatchCoordinator(
                 source = DivActionSource.PATCH
             )
             completion.onComplete()
-        }
-    }
-
-    @Suppress("ComposableNaming")
-    @Composable
-    fun onComposition(host: View) {
-        val revision = revision
-        if (revision == 0L) return
-
-        DisposableEffect(this, revision, host) {
-            val handle = layoutObserver.observe(host) { onLayoutApplied(revision) }
-            onDispose(handle::close)
         }
     }
 }

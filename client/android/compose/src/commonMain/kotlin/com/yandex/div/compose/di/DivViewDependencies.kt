@@ -12,6 +12,7 @@ import com.yandex.div.compose.images.ImageStateStorage
 import com.yandex.div.compose.layoutprovider.LayoutProviderStorage
 import com.yandex.div.compose.observer.DivComponentObserver
 import com.yandex.div.compose.pager.DivPagerStateStorage
+import com.yandex.div.compose.patch.DivPatchCoordinator
 import com.yandex.div.compose.scroll.ScrollTargetStorage
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.text.LabelTextStorage
@@ -35,6 +36,7 @@ internal interface DivViewDependencies : DivContextDependencies, DivViewPlatform
     val labelTextStorage: LabelTextStorage
     val layoutProviderStorage: LayoutProviderStorage
     val pagerStateStorage: DivPagerStateStorage
+    val patchCoordinator: DivPatchCoordinator
     val rootFocusBindingStorage: RootFocusBindingStorage
     val scrollTargetStorage: ScrollTargetStorage
     val states: MutableState<List<DivData.State>>
