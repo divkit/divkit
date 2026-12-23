@@ -6,8 +6,11 @@ import com.yandex.div.compose.di.DivConfigurationModule
 import com.yandex.div.compose.di.DivContextComponent
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.compose.internal.DivDebugFeatures
+import com.yandex.div.compose.patch.DivPatcher
 import com.yandex.div.compose.tooltips.DivTooltipController
+import com.yandex.div.core.annotations.ExperimentalApi
 import com.yandex.div.core.annotations.InternalApi
+import com.yandex.div.model.DivData
 import dev.zacsweers.metro.createGraphFactory
 
 public actual class DivContext private actual constructor(
@@ -37,8 +40,16 @@ public actual class DivContext private actual constructor(
     public actual val debugFeatures: DivDebugFeatures
         get() = component.debugFeatures
 
+    @ExperimentalApi
+    public actual val patcher: DivPatcher
+        get() = component.patcher
+
     public actual val tooltipController: DivTooltipController
         get() = component.tooltipController
+
+    public actual fun clearViewContext(data: DivData) {
+        component.viewContextStorage.remove(data)
+    }
 }
 
 private fun createComponent(

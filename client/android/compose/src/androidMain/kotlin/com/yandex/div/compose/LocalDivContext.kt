@@ -9,8 +9,8 @@ import androidx.compose.ui.platform.LocalContext
  * Android bridge for the renderer's context access. Reuses the platform local's key instead of
  * introducing a computed local, so reads perform a single lookup and follow nested providers.
  */
-internal object LocalDivContext {
-    val current: DivContext
+internal actual object LocalDivContext {
+    actual val current: DivContext
         @Composable
         @ReadOnlyComposable
         inline get() {
@@ -18,5 +18,5 @@ internal object LocalDivContext {
                 ?: error("DivContext not provided. Supply it through LocalContext or use DivViewHost.")
         }
 
-    infix fun provides(context: DivContext): ProvidedValue<*> = LocalContext provides context
+    actual infix fun provides(context: DivContext): ProvidedValue<*> = LocalContext provides context
 }

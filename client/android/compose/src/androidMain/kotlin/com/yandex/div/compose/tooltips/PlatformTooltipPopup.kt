@@ -10,7 +10,7 @@ import com.yandex.div.compose.utils.DivPopup
 import com.yandex.div.render.common.tooltip.TouchEventDispatcher
 
 @Composable
-internal fun PlatformTooltipPopup(
+internal actual fun PlatformTooltipPopup(
     positionProvider: PopupPositionProvider,
     isModal: Boolean,
     closeByTapOutside: Boolean,
@@ -19,7 +19,11 @@ internal fun PlatformTooltipPopup(
 ) {
     val underlyingView = LocalView.current.rootView
     val touchInput = remember(underlyingView, isModal) {
-        if (isModal) null else androidTooltipInput(TouchEventDispatcher { underlyingView }::dispatch)
+        if (isModal) {
+            null
+        } else {
+            androidTooltipInput(TouchEventDispatcher { underlyingView }::dispatch)
+        }
     }
 
     DivPopup(

@@ -64,7 +64,7 @@ public actual class DivContext private actual constructor(
      * Applies patches to this context's cards.
      */
     @ExperimentalApi
-    public val patcher: DivPatcher
+    public actual val patcher: DivPatcher
         get() = component.patcher
 
     public actual val tooltipController: DivTooltipController
@@ -126,7 +126,7 @@ public actual class DivContext private actual constructor(
      * Must be called only when there is no active [DivView] that uses given [data] in this
      * [DivContext].
      */
-    public fun clearViewContext(data: DivData) {
+    public actual fun clearViewContext(data: DivData) {
         component.asyncViewBindingStorage.invalidate(data)
         component.viewContextStorage.remove(data)
     }

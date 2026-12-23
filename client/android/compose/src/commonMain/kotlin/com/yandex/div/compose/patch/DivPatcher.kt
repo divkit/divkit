@@ -1,6 +1,5 @@
 package com.yandex.div.compose.patch
 
-import com.yandex.div.compose.DivView
 import com.yandex.div.compose.context.DivViewContextFactory
 import com.yandex.div.compose.di.DivContextScope
 import com.yandex.div.compose.di.Names
@@ -13,7 +12,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 
-/** Applies patches to layouts rendered by [DivView]. */
+/**
+ * Applies patches to layouts.
+ */
 @ExperimentalApi
 @DivContextScope
 @Inject
