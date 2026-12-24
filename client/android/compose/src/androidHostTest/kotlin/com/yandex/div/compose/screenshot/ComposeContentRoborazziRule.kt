@@ -145,7 +145,7 @@ class ComposeContentRoborazziRule(failOnError: Boolean = true) : TestRule {
         target: SemanticsNodeInteraction? = null,
         roborazziOptions: RoborazziOptions = provideRoborazziContext().options,
     ) {
-        val file = File("src/test/screenshots/$fileName.webp")
+        val file = File("src/androidHostTest/screenshots/$fileName.webp")
         file.parentFile?.mkdirs()
 
         val node = target ?: let {

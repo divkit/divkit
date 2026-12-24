@@ -33,7 +33,8 @@ import kotlin.test.Test
  *
  * Use `-PdivkitTestFilter=div-text/font_weight.json` to select a single scenario.
  *
- * Goldens are stored in `src/test/screenshots/` and committed to the repository.
+ * Goldens are stored in `src/androidHostTest/screenshots/RoborazziScreenshotTest/`
+ * and committed to the repository.
  */
 @Config(sdk = [35], qualifiers = "w360dp-h728dp-xxhdpi")
 @Category(ScreenshotTests::class)
@@ -58,7 +59,7 @@ class RoborazziScreenshotTest(
         contentRule.run {
             setContent(configuration)
             waitForIdle()
-            captureScreenshot(configuration.name)
+            captureScreenshot("RoborazziScreenshotTest/${configuration.name}")
         }
     }
 

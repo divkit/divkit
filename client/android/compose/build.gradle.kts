@@ -172,7 +172,7 @@ tasks.register<Detekt>("detektMetrics") {
 }
 
 roborazzi {
-    outputDir = file("src/test/screenshots")
+    outputDir = file("src/androidHostTest/screenshots")
 }
 
 tasks.withType<Test>().configureEach {

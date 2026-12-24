@@ -66,7 +66,7 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * Use `-PdivkitTestFilter=div-action/base.json` to select a single scenario.
  *
- * Goldens are stored in `src/test/screenshots/interactive/`.
+ * Goldens are stored in `src/androidHostTest/screenshots/RoborazziInteractiveScreenshotTest/`.
  */
 @Category(ScreenshotTests::class)
 @Config(sdk = [35], qualifiers = "w360dp-h728dp-xxhdpi")
@@ -280,7 +280,8 @@ class RoborazziInteractiveScreenshotTest(
         )
 
         contentRule.captureScreenshot(
-            fileName = "interactive/${configuration.baseConfiguration.name}/${step.name}",
+            fileName = "RoborazziInteractiveScreenshotTest/" +
+                    "${configuration.baseConfiguration.name}/${step.name}",
             target = when (val target = step.target) {
                 is Target.DivId -> composeRule
                     .onNode(hasTestTag(target.id) and isPlaced(), useUnmergedTree = true)
