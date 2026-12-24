@@ -19,7 +19,7 @@ internal class ScrollableViewPager @JvmOverloads constructor(
 ) : ViewPager2Wrapper(context, attrs), OnInterceptTouchEventListenerHost {
 
     private val pagerRecyclerView = requireNotNull(getRecyclerView())
-    private val smoothScrollController = TabsSmoothScrollController(viewPager, pagerRecyclerView)
+    private val smoothScrollController = TabsSmoothScrollController(this, viewPager, pagerRecyclerView)
     private val swipeController = TabsSwipeController(
         this, viewPager, pagerRecyclerView, smoothScrollController,
     )
@@ -30,6 +30,7 @@ internal class ScrollableViewPager @JvmOverloads constructor(
     var adapter: RecyclerView.Adapter<*>?
         get() = viewPager.adapter
         set(value) {
+            smoothScrollController.clearPendingInstantTarget()
             viewPager.adapter = value
             pageChangeCallback.resetSelection(viewPager.currentItem)
         }

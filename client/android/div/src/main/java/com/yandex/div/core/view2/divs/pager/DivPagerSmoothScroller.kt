@@ -19,6 +19,7 @@ internal class DivPagerSmoothScroller(
     private val viewPager: ViewPager2,
     private val recyclerView: RecyclerView,
     private val shouldAnimateDefaultScroll: (Int) -> Boolean = { true },
+    private val setCurrentItem: (Int, Boolean) -> Unit = viewPager::setCurrentItem,
 ) {
     private var virtualItemCount = 0
     private var currentFakeDrag: FakeDrag? = null
@@ -89,7 +90,7 @@ internal class DivPagerSmoothScroller(
             currentFakeDrag = drag
             drag.start()
         } else {
-            viewPager.setCurrentItem(
+            setCurrentItem(
                 request.index, request.duration == null && shouldAnimateDefaultScroll(request.index),
             )
         }
@@ -119,7 +120,7 @@ internal class DivPagerSmoothScroller(
         }
         recyclerView.stopScroll()
         if (snapToPage) {
-            viewPager.setCurrentItem(index, false)
+            setCurrentItem(index, false)
         }
         if (completed) {
             normalizeInfinitePosition()

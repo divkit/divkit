@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -284,6 +285,90 @@ class ScrollableViewPagerTest {
     }
 
     @Test
+    fun `last request wins when replacing an instant selection before layout`() {
+        withAttachedPager {
+            val pager = viewPager.viewPager
+            val pages = requireNotNull(viewPager.getRecyclerView())
+            val layoutManager = pages.layoutManager as LinearLayoutManager
+            val looper = shadowOf(Looper.getMainLooper())
+            viewPager.adapter = PagesAdapter()
+            pager.setCurrentItem(1, false)
+            looper.idleFor(Duration.ofMillis(500))
+            assertEquals(1, layoutManager.findFirstCompletelyVisibleItemPosition())
+
+            viewPager.scrollToItem(2, duration = null)
+            assertEquals(ViewPager2.SCROLL_STATE_SETTLING, pager.scrollState)
+            viewPager.scrollToItem(3, duration = null)
+            assertEquals(3, pager.currentItem)
+            assertFalse(layoutManager.isSmoothScrolling)
+            viewPager.scrollToItem(2, duration = null)
+            looper.idleFor(Duration.ofSeconds(2))
+
+            assertEquals(2, pager.currentItem)
+            assertEquals(2, layoutManager.findFirstCompletelyVisibleItemPosition())
+            assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
+
+            viewPager.scrollToItem(3, duration = null)
+
+            assertEquals(ViewPager2.SCROLL_STATE_SETTLING, pager.scrollState)
+            assertTrue(layoutManager.isSmoothScrolling)
+        }
+    }
+
+    @Test
+    fun `default request replaces an instant selection after reattach`() = withAttachedPager {
+        val pager = viewPager.viewPager
+        val layoutManager = requireNotNull(viewPager.getRecyclerView()).layoutManager as LinearLayoutManager
+        val looper = shadowOf(Looper.getMainLooper())
+        viewPager.adapter = PagesAdapter()
+        pager.setCurrentItem(1, false)
+        looper.idleFor(Duration.ofMillis(500))
+        assertEquals(1, layoutManager.findFirstCompletelyVisibleItemPosition())
+
+        viewPager.scrollToItem(2, duration = null)
+        viewPager.scrollToItem(3, duration = null)
+        assertEquals(3, pager.currentItem)
+        assertFalse(layoutManager.isSmoothScrolling)
+        val parent = viewPager.parent as ViewGroup
+        parent.removeView(viewPager)
+        parent.addView(viewPager)
+
+        viewPager.scrollToItem(2, duration = null)
+
+        assertFalse(layoutManager.isSmoothScrolling)
+        looper.idleFor(Duration.ofSeconds(2))
+        assertEquals(2, pager.currentItem)
+        assertEquals(2, layoutManager.findFirstCompletelyVisibleItemPosition())
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
+
+        viewPager.scrollToItem(3, duration = null)
+
+        assertTrue(layoutManager.isSmoothScrolling)
+    }
+
+    @Test
+    fun `default request animates after native selection supersedes an instant selection`() = withAttachedPager {
+        val pager = viewPager.viewPager
+        val layoutManager = requireNotNull(viewPager.getRecyclerView()).layoutManager as LinearLayoutManager
+        val looper = shadowOf(Looper.getMainLooper())
+        viewPager.adapter = PagesAdapter()
+        pager.setCurrentItem(1, false)
+        looper.idleFor(Duration.ofMillis(500))
+        assertEquals(1, layoutManager.findFirstCompletelyVisibleItemPosition())
+
+        viewPager.scrollToItem(3, duration = 0)
+        pager.setCurrentItem(2, false)
+        looper.idleFor(Duration.ofMillis(500))
+        assertEquals(2, pager.currentItem)
+        assertEquals(2, layoutManager.findFirstCompletelyVisibleItemPosition())
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
+
+        viewPager.scrollToItem(3, duration = null)
+
+        assertTrue(layoutManager.isSmoothScrolling)
+    }
+
+    @Test
     fun `cancel prevents a default long jump from scrolling a replacement adapter`() = withAttachedPager {
         viewPager.adapter = PagesAdapter()
         layoutPager()
@@ -310,6 +395,55 @@ class ScrollableViewPagerTest {
 
         assertEquals(ViewPager2.SCROLL_STATE_IDLE, viewPager.viewPager.scrollState)
         assertEquals(8, viewPager.currentItem)
+    }
+
+    @Test
+    fun `default request replaces a queued instant selection before layout`() = withAttachedPager {
+        val pager = viewPager.viewPager
+        val layoutManager = requireNotNull(viewPager.getRecyclerView()).layoutManager as LinearLayoutManager
+        val looper = shadowOf(Looper.getMainLooper())
+        viewPager.adapter = PagesAdapter()
+        looper.idleFor(Duration.ofMillis(500))
+
+        viewPager.scrollToItem(1, duration = 200)
+        viewPager.scrollToItem(8, duration = null)
+        looper.runOneTask()
+        assertEquals(8, pager.currentItem)
+        assertEquals(0, layoutManager.findFirstCompletelyVisibleItemPosition())
+
+        viewPager.scrollToItem(7, duration = null)
+        assertFalse(layoutManager.isSmoothScrolling)
+        looper.idleFor(Duration.ofSeconds(2))
+
+        assertEquals(7, pager.currentItem)
+        assertEquals(7, layoutManager.findFirstCompletelyVisibleItemPosition())
+        assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
+    }
+
+    @Test
+    fun `default request animates after cancelling an instant selection`() {
+        viewPager.adapter = PagesAdapter()
+        layoutPager()
+        viewPager.scrollToItem(8, duration = 0)
+
+        viewPager.cancelScroll()
+        layoutPager()
+        viewPager.scrollToItem(7, duration = null)
+
+        assertEquals(ViewPager2.SCROLL_STATE_SETTLING, viewPager.viewPager.scrollState)
+    }
+
+    @Test
+    fun `default request animates after replacing adapter with pending selection`() {
+        viewPager.adapter = PagesAdapter()
+        layoutPager()
+        viewPager.scrollToItem(8, duration = 0)
+
+        viewPager.adapter = PagesAdapter()
+        layoutPager()
+        viewPager.scrollToItem(1, duration = null)
+
+        assertEquals(ViewPager2.SCROLL_STATE_SETTLING, viewPager.viewPager.scrollState)
     }
 
     private fun withAttachedPager(block: () -> Unit) {
