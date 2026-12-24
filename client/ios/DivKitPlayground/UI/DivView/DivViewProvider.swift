@@ -14,7 +14,7 @@ final class DivViewProvider {
 
   @MainActor
   init(
-    layoutDirection: UIUserInterfaceLayoutDirection = .system,
+    layoutDirection: UIUserInterfaceLayoutDirection,
     colorScheme: ColorScheme
   ) {
     self.layoutDirection = layoutDirection

@@ -17,7 +17,7 @@ enum AppComponents {
 
   @MainActor
   static func makeDivKitComponents(
-    layoutDirection: UserInterfaceLayoutDirection = .system,
+    layoutDirection: UserInterfaceLayoutDirection? = nil,
     reporter: DivReporter = PlaygroundReporter(),
     urlHandler: DivUrlHandler = DivUrlHandlerDelegate { _, _ in },
     variableStorage: DivVariableStorage? = nil
@@ -72,7 +72,7 @@ enum AppComponents {
       fontProvider: fontProvider,
       imageHolderFactory: holderFactory
         .withInMemoryCache(imageCountLimit: 20),
-      layoutDirection: layoutDirection,
+      layoutDirection: layoutDirection ?? .system,
       patchProvider: PlaygroundPatchProvider(requestPerformer: requestPerformer),
       reporter: reporter,
       resourcesPreloader: DivDataResourcesPreloader(resourceRequester: cachedRequester),
