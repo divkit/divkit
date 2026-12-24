@@ -351,9 +351,15 @@ open class EllipsizedTextView @JvmOverloads constructor(
             fittedSymbols = fittedSymbols,
         ) { end -> !text.splitsReplacementSpan(end) }
 
-        val stringBuilder = SpannableStringBuilder(text, 0, safeFittedSymbols)
-        stringBuilder.append(ellipsis)
-        return stringBuilder
+        val candidate = SpannableStringBuilder(text, 0, safeFittedSymbols).append(ellipsis)
+        if (ellipsisLocation == TruncateAt.END) {
+            val width = availableWidth()
+            val candidateLayout = layoutEndText(candidate, width)
+            if (!candidateLayout.fits(maxLines, width)) {
+                return ellipsizeEnd(text) ?: candidate
+            }
+        }
+        return candidate
     }
 
     private fun ellipsizeEnd(text: CharSequence): CharSequence? {
@@ -364,9 +370,7 @@ open class EllipsizedTextView @JvmOverloads constructor(
         val sourceLayout = layoutEndText(text, width)
         untruncatedLayout = sourceLayout
         val lastLine = minOf(maxLines, sourceLayout.lineCount) - 1
-        val fits = sourceLayout.lineCount <= maxLines &&
-            (0 until sourceLayout.lineCount).all { sourceLayout.getLineMax(it) <= width }
-        if (fits) {
+        if (sourceLayout.fits(maxLines, width)) {
             return text
         }
         val lineStart = sourceLayout.getLineStart(lastLine)
@@ -387,6 +391,10 @@ open class EllipsizedTextView @JvmOverloads constructor(
         } ?: return null
         isRemeasureNeeded = true
         return truncatedEndText(text, offset, sourceLayout, lastLine, width)
+    }
+
+    private fun Layout.fits(maxLines: Int, width: Int): Boolean {
+        return lineCount <= maxLines && (0 until lineCount).all { getLineMax(it) <= width }
     }
 
     private fun ellipsisFits(width: Int): Boolean {
