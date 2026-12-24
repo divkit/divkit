@@ -27,7 +27,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.utils.applyIf
-import com.yandex.div.compose.views.DivBlockView
 import com.yandex.div.compose.views.DivVisibilityState
 import com.yandex.div.compose.views.transition.BindStateChangeSnapshots
 import com.yandex.div.compose.views.transition.LocalStateChangeTransitionContext
@@ -38,7 +37,6 @@ import com.yandex.div.compose.views.transition.StateChangeTransitionScene
 import com.yandex.div.compose.views.transition.StateChangeTransitionScope
 import com.yandex.div.compose.views.transition.StateChangeTransitionState
 import com.yandex.div.compose.views.transition.visibleStateTransitionIds
-import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivState
 import com.yandex.div.model.DivTransitionTrigger
@@ -52,23 +50,6 @@ internal class StateChangeSceneState(
     val contentAlignment: @Composable () -> Alignment = { Alignment.TopStart },
     val content: @Composable () -> Unit,
 )
-
-@Composable
-internal fun rememberSceneState(
-    parentPath: DivStatePath,
-    divId: String,
-    state: DivState.State,
-): StateChangeSceneState = remember(parentPath, divId, state) {
-    StateChangeSceneState(
-        key = state.stateId,
-        div = state.div,
-        contentAlignment = { state.observedContentAlignment() },
-    ) {
-        WithStatePath(parentPath, divId, state) {
-            state.div?.let { DivBlockView(it) }
-        }
-    }
-}
 
 @Composable
 internal fun TransitioningStateContent(

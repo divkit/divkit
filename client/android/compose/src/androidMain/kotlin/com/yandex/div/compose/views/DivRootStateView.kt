@@ -1,4 +1,4 @@
-package com.yandex.div.compose
+package com.yandex.div.compose.views
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -14,9 +14,6 @@ import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.state.WithRootStatePath
 import com.yandex.div.compose.tooltips.TooltipsHost
-import com.yandex.div.compose.views.DivBlockView
-import com.yandex.div.compose.views.DivVisibilityState
-import com.yandex.div.compose.views.observeDivVisibility
 import com.yandex.div.compose.views.state.StateChangeSceneState
 import com.yandex.div.compose.views.state.TransitioningStateContent
 import com.yandex.div.model.DivData

@@ -3,7 +3,7 @@ package com.yandex.div.compose.views.image
 import androidx.compose.runtime.Composable
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.images.observedContentScale
-import com.yandex.div.compose.images.transformations.observedImageFilters
+import com.yandex.div.compose.images.observedImageFilters
 import com.yandex.div.compose.utils.createColorFilter
 import com.yandex.div.compose.utils.observedAlignment
 import com.yandex.div.model.DivImage

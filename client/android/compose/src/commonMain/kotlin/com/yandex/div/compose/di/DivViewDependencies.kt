@@ -32,6 +32,7 @@ internal interface DivViewDependencies : DivContextDependencies, DivViewPlatform
     val componentObserver: DivComponentObserver
     val compositionKeyStorage: CompositionKeyStorage
     val coroutineScopeProvider: DivViewCoroutineScopeProvider
+    val data: DivData
     val focusBindingStorage: FocusBindingStorage
     val imageStateStorage: ImageStateStorage
     val labelTextStorage: LabelTextStorage

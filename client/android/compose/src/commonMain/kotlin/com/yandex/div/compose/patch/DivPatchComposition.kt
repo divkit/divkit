@@ -1,14 +1,13 @@
 package com.yandex.div.compose.patch
 
-import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 
 @Suppress("ComposableNaming")
 @Composable
-internal fun DivPatchCoordinator.onComposition(
-    host: View,
-    layoutObserver: PatchLayoutObserver<View>,
+internal fun <Host> DivPatchCoordinator.onComposition(
+    host: Host,
+    layoutObserver: PatchLayoutObserver<Host>,
 ) {
     val revision = revision
     if (revision == 0L) return

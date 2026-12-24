@@ -141,6 +141,8 @@ internal val LocalDivViewContext = staticCompositionLocalOf<DivViewContext> {
 internal fun DivViewContext.onComposition() {
     DisposableEffect(this) {
         enterComposition()
+        // The card stays addressable by id until its context is cleared.
+        component.viewContextStorage.onComposed(this@onComposition)
         onDispose(::leaveComposition)
     }
 

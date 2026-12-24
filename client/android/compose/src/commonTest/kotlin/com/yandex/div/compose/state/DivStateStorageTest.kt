@@ -1,7 +1,6 @@
 package com.yandex.div.compose.state
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.compose.createStateStorage
+import com.yandex.div.compose.context.DivViewContextStorage
 import com.yandex.div.compose.tooltips.tooltipStateNamespace
 import com.yandex.div.core.state.DivStatePath
 import com.yandex.div.model.DivData
@@ -9,12 +8,10 @@ import com.yandex.div.test.model.action
 import com.yandex.div.test.model.data
 import com.yandex.div.test.model.state
 import com.yandex.div.test.model.text
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-@RunWith(AndroidJUnit4::class)
 class DivStateStorageTest {
     private val cardData = data(text(text = "Card"))
     private val rootPath = DivStatePath.fromState(0L)
@@ -22,7 +19,7 @@ class DivStateStorageTest {
         DivData.State(div = text(text = "Root 0"), stateId = 0),
         DivData.State(div = text(text = "Root 1"), stateId = 1),
     )
-    private val storage = createStateStorage(cardData)
+    private val storage = createStorage()
 
     @Test
     fun `setActiveState invokes a bound variable setter`() {
@@ -100,14 +97,14 @@ class DivStateStorageTest {
     fun `temporary state is not available to a new storage of the same card`() {
         storage.setActiveState(DivStatePath.parse("0/menu/main"))
 
-        assertNull(createStateStorage(cardData).getActiveState(rootPath, "menu"))
+        assertNull(createStorage().getActiveState(rootPath, "menu"))
     }
 
     @Test
     fun `temporary root state is not active in a new storage of the same card`() {
         storage.setActiveState(DivStatePath.parse("1"))
 
-        assertEquals(0L, createStateStorage(cardData).getActiveRootState(rootStates)?.stateId)
+        assertEquals(0L, createStorage().getActiveRootState(rootStates)?.stateId)
     }
 
     @Test
@@ -148,4 +145,6 @@ class DivStateStorageTest {
         storage.setActiveState(DivStatePath.parse("0/menu/details"))
         assertEquals("details", storage.getActiveState(rootPath, "menu"))
     }
+
+    private fun createStorage() = DivStateStorage(cardData, DivViewContextStorage())
 }

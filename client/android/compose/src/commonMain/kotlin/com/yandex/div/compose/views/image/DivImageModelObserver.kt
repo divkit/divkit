@@ -18,10 +18,10 @@ import com.yandex.div.compose.images.ImagePreview
 import com.yandex.div.compose.images.ImageRequestParams
 import com.yandex.div.compose.images.ImageState
 import com.yandex.div.compose.images.isValidImageUrl
+import com.yandex.div.compose.images.observedFallbackTransformations
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
 import com.yandex.div.compose.images.rememberState
-import com.yandex.div.compose.images.transformations.observedFallbackTransformations
 import com.yandex.div.model.DivBase
 import com.yandex.div.model.DivImage
 import com.yandex.div.model.DivSize

@@ -13,10 +13,10 @@ import com.yandex.div.compose.expressions.observedFloatValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.images.drawFilteredImage
 import com.yandex.div.compose.images.observedContentScale
+import com.yandex.div.compose.images.observedImageFilters
+import com.yandex.div.compose.images.observedImageRequestParams
 import com.yandex.div.compose.images.rememberImageRequest
 import com.yandex.div.compose.images.rememberNetworkRestoringImagePainter
-import com.yandex.div.compose.images.transformations.observedImageFilters
-import com.yandex.div.compose.images.transformations.observedImageRequestParams
 import com.yandex.div.compose.utils.observedAlignment
 import com.yandex.div.model.DivImageBackground
 import kotlin.math.roundToInt

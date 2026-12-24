@@ -23,7 +23,6 @@ internal interface DivViewComponent : DivViewDependencies {
 
     val cardVariableController: DivCardVariableController
     val collectionItemScopeStorage: CollectionItemScopeStorage
-    val data: DivData
     val hapticFeedbackStorage: HapticFeedbackStorage
     val histogramReporter: DivViewHistogramReporter
     val localComponentStorage: DivLocalComponentStorage

@@ -1,4 +1,4 @@
-package com.yandex.div.compose.images.transformations
+package com.yandex.div.compose.images
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,7 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.transform.Transformation
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.compose.images.ImageFilters
+import com.yandex.div.compose.images.transformations.TransformationFactory
 import com.yandex.div.compose.mockLocalComponent
 import com.yandex.div.compose.setContentWithDivContext
 import com.yandex.div.test.model.rtlMirrorFilter
@@ -28,7 +28,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @RunWith(AndroidJUnit4::class)
-class DivFilterUtilsTest {
+class ImageFiltersTest {
 
     @get:Rule
     val composeRule = createComposeRule()

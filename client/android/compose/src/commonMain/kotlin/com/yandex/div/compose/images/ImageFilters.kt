@@ -1,5 +1,6 @@
 package com.yandex.div.compose.images
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -12,10 +13,9 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.yandex.div.model.DivBlur
-import com.yandex.div.model.DivFilter
+import coil3.transform.Transformation
+import com.yandex.div.core.type.Url
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 /**
  * Filters of a DivKit image that are applied while the image is drawn.
@@ -37,35 +37,12 @@ internal data class ImageFilters(
     }
 }
 
-/**
- * Combines the DivKit filters of an image into the filters applied while the image is drawn.
- * [blurRadius] returns the radius of a blur in dp.
- *
- * Several blurs are combined into one with the radius of the root of the sum of their squared
- * radii, and each `rtl_mirror` flips the image again when [isRtl].
- */
-internal inline fun List<DivFilter>?.toImageFilters(
-    isRtl: Boolean,
-    blurRadius: (DivBlur) -> Int,
-): ImageFilters {
-    if (isNullOrEmpty()) {
-        return ImageFilters.None
-    }
+@Composable
+internal fun ImageFilters.observedImageRequestParams(url: Url): ImageRequestParams =
+    ImageRequestParams(data = url, transformations = observedFallbackTransformations())
 
-    var squaredBlurRadius = 0f
-    var mirror = false
-    forEach { filter ->
-        when (filter) {
-            is DivFilter.Blur -> {
-                val radius = blurRadius(filter.value).toFloat()
-                squaredBlurRadius += radius * radius
-            }
-
-            is DivFilter.RtlMirror -> mirror = mirror != isRtl
-        }
-    }
-    return ImageFilters(blurRadius = sqrt(squaredBlurRadius).dp, mirror = mirror)
-}
+@Composable
+internal expect fun ImageFilters.observedFallbackTransformations(): List<Transformation>
 
 /**
  * Returns whether the platform can blur a graphics layer. Android supports it since API 31.

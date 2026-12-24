@@ -97,7 +97,9 @@ private fun StateContent(
         }
         .observeDivVisibility(boundaryVisibility)
         .padding(data.paddings)
-    val transitionsEnabled = data.transitionAnimationSelector.observedValue().allowsStateChange()
+    val selector = data.transitionAnimationSelector.observedValue()
+    val transitionsEnabled = selector == DivTransitionSelector.STATE_CHANGE ||
+        selector == DivTransitionSelector.ANY_CHANGE
     val animationsEnabled = component.animationConfiguration.isEnabledAsState()
     val committedState = transitionContentState.committedState
     val transitionsAvailable = transitionsEnabled && animationsEnabled
@@ -139,7 +141,26 @@ private fun StateContent(
 }
 
 @Composable
-internal fun DivState.State.observedContentAlignment(): Alignment {
+private fun rememberSceneState(
+    parentPath: DivStatePath,
+    divId: String,
+    state: DivState.State,
+): StateChangeSceneState {
+    return remember(parentPath, divId, state) {
+        StateChangeSceneState(
+            key = state.stateId,
+            div = state.div,
+            contentAlignment = { state.observedContentAlignment() },
+        ) {
+            WithStatePath(parentPath, divId, state) {
+                state.div?.let { DivBlockView(it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DivState.State.observedContentAlignment(): Alignment {
     val stateData = div?.value()
     return toAlignment(
         stateData?.alignmentHorizontal.observedValue(DivAlignmentHorizontal.START),
@@ -162,9 +183,7 @@ private fun RegularStateContent(
     ) {
         WithStatePath(parentPath, divId, activeState) {
             CompositionLocalProvider(
-                LocalStateChangeTransitionContext provides transitionContext.copy(
-                    scope = null,
-                )
+                LocalStateChangeTransitionContext provides transitionContext.copy(scope = null)
             ) {
                 activeState.div?.let { DivBlockView(it) }
             }
@@ -231,7 +250,7 @@ private fun ResolveDivState(
 }
 
 @Composable
-internal fun WithStatePath(
+private fun WithStatePath(
     parentPath: DivStatePath,
     divId: String,
     state: DivState.State,
@@ -245,10 +264,6 @@ internal fun WithStatePath(
     CompositionLocalProvider(LocalDivStatePath provides childPath) {
         content()
     }
-}
-
-private fun DivTransitionSelector.allowsStateChange(): Boolean {
-    return this == DivTransitionSelector.STATE_CHANGE || this == DivTransitionSelector.ANY_CHANGE
 }
 
 @Composable

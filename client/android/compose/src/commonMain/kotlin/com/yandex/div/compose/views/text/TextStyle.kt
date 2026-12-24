@@ -20,7 +20,6 @@ import com.yandex.div.compose.utils.observeShadow
 import com.yandex.div.model.DivAlignmentHorizontal
 import com.yandex.div.model.DivSizeUnit
 import com.yandex.div.model.DivText
-import kotlin.math.nextDown
 
 @Immutable
 internal data class ObservedTextMetrics(
@@ -109,5 +108,10 @@ internal fun DivText.observeFocusedTextStyle(
 internal fun exactLineHeight(lineHeightPx: Float, fontSizePx: Float): TextUnit {
     val multiplier = lineHeightPx / fontSizePx
     // Prevent rounding from adding a pixel when Compose applies ceil(lineHeight).
-    return if (multiplier * fontSizePx > lineHeightPx) multiplier.nextDown().em else multiplier.em
+    return if (multiplier * fontSizePx > lineHeightPx) {
+        // For a positive multiplier, the preceding bit pattern is the next smaller Float.
+        Float.fromBits(multiplier.toBits() - 1).em
+    } else {
+        multiplier.em
+    }
 }

@@ -6,7 +6,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import com.yandex.div.compose.context.LocalDivViewContext
+import com.yandex.div.compose.di.LocalComponent
 
 /**
  * Top-level composable that renders all currently shown [TooltipPopup]s for the
@@ -14,7 +14,7 @@ import com.yandex.div.compose.context.LocalDivViewContext
  */
 @Composable
 internal fun TooltipsHost() {
-    val component = LocalDivViewContext.current.component
+    val component = LocalComponent.current
     val tooltipController = component.tooltipController
     val cardId = component.data.logId
     val tooltipStateStorage = component.tooltipStateStorage
