@@ -6,6 +6,7 @@ import com.yandex.div.compose.DivConfiguration
 import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.actionData
+import com.yandex.div.compose.getViewContext
 import com.yandex.div.model.DivAction
 import com.yandex.div.runtime.expression.evaluate
 import com.yandex.div.runtime.variable.DivVariableController

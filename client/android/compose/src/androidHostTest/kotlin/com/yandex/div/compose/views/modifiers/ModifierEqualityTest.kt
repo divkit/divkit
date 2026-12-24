@@ -19,6 +19,7 @@ import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.expressions.observedValue
+import com.yandex.div.compose.getViewContext
 import com.yandex.div.compose.state.WithRootStatePath
 import com.yandex.div.compose.utils.observeInsets
 import com.yandex.div.compose.views.DivBlockLayoutParams

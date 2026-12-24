@@ -9,6 +9,7 @@ import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.custom.DivCustomViewFactory
 import com.yandex.div.compose.divConfiguration
+import com.yandex.div.compose.getViewContext
 import com.yandex.div.model.DivPatch
 import com.yandex.div.test.model.change
 import com.yandex.div.test.model.container

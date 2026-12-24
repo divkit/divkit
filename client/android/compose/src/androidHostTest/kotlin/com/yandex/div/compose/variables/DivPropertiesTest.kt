@@ -20,6 +20,7 @@ import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.context.LocalDivViewContext
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.divConfiguration
+import com.yandex.div.compose.getViewContext
 import com.yandex.div.compose.setContent
 import com.yandex.div.model.DivData
 import com.yandex.div.model.DivEvaluableType

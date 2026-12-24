@@ -4,8 +4,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.annotation.MainThread
 import androidx.annotation.VisibleForTesting
-import com.yandex.div.compose.context.DivViewContext
-import com.yandex.div.compose.context.PreparedViewContext
 import com.yandex.div.compose.di.DivConfigurationModule
 import com.yandex.div.compose.di.DivContextComponent
 import com.yandex.div.compose.internal.DivDebugConfiguration
@@ -129,13 +127,6 @@ public actual class DivContext private actual constructor(
     public actual fun clearViewContext(data: DivData) {
         component.asyncViewBindingStorage.invalidate(data)
         component.viewContextStorage.remove(data)
-    }
-
-    internal fun getViewContext(
-        data: DivData,
-        prepared: PreparedViewContext? = null,
-    ): DivViewContext {
-        return component.viewContextFactory.getOrCreate(data, prepared)
     }
 }
 

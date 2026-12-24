@@ -12,7 +12,13 @@ import androidx.compose.ui.platform.PlatformTextInputSession
 import android.view.KeyEvent as AndroidKeyEvent
 
 @OptIn(ExperimentalComposeUiApi::class)
-internal class EnterInputInterceptor(
+internal actual fun createEnterInputInterceptor(
+    signedDecimal: Boolean,
+    onMultilineEnter: (() -> Boolean)?,
+): PlatformTextInputInterceptor = EnterInputInterceptor(signedDecimal, onMultilineEnter)
+
+@OptIn(ExperimentalComposeUiApi::class)
+private class EnterInputInterceptor(
     private val signedDecimal: Boolean,
     private val onMultilineEnter: (() -> Boolean)?,
 ) : PlatformTextInputInterceptor {

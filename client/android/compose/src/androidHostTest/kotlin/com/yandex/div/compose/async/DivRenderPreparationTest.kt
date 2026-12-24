@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.context.PreparedViewContext
 import com.yandex.div.compose.divConfiguration
+import com.yandex.div.compose.getViewContext
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.core.annotations.InternalApi
 import com.yandex.div.core.json.JsonObject

@@ -1,3 +1,5 @@
+@file:Suppress("INVISIBLE_REFERENCE")
+
 package com.yandex.divkit.demo.div
 
 import android.view.ContextThemeWrapper
@@ -20,6 +22,7 @@ import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.extensions.pinchtozoom.PinchToZoomExtensionHandler
 import com.yandex.div.compose.extensions.shimmer.ShimmerExtensionHandler
 import com.yandex.div.compose.extensions.shine.ShineExtensionHandler
+import com.yandex.div.compose.getViewContext
 import com.yandex.div.compose.lottie.LottieExtensionHandler
 import com.yandex.div.compose.video.viewbased.ViewBasedDivVideoPlayerFactory
 import com.yandex.div.core.annotations.InternalApi
@@ -153,7 +156,7 @@ private fun JsonObject.parser(): DivKitJsonParser {
 
 // The demo uses the same observable root and expression scope as DivView.
 @Composable
-@Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+@Suppress("INVISIBLE_MEMBER")
 private fun ComposeDivContext.needsOuterScroll(data: ComposeData): Boolean {
     val viewContext = getViewContext(data)
     val root = viewContext.activeRootState?.div ?: return false

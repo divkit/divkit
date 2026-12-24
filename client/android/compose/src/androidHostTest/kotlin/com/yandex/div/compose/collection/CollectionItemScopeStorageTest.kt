@@ -5,6 +5,7 @@ import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.divConfiguration
+import com.yandex.div.compose.getViewContext
 import com.yandex.div.compose.patch.copyForPatch
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivBase

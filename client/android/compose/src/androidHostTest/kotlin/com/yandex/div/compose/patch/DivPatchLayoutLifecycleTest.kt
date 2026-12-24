@@ -24,6 +24,7 @@ import com.yandex.div.compose.TestExternalActionHandler
 import com.yandex.div.compose.actionData
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.divConfiguration
+import com.yandex.div.compose.getViewContext
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivData

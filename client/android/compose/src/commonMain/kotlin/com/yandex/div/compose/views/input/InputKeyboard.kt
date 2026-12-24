@@ -68,7 +68,7 @@ internal fun DivInput.rememberInputKeyboard(keyboardType: DivInput.KeyboardType)
     // The interceptor restarts the keyboard session when it changes: it reads the current Enter handling instead.
     val currentOnEnter = rememberUpdatedState(onEnter)
     val interceptor = remember(keyboardType, hasDigitsMask) {
-        EnterInputInterceptor(
+        createEnterInputInterceptor(
             signedDecimal = keyboardType == DivInput.KeyboardType.NUMBER && !hasDigitsMask,
             onMultilineEnter = if (multiline) { { currentOnEnter.value() } } else null,
         )
@@ -77,3 +77,9 @@ internal fun DivInput.rememberInputKeyboard(keyboardType: DivInput.KeyboardType)
         InputKeyboard(options, onKeyboardAction, interceptor, onEnter)
     }
 }
+
+@OptIn(ExperimentalComposeUiApi::class)
+internal expect fun createEnterInputInterceptor(
+    signedDecimal: Boolean,
+    onMultilineEnter: (() -> Boolean)?,
+): PlatformTextInputInterceptor
