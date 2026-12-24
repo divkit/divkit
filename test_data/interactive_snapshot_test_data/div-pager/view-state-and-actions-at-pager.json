@@ -1,0 +1,205 @@
+{
+  "description": "Checks when a pager's ViewState is initialized and how scroll_to uses it. While the parent is gone or the card state has never been active, the pager has no ViewState and scroll_to reports a missing element. Showing the parent initializes ViewState even if the pager itself is still gone. From then on, scroll_to can update the saved page while the pager is hidden or its card state is inactive. Showing the pager or returning to its state displays the saved page.",
+  "platforms": [],
+  "div_data": {
+    "templates": {
+      "two_page_pager": {
+        "type": "pager",
+        "default_item": 0,
+        "layout_mode": {
+          "type": "percentage",
+          "page_width": {
+            "type": "percentage",
+            "value": 100
+          }
+        },
+        "items": [
+          {
+            "type": "text",
+            "text": "Страница 0"
+          },
+          {
+            "type": "text",
+            "text": "Страница 1"
+          }
+        ]
+      }
+    },
+    "card": {
+      "log_id": "scroll_to_hidden_and_inactive",
+      "variables": [
+        {
+          "type": "string",
+          "name": "container_visibility",
+          "value": "gone"
+        },
+        {
+          "type": "string",
+          "name": "pager_visibility",
+          "value": "gone"
+        }
+      ],
+      "states": [
+        {
+          "state_id": 0,
+          "div": {
+            "type": "container",
+            "visibility": "@{container_visibility}",
+            "items": [
+              {
+                "type": "two_page_pager",
+                "id": "photos",
+                "visibility": "@{pager_visibility}"
+              }
+            ]
+          }
+        },
+        {
+          "state_id": 1,
+          "div": {
+            "type": "two_page_pager",
+            "id": "albums"
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_photos_with_hidden_parent",
+        "typed": {
+          "type": "scroll_to",
+          "id": "photos",
+          "destination": { "type": "index", "value": 1 },
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "verify_errors",
+      "errors": ["Element with id 'photos' not found"]
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "show_container",
+        "typed": {
+          "type": "set_variable",
+          "variable_name": "container_visibility",
+          "value": { "type": "string", "value": "visible" }
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_hidden_photos",
+        "typed": {
+          "type": "scroll_to",
+          "id": "photos",
+          "destination": { "type": "index", "value": 1 },
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "show_photos",
+        "typed": {
+          "type": "set_variable",
+          "variable_name": "pager_visibility",
+          "value": { "type": "string", "value": "visible" }
+        }
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "target": { "type": "div_id", "id": "photos" },
+      "name": "photos_page_1"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_albums_before_first_activation",
+        "typed": {
+          "type": "scroll_to",
+          "id": "albums",
+          "destination": { "type": "index", "value": 1 },
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "verify_errors",
+      "errors": ["Element with id 'albums' not found"]
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "show_albums",
+        "typed": { "type": "set_state", "state_id": "1" }
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "target": { "type": "div_id", "id": "albums" },
+      "name": "albums_page_0"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_active_albums",
+        "typed": {
+          "type": "scroll_to",
+          "id": "albums",
+          "destination": { "type": "index", "value": 1 },
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "target": { "type": "div_id", "id": "albums" },
+      "name": "albums_page_1"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "return_to_photos",
+        "typed": { "type": "set_state", "state_id": "0" }
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "target": { "type": "div_id", "id": "photos" },
+      "name": "photos_page_1"
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "scroll_inactive_albums",
+        "typed": {
+          "type": "scroll_to",
+          "id": "albums",
+          "destination": { "type": "index", "value": 0 },
+          "animated": false
+        }
+      }
+    },
+    {
+      "type": "div_action",
+      "action": {
+        "log_id": "return_to_albums",
+        "typed": { "type": "set_state", "state_id": "1" }
+      }
+    },
+    {
+      "type": "verify_snapshot",
+      "target": { "type": "div_id", "id": "albums" },
+      "name": "albums_page_0"
+    }
+  ]
+}

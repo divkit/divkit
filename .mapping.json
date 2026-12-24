@@ -17206,6 +17206,7 @@
   "test_data/interactive_snapshot_test_data/div-pager/toggle-indicator-visibility.json":"divkit/public/test_data/interactive_snapshot_test_data/div-pager/toggle-indicator-visibility.json",
   "test_data/interactive_snapshot_test_data/div-pager/variables.json":"divkit/public/test_data/interactive_snapshot_test_data/div-pager/variables.json",
   "test_data/interactive_snapshot_test_data/div-pager/vertical-content-alignment.json":"divkit/public/test_data/interactive_snapshot_test_data/div-pager/vertical-content-alignment.json",
+  "test_data/interactive_snapshot_test_data/div-pager/view-state-and-actions-at-pager.json":"divkit/public/test_data/interactive_snapshot_test_data/div-pager/view-state-and-actions-at-pager.json",
   "test_data/interactive_snapshot_test_data/div-pager/visibility-state-change.json":"divkit/public/test_data/interactive_snapshot_test_data/div-pager/visibility-state-change.json",
   "test_data/interactive_snapshot_test_data/div-pager/visibility.json":"divkit/public/test_data/interactive_snapshot_test_data/div-pager/visibility.json",
   "test_data/interactive_snapshot_test_data/div-pager/wrap-content-in-gallery.json":"divkit/public/test_data/interactive_snapshot_test_data/div-pager/wrap-content-in-gallery.json",
