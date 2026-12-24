@@ -14,6 +14,39 @@ final class DivVariableStorageTest: XCTestCase {
       .dispose(in: disposePool)
   }
 
+  func test_observerIsReleasedWithStorage() {
+    final class Owner {
+      var subscription: Disposable?
+    }
+
+    weak var weakOwner: Owner?
+    do {
+      let owner = Owner()
+      weakOwner = owner
+      let storage = DivVariableStorage()
+      owner.subscription = storage.addObserver { _ in _ = owner }
+    }
+    XCTAssertNil(weakOwner)
+  }
+
+  func test_concurrentObserversReceiveOuterChangesUntilDisposed() {
+    let outer = DivVariableStorage()
+    let inner = DivVariableStorage(outerStorage: outer)
+    let subscriptions = AllocatedUnfairLock(uncheckedState: [Disposable]())
+    var calls = 0
+
+    DispatchQueue.concurrentPerform(iterations: 500) { _ in
+      let subscription = inner.addObserver { _ in calls += 1 }
+      subscriptions.withLockUnchecked { $0.append(subscription) }
+    }
+
+    outer.put(name: "counter", value: .integer(1))
+    XCTAssertEqual(calls, 500)
+    subscriptions.withLockUnchecked { $0.removeAll() }
+    outer.put(name: "counter", value: .integer(2))
+    XCTAssertEqual(calls, 500)
+  }
+
   func test_put_PutsVariable() {
     storage.put(name: "string_var", value: .string("value"))
 

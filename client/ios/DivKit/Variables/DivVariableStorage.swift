@@ -18,7 +18,7 @@ public final class DivVariableStorage {
   private var _values = DivVariables()
   private let lock = AllocatedUnfairLock()
 
-  private let changeEventsPipe = SignalPipe<ChangeEvent>()
+  private let changeEventsPipe = ConcurrentSignalPipe<ChangeEvent>()
 
   /// Gets all available variables including variables from outer storage.
   public var allValues: DivVariables {
@@ -35,22 +35,6 @@ public final class DivVariableStorage {
 
   private var _allValues: DivVariables {
     (outerStorage?.allValues ?? [:]) + _values
-  }
-
-  private func selectedValues(for variableNames: [DivVariableName]) -> DivVariables {
-    lock.withLock {
-      selectedValuesLocked(for: variableNames)
-    }
-  }
-
-  private func selectedValuesLocked(for variableNames: [DivVariableName]) -> DivVariables {
-    var values = outerStorage?.selectedValues(for: variableNames) ?? [:]
-    for variableName in variableNames {
-      if let value = _values[variableName] {
-        values[variableName] = value
-      }
-    }
-    return values
   }
 
   /// Initializes a new instance of ``DivVariableStorage``.
@@ -260,6 +244,22 @@ public final class DivVariableStorage {
     }
 
     return isUpdated
+  }
+
+  private func selectedValues(for variableNames: [DivVariableName]) -> DivVariables {
+    lock.withLock {
+      selectedValuesLocked(for: variableNames)
+    }
+  }
+
+  private func selectedValuesLocked(for variableNames: [DivVariableName]) -> DivVariables {
+    var values = outerStorage?.selectedValues(for: variableNames) ?? [:]
+    for variableName in variableNames {
+      if let value = _values[variableName] {
+        values[variableName] = value
+      }
+    }
+    return values
   }
 
   private func notify(_ event: ChangeEvent) {

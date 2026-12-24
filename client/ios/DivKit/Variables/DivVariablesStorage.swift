@@ -45,7 +45,7 @@ public final class DivVariablesStorage {
   private var propertiesStorages: [DivCardID: [UIElementPath: DivPropertiesStorage]] = [:]
   private let lock = AllocatedUnfairLock()
 
-  private let changeEventsPipe = SignalPipe<ChangeEvent>()
+  private let changeEventsPipe = ConcurrentSignalPipe<ChangeEvent>()
 
   public convenience init() {
     self.init(outerStorage: nil)

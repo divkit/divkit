@@ -8931,6 +8931,7 @@
   "client/ios/DivKit/Tooltips/DivTooltipViewFactory.swift":"divkit/public/client/ios/DivKit/Tooltips/DivTooltipViewFactory.swift",
   "client/ios/DivKit/Tooltips/DivTooltipViewRegistry.swift":"divkit/public/client/ios/DivKit/Tooltips/DivTooltipViewRegistry.swift",
   "client/ios/DivKit/Types.swift":"divkit/public/client/ios/DivKit/Types.swift",
+  "client/ios/DivKit/Variables/ConcurrentSignalPipe.swift":"divkit/public/client/ios/DivKit/Variables/ConcurrentSignalPipe.swift",
   "client/ios/DivKit/Variables/DivPropertiesStorage.swift":"divkit/public/client/ios/DivKit/Variables/DivPropertiesStorage.swift",
   "client/ios/DivKit/Variables/DivProperty.swift":"divkit/public/client/ios/DivKit/Variables/DivProperty.swift",
   "client/ios/DivKit/Variables/DivTriggersStorage.swift":"divkit/public/client/ios/DivKit/Variables/DivTriggersStorage.swift",
