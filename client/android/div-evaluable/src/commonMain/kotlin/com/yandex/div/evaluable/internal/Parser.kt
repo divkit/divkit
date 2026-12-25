@@ -178,23 +178,23 @@ internal object Parser {
                 }
                 result
             }
-            is Token.StringTemplate.Start -> {
-                val arguments = mutableListOf<Evaluable>()
-                while (state.isNotAtEnd() && state.currentToken() !is Token.StringTemplate.End) {
-                    if (state.currentToken() is Token.StringTemplate.StartOfExpression
-                        || state.currentToken() is Token.StringTemplate.EndOfExpression) {
-                        state.forward()
-                        continue
-                    }
-                    arguments += expression(state)
-                }
-                if (state.next() !is Token.StringTemplate.End) {
-                    throw EvaluableException("expected ''' at end of a string template")
-                }
-                Evaluable.StringTemplate(arguments, state.rawExpr)
-            }
+            is Token.StringTemplate.Start -> parseStringTemplate(state)
             else -> throw EvaluableException("Expression expected")
         }
+    }
+
+    private fun parseStringTemplate(state: ParsingState): Evaluable {
+        val arguments = mutableListOf<Evaluable>()
+        while (state.currentToken() !is Token.StringTemplate.End) {
+            when (state.currentToken()) {
+                Token.StringTemplate.StartOfExpression,
+                Token.StringTemplate.EndOfExpression -> state.forward()
+                else -> arguments += expression(state)
+            }
+        }
+        state.forward()
+        if (arguments.isEmpty()) throw EvaluableException("Expression expected")
+        return Evaluable.StringTemplate(arguments, state.rawExpr)
     }
 
     private fun parseFunction(

@@ -43,9 +43,9 @@ internal fun MutableExpression<*, *>.getVariableNames(
     return names + dynamicNames.orEmpty()
 }
 
-internal fun <T : Any> MutableExpression<*, T>.observeMutable(
+internal fun MutableExpression<*, *>.observeMutable(
     resolver: ExpressionResolverImpl,
-    callback: (T) -> Unit,
+    onChange: () -> Unit,
 ): AutoCloseable {
     val evaluable = try {
         getEvaluable()
@@ -54,14 +54,18 @@ internal fun <T : Any> MutableExpression<*, T>.observeMutable(
         return NoOpCloseable
     }
     val variableNames = evaluable.variables
-    val dynamicVariables = runCatching { evaluable.dynamicVariables }.getOrNull()
-    val callbackWithValue = { callback(evaluate(resolver)) }
-    if (dynamicVariables.isNullOrEmpty()) {
-        return resolver.subscribeToVariables(variableNames, callbackWithValue)
+    val dynamicVariables = try {
+        evaluable.dynamicVariables
+    } catch (_: EvaluableException) {
+        // A syntax error cannot be fixed by changing the variables in the expression.
+        return NoOpCloseable
+    }
+    if (dynamicVariables.isEmpty()) {
+        return resolver.subscribeToVariables(variableNames, onChange)
     }
 
     return collectSubscriptions {
-        val observation = DynamicVariableObservation(resolver, variableNames, dynamicVariables, callbackWithValue)
+        val observation = DynamicVariableObservation(resolver, variableNames, dynamicVariables, onChange)
         add(observation)
         observation.refresh()
     }

@@ -156,7 +156,11 @@ public abstract class Evaluable internal constructor(public val rawExpr: String)
             return "${token.name}($argsString)"
         }
         private fun findDynamicVariables(): List<Evaluable> {
-            val names = if (token.name in functionsWithVariableName) arguments else emptyList()
+            val names = if (token.name in functionsWithVariableName) {
+                arguments.take(1)
+            } else {
+                emptyList()
+            }
             return arguments.map { it.dynamicVariables }
                 .plus(listOf(names))
                 .reduceOrNull { acc, vars -> acc + vars } ?: emptyList()

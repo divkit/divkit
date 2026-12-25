@@ -32,9 +32,13 @@ public open class ExpressionResolverImpl(
     private val subscriptions = mutableSetOf<AutoCloseable>()
     private var closed = false
 
+    internal fun checkOpen() {
+        if (closed) throw ClosedResolverException()
+    }
+
     @Suppress("UNCHECKED_CAST")
     override fun <T : Any> evaluate(expression: Expression<T>): T {
-        check(!closed) { "Expression resolver is closed" }
+        checkOpen()
         return when (expression) {
             is ConstantExpression -> expression.value
             is StringConstantExpression -> evaluateLiteral(expression) as T
@@ -43,12 +47,15 @@ public open class ExpressionResolverImpl(
         }
     }
 
-    override fun <T : Any> observe(expression: Expression<T>, callback: (T) -> Unit): AutoCloseable {
-        check(!closed) { "Expression resolver is closed" }
+    override fun <T : Any> observe(
+        expression: Expression<T>,
+        callback: (T) -> Unit,
+    ): AutoCloseable = observeChanges(expression) { callback(evaluate(expression)) }
+
+    internal fun observeChanges(expression: Expression<*>, onChange: () -> Unit): AutoCloseable {
+        checkOpen()
         if (expression !is MutableExpression<*, *>) return NoOpCloseable
-        @Suppress("UNCHECKED_CAST")
-        val mutableExpression = expression as MutableExpression<*, T>
-        val closeable = mutableExpression.observeMutable(this, callback)
+        val closeable = expression.observeMutable(this, onChange)
         if (closed) {
             closeable.close()
             return NoOpCloseable
@@ -61,9 +68,12 @@ public open class ExpressionResolverImpl(
         }.also(subscriptions::add)
     }
 
-    override fun <T : Any> observeWithInitialValue(expression: Expression<T>, callback: (T) -> Unit): AutoCloseable {
+    override fun <T : Any> observeWithInitialValue(
+        expression: Expression<T>,
+        callback: (T) -> Unit,
+    ): AutoCloseable {
         if (expression is StringConstantExpression) {
-            check(!closed) { "Expression resolver is closed" }
+            checkOpen()
             // Legacy string literals deliver the original value through observation.
             @Suppress("UNCHECKED_CAST")
             callback(expression.value as T)
@@ -110,7 +120,18 @@ public open class ExpressionResolverImpl(
     internal fun <R, T : Any> resolve(
         expression: MutableExpression<R, T>,
     ): T {
-        return expression.convertResult(evaluateValue(expression))
+        checkOpen()
+        val rawExpression = expression.rawExpression
+        val result = try {
+            preparedValue?.invoke(rawExpression) ?: evaluator.eval<Any>(expression.evaluable)
+        } catch (e: EvaluableException) {
+            throw when (e) {
+                is MissingVariableException -> missingVariable(rawExpression, e.variableName, e)
+                else -> e.cause as? EvaluationException
+                    ?: resolveFailed(expression.expressionKey, rawExpression, e)
+            }
+        }
+        return expression.convertResult(result)
     }
 
     private fun evaluateLiteral(expression: StringConstantExpression): String {
@@ -122,20 +143,9 @@ public open class ExpressionResolverImpl(
             expression.defaultValue
         }
     }
-
-    private fun evaluateValue(expression: MutableExpression<*, *>): Any {
-        val key = expression.expressionKey
-        val rawExpression = expression.rawExpression
-        return try {
-            preparedValue?.invoke(rawExpression) ?: evaluator.eval<Any>(expression.evaluable)
-        } catch (e: EvaluableException) {
-            throw when (e) {
-                is MissingVariableException -> missingVariable(rawExpression, e.variableName, e)
-                else -> e.cause as? EvaluationException ?: resolveFailed(key, rawExpression, e)
-            }
-        }
-    }
 }
+
+internal class ClosedResolverException : IllegalStateException("Expression resolver is closed")
 
 private fun <R, T : Any> MutableExpression<R, T>.convertResult(result: Any): T {
     val usesEvaluableConverter = converter is EvaluableValueConverter<*, *>

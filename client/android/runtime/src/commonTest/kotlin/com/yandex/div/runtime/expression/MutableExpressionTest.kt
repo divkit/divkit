@@ -14,6 +14,21 @@ import kotlin.test.assertFailsWith
 class MutableExpressionTest {
 
     @Test
+    fun `strict evaluation neither uses nor changes the last valid value`() {
+        val expression = mutableExpression("@{domain}")
+        val variables = ScopeTestVariables().apply { this["domain"] = "initial" }
+        variables.resolver().use { resolver ->
+            assertEquals("initial", expression.evaluate(resolver))
+            variables["domain"] = "current"
+            assertEquals("current", resolver.resolve(expression))
+
+            variables["domain"] = null
+            assertFailsWith<EvaluationException> { resolver.resolve(expression) }
+            assertEquals("initial", expression.evaluate(resolver))
+        }
+    }
+
+    @Test
     fun `once resolved expression cannot be resolved last valid value is used`() {
         val initialValue = "yandex.ru"
         val expression = mutableExpression("@{domain}") { it == initialValue }
