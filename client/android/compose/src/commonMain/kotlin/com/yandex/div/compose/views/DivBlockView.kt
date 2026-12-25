@@ -114,11 +114,14 @@ internal fun VisibleDivBlockView(
                     blocksPointerInput = isExiting && data.hasInteractiveContent(),
                 ),
             )
-            val decorator = DivContentDecorator(data, decoration)
             if (data is Div.State) {
-                DivStateView(contentModifier, data.value, decorator)
+                DivStateView(contentModifier, data.value, DivContentDecorator(data, decoration))
+            } else if (divBase.extensions.isNullOrEmpty() &&
+                LocalComponent.current.wildcardExtensions.isEmpty()
+            ) {
+                BaseView(data, contentModifier.then(decoration), focusState)
             } else {
-                decorator.Content(contentModifier) { modifier ->
+                DivContentDecorator(data, decoration).Content(contentModifier) { modifier ->
                     BaseView(data, modifier, focusState)
                 }
             }
