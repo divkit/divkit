@@ -9,6 +9,7 @@ import android.view.animation.AnimationSet
 import android.view.animation.ScaleAnimation
 import android.widget.FrameLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.R
 import com.yandex.div.core.view2.Div2View
 import com.yandex.div.core.view2.divs.createAnimatedTouchListener
 import com.yandex.div.json.expressions.Expression
@@ -16,8 +17,10 @@ import com.yandex.div.json.expressions.ExpressionResolver
 import com.yandex.div2.DivAnimation
 import org.junit.runner.RunWith
 import org.mockito.Mockito
+import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
@@ -97,6 +100,37 @@ class TouchAnimationBindingTest {
         dispatch(MotionEvent.ACTION_UP)
 
         assertNull(overlay.animation)
+    }
+
+    @Test
+    fun `missing child does not prevent cancellation of the next touch animation`() {
+        val group = mock<FrameLayout> {
+            on { childCount } doReturn 2
+            on { getChildAt(0) } doReturn null
+            on { getChildAt(1) } doReturn overlay
+        }
+        dispatch(MotionEvent.ACTION_DOWN)
+        assertNotNull(overlay.animation)
+
+        group.cancelTouchAnimations()
+
+        assertNull(overlay.animation)
+    }
+
+    @Test
+    fun `each child is cancelled once even if cancellation reorders children`() {
+        fun binding() = mock<TouchAnimationBinding> {
+            on { cancel() } doAnswer { root.bringChildToFront(content) }
+        }
+        val contentBinding = binding()
+        val overlayBinding = binding()
+        content.setTag(R.id.div_touch_animation_binding, contentBinding)
+        overlay.setTag(R.id.div_touch_animation_binding, overlayBinding)
+
+        root.cancelTouchAnimations()
+
+        verify(contentBinding).cancel()
+        verify(overlayBinding).cancel()
     }
 
     @Test

@@ -4,7 +4,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.Animation
-import androidx.core.view.children
 import com.yandex.div.R
 
 /**
@@ -91,7 +90,8 @@ internal fun View.disposeTouchAnimationBinding() {
 internal fun View.cancelTouchAnimations() {
     cancelTouchAnimation()
     if (this is ViewGroup) {
-        children.forEach { it.cancelTouchAnimations() }
+        val snapshot = List(childCount) { getChildAt(it) }
+        snapshot.forEach { it?.cancelTouchAnimations() }
     }
 }
 
