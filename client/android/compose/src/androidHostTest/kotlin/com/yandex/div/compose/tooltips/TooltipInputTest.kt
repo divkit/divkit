@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -18,7 +20,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.render.common.tooltip.TouchEventDispatcher
 import org.junit.Rule
 import org.junit.runner.RunWith
 import kotlin.test.Test
@@ -46,7 +47,6 @@ class TooltipInputTest {
             return true
         }
     }
-    private val touchInput = androidTooltipInput(TouchEventDispatcher { target }::dispatch)
 
     @Test
     fun `complete gesture reaches underlying window in its coordinates`() {
@@ -76,11 +76,9 @@ class TooltipInputTest {
     @Test
     fun `scroll inside popup cancels forwarding to underlying window`() {
         val scroll = ScrollState(0)
-        rule.setContent {
-            CompositionLocalProvider(LocalTooltipInput provides touchInput) {
-                Box(Modifier.fillMaxSize().tooltipInput().verticalScroll(scroll).testTag("popup")) {
-                    Box(Modifier.height(2000.dp))
-                }
+        setContent {
+            Box(Modifier.fillMaxSize().tooltipInput().verticalScroll(scroll).testTag("popup")) {
+                Box(Modifier.height(2000.dp))
             }
         }
 
@@ -95,11 +93,21 @@ class TooltipInputTest {
         assertEquals(listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_CANCEL), events)
     }
 
-    private fun setContent() {
+    private fun setContent(
+        content: @Composable () -> Unit = {
+            Box(Modifier.fillMaxSize().tooltipInput().testTag("popup"))
+        },
+    ) {
         rule.setContent {
-            CompositionLocalProvider(LocalTooltipInput provides touchInput) {
+            val popupView = LocalView.current
+            CompositionLocalProvider(LocalView provides target) {
+                val input = rememberTooltipInput(isModal = false)
                 if (visible.value) {
-                    Box(Modifier.fillMaxSize().tooltipInput().testTag("popup"))
+                    CompositionLocalProvider(
+                        LocalView provides popupView,
+                        LocalTooltipInput provides input,
+                        content = content,
+                    )
                 }
             }
         }

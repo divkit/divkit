@@ -3,9 +3,22 @@ package com.yandex.div.compose.tooltips
 import android.view.MotionEvent
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
+import com.yandex.div.render.common.tooltip.TouchEventDispatcher
 
-internal fun androidTooltipInput(dispatchEvent: (MotionEvent) -> Boolean): TooltipInput =
+@Composable
+internal actual fun rememberTooltipInput(isModal: Boolean): TooltipInput {
+    if (isModal) return defaultTooltipInput
+    val underlyingView = LocalView.current.rootView
+    return remember(underlyingView) {
+        androidTooltipInput(TouchEventDispatcher { underlyingView }::dispatch)
+    }
+}
+
+private fun androidTooltipInput(dispatchEvent: (MotionEvent) -> Boolean): TooltipInput =
     TooltipInput { modifier, onTap ->
         modifier.pointerInput(dispatchEvent, onTap) {
             awaitEachGesture {

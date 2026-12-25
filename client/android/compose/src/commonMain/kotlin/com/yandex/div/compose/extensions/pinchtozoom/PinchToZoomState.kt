@@ -5,6 +5,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 
+private const val MAX_SCALE = 4f
+
 @Immutable
 internal data class PinchToZoomState(
     val bounds: Rect,
@@ -13,7 +15,8 @@ internal data class PinchToZoomState(
     val animationsEnabled: Boolean,
     val scale: Float = 1f,
     val translation: Offset = Offset.Zero,
-    val isFinishing: Boolean = false
+    val isFinishing: Boolean = false,
+    val gestureId: Any = Any(),
 ) {
     fun updated(zoom: Float, pan: Offset): PinchToZoomState {
         if (isFinishing) {
@@ -27,6 +30,9 @@ internal data class PinchToZoomState(
 
     fun finishing(): PinchToZoomState? =
         if (animationsEnabled) copy(isFinishing = true) else null
-}
 
-private const val MAX_SCALE = 4f
+    fun returning(progress: Float): PinchToZoomState = copy(
+        scale = 1f + (scale - 1f) * (1f - progress),
+        translation = translation * (1f - progress),
+    )
+}

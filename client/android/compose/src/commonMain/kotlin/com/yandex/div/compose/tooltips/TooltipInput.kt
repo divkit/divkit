@@ -10,12 +10,17 @@ internal fun interface TooltipInput {
     fun applyTo(modifier: Modifier, onTap: () -> Unit): Modifier
 }
 
-internal val LocalTooltipInput = staticCompositionLocalOf<TooltipInput?> { null }
-
-@Composable
-internal fun Modifier.tooltipInput(onTap: () -> Unit = {}): Modifier {
-    val touchInput = LocalTooltipInput.current
-    return touchInput?.applyTo(this, onTap) ?: pointerInput(onTap) {
+internal val defaultTooltipInput = TooltipInput { modifier, onTap ->
+    modifier.pointerInput(onTap) {
         detectTapGestures(onTap = { onTap() })
     }
 }
+
+internal val LocalTooltipInput = staticCompositionLocalOf { defaultTooltipInput }
+
+@Composable
+internal expect fun rememberTooltipInput(isModal: Boolean): TooltipInput
+
+@Composable
+internal fun Modifier.tooltipInput(onTap: () -> Unit = {}): Modifier =
+    LocalTooltipInput.current.applyTo(this, onTap)

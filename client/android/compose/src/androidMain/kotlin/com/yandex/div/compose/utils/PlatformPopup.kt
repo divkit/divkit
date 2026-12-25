@@ -15,15 +15,15 @@ import androidx.compose.ui.window.PopupProperties
  * [Popup] cannot resolve it. Use this function for every popup that composes div content.
  */
 @Composable
-internal fun DivPopup(
-    popupPositionProvider: PopupPositionProvider,
-    onDismissRequest: (() -> Unit)? = null,
-    properties: PopupProperties = PopupProperties(),
+internal actual fun PlatformPopup(
+    positionProvider: PopupPositionProvider,
+    onDismissRequest: (() -> Unit)?,
+    properties: PopupProperties,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     Popup(
-        popupPositionProvider = popupPositionProvider,
+        popupPositionProvider = positionProvider,
         onDismissRequest = onDismissRequest,
         properties = properties,
     ) {

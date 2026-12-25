@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.window.PopupProperties
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.WithLocalComponent
@@ -23,6 +24,7 @@ import com.yandex.div.compose.di.handleActions
 import com.yandex.div.compose.expressions.observedIntValue
 import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.state.LocalDivStatePath
+import com.yandex.div.compose.utils.PlatformPopup
 import com.yandex.div.compose.utils.observedPxValue
 import com.yandex.div.compose.views.DivBlockLayoutParams
 import com.yandex.div.compose.views.DivBlockView
@@ -81,13 +83,21 @@ internal fun TooltipPopup(
         closeByTapOutside = closeByTapOutside,
         onDismiss = onDismissRequested
     )
-    PlatformTooltipPopup(
+    val touchInput = rememberTooltipInput(isModal)
+    PlatformPopup(
         positionProvider = positionProvider,
-        isModal = isModal,
-        closeByTapOutside = closeByTapOutside,
         onDismissRequest = onTapOutside,
+        properties = PopupProperties(
+            focusable = isModal,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = closeByTapOutside || isModal,
+            clippingEnabled = false,
+        ),
     ) {
-        CompositionLocalProvider(LocalTooltipContent provides true) {
+        CompositionLocalProvider(
+            LocalTooltipContent provides true,
+            LocalTooltipInput provides touchInput,
+        ) {
             TooltipPopupContent(
                 anchorEntry = anchorEntry,
                 positionProvider = positionProvider,

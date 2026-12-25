@@ -3,6 +3,7 @@ package com.yandex.div.test.model
 import com.yandex.div.core.type.Url
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivAccessibility
+import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivAppearanceTransition
 import com.yandex.div.model.DivBackground
 import com.yandex.div.model.DivExtension
@@ -69,3 +70,13 @@ public fun image(
         )
     )
 }
+
+public fun image(
+    extensions: List<DivExtension>? = null,
+    longTapActions: List<DivAction>,
+): Div.Image = Div.Image(
+    DivImage(
+        extensions = extensions,
+        longtapActions = longTapActions,
+    )
+)
