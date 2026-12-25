@@ -2,10 +2,12 @@ import { get } from 'svelte/store';
 import { findLeaf, type RemoveLeafData, cascadeRemoveLeaf } from '../../utils/tree';
 import type { State } from '../state';
 import { BaseCommand } from './base';
+import { restoreStateDefault, updateDefaultStateAfterCascade, type StateDefaultChange } from './stateDefault';
 
 export class RemoveLeafCommand extends BaseCommand {
     private leafId: string;
     private cascadeRemoval: RemoveLeafData[];
+    private defaultStateChange: StateDefaultChange | undefined;
 
     constructor(leafId: string) {
         super();
@@ -26,11 +28,13 @@ export class RemoveLeafCommand extends BaseCommand {
                 leaf.parent = parent;
             }
         }
+        restoreStateDefault(root, this.defaultStateChange);
     }
 
     redo(state: State): void {
         const root = get(state.tree);
         this.cascadeRemoval = cascadeRemoveLeaf(root, this.leafId);
+        this.defaultStateChange = updateDefaultStateAfterCascade(state, root, this.cascadeRemoval);
     }
 
     canMerge(_other: BaseCommand): boolean {

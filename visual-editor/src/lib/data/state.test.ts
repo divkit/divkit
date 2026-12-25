@@ -1,7 +1,11 @@
+import { render } from '@divkitframework/divkit/server';
 import { get } from 'svelte/store';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { AddLeafCommand } from './commands/addLeaf';
+import { DeletePaletteItemCommand } from './commands/deletePaletteItem';
 import { MoveLeafCommand } from './commands/moveLeaf';
+import { ReorderPaletteItemCommand } from './commands/reorderPaletteItem';
+import { ReplaceLeafsCommand } from './commands/replaceLeafs';
 import { SetJsonCommand } from './commands/setJson';
 import { SetPropertyCommand } from './commands/setProperty';
 import { State } from './state';
@@ -290,7 +294,352 @@ describe('Property history', () => {
     });
 });
 
+describe('State.renameState', () => {
+    const summary = { state_id: 'summary', div: { type: 'text', text: 'Summary' } };
+    const details = { state_id: 'details', div: { type: 'text', text: 'Details' } };
+
+    test('keeps state identity and restores the inherited default when undo removes its override', () => {
+        const state = createState();
+        const component = { type: 'panel', initial_state: 'details', states: [summary, details] };
+        const original = {
+            ...documentWith(component),
+            templates: { panel: { type: 'state', $default_state_id: 'initial_state' } }
+        };
+        state.setDivJson(structuredClone(original));
+        const parent = get(state.tree);
+        const [summaryLeaf, detailsLeaf] = parent.childs;
+        parent.props.processedJson = { default_state_id: 'details' };
+        state.selectedLeaf.set(parent);
+        const snapshots: unknown[][] = [];
+        const unsubscribe = state.selectedLeaf.subscribe(() => {
+            snapshots.push([detailsLeaf.props.info.state_id, parent.props.json.default_state_id]);
+        });
+
+        state.renameState(detailsLeaf.id, 'expanded');
+        state.renameState(detailsLeaf.id, 'full');
+        expect(exportJson(state).card.states[0].div).toEqual({
+            ...component, default_state_id: 'full', states: [summary, { ...details, state_id: 'full' }]
+        });
+
+        state.undo();
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        expect(Object.hasOwn(parent.props.json, 'default_state_id')).toBe(false);
+        parent.props.processedJson = { default_state_id: 'summary' };
+        state.redo();
+        state.redo();
+        unsubscribe();
+
+        expect(snapshots).toEqual([
+            ['details', undefined], ['expanded', 'expanded'], ['full', 'full'], ['expanded', 'expanded'],
+            ['details', undefined], ['expanded', 'expanded'], ['full', 'full']
+        ]);
+        expect(get(state.tree)).toBe(parent);
+        expect(get(state.selectedLeaf)).toBe(parent);
+        expect(parent.childs[0]).toBe(summaryLeaf);
+        expect(parent.childs[1]).toBe(detailsLeaf);
+    });
+
+    test.each([
+        { firstId: 'summary', override: undefined, generatedId: '1', templateDefault: undefined },
+        { firstId: '1', override: 'expanded', generatedId: 'state_0', templateDefault: '1' }
+    ])('clearing an inherited default state ID keeps its serialized reference (override: $override)', ({
+        firstId, override, generatedId, templateDefault
+    }) => {
+        const state = createState();
+        const first = { ...summary, state_id: firstId };
+        const component = { type: 'panel', initial_state: 'details', states: [first, details] };
+        const original = {
+            ...documentWith(component),
+            templates: {
+                panel: {
+                    type: 'state',
+                    $default_state_id: 'initial_state',
+                    ...(templateDefault !== undefined ? { default_state_id: templateDefault } : {})
+                }
+            }
+        };
+        state.setDivJson(structuredClone(original));
+        const parent = get(state.tree);
+        const [, detailsLeaf] = parent.childs;
+        parent.props.processedJson = { default_state_id: 'details' };
+        if (override) {
+            state.renameState(detailsLeaf.id, override);
+        }
+        const beforeClear = exportJson(state);
+
+        state.renameState(detailsLeaf.id, '');
+        const renamed = {
+            ...component, default_state_id: generatedId, states: [first, { ...details, state_id: generatedId }]
+        };
+        const result = exportJson(state);
+        expect(result.card.states[0].div).toEqual(renamed);
+        const reopened = createState();
+        reopened.setDivJson(result);
+        expect(exportJson(reopened).card.states[0].div).toEqual(renamed);
+
+        state.undo();
+        expect(exportJson(state)).toEqual(beforeClear);
+        expect(Object.hasOwn(parent.props.json, 'default_state_id')).toBe(override !== undefined);
+        state.redo();
+        expect(exportJson(state).card.states[0].div).toEqual(renamed);
+    });
+
+    test('clearing the default state ID removes its override until undo', () => {
+        const state = createState();
+        const component = { type: 'state', default_state_id: 'details', states: [summary, details] };
+        state.setDivJson(structuredClone(documentWith(component)));
+        const [, detailsLeaf] = get(state.tree).childs;
+
+        state.renameState(detailsLeaf.id, '');
+        expect(exportJson(state).card.states[0].div).not.toHaveProperty('default_state_id');
+        state.undo();
+        expect(exportJson(state).card.states[0].div).toEqual(component);
+    });
+
+    test('rejects a no-op and keeps the configured default when renaming another state', () => {
+        const state = createState();
+        const component = { type: 'state', default_state_id: 'details', states: [summary, details] };
+        state.setDivJson(structuredClone(documentWith(component)));
+        const [summaryLeaf] = get(state.tree).childs;
+
+        state.renameState(summaryLeaf.id, 'summary');
+        expect(get(state.currentUndoStore)).toBeUndefined();
+
+        state.renameState(summaryLeaf.id, 'overview');
+        expect(exportJson(state).card.states[0].div).toEqual({
+            ...component, states: [{ ...summary, state_id: 'overview' }, details]
+        });
+        state.undo();
+        expect(exportJson(state).card.states[0].div).toEqual(component);
+    });
+
+    test('ignores a missing leaf and components without a state parent', () => {
+        const state = createState();
+        const original = documentWith(container({ type: 'text', text: 'Child' }));
+        state.setDivJson(structuredClone(original));
+        const root = get(state.tree);
+
+        state.renameState('missing', 'renamed');
+        state.renameState(root.id, 'renamed');
+        state.renameState(root.childs[0].id, 'renamed');
+
+        expect(get(state.currentUndoStore)).toBeUndefined();
+        expect(exportJson(state)).toEqual(original);
+    });
+});
+
+describe('Deleting a State slot', () => {
+    const summary = { state_id: 'summary', div: { type: 'text', text: 'Summary' } };
+    const fallback = { state_id: 'fallback', div: { type: 'text', text: 'Fallback' } };
+    const details = { state_id: 'details', div: { type: 'text', text: 'Details' } };
+
+    test.each([
+        { defaultId: 'details', nextDefault: undefined },
+        { defaultId: 'fallback', nextDefault: 'fallback' },
+        { defaultId: '@{state_selector}', nextDefault: '@{state_selector}' },
+        { defaultId: 'unknown', nextDefault: 'unknown' }
+    ])('changes only the local default that references the removed slot ($defaultId)', ({ defaultId, nextDefault }) => {
+        const state = createState();
+        const component = { type: 'state', default_state_id: defaultId, states: [summary, fallback, details] };
+        const original = documentWith(component);
+        const reduced = documentWith({
+            type: 'state', ...(nextDefault ? { default_state_id: nextDefault } : {}), states: [summary, fallback]
+        });
+        state.setDivJson(structuredClone(original));
+        const root = get(state.tree);
+
+        state.pushCommand(new ReplaceLeafsCommand({ parentId: root.id, leafs: root.childs.slice(0, 2) }));
+        expect(exportJson(state)).toEqual(reduced);
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        state.redo();
+        expect(exportJson(state)).toEqual(reduced);
+    });
+
+    function expectRenderedState(state: State, text: string) {
+        const errors: unknown[] = [];
+        const html = render({ json: exportJson(state), id: 'preview', onError: error => errors.push(error) });
+        expect(errors).toEqual([]);
+        expect(html).toContain(text);
+    }
+
+    test('uses the first surviving slot when a template instance loses its local default', () => {
+        const state = createState();
+        const component = { type: 'panel', id: 'panel', default_state_id: 'details', states: [summary, fallback, details] };
+        const original = {
+            ...documentWith(component),
+            templates: { panel: { type: 'state', default_state_id: 'fallback' } }
+        };
+        const reduced = {
+            ...original,
+            card: documentWith({ ...component, default_state_id: 'summary', states: [summary, fallback] }).card
+        };
+        state.setDivJson(structuredClone(original));
+        expectRenderedState(state, 'Details');
+        const root = get(state.tree);
+
+        expect(state.deleteLeaf(root.childs[2])).toBe(true);
+        expect(exportJson(state)).toEqual(reduced);
+        expectRenderedState(state, 'Summary');
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        state.redo();
+        expect(exportJson(state)).toEqual(reduced);
+        expectRenderedState(state, 'Summary');
+    });
+
+    test.each([
+        {
+            name: 'direct State',
+            div: { type: 'state', default_state_id: 'd\\@{x}' },
+            templates: {},
+            nextDefault: undefined
+        },
+        {
+            name: 'State template with a local default',
+            div: { type: 'panel', default_state_id: 'd\\@{x}' },
+            templates: { panel: { type: 'state', default_state_id: 'd\\@{x}' } },
+            nextDefault: 's\\@{x}'
+        }
+    ])('updates a $name when removing an escaped default that contains expression syntax', ({
+        div, templates, nextDefault
+    }) => {
+        const state = createState();
+        const original = {
+            ...documentWith({
+                ...div, id: 'panel', states: [{ ...summary, state_id: 's@{x}' }, { ...details, state_id: 'd@{x}' }]
+            }),
+            templates
+        };
+        state.setDivJson(structuredClone(original));
+        expectRenderedState(state, 'Details');
+        const parent = get(state.tree);
+
+        state.pushCommand(new ReplaceLeafsCommand({ parentId: parent.id, leafs: parent.childs.slice(0, 1) }));
+        expectRenderedState(state, 'Summary');
+        expect(exportJson(state).card.states[0].div.default_state_id).toBe(nextDefault);
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        expectRenderedState(state, 'Details');
+        state.redo();
+        expectRenderedState(state, 'Summary');
+    });
+
+    test.each([
+        { id: '0', otherStates: [] },
+        {
+            id: 'state_1',
+            otherStates: [{ ...fallback, state_id: '0' }, { ...fallback, state_id: 'state_0' }]
+        }
+    ])('assigns the first unnamed slot the string ID $id when replacing a deleted local default', ({
+        id, otherStates
+    }) => {
+        const state = createState();
+        const original = {
+            ...documentWith({ type: 'panel', id: 'panel', default_state_id: 'details', states: [summary, ...otherStates, details] }),
+            templates: { panel: { type: 'state', default_state_id: 'details' } }
+        };
+        state.setDivJson(structuredClone(original));
+        const root = get(state.tree);
+        state.renameState(root.childs[0].id, '');
+        expectRenderedState(state, 'Details');
+        const beforeRemoval = exportJson(state);
+        expect(beforeRemoval.card.states[0].div.states[0].state_id).toBe(0);
+
+        expect(state.deleteLeaf(root.childs[root.childs.length - 1])).toBe(true);
+        const reduced = {
+            type: 'panel', id: 'panel', default_state_id: id, states: [{ ...summary, state_id: id }, ...otherStates]
+        };
+        expectRenderedState(state, 'Summary');
+        expect(exportJson(state).card.states[0].div).toEqual(reduced);
+        state.undo();
+        expect(exportJson(state)).toEqual(beforeRemoval);
+        expect(root.childs[0].props.info.state_id).toBe('');
+        expectRenderedState(state, 'Details');
+        state.redo();
+        expect(exportJson(state).card.states[0].div).toEqual(reduced);
+        expectRenderedState(state, 'Summary');
+    });
+
+    test('undo restores the prior slot metadata after a list deletion assigns its ID', () => {
+        const state = createState();
+        state.setDivJson({
+            ...documentWith({ type: 'panel', id: 'panel', default_state_id: 'details', states: [summary, details] }),
+            templates: { panel: { type: 'state', default_state_id: 'details' } }
+        });
+        const parent = get(state.tree);
+        const [first] = parent.childs;
+        state.renameState(first.id, '');
+        const before = structuredClone(first.props.info);
+        const replacement = { ...first, props: { ...first.props, info: { ...before, __key: 1 } } };
+
+        state.pushCommand(new ReplaceLeafsCommand({ parentId: parent.id, leafs: [replacement] }));
+        expect(parent.childs[0].props.info).toEqual({ ...before, __key: 1, state_id: '0' });
+        state.undo();
+        expect(parent.childs[0].props.info).toEqual(before);
+        state.redo();
+        expect(parent.childs[0].props.info).toEqual({ ...before, __key: 1, state_id: '0' });
+    });
+
+    test('removes a dangling default when moving the only child out of its slot', () => {
+        const state = createState();
+        const text = { type: 'text', text: 'Moved' };
+        const original = documentWith(container({
+            type: 'state', default_state_id: 'details', states: [summary, { ...details, div: container(text) }]
+        }, container(fallback.div)));
+        const moved = documentWith(container({ type: 'state', states: [summary] }, container(fallback.div, text)));
+        state.setDivJson(structuredClone(original));
+        const [source, target] = get(state.tree).childs;
+
+        state.pushCommand(new MoveLeafCommand(state, {
+            leafId: source.childs[1].childs[0].id,
+            newParentId: target.id,
+            insertIndex: 1,
+            indexBasis: 'final'
+        }));
+        expect(exportJson(state)).toEqual(moved);
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        state.redo();
+        expect(exportJson(state)).toEqual(moved);
+    });
+});
+
 describe('Tree edits', () => {
+    test('replacing nested tabs preserves the remaining subtree and its edit target across undo and redo', () => {
+        const state = createState();
+        const action = { log_id: 'details', url: 'https://example.com' };
+        const details = {
+            title: 'Details',
+            title_click_action: action,
+            div: { type: 'state', states: [{ state_id: 'expanded', div: { type: 'text', text: 'Nested' } }] }
+        };
+        const summary = { title: 'Summary', div: { type: 'text', text: 'Short' } };
+        const obsolete = { title: 'Obsolete', div: { type: 'text', text: 'Old' } };
+        const original = documentWith({ type: 'tabs', items: [summary, obsolete, details] });
+        const replacement = documentWith({ type: 'tabs', items: [details, summary] });
+        state.setDivJson(original);
+        const root = get(state.tree);
+        const [summaryLeaf, , detailsLeaf] = root.childs;
+        const nestedId = detailsLeaf.childs[0].id;
+
+        state.pushCommand(new ReplaceLeafsCommand({ parentId: root.id, leafs: [detailsLeaf, summaryLeaf] }));
+        expect(exportJson(state)).toEqual(replacement);
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        state.redo();
+        expect(exportJson(state)).toEqual(replacement);
+
+        const [restoredDetails] = root.childs;
+        const [restoredText] = restoredDetails.childs;
+        expect(restoredDetails.parent).toBe(root);
+        expect(restoredText.parent).toBe(restoredDetails);
+        expect(restoredText.id).toBe(nestedId);
+        state.pushCommand(new SetPropertyCommand(root, [{ leafId: nestedId, property: 'text', value: 'Edited' }]));
+        expect(exportJson(state).card.states[0].div.items[0].div.states[0].div.text).toBe('Edited');
+    });
+
     test('undoing deletion preserves unparsed items of a cyclic template instance', () => {
         const state = createState();
         const unresolved = { type: 'A', items: [{ type: 'text', text: 'Keep me' }] };
@@ -319,6 +668,7 @@ describe('Tree edits', () => {
             leafId: leaf.id,
             newParentId: target.id,
             insertIndex: 0,
+            indexBasis: 'beforeRemoval',
             changes: [{ property: 'font_size', value: 20 }]
         }));
         expect(exportJson(state)).toEqual(moved);
@@ -334,6 +684,29 @@ describe('Tree edits', () => {
         expect(exportJson(state)).toEqual(moved);
     });
 
+    test('moving a child before a sibling accounts for an earlier removed branch', () => {
+        const state = createState();
+        const child = { type: 'text', text: 'Moved' };
+        const first = { type: 'text', text: 'First' };
+        const last = { type: 'text', text: 'Last' };
+        const original = documentWith(container(container(container(child), first, last)));
+        const moved = documentWith(container(container(first, child, last)));
+        state.setDivJson(original);
+        const target = get(state.tree).childs[0];
+
+        state.pushCommand(new MoveLeafCommand(state, {
+            leafId: target.childs[0].childs[0].id,
+            newParentId: target.id,
+            insertIndex: 2,
+            indexBasis: 'beforeRemoval'
+        }));
+        expect(exportJson(state)).toEqual(moved);
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        state.redo();
+        expect(exportJson(state)).toEqual(moved);
+    });
+
     test('moving an only child inside its parent keeps the parent in the tree', () => {
         const state = createState();
         const original = documentWith(container(container({ type: 'text', text: 'Only child' })));
@@ -343,9 +716,74 @@ describe('Tree edits', () => {
         state.pushCommand(new MoveLeafCommand(state, {
             leafId: parent.childs[0].id,
             newParentId: parent.id,
-            insertIndex: 0
+            insertIndex: 0,
+            indexBasis: 'beforeRemoval'
         }));
         expect(exportJson(state)).toEqual(original);
+    });
+
+    test.each([
+        {
+            name: 'state', field: 'states', component: { type: 'state', default_state_id: 'details' },
+            info: { state_id: 'details' }
+        },
+        {
+            name: 'tab', field: 'items', component: { type: 'tabs' },
+            info: { title: 'Details', title_click_action: { log_id: 'details', url: 'https://example.com' } }
+        }
+    ])('moving into an ancestor keeps the $name slot metadata through undo and redo', ({ field, component, info }) => {
+        const state = createState();
+        const child = { type: 'text', text: 'Moved' };
+        const withSlot = (div: object) => documentWith(container({ ...component, [field]: [{ ...info, div }] }));
+        const original = withSlot(container(child));
+        const moved = withSlot(child);
+        state.setDivJson(structuredClone(original));
+        const target = get(state.tree).childs[0];
+        const slot = target.childs[0];
+        const leaf = slot.childs[0];
+        slot.props.info = { ...slot.props.info, __key: 'slot-key' };
+        const slotInfo = structuredClone(slot.props.info);
+        const leafInfo = structuredClone(leaf.props.info);
+
+        state.pushCommand(new MoveLeafCommand(state, {
+            leafId: leaf.id,
+            newParentId: target.id,
+            insertIndex: 0,
+            indexBasis: 'beforeRemoval'
+        }));
+        expect(exportJson(state)).toEqual(moved);
+        expect(target.childs[0].props.info).toEqual(slotInfo);
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        expect(target.childs[0].props.info).toEqual(slotInfo);
+        expect(target.childs[0].childs[0].props.info).toEqual(leafInfo);
+        state.redo();
+        expect(exportJson(state)).toEqual(moved);
+        expect(target.childs[0].props.info).toEqual(slotInfo);
+    });
+
+    test.each([
+        { indexBasis: 'beforeRemoval', expected: ['B', 'A', 'C'] },
+        { indexBasis: 'final', expected: ['B', 'C', 'A'] }
+    ] as const)('moving forward within one parent interprets a $indexBasis index', ({ indexBasis, expected }) => {
+        const state = createState();
+        const item = (text: string) => ({ type: 'text', text });
+        const original = documentWith(container(...['A', 'B', 'C'].map(item)));
+        const moved = documentWith(container(...expected.map(item)));
+        state.setDivJson(original);
+        const target = get(state.tree);
+
+        state.pushCommand(new MoveLeafCommand(state, {
+            leafId: target.childs[0].id,
+            newParentId: target.id,
+            insertIndex: 2,
+            indexBasis
+        }));
+        expect(exportJson(state)).toEqual(moved);
+        state.undo();
+        expect(exportJson(state)).toEqual(original);
+        state.redo();
+        expect(exportJson(state)).toEqual(moved);
     });
 
     test('undoing deletion restores a template subtree with its custom items field', () => {
@@ -362,5 +800,41 @@ describe('Tree edits', () => {
         state.undo();
         expect(exportJson(state)).toEqual(original);
         expect(root.childs[0].childs[0].parent).toBe(root.childs[0]);
+    });
+});
+
+describe('Palette history', () => {
+    test('restores a deleted color at its reordered position through undo and redo', () => {
+        const state = createState();
+        const color = "@{getDictOptColor('#00ffffff', local_palette, 'accent', theme)}";
+        const doc = documentWith({ type: 'text', text: 'Accent', text_color: color });
+        const palette = {
+            primary: { name: 'Primary', light: '#000000', dark: '#ffffff' },
+            secondary: { name: 'Secondary', light: '#4169e1', dark: '#ff00ff' },
+            accent: { name: 'Accent', light: '#ff0000', dark: '#00ff00' }
+        };
+        state.setDivJson({
+            ...doc,
+            card: {
+                ...doc.card,
+                variables: [{ type: 'dict', name: 'local_palette', value: palette }]
+            }
+        });
+        const [, , accent] = get(state.palette);
+        const paletteIds = () => get(state.palette).map(item => item.id);
+
+        state.pushCommand(new ReorderPaletteItemCommand(['secondary', 'accent', 'primary']));
+        state.pushCommand(new DeletePaletteItemCommand(accent));
+        expect(paletteIds()).toEqual(['secondary', 'primary']);
+        state.undo();
+        expect(paletteIds()).toEqual(['secondary', 'accent', 'primary']);
+        expect(get(state.palette)[1]).toEqual({ id: 'accent', ...palette.accent });
+        expect(exportJson(state).card.states).toEqual(doc.card.states);
+        state.undo();
+        expect(paletteIds()).toEqual(['primary', 'secondary', 'accent']);
+        state.redo();
+        expect(paletteIds()).toEqual(['secondary', 'accent', 'primary']);
+        state.redo();
+        expect(paletteIds()).toEqual(['secondary', 'primary']);
     });
 });

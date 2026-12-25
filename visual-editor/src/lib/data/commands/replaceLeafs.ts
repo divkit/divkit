@@ -3,6 +3,7 @@ import type { TreeLeaf } from '../../ctx/tree';
 import { findLeaf, structuredCopyLeaf } from '../../utils/tree';
 import type { State } from '../state';
 import { BaseCommand } from './base';
+import { restoreStateDefault, updateDefaultStateAfterRemoval, type StateDefaultChange } from './stateDefault';
 
 interface ReplaceLeafsConfig {
     parentId: string;
@@ -12,6 +13,7 @@ interface ReplaceLeafsConfig {
 export class ReplaceLeafsCommand extends BaseCommand {
     private config: ReplaceLeafsConfig;
     private oldLeafs: TreeLeaf[] = [];
+    private defaultStateChange: StateDefaultChange | undefined;
 
     constructor(config: ReplaceLeafsConfig) {
         super();
@@ -20,7 +22,8 @@ export class ReplaceLeafsCommand extends BaseCommand {
     }
 
     undo(state: State): void {
-        const parent = findLeaf(get(state.tree), this.config.parentId);
+        const root = get(state.tree);
+        const parent = findLeaf(root, this.config.parentId);
 
         if (!parent) {
             return;
@@ -32,6 +35,7 @@ export class ReplaceLeafsCommand extends BaseCommand {
             leaf.parent = parent;
         });
 
+        restoreStateDefault(root, this.defaultStateChange);
         parent.childs = leafs;
     }
 
@@ -50,6 +54,7 @@ export class ReplaceLeafsCommand extends BaseCommand {
 
         this.oldLeafs = parent.childs;
         parent.childs = leafs;
+        this.defaultStateChange = updateDefaultStateAfterRemoval(state, parent, this.oldLeafs);
     }
 
     canMerge(_other: BaseCommand): boolean {

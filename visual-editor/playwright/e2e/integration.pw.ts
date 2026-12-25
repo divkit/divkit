@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import type { Card, DivProEditor } from '../../src/lib';
 import { box, dragBy, renderedText, resetZoom } from './geometry';
 import {
@@ -11,6 +11,7 @@ declare global {
         DivProEditor: typeof DivProEditor;
         savedCard?: Card;
         uploads: string[];
+        finishUpload?: (url: string) => void;
     }
 }
 
@@ -205,4 +206,132 @@ test.describe('Embedding the editor', () => {
         await expectImage(page, url);
         expect(await page.evaluate(() => window.uploads)).toEqual([file.name, file.name]);
     });
+
+    test('J13 a pending upload cannot replace the image in a newly opened dialog', async({ page }) => {
+        await page.evaluate(json => {
+            window.editor = window.DivProEditor.init({
+                renderTo: document.getElementById('app') as HTMLElement,
+                card: { json },
+                api: {
+                    uploadFile() {
+                        return new Promise<string>(resolve => {
+                            window.finishUpload = resolve;
+                        });
+                    }
+                }
+            });
+        }, JSON.stringify(pair()));
+        const file = await png(page);
+        const firstInput = await addImage(page);
+        await firstInput.setInputFiles(file);
+        await expect.poll(() => page.evaluate(() => typeof window.finishUpload)).toBe('function');
+        await page.locator('.context-dialog__close').click();
+        await expect(firstInput).toHaveCount(0);
+
+        const secondInput = await addImage(page);
+        await expect(secondInput).toHaveCount(1);
+        const before = await rootItems(page);
+        await page.evaluate(async url => {
+            window.finishUpload?.(url);
+            await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        }, 'data:image/png;base64,' + file.buffer.toString('base64'));
+
+        expect(await rootItems(page)).toEqual(before);
+    });
+
+    test('J14 a delayed size check after upload cannot put a warning in the next image dialog', async({ page }) => {
+        const url = new URL('/size-delayed-upload.png', page.url()).href;
+        const file = await png(page);
+        const sizeResponse = Promise.withResolvers<void>();
+        await page.route(url, async route => {
+            const sizeCheck = route.request().resourceType() === 'fetch';
+            if (sizeCheck) {
+                await sizeResponse.promise;
+            }
+            await route.fulfill({ contentType: file.mimeType, body: sizeCheck ? Buffer.alloc(1024) : file.buffer });
+        });
+        await page.evaluate(({ json, url }) => {
+            window.editor = window.DivProEditor.init({
+                renderTo: document.getElementById('app') as HTMLElement,
+                card: { json },
+                fileLimits: { image: { error: 512 } },
+                api: { uploadFile: () => Promise.resolve(url) }
+            });
+        }, { json: JSON.stringify(pair()), url });
+
+        const firstInput = await addImage(page);
+        const sizeRequest = page.waitForRequest(request => request.url() === url && request.resourceType() === 'fetch');
+        await firstInput.setInputFiles(file);
+        await sizeRequest;
+        await expectImage(page, url);
+        await page.locator('.context-dialog__close').click();
+        await expect(firstInput).toHaveCount(0);
+
+        const secondInput = await addImage(page);
+        await expect(secondInput).toHaveCount(1);
+        const before = await rootItems(page);
+        const response = page.waitForResponse(item => item.url() === url && item.request().resourceType() === 'fetch');
+        sizeResponse.resolve();
+        await (await response).finished();
+        await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => {
+            requestAnimationFrame(() => resolve());
+        })));
+
+        await expect(page.locator('.file2-dialog__error')).toHaveCount(0);
+        expect(await rootItems(page)).toEqual(before);
+    });
+
+    for (const { title, mimeType, errorText } of [
+        {
+            title: 'J15 rejecting an upload preserves the pending size of the image being converted',
+            mimeType: 'image/png',
+            errorText: 'The file is too large'
+        },
+        {
+            title: 'J16 a size warning cannot replace the error for an unsupported upload type',
+            mimeType: 'text/plain',
+            errorText: 'Unable to load an image'
+        }
+    ]) {
+        test(title, async({ page }) => {
+            const url = new URL('/size-delayed-conversion.png', page.url()).href;
+            const file = await png(page);
+            const fileLimit = file.buffer.length;
+            const sizeResponse = Promise.withResolvers<void>();
+            await page.route(url, async route => {
+                if (route.request().resourceType() === 'fetch') {
+                    await sizeResponse.promise;
+                }
+                await route.fulfill({ contentType: file.mimeType, body: file.buffer });
+            });
+            await page.evaluate(({ json, url, fileLimit }) => {
+                window.editor = window.DivProEditor.init({
+                    renderTo: document.getElementById('app') as HTMLElement,
+                    card: { json },
+                    fileLimits: { image: { warn: fileLimit - 1 }, upload: { error: fileLimit } },
+                    imageConversion: { formats: { webp: true } },
+                    api: { uploadFile: () => Promise.resolve(url) }
+                });
+            }, { json: JSON.stringify(pair()), url, fileLimit });
+
+            const input = await addImage(page);
+            const sizeRequest = page.waitForRequest(request => request.url() === url && request.resourceType() === 'fetch');
+            await input.setInputFiles(file);
+            await sizeRequest;
+            await expectImage(page, url);
+
+            const conversion = page.locator('.file2-dialog__conversion');
+            await conversion.getByRole('combobox').click();
+            await conversion.getByText('webp', { exact: true }).click();
+            await input.setInputFiles({ ...file, mimeType, buffer: Buffer.alloc(fileLimit + 1) });
+            const error = page.locator('.file2-dialog__error');
+            await expect(error).toHaveText(errorText);
+
+            sizeResponse.resolve();
+            await expect(conversion.getByRole('button', { name: 'Save' })).toBeVisible();
+            await expect(error).toHaveText(errorText);
+            await expect(error).not.toHaveClass(/file2-dialog__error_warn/);
+            expect(await imageUrl(page)).toBe(url);
+        });
+    }
 });

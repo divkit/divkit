@@ -1,3 +1,4 @@
+import type { Readable } from 'svelte/store';
 import type { Action, VideoSource } from '@divkitframework/divkit/typings/common.d.ts';
 import type { CardLocale, EditorInstance, EditorOptions, FileDialogShowProps, FileLimits, FontFaceDesc, GetTranslationKey, GetTranslationSuggest, ImageConversion } from '../../lib';
 import type { State } from '../data/state';
@@ -11,7 +12,7 @@ export const APP_CTX = Symbol('app');
 export interface MenuItem {
     text: string;
     icon?: string;
-    enabled?: boolean;
+    enabled?: boolean | Readable<boolean>;
     callback: () => boolean | void;
     submenu?: MenuItem[];
 }

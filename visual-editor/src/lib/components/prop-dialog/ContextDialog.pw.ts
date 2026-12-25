@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('ContextDialog', () => {
     test('opens to the left of a right-edge anchor and closes only on an outside click', async({ mount, page }) => {

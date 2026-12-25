@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('TabsSelectedTabProp', () => {
     test('distinguishes the first option from an empty selection and refreshes the list', async({ mount }) => {

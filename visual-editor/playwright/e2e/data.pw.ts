@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { card, getValue, loadCard, openCode, openEditor, pair, preview, rootItems, rows, text } from './helpers';
 
 const translation = { type: 'string', name: 'tanker_props_width', value: '#{tanker/props.width}' };

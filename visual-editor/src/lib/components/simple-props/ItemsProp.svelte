@@ -1,26 +1,22 @@
 <script lang="ts">
-    import { createEventDispatcher, getContext } from 'svelte';
+    import { getContext } from 'svelte';
     import { LANGUAGE_CTX, type LanguageContext } from '../../ctx/languageContext';
-    import type { ComponentProperty } from '../../data/componentProps';
     import MoveList2 from '../controls/MoveList2.svelte';
     import AddButton from '../controls/AddButton.svelte';
     import { APP_CTX, type AppContext } from '../../ctx/appContext';
-    import type { Item, ItemStates, ItemTabs } from '../../utils/items';
+    import { getNewStateId, type Item, type ItemStates, type ItemTabs } from '../../utils/items';
     import ItemsListItem from './ItemsListItem.svelte';
     import { ReplaceLeafsCommand } from '../../data/commands/replaceLeafs';
     import type { TreeLeaf } from '../../ctx/tree';
 
     export let value: Item[];
-    export let item: ComponentProperty;
     export let subtype: 'state' | 'tabs';
 
     let list = value;
 
     const { l10n } = getContext<LanguageContext>(LANGUAGE_CTX);
     const { state } = getContext<AppContext>(APP_CTX);
-    const { readOnly, selectedLeaf } = state;
-
-    const dispatch = createEventDispatcher();
+    const { readOnly, selectedLeaf, tree } = state;
 
     $: if (value) {
         updateValue();
@@ -31,68 +27,53 @@
     }
 
     function onChange(event: CustomEvent<{
-        values: (Item & {
+        values?: (Item & {
             __key?: string;
         })[];
     }>): void {
         const leaf = $selectedLeaf;
-        if (!leaf) {
+        if ($readOnly || !leaf) {
             return;
         }
-        const leaf2 = leaf;
-        const defaultStateId = leaf2.props.processedJson?.default_state_id;
-
+        const { values } = event.detail;
+        if (!values?.length) {
+            state.deleteLeaf(leaf);
+            return;
+        }
         const valueMap = new Map<string, TreeLeaf>();
         list.forEach((it, index) => {
             if (it.div?.__leafId) {
-                valueMap.set(it.div.__leafId, leaf2.childs[index]);
+                valueMap.set(it.div.__leafId, leaf.childs[index]);
             }
         });
 
-        const newLeafs = event.detail.values.map(it => {
+        const newLeafs = values.map(it => {
             const foundLeaf = it.div?.__leafId !== undefined && valueMap.get(it.div.__leafId);
             if (foundLeaf) {
-                if (subtype === 'state' && foundLeaf.props.info?.state_id !== (it as ItemStates).state_id) {
-                    const currentItem = (it as ItemStates);
-                    const oldStateId = foundLeaf.props.info?.state_id;
-                    foundLeaf.props.info = {
-                        state_id: currentItem.state_id
-                    };
-                    if (oldStateId === defaultStateId) {
-                        dispatch('change', {
-                            values: [{
-                                prop: 'default_state_id',
-                                value: currentItem.state_id
-                            }],
-                            item
-                        });
-                    }
-                } else if (subtype === 'tabs' && foundLeaf.props.info?.title !== (it as ItemTabs).title) {
-                    foundLeaf.props.info = {
-                        title: (it as ItemTabs).title
-                    };
+                const info = { ...foundLeaf.props.info, __key: it.__key };
+                if (subtype === 'tabs') {
+                    info.title = (it as ItemTabs).title;
                 }
-                foundLeaf.props.info.__key = it.__key;
-                return foundLeaf;
+                return { ...foundLeaf, props: { ...foundLeaf.props, info } };
             }
 
-            const leaf = state.getChild(`_new:${it.div.type}`, true);
+            const newLeaf = state.getChild(`_new:${it.div.type}`, true);
 
-            if (leaf) {
-                leaf.props.info = {
+            if (newLeaf) {
+                newLeaf.props.info = {
                     state_id: (it as ItemStates).state_id,
                     title: (it as ItemTabs).title,
                     __key: it.__key
                 };
 
-                return leaf;
+                return newLeaf;
             }
         }) as TreeLeaf[];
         state.pushCommand(new ReplaceLeafsCommand({
             parentId: leaf.id,
             leafs: newLeafs
         }));
-        list = event.detail.values;
+        list = values;
     }
 
     function onAdd(): void {
@@ -105,20 +86,13 @@
             return;
         }
 
-        let counter = 0;
-        let stateId = 'state_' + counter;
-        while (leaf.childs.some(it => it.props?.info?.state_id === stateId)) {
-            ++counter;
-            stateId = 'state_' + counter;
-        }
-
         const newLeaf = state.getChild(`_new:${'text'}`, true);
         if (!newLeaf) {
             return;
         }
         if (subtype === 'state') {
             newLeaf.props.info = {
-                state_id: stateId
+                state_id: getNewStateId(leaf)
             };
         } else if (subtype === 'tabs') {
             newLeaf.props.info = {
@@ -145,6 +119,7 @@
             values={list.slice()}
             itemView={ItemsListItem}
             readOnly={$readOnly}
+            minItems={state.canDeleteLeaf($selectedLeaf, $tree) ? 0 : 1}
             additionalProps={{ subtype }}
             on:change={onChange}
             on:reorder={onChange}

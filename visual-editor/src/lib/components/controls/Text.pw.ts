@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('Text', () => {
     test('displays percentages and reports fractions', async({ mount }) => {

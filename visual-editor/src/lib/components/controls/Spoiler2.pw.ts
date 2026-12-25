@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('Spoiler2', () => {
     test('opens on click and closes from the keyboard', async({ mount, page }) => {

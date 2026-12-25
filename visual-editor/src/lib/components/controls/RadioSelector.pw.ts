@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('RadioSelector', () => {
     test('uses the default and preserves the new selection when the icon theme changes', async({ mount }) => {

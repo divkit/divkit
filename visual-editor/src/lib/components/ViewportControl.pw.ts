@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../playwright/test';
 
 test.describe('ViewportControl', () => {
     test('initializes custom dimensions from the preset and updates only the edited axis', async({ mount }) => {

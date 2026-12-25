@@ -1126,18 +1126,10 @@
             return;
         }
 
-        const deleteIndex = movedChild.parent ? movedChild.parent.childs.indexOf(movedChild) : -1;
-
+        const sameParent = movedChild.parent === leafTarget;
         if (targetIndex !== null) {
             insertIndex = targetIndex;
-        } else if (
-            movedChild.parent &&
-            movedChild.parent === leafTarget &&
-            insertIndex !== null &&
-            insertIndex > deleteIndex
-        ) {
-            --insertIndex;
-        } else {
+        } else if (!sameParent || insertIndex === null || insertIndex <= leafTarget.childs.indexOf(movedChild)) {
             insertIndex = leafTarget.childs.length;
         }
 
@@ -1145,6 +1137,7 @@
             state.pushCommand(new MoveLeafCommand(state, {
                 newParentId: leafTarget.id,
                 insertIndex,
+                indexBasis: targetIndex !== null ? 'final' : 'beforeRemoval',
                 leafId: movedChild.id,
                 changes
             }));
@@ -1730,17 +1723,10 @@
             }
 
             if (dragTarget) {
-                let leafTarget;
-                let insertIndex: number | null = null;
-                let targetIndex: number | null = null;
-                const target = dragTarget;
-
-                leafTarget = target.leaf;
-                if (target.target.targetIndex !== undefined) {
-                    targetIndex = target.target.targetIndex;
-                } else if (target.target.index !== undefined) {
-                    insertIndex = target.target.index;
-                } else {
+                const { leaf: leafTarget, target } = dragTarget;
+                const { targetIndex, index } = target;
+                const insertIndex = targetIndex ?? index;
+                if (insertIndex === undefined) {
                     return;
                 }
 
@@ -1762,22 +1748,11 @@
                 }
 
                 if (leafTarget && !treeLeafContains(leaf, leafTarget)) {
-                    const deleteIndex = leafParent.childs.indexOf(leaf);
-
-                    if (targetIndex !== null) {
-                        insertIndex = targetIndex;
-                    } else if (
-                        leafParent === leafTarget &&
-                        insertIndex !== null &&
-                        insertIndex > deleteIndex
-                    ) {
-                        --insertIndex;
-                    }
-
                     state.pushCommand(new MoveLeafCommand(state, {
                         leafId: leaf.id,
                         newParentId: leafTarget.id,
-                        insertIndex: insertIndex !== null ? insertIndex : leafTarget.childs.length,
+                        insertIndex,
+                        indexBasis: targetIndex !== undefined ? 'final' : 'beforeRemoval',
                         changes
                     }));
                 }
@@ -1856,6 +1831,7 @@
                     leafId: leaf.id,
                     newParentId: $tree.id,
                     insertIndex: $tree.childs.length,
+                    indexBasis: 'beforeRemoval',
                     changes
                 }));
             }
@@ -2800,7 +2776,8 @@
             state.pushCommand(new MoveLeafCommand(state, {
                 leafId: leaf.id,
                 newParentId: parent.id,
-                insertIndex: newIndex
+                insertIndex: newIndex,
+                indexBasis: 'final'
             }));
         }
     }

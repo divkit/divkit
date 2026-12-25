@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { box } from './geometry';
 import {
     addChild, branches, canvas, card, getValue, loadCard, longList, openCode, openEditor, openProps,

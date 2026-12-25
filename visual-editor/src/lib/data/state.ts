@@ -14,7 +14,7 @@ import { namedTemplates } from './templates';
 import { paletteToDivjson } from './docToDivjson';
 import { getTankerKeyRaw, tankerKeyToVariableName } from '../utils/tanker';
 import { EMPTY_IMAGE, stringifyObjectAndStoreRanges } from './doc';
-import { findLeaf, walk } from '../utils/tree';
+import { findLeaf, getRemovalCascade, walk } from '../utils/tree';
 import { isSimpleElement } from './schema';
 import templateIcon from '../../assets/components/template.svg?url';
 import { componentIcon } from '../utils/componentIcon';
@@ -25,6 +25,7 @@ import type { ViewerError } from '../utils/errors';
 import { isViewerError, isViewerWarning } from './rendererErrors';
 import { AddLeafCommand } from './commands/addLeaf';
 import { RemoveLeafCommand } from './commands/removeLeaf';
+import { RenameStateCommand } from './commands/renameState';
 import { l10nGetter } from './l10n';
 import { calcFileSizeMod, getFileSize } from '../utils/fileSize';
 import { templatesCheck } from '../utils/checkDivjson';
@@ -1089,16 +1090,48 @@ export class State {
         this.selectedLeaf.set(findLeaf(root, copy.id) || null);
     }
 
-    deleteLeaf(leaf: TreeLeaf): void {
+    canDeleteLeaf(leaf: TreeLeaf | null, root = get(this.tree)): boolean {
+        const currentLeaf = leaf && findLeaf(root, leaf.id);
+        if (!currentLeaf?.parent) {
+            return false;
+        }
+
+        const rootType = this.getBaseType(root.props.json.type);
+        if (rootType !== 'tabs' && rootType !== 'state') {
+            return true;
+        }
+
+        const finalRemoval = getRemovalCascade(currentLeaf).at(-1);
+        return finalRemoval?.parent !== root || root.childs.length > 1;
+    }
+
+    deleteLeaf(leaf: TreeLeaf): boolean {
+        if (!this.canDeleteLeaf(leaf)) {
+            return false;
+        }
+
         this.pushCommand(new RemoveLeafCommand(leaf.id));
         this.highlightLeaf.set(null);
         this.highlightElem.set(null);
         this.highlightRanges.set(null);
         const selected = get(this.selectedLeaf);
-        if (selected === leaf) {
+        if (selected?.id === leaf.id) {
             this.selectedLeaf.set(null);
             this.selectedElem.set(null);
         }
+        return true;
+    }
+
+    renameState(leafId: string, stateId: string): void {
+        const leaf = findLeaf(get(this.tree), leafId);
+        const parent = leaf?.parent;
+        if (
+            !leaf || !parent || this.getBaseType(parent.props.json.type) !== 'state' || leaf.props.info?.state_id === stateId
+        ) {
+            return;
+        }
+
+        this.pushCommand(new RenameStateCommand(this, leaf, parent, stateId));
     }
 
     #scheduleUpdate(func: () => void): void {

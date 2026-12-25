@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('ColorInput', () => {
     test('separates alpha and ignores invalid colors', async({ mount }) => {

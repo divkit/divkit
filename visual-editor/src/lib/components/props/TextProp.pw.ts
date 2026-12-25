@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('TextProp', () => {
     test('updates step and event value type when the subtype changes', async({ mount }) => {

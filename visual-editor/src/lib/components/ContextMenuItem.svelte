@@ -1,5 +1,6 @@
 <script lang="ts">
     import { createEventDispatcher, getContext } from 'svelte';
+    import { readable } from 'svelte/store';
     import { APP_CTX, type AppContext, type MenuItem } from '../ctx/appContext';
     import { encodeBackground } from '../utils/encodeBackground';
 
@@ -11,6 +12,8 @@
     let elem: HTMLElement;
 
     const dispatch = createEventDispatcher();
+
+    $: enabled = typeof item.enabled === 'object' ? item.enabled : readable(item.enabled !== false);
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -19,10 +22,10 @@
     bind:this={elem}
     class="menu-item"
     class:menu-item_icon={item.icon}
-    class:menu-item_enabled={item.enabled !== false}
+    class:menu-item_enabled={$enabled}
     class:menu-item_selected={selected}
     on:click|stopPropagation|preventDefault={() => {
-        if (item.enabled === false) {
+        if (!$enabled) {
             return;
         }
         if (item.callback?.() !== false) {

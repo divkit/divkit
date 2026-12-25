@@ -155,10 +155,11 @@
             const leaf = $selectedLeaf;
             if (leaf?.parent) {
                 const current = getCurrentSelection();
-                state.deleteLeaf(leaf);
-                tick().then(() => {
-                    moveSelectionToNearby(current);
-                });
+                if (state.deleteLeaf(leaf)) {
+                    tick().then(() => {
+                        moveSelectionToNearby(current);
+                    });
+                }
             }
         } else if (copy.isPressed(event) && $selectedLeaf) {
             copiedLeaf.set($selectedLeaf);
@@ -309,7 +310,6 @@
             return;
         }
 
-        const deleteIndex = movedChild.parent ? movedChild.parent.childs.indexOf(movedChild) : -1;
         let insertIndex;
         if (best.type === 'inside') {
             insertIndex = 0;
@@ -318,14 +318,11 @@
                 (best.type === 'before' ? 0 : 1);
         }
 
-        if (best.type !== 'inside' && movedChild.parent === leafTarget.parent && insertIndex > deleteIndex) {
-            --insertIndex;
-        }
-
         if (movedChild.parent) {
             state.pushCommand(new MoveLeafCommand(state, {
                 newParentId: newParent.id,
                 insertIndex,
+                indexBasis: 'beforeRemoval',
                 leafId: movedChild.id
             }));
         } else {

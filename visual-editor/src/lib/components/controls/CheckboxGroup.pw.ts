@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('CheckboxGroup', () => {
     test('toggles strike independently of underline', async({ mount }) => {

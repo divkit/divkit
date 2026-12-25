@@ -1,8 +1,17 @@
 {
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "composite": true,
-    "module": "ESNext",
-    "moduleResolution": "Node"
+    "types": ["node"]
   },
-  "include": ["vite.config.ts"]
+  "include": [
+    "src/**/*.d.ts",
+    "src/**/*.test.ts",
+    "src/**/*.pw.ts",
+    "src/dev.ts",
+    "playwright/**/*.ts",
+    "playwright.config.ts",
+    "rollup-typings.config.ts",
+    "vite.config.ts"
+  ],
+  "exclude": []
 }

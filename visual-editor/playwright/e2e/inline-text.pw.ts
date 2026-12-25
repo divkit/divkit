@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { card, getValue, loadCard, openCode, openEditor, pair, preview, text, textProperty } from './helpers';
 import { png } from './image';
 

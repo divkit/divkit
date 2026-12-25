@@ -61,21 +61,30 @@ export interface RemoveLeafData {
     leaf: TreeLeaf
 }
 
-export function cascadeRemoveLeaf(root: TreeLeaf, leafId: string, cascade = true): RemoveLeafData[] {
-    const leaf = findLeaf(root, leafId);
-    if (!leaf || !leaf.parent) {
-        return [];
+export function getRemovalCascade(
+    leaf: TreeLeaf | undefined,
+    preserveParent?: TreeLeaf
+): { leaf: TreeLeaf; parent: TreeLeaf }[] {
+    const removals = [];
+    while (leaf?.parent) {
+        const parent: TreeLeaf = leaf.parent;
+        removals.push({ leaf, parent });
+        if (parent === preserveParent || parent.childs.length !== 1) {
+            break;
+        }
+        leaf = parent;
     }
-    let data: RemoveLeafData[] = [{
-        insertIndex: leaf.parent.childs.indexOf(leaf),
-        parentId: leaf.parent.id,
-        leaf: structuredCopyLeaf(leaf)
-    }];
-    leaf.parent.childs = leaf.parent.childs.filter(it => it.id !== leafId);
+    return removals;
+}
 
-    if (cascade && !leaf.parent.childs.length && leaf.parent?.parent) {
-        data = [...data, ...cascadeRemoveLeaf(root, leaf.parent.id)];
-    }
-
-    return data;
+export function cascadeRemoveLeaf(root: TreeLeaf, leafId: string, preserveParent?: TreeLeaf): RemoveLeafData[] {
+    return getRemovalCascade(findLeaf(root, leafId), preserveParent).map(({ leaf, parent }) => {
+        const data = {
+            insertIndex: parent.childs.indexOf(leaf),
+            parentId: parent.id,
+            leaf: structuredCopyLeaf(leaf)
+        };
+        parent.childs = parent.childs.filter(it => it.id !== leaf.id);
+        return data;
+    });
 }

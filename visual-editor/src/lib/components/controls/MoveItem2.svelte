@@ -8,6 +8,7 @@
     export let isMoving = false;
     export let isReoderInProgress = false;
     export let canBeMoved = true;
+    export let canBeDeleted = true;
     export let readOnly = false;
     export let additionalProps: Record<string, unknown> | undefined = undefined;
 
@@ -43,7 +44,7 @@
         />
     </div>
 
-    {#if !readOnly}
+    {#if !readOnly && canBeDeleted}
         <button
             class="move-item__delete"
             aria-label={$l10nString('delete')}

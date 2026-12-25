@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../test';
 import { box, closeSettings, dragBy, renderedText, resetZoom, viewportSettings } from './geometry';
 import { canvas, card, getValue, loadCard, openEditor, preview, rootItems, selectOnCanvas, text, textProperty } from './helpers';
 

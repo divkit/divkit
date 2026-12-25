@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../playwright/test';
 
 test.describe('ColorPreview', () => {
     test('renders both halves of a palette swatch for the current preview theme', async({ mount }) => {

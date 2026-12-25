@@ -1,14 +1,19 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type ReporterDescription } from '@playwright/test';
 
 const baseURL = 'http://127.0.0.1:4175';
 const gallery = `${baseURL}/playwright/gallery/`;
 
+const reporter: ReporterDescription[] = [
+    ['dot'],
+    ['html', { open: 'never' }],
+    ['json', { outputFile: 'test-results/results.json' }]
+];
+if (process.env.PLAYWRIGHT_COVERAGE === '1') {
+    reporter.push(['./playwright/coverage-reporter.ts']);
+}
+
 export default defineConfig({
-    reporter: [
-        ['dot'],
-        ['html', { open: 'never' }],
-        ['json', { outputFile: 'test-results/results.json' }]
-    ],
+    reporter,
     projects: [{
         name: 'components',
         testDir: './src/lib/components',

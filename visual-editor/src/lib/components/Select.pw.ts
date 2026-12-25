@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../playwright/test';
 
 test.describe('Select', () => {
     test('skips separators and wraps the selection with the arrow keys', async({ mount }) => {

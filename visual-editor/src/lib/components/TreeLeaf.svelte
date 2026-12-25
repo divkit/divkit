@@ -1,5 +1,6 @@
 <script lang="ts">
     import { createEventDispatcher, getContext, onDestroy, onMount } from 'svelte';
+    import { derived } from 'svelte/store';
     import { slide } from 'svelte/transition';
     import type { TreeContext, TreeLeaf } from '../ctx/tree';
     import { TREE_CTX } from '../ctx/tree';
@@ -21,6 +22,7 @@
     const { l10nString } = getContext<LanguageContext>(LANGUAGE_CTX);
     const { state, showErrors, contextMenu } = getContext<AppContext>(APP_CTX);
     const { userDefinedTemplates, copiedLeaf, totalErrors, readOnly, themeStore } = state;
+    const canRemove = derived(state.tree, root => state.canDeleteLeaf(leaf, root));
 
     const dispatch = createEventDispatcher();
 
@@ -88,7 +90,7 @@
         }
     }, {
         text: $l10nString('removeComponent'),
-        enabled: Boolean(leaf.parent),
+        enabled: canRemove,
         callback() {
             dispatch('action', { action: 'delete', leaf, node });
         }

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('NumberProp', () => {
     test('applies explicit limits before constraint bounds, including zero', async({ mount }) => {

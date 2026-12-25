@@ -21,7 +21,7 @@ export async function png(page: Page, side = 1) {
 }
 
 export async function addImage(page: Page) {
-    await page.getByRole('group').getByText('Image', { exact: true }).click();
+    await page.locator('.new-component').getByText('Image', { exact: true }).click();
     await page.locator('.renderer__upload-file').click();
     return page.locator('.file2-dialog__file');
 }

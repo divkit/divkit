@@ -5,3 +5,5 @@
 /src/lib/grammar/div.terms.js
 /test-results
 /playwright-report
+/playwright-coverage
+/vitest-coverage

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('MoveList2', () => {
     test('deletes only the selected item and reports its identity', async({ mount }) => {

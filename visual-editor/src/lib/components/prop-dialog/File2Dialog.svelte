@@ -118,6 +118,7 @@
     }
 
     export function show(props: FileDialogShowProps): void {
+        resetFileRequests();
         callback = props.callback;
         target = props.target;
         value = props.value;
@@ -172,6 +173,8 @@
     let globalDragOverSet = new Set<HTMLElement>();
     let dragOver = false;
     let loading = false;
+    let uploadRequest = 0;
+    let sizeRequest = 0;
     let showError: false | 'load' | 'big' | 'big-warn' = false;
     let imagePreviewError = false;
     let direction: 'left' | 'right' | undefined;
@@ -199,6 +202,7 @@
     $: fileFilter = subtype ? FILE_FILTER[commonSubtype as keyof typeof FILE_FILTER] : '';
 
     function onClose(): void {
+        resetFileRequests();
         if (lottieItem) {
             lottieItem.destroy();
             lottieItem = null;
@@ -212,6 +216,12 @@
         onHide?.();
     }
 
+    function resetFileRequests(): void {
+        ++uploadRequest;
+        ++sizeRequest;
+        loading = false;
+    }
+
     function upload(file: File): Promise<void> {
         if (fileLimits?.upload) {
             if (subtype !== 'image_preview' && fileLimits.upload.error !== undefined && file.size > fileLimits.upload.error) {
@@ -223,6 +233,7 @@
             return Promise.resolve();
         }
 
+        ++sizeRequest;
         loading = true;
         showError = false;
         convertedFile = undefined;
@@ -230,13 +241,20 @@
         originalSize = 0;
 
         const func = subtype === 'image_preview' ? loadFileAsBase64 : uploadFile;
+        const request = ++uploadRequest;
 
         return func(file).then(url => {
+            if (request !== uploadRequest) {
+                return;
+            }
             value.url = url;
             loading = false;
 
             loadFileSize();
         }).catch(_err => {
+            if (request !== uploadRequest) {
+                return;
+            }
             loading = false;
             showError = 'load';
         });
@@ -332,10 +350,19 @@
     }
 
     function loadFileSize(): void {
+        const request = ++sizeRequest;
+        const url = value.url;
         showError = false;
+        originalSize = 0;
 
-        getFileSize(String(value.url), subtype).then(size => {
+        getFileSize(String(url), subtype).then(size => {
+            if (request !== sizeRequest || url !== value.url) {
+                return;
+            }
             originalSize = size;
+            if (showError === 'big' || showError === 'load') {
+                return;
+            }
 
             if (fileLimits) {
                 const sizeMod = calcFileSizeMod(size, SUBTYPE_TO_LIMIT[subtype], Infinity, Infinity, fileLimits);
@@ -566,6 +593,7 @@
     }
 
     onDestroy(() => {
+        resetFileRequests();
         if (lottieItem) {
             lottieItem.destroy();
             lottieItem = null;

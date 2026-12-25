@@ -29,6 +29,14 @@
             readOnly: $readOnly,
             subtype,
             callback(newValue) {
+                if ($readOnly) {
+                    return;
+                }
+                const leafId = newValue.div.__leafId;
+                if (subtype === 'state' && leafId !== undefined && leafId === value.div.__leafId) {
+                    state.renameState(leafId, (newValue as ItemStates).state_id);
+                    return;
+                }
                 value = newValue;
                 dispatch('change');
             },

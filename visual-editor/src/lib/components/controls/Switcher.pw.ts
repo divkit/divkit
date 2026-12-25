@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('Switcher', () => {
     test('switches on from the keyboard and keeps its value when disabled', async({ mount, page }) => {

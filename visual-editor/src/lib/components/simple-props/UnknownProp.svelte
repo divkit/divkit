@@ -198,9 +198,7 @@
     />
 {:else if item.type === 'items-list'}
     <ItemsProp
-        {item}
         {value}
         subtype={item.subtype}
-        on:change
     />
 {/if}

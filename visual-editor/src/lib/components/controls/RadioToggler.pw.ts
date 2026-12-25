@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('RadioToggler', () => {
     test('chooses a single direction and updates the parent', async({ mount, page }) => {

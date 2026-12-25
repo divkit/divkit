@@ -1,25 +1,20 @@
 import { get } from 'svelte/store';
-import type { TreeLeaf } from '../../ctx/tree';
 import { copyValue } from '../../utils/copyValue';
 import { getObjectProperty, setObjectProperty } from '../../utils/objectProperty';
-import { cascadeRemoveLeaf, findLeaf, structuredCopyLeaf } from '../../utils/tree';
+import { cascadeRemoveLeaf, findLeaf, structuredCopyLeaf, type RemoveLeafData } from '../../utils/tree';
 import type { State } from '../state';
 import { BaseCommand } from './base';
+import { restoreStateDefault, updateDefaultStateAfterCascade, type StateDefaultChange } from './stateDefault';
 
 interface MoveLeafConfig {
     leafId: string;
     newParentId: string;
     insertIndex: number;
+    indexBasis: 'beforeRemoval' | 'final';
     changes?: {
         property: string;
         value: unknown;
     }[];
-}
-
-interface RemoveLeafData {
-    parentId: string;
-    insertIndex: number;
-    leaf: TreeLeaf
 }
 
 interface StoredSetPropertyItem {
@@ -33,6 +28,7 @@ export class MoveLeafCommand extends BaseCommand {
     private config: MoveLeafConfig;
     private changes: StoredSetPropertyItem[] | undefined;
     private cascadeRemoval: RemoveLeafData[];
+    private defaultStateChange: StateDefaultChange | undefined;
 
     constructor(state: State, config: MoveLeafConfig) {
         super();
@@ -65,6 +61,7 @@ export class MoveLeafCommand extends BaseCommand {
             return;
         }
 
+        restoreStateDefault(root, this.defaultStateChange);
         parent.childs = parent.childs.filter(it => it.id !== this.config.leafId);
 
         for (let i = this.cascadeRemoval.length - 1; i >= 0; --i) {
@@ -99,16 +96,30 @@ export class MoveLeafCommand extends BaseCommand {
 
         const leaf = structuredCopyLeaf(origLeaf);
 
-        this.cascadeRemoval = cascadeRemoveLeaf(root, this.config.leafId, !(origLeaf.parent?.id === parent.id));
+        this.cascadeRemoval = cascadeRemoveLeaf(root, this.config.leafId, parent);
 
+        let { insertIndex } = this.config;
+        const removal = this.cascadeRemoval.at(-1);
+        if (removal?.parentId === parent.id) {
+            if (this.config.indexBasis === 'beforeRemoval' && removal.insertIndex < insertIndex) {
+                --insertIndex;
+            }
+            if (origLeaf.parent !== parent) {
+                const parentType = state.getBaseType(parent.props.json.type);
+                if (parentType === 'state' || parentType === 'tabs') {
+                    leaf.props.info = structuredClone(removal.leaf.props.info);
+                }
+            }
+        }
         leaf.parent = parent;
-        parent.childs.splice(this.config.insertIndex, 0, leaf);
+        parent.childs.splice(insertIndex, 0, leaf);
 
         if (this.changes) {
             this.changes.forEach(change => {
                 setObjectProperty(leaf.props.json, change.property, change.newValue);
             });
         }
+        this.defaultStateChange = updateDefaultStateAfterCascade(state, root, this.cascadeRemoval);
     }
 
     canMerge(_other: BaseCommand): boolean {

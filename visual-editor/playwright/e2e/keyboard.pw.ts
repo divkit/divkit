@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../test';
 import { box } from './geometry';
 import {
     canvas, card, loadCard, openEditor, pair, preview, rootItems, rows, selectOnCanvas, text, textProperty, treeAction

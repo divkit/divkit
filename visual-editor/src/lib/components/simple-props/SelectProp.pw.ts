@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../playwright/test';
 
 test.describe('SelectProp', () => {
     test('rechecks conditional choices when the document changes', async({ mount }) => {

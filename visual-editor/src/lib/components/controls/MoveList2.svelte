@@ -12,6 +12,7 @@
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     export let itemView: Component<any>;
     export let readOnly = false;
+    export let minItems = 0;
     export let additionalProps: Record<string, unknown> | undefined = undefined;
 
     $: list = values as Item[] | undefined;
@@ -48,7 +49,7 @@
     }
 
     function deleteAction(key: number | undefined): void {
-        if (!list || typeof key !== 'number') {
+        if (!list || list.length <= minItems || typeof key !== 'number') {
             return;
         }
 
@@ -183,6 +184,7 @@
                 isMoving={isMoving && !moveEnded}
                 isReoderInProgress={movedItem && !moveEnded}
                 canBeMoved={!readOnly && list && list.length >= 2}
+                canBeDeleted={(list?.length ?? 0) > minItems}
                 {additionalProps}
                 on:change={onItemChange}
                 on:delete={() => deleteAction(item.__key)}
