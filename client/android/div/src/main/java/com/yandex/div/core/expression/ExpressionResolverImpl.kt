@@ -26,6 +26,7 @@ import com.yandex.div.json.missingVariable
 import com.yandex.div.json.resolveFailed
 import com.yandex.div.json.typeMismatch
 import org.json.JSONObject
+import java.util.concurrent.ConcurrentHashMap
 
 internal class ExpressionResolverImpl(
     val runtimeStore: RuntimeStore,
@@ -35,10 +36,10 @@ internal class ExpressionResolverImpl(
     val itemBuilderData: String? = null
 ) : ExpressionResolver {
 
-    private val evaluationsCache = mutableMapOf<String, Any>()
+    private val evaluationsCache = ConcurrentHashMap<String, Any>()
     private val varToExpressions = mutableMapOf<String, MutableSet<String>>()
 
-    private val expressionObservers = mutableMapOf<String, ObserverList<() -> Unit>>()
+    private val expressionObservers = ConcurrentHashMap<String, ObserverList<() -> Unit>>()
 
     var suppressMissingVariableException: Boolean = false
 
@@ -107,11 +108,7 @@ internal class ExpressionResolverImpl(
         } ?: run {
             val evalResult = evaluator.eval<R>(evaluable)
             if (evaluable.checkIsCacheable()) {
-                evaluable.variables.forEach { varName ->
-                    val expressions = varToExpressions.getOrPut(varName) { mutableSetOf() }
-                    expressions.add(rawExpression)
-                }
-                evaluationsCache[rawExpression] = evalResult
+                registerExpression(rawExpression, evaluable.variables, evalResult)
             }
             evalResult
         }
@@ -200,18 +197,24 @@ internal class ExpressionResolverImpl(
         errorCollector.logError(e)
     }
 
+    private fun registerExpression(rawExpression: String, variableNames: List<String>, result: Any? = null) {
+        synchronized(varToExpressions) {
+            variableNames.forEach { name ->
+                varToExpressions.getOrPut(name) { mutableSetOf() }.add(rawExpression)
+            }
+            if (result != null) evaluationsCache[rawExpression] = result
+        }
+    }
+
     override fun subscribeToExpression(
         rawExpression: String,
         variableNames: List<String>,
         callback: () -> Unit
     ): Disposable {
-        variableNames.forEach {
-            val expressions = varToExpressions.getOrPut(it) { mutableSetOf() }
-            expressions.add(rawExpression)
-        }
+        registerExpression(rawExpression, variableNames)
         val observers = expressionObservers.getOrPut(rawExpression) { ObserverList() }
-        observers.addObserver(callback)
-        return Disposable { expressionObservers[rawExpression]?.removeObserver(callback) }
+        synchronized(observers) { observers.addObserver(callback) }
+        return Disposable { synchronized(observers) { observers.removeObserver(callback) } }
     }
 
     override fun getVariable(name: String): Variable? {
@@ -220,10 +223,32 @@ internal class ExpressionResolverImpl(
 
     internal fun subscribeOnVariables() {
         variableController.setOnAnyVariableChangeCallback(owner = this) { v ->
-            val capturedExpressions = varToExpressions[v.name]?.toList()
-            capturedExpressions?.forEach { evaluationsCache.remove(it) }
+            val capturedExpressions = synchronized(varToExpressions) {
+                varToExpressions[v.name]?.toList()?.onEach { evaluationsCache.remove(it) }
+            }
             capturedExpressions?.forEach { expr ->
-                expressionObservers[expr]?.forEach { it.invoke() }
+                expressionObservers[expr]?.notifyObservers()
+            }
+        }
+    }
+
+    internal fun ObserverList<() -> Unit>.notifyObservers() {
+        val iterator = synchronized(this) { iterator() }
+
+        fun nextObserver() = synchronized(this) {
+            if (iterator.hasNext()) iterator.next() else null
+        }
+
+        var callback = nextObserver()
+        try {
+            while (callback != null) {
+                callback()
+                callback = nextObserver()
+            }
+        } finally {
+            // Only drain an interrupted iteration. An exhausted iterator may already have compacted the list.
+            if (callback != null) {
+                synchronized(this) { iterator.forEach { } }
             }
         }
     }

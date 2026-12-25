@@ -1,6 +1,8 @@
 package com.yandex.div.core.expression
 
 import android.net.Uri
+import com.yandex.div.core.Disposable
+import com.yandex.div.core.ObserverList
 import com.yandex.div.core.expression.variables.DivVariableController
 import com.yandex.div.core.expression.variables.VariableControllerImpl
 import com.yandex.div.core.type.DateTime
@@ -33,6 +35,8 @@ import com.yandex.div.test.data.dictExpression
 import com.yandex.div.test.data.expression
 import com.yandex.div.test.data.intExpression
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -41,6 +45,9 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 
 /**
  * Tests for [ExpressionResolverImpl].
@@ -343,6 +350,110 @@ class ExpressionResolverImplTest {
         }
         variables["another_number"]?.set("111")
         assertTrue(callbackCalled)
+    }
+
+    @Test
+    fun `concurrent subscriptions to the same expression receive the next change once`() {
+        val variable = variables.getValue("some_number")
+        val calls = mutableListOf<Int>()
+        fun subscribe(callback: () -> Unit) =
+            underTest.subscribeToExpression("@{some_number}", listOf("some_number"), callback)
+
+        val first = subscribe {
+            val worker = FutureTask { repeat(2000) { i -> subscribe { calls.add(i) } } }
+            Thread(worker).start()
+            repeat(2000) { i -> subscribe { calls.add(i + 2000) } }
+            worker.get(5, TimeUnit.SECONDS)
+        }
+        variable.set("1")
+        first.close()
+        assertTrue(calls.isEmpty())
+
+        variable.set("2")
+        assertEquals((0 until 4000).toList(), calls.sorted())
+    }
+
+    @Test
+    fun `variable changes during registration keep subscriptions in order`() {
+        val notifications = mutableListOf<Int>()
+        val started = CountDownLatch(1)
+        val indices = 0 until 4000
+        val registrations = FutureTask {
+            for (index in indices) {
+                underTest.subscribeToExpression("@{some_number+$index}", listOf("some_number")) {
+                    notifications.add(index)
+                }
+                if (index == 100) started.countDown()
+            }
+        }
+        Thread(registrations).start()
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        try {
+            repeat(20) { variables.getValue("some_number").set(it.toString()) }
+        } finally {
+            registrations.get(5, TimeUnit.SECONDS)
+        }
+
+        notifications.clear()
+        variables.getValue("some_number").set("100")
+        assertEquals(indices.toList(), notifications)
+    }
+
+    @Test
+    fun `closing a later subscription skips it in the current notification`() {
+        val calls = mutableListOf<Int>()
+        fun subscribe(callback: () -> Unit) =
+            underTest.subscribeToExpression("@{some_number}", listOf("some_number"), callback)
+
+        lateinit var second: Disposable
+        subscribe {
+            calls.add(1)
+            second.close()
+        }
+        second = subscribe { calls.add(2) }
+        subscribe { calls.add(3) }
+
+        variables.getValue("some_number").set("1")
+        assertEquals(listOf(1, 3), calls)
+    }
+
+    @Test
+    fun `closing the last subscription during notification keeps the first active`() {
+        val calls = mutableListOf<Int>()
+        lateinit var last: Disposable
+        underTest.subscribeToExpression("@{some_number}", listOf("some_number")) {
+            calls.add(1)
+            last.close()
+        }
+        last = underTest.subscribeToExpression("@{some_number}", listOf("some_number")) { calls.add(2) }
+
+        variables.getValue("some_number").set("1")
+        variables.getValue("some_number").set("2")
+        assertEquals(listOf(1, 1), calls)
+    }
+
+    @Test
+    fun `a throwing observer finishes iteration without calling remaining observers`() {
+        val observers = object : ObserverList<() -> Unit>() {
+            var exhausted = false
+
+            override fun iterator(): MutableIterator<() -> Unit> {
+                val delegate = super.iterator()
+                return object : MutableIterator<() -> Unit> by delegate {
+                    override fun hasNext(): Boolean = delegate.hasNext().also { exhausted = !it }
+                }
+            }
+        }
+        val failure = IllegalStateException("observer failed")
+        var secondCalled = false
+        observers.addObserver { throw failure }
+        observers.addObserver { secondCalled = true }
+
+        val result = runCatching { with(underTest) { observers.notifyObservers() } }
+
+        assertSame(failure, result.exceptionOrNull())
+        assertFalse(secondCalled)
+        assertTrue(observers.exhausted)
     }
 
     @Test
