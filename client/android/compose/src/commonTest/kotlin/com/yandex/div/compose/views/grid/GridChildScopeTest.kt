@@ -2,11 +2,13 @@ package com.yandex.div.compose.views.grid
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.compose.ComposeTestBase
 import com.yandex.div.compose.DivView
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
@@ -27,8 +29,6 @@ import com.yandex.div.test.model.matchParent
 import com.yandex.div.test.model.text
 import com.yandex.div.test.model.variable
 import com.yandex.div.test.model.visibilityExpression
-import org.junit.Rule
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,17 +37,13 @@ import kotlin.test.assertEquals
  * behalf, so it has to resolve them in the child scope; the card declares the same names with
  * other values.
  */
-@RunWith(AndroidJUnit4::class)
-class GridChildScopeTest {
-
-    @get:Rule
-    val rule = createComposeRule()
-
+@OptIn(ExperimentalTestApi::class)
+class GridChildScopeTest : ComposeTestBase() {
     private val configuration = divConfiguration { reporter = TestReporter() }
 
     @Test
-    fun `child visible by its local variable is shown`() {
-        setContent(
+    fun `child visible by its local variable is shown`() = runComposeUiTest {
+        setGridContent(
             grid(
                 columnCount = constant(2L),
                 items = listOf(
@@ -61,12 +57,12 @@ class GridChildScopeTest {
             variables = listOf(variable("hidden", true)),
         )
 
-        rule.onNodeWithTag("item").assertIsDisplayed()
+        onNodeWithTag("item").assertIsDisplayed()
     }
 
     @Test
-    fun `child gone by its local variable does not size a track`() {
-        setContent(
+    fun `child gone by its local variable does not size a track`() = runComposeUiTest {
+        setGridContent(
             grid(
                 columnCount = constant(2L),
                 id = "grid",
@@ -88,30 +84,31 @@ class GridChildScopeTest {
     }
 
     @Test
-    fun `size and margins of a child from its local variables set the track size`() {
-        setContent(
-            grid(
-                columnCount = constant(2L),
-                id = "grid",
-                items = listOf(
-                    cell(
-                        id = "item",
-                        margins = DivEdgeInsets(start = intExpression("@{margin}")),
-                        variables = listOf(variable("margin", 20L), variable("size", 10L)),
-                        width = fixed(intExpression("@{size}")),
+    fun `size and margins of a child from its local variables set the track size`() =
+        runComposeUiTest {
+            setGridContent(
+                grid(
+                    columnCount = constant(2L),
+                    id = "grid",
+                    items = listOf(
+                        cell(
+                            id = "item",
+                            margins = DivEdgeInsets(start = intExpression("@{margin}")),
+                            variables = listOf(variable("margin", 20L), variable("size", 10L)),
+                            width = fixed(intExpression("@{size}")),
+                        ),
+                        cell(id = "next"),
                     ),
-                    cell(id = "next"),
                 ),
-            ),
-            variables = listOf(variable("margin", 50L), variable("size", 40L)),
-        )
+                variables = listOf(variable("margin", 50L), variable("size", 40L)),
+            )
 
-        assertEquals(30f, left("next") - left("grid"))
-    }
+            assertEquals(30f, left("next") - left("grid"))
+        }
 
     @Test
-    fun `weight of a child from its local variable sets the track share`() {
-        setContent(
+    fun `weight of a child from its local variable sets the track share`() = runComposeUiTest {
+        setGridContent(
             grid(
                 columnCount = constant(2L),
                 items = listOf(
@@ -127,43 +124,44 @@ class GridChildScopeTest {
             variables = listOf(variable("weight", 1.0)),
         )
 
-        assertEquals(90, rule.onNodeWithTag("item").fetchSemanticsNode().size.width)
+        assertEquals(90, onNodeWithTag("item").fetchSemanticsNode().size.width)
     }
 
     @Test
-    fun `column span of a child from its local variable moves the next child to the next row`() {
-        setContent(
-            grid(
-                columnCount = constant(2L),
-                id = "grid",
-                items = listOf(
-                    cell(
-                        columnSpan = intExpression("@{span}"),
-                        id = "item",
-                        variables = listOf(variable("span", 2L)),
+    fun `column span of a child from its local variable moves the next child to the next row`() =
+        runComposeUiTest {
+            setGridContent(
+                grid(
+                    columnCount = constant(2L),
+                    id = "grid",
+                    items = listOf(
+                        cell(
+                            columnSpan = intExpression("@{span}"),
+                            id = "item",
+                            variables = listOf(variable("span", 2L)),
+                        ),
+                        cell(id = "next"),
                     ),
-                    cell(id = "next"),
                 ),
-            ),
-            variables = listOf(variable("span", 1L)),
-        )
+                variables = listOf(variable("span", 1L)),
+            )
 
-        assertEquals(10f, top("next") - top("grid"))
-    }
+            assertEquals(10f, top("next") - top("grid"))
+        }
 
-    private fun setContent(content: Div, variables: List<DivVariable>) {
-        rule.setContentWithDivContext(configuration) {
+    private fun ComposeUiTest.setGridContent(content: Div, variables: List<DivVariable>) {
+        setContentWithDivContext(configuration) {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
                 DivView(data = data(content, variables = variables))
             }
         }
     }
 
-    private fun left(tag: String) =
-        rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.left
+    private fun ComposeUiTest.left(tag: String) =
+        onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.left
 
-    private fun top(tag: String) =
-        rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top
+    private fun ComposeUiTest.top(tag: String) =
+        onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top
 }
 
 private fun cell(

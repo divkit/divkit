@@ -1,11 +1,13 @@
 package com.yandex.div.compose.views.gallery
 
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.v2.runComposeUiTest
+import com.yandex.div.compose.ComposeTestBase
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.compose.setContent
+import com.yandex.div.compose.setDivContent
 import com.yandex.div.compose.views.gallery.scroll.calculateDesiredScrollOffset
 import com.yandex.div.model.DivGallery
 import com.yandex.div.model.expression.Expression
@@ -15,23 +17,16 @@ import com.yandex.div.model.value.TypeHelper
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.test.model.constant
-import com.yandex.div.test.model.data
 import com.yandex.div.test.model.fixed
 import com.yandex.div.test.model.gallery
 import com.yandex.div.test.model.intExpression
 import com.yandex.div.test.model.text
 import com.yandex.div.test.model.throwingErrorHandler
-import org.junit.Rule
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@RunWith(AndroidJUnit4::class)
-class GalleryAlignmentTest {
-
-    @get:Rule
-    val composeRule = createComposeRule()
-
+@OptIn(ExperimentalTestApi::class)
+class GalleryAlignmentTest : ComposeTestBase() {
     @Test
     fun `default scroll mode aligns content to start`() {
         assertEquals(
@@ -85,7 +80,7 @@ class GalleryAlignmentTest {
     }
 
     @Test
-    fun `list default item is applied once`() {
+    fun `list default item is applied once`() = runComposeUiTest {
         val alignment = Variable.StringVariable("alignment", "center")
         val defaultItem = Variable.IntegerVariable("default_item", 2)
         val variableController = DivVariableController().apply {
@@ -97,47 +92,45 @@ class GalleryAlignmentTest {
             this.variableController = variableController
         }
 
-        composeRule.setContent(
-            configuration = configuration,
-            data = data(
-                gallery(
-                    defaultItem = intExpression("@{default_item}"),
-                    height = fixed(100),
-                    id = "gallery",
-                    itemSpacing = constant(8L),
-                    items = List(5) { index ->
-                        text(
-                            height = fixed(100),
-                            id = "item$index",
-                            text = constant(index.toString()),
-                            width = fixed(100),
-                        )
-                    },
-                    scrollContentAlignment = contentAlignmentExpression("@{alignment}"),
-                    scrollMode = constant(DivGallery.ScrollMode.PAGING),
-                    width = fixed(300),
-                )
+        setDivContent(
+            configuration,
+            gallery(
+                defaultItem = intExpression("@{default_item}"),
+                height = fixed(100),
+                id = "gallery",
+                itemSpacing = constant(8L),
+                items = List(5) { index ->
+                    text(
+                        height = fixed(100),
+                        id = "item$index",
+                        text = constant(index.toString()),
+                        width = fixed(100),
+                    )
+                },
+                scrollContentAlignment = contentAlignmentExpression("@{alignment}"),
+                scrollMode = constant(DivGallery.ScrollMode.PAGING),
+                width = fixed(300),
             ),
         )
 
-        val gallery = composeRule.onNodeWithTag("gallery")
+        val gallery = onNodeWithTag("gallery")
         val galleryBounds = gallery.fetchSemanticsNode().boundsInRoot
-        val item = composeRule.onNodeWithTag("item2")
+        val item = onNodeWithTag("item2")
         val initialItemBounds = item.fetchSemanticsNode().boundsInRoot
         assertEquals(galleryBounds.center.x, initialItemBounds.center.x, absoluteTolerance = 0.5f)
 
         defaultItem.set(0)
-        composeRule.waitForIdle()
+        waitForIdle()
 
         alignment.set("end")
-        composeRule.waitForIdle()
+        waitForIdle()
 
         val finalItemBounds = item.fetchSemanticsNode().boundsInRoot
         assertEquals(galleryBounds.center.x, finalItemBounds.center.x, absoluteTolerance = 0.5f)
     }
 
     @Test
-    fun `grid default item is applied once`() {
+    fun `grid default item is applied once`() = runComposeUiTest {
         val alignment = Variable.StringVariable("alignment", "center")
         val defaultItem = Variable.IntegerVariable("default_item", 4)
         val variableController = DivVariableController().apply {
@@ -149,56 +142,54 @@ class GalleryAlignmentTest {
             this.variableController = variableController
         }
 
-        composeRule.setContent(
-            configuration = configuration,
-            data = data(
-                gallery(
-                    columnCount = 2,
-                    defaultItem = intExpression("@{default_item}"),
-                    height = fixed(108),
-                    id = "gallery",
-                    itemSpacing = constant(8L),
-                    items = List(12) { index ->
-                        text(
-                            height = fixed(50),
-                            id = "item$index",
-                            text = constant(index.toString()),
-                            width = fixed(100),
-                        )
-                    },
-                    scrollContentAlignment = contentAlignmentExpression("@{alignment}"),
-                    width = fixed(300),
-                )
+        setDivContent(
+            configuration,
+            gallery(
+                columnCount = 2,
+                defaultItem = intExpression("@{default_item}"),
+                height = fixed(108),
+                id = "gallery",
+                itemSpacing = constant(8L),
+                items = List(12) { index ->
+                    text(
+                        height = fixed(50),
+                        id = "item$index",
+                        text = constant(index.toString()),
+                        width = fixed(100),
+                    )
+                },
+                scrollContentAlignment = contentAlignmentExpression("@{alignment}"),
+                width = fixed(300),
             ),
         )
 
-        val gallery = composeRule.onNodeWithTag("gallery")
+        val gallery = onNodeWithTag("gallery")
         val galleryBounds = gallery.fetchSemanticsNode().boundsInRoot
-        val item = composeRule.onNodeWithTag("item4")
+        val item = onNodeWithTag("item4")
         val initialItemBounds = item.fetchSemanticsNode().boundsInRoot
         assertEquals(galleryBounds.center.x, initialItemBounds.center.x, absoluteTolerance = 0.5f)
 
         defaultItem.set(0)
-        composeRule.waitForIdle()
+        waitForIdle()
 
         alignment.set("end")
-        composeRule.waitForIdle()
+        waitForIdle()
 
         val finalItemBounds = item.fetchSemanticsNode().boundsInRoot
         assertEquals(galleryBounds.center.x, finalItemBounds.center.x, absoluteTolerance = 0.5f)
     }
 
     @Test
-    fun `list default item remains zero after expression change`() {
+    fun `list default item remains zero after expression change`() = runComposeUiTest {
         assertInitialZeroDefaultItemIsNotReactive(columnCount = 1, nextDefaultItem = 2)
     }
 
     @Test
-    fun `grid default item remains zero after expression change`() {
+    fun `grid default item remains zero after expression change`() = runComposeUiTest {
         assertInitialZeroDefaultItemIsNotReactive(columnCount = 2, nextDefaultItem = 4)
     }
 
-    private fun assertInitialZeroDefaultItemIsNotReactive(
+    private fun ComposeUiTest.assertInitialZeroDefaultItemIsNotReactive(
         columnCount: Int,
         nextDefaultItem: Int,
     ) {
@@ -209,30 +200,28 @@ class GalleryAlignmentTest {
             this.variableController = variableController
         }
 
-        composeRule.setContent(
-            configuration = configuration,
-            data = data(
-                gallery(
-                    columnCount = columnCount,
-                    defaultItem = intExpression("@{default_item}"),
-                    height = fixed(108),
-                    id = "gallery",
-                    items = List(8) { index ->
-                        text(
-                            height = fixed(50),
-                            id = "item$index",
-                            text = constant(index.toString()),
-                            width = fixed(100),
-                        )
-                    },
-                    scrollContentAlignment = constant(DivGallery.ContentAlignment.START),
-                    width = fixed(300),
-                )
+        setDivContent(
+            configuration,
+            gallery(
+                columnCount = columnCount,
+                defaultItem = intExpression("@{default_item}"),
+                height = fixed(108),
+                id = "gallery",
+                items = List(8) { index ->
+                    text(
+                        height = fixed(50),
+                        id = "item$index",
+                        text = constant(index.toString()),
+                        width = fixed(100),
+                    )
+                },
+                scrollContentAlignment = constant(DivGallery.ContentAlignment.START),
+                width = fixed(300),
             ),
         )
 
-        val galleryBounds = composeRule.onNodeWithTag("gallery").fetchSemanticsNode().boundsInRoot
-        val firstItem = composeRule.onNodeWithTag("item0")
+        val galleryBounds = onNodeWithTag("gallery").fetchSemanticsNode().boundsInRoot
+        val firstItem = onNodeWithTag("item0")
         assertEquals(
             galleryBounds.left,
             firstItem.fetchSemanticsNode().boundsInRoot.left,
@@ -240,7 +229,7 @@ class GalleryAlignmentTest {
         )
 
         defaultItem.set(nextDefaultItem.toLong())
-        composeRule.waitForIdle()
+        waitForIdle()
 
         assertEquals(
             galleryBounds.left,

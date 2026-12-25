@@ -1,36 +1,30 @@
-package com.yandex.div.compose
+package com.yandex.div.compose.extensions
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.compose.extensions.DivExtensionEnvironment
-import com.yandex.div.compose.extensions.DivExtensionHandler
-import com.yandex.div.model.Div
+import androidx.compose.ui.test.v2.runComposeUiTest
+import com.yandex.div.compose.ComposeTestBase
+import com.yandex.div.compose.TestReporter
+import com.yandex.div.compose.divConfiguration
+import com.yandex.div.compose.setDivContent
 import com.yandex.div.model.DivExtension
 import com.yandex.div.test.model.constant
-import com.yandex.div.test.model.data
 import com.yandex.div.test.model.jsonObject
 import com.yandex.div.test.model.text
-import org.junit.Rule
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@RunWith(AndroidJUnit4::class)
-class DivViewWithExtensionsTest {
-
-    @get:Rule
-    val rule = createComposeRule()
-
+@OptIn(ExperimentalTestApi::class)
+class DivViewWithExtensionsTest : ComposeTestBase() {
     private val reporter = TestReporter()
 
     private val configuration = divConfiguration {
@@ -48,10 +42,11 @@ class DivViewWithExtensionsTest {
     }
 
     @Test
-    fun `error is reported if handler not found`() {
+    fun `error is reported if handler not found`() = runComposeUiTest {
         reporter.failOnError = false
 
-        setContent(
+        setDivContent(
+            configuration,
             text(
                 extensions = listOf(DivExtension(id = "unknown")),
                 text = constant("Hello!")
@@ -62,10 +57,11 @@ class DivViewWithExtensionsTest {
     }
 
     @Test
-    fun `multiple wrapper extensions are applied`() {
+    fun `other extensions are applied if handler not found`() = runComposeUiTest {
         reporter.failOnError = false
 
-        setContent(
+        setDivContent(
+            configuration,
             text(
                 extensions = listOf(
                     DivExtension(id = "unknown"),
@@ -78,12 +74,13 @@ class DivViewWithExtensionsTest {
             )
         )
 
-        rule.onNodeWithTag("wrapper1").assertIsDisplayed()
+        onNodeWithTag("wrapper1").assertIsDisplayed()
     }
 
     @Test
-    fun `other extensions are applied if handler not found`() {
-        setContent(
+    fun `multiple wrapper extensions are applied`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             text(
                 extensions = listOf(
                     DivExtension(
@@ -99,7 +96,7 @@ class DivViewWithExtensionsTest {
             )
         )
 
-        rule.onNodeWithTag("wrapper1").apply {
+        onNodeWithTag("wrapper1").apply {
             assertIsDisplayed()
             onChild().apply {
                 assert(hasTestTag("wrapper2"))
@@ -109,15 +106,16 @@ class DivViewWithExtensionsTest {
     }
 
     @Test
-    fun `wildcard extension wraps element without extensions`() {
-        setContent(text(text = constant("Hello!")), wildcardConfiguration)
+    fun `wildcard extension wraps element without extensions`() = runComposeUiTest {
+        setDivContent(wildcardConfiguration, text(text = constant("Hello!")))
 
-        rule.onNodeWithTag("wildcard").onChild().assertTextEquals("Hello!")
+        onNodeWithTag("wildcard").onChild().assertTextEquals("Hello!")
     }
 
     @Test
-    fun `wildcard extension wraps declared extensions`() {
-        setContent(
+    fun `wildcard extension wraps declared extensions`() = runComposeUiTest {
+        setDivContent(
+            wildcardConfiguration,
             text(
                 extensions = listOf(
                     DivExtension(
@@ -126,32 +124,32 @@ class DivViewWithExtensionsTest {
                     )
                 ),
                 text = constant("Hello!")
-            ),
-            wildcardConfiguration
+            )
         )
 
-        rule.onNodeWithTag("wildcard").onChild().apply {
+        onNodeWithTag("wildcard").onChild().apply {
             assert(hasTestTag("wrapper1"))
             onChild().assertTextEquals("Hello!")
         }
     }
 
     @Test
-    fun `wildcard extension wraps declared extension that replaces content`() {
-        setContent(
+    fun `wildcard extension wraps declared extension that replaces content`() = runComposeUiTest {
+        setDivContent(
+            wildcardConfiguration,
             text(
                 extensions = listOf(DivExtension(id = "replacement")),
                 text = constant("Hello!")
-            ),
-            wildcardConfiguration
+            )
         )
 
-        rule.onNodeWithTag("wildcard").onChild().assert(hasTestTag("replacement"))
+        onNodeWithTag("wildcard").onChild().assert(hasTestTag("replacement"))
     }
 
     @Test
-    fun `wildcard extension is applied when declared extensions are disabled`() {
-        setContent(
+    fun `wildcard extension is applied when declared extensions are disabled`() = runComposeUiTest {
+        setDivContent(
+            wildcardConfiguration,
             text(
                 extensions = listOf(
                     DivExtension(
@@ -161,19 +159,11 @@ class DivViewWithExtensionsTest {
                     )
                 ),
                 text = constant("Hello!")
-            ),
-            wildcardConfiguration
+            )
         )
 
-        rule.onNodeWithTag("wrapper1").assertDoesNotExist()
-        rule.onNodeWithTag("wildcard").onChild().assertTextEquals("Hello!")
-    }
-
-    private fun setContent(content: Div, configuration: DivConfiguration = this.configuration) {
-        rule.setContent(
-            configuration = configuration,
-            data = data(content)
-        )
+        onNodeWithTag("wrapper1").assertDoesNotExist()
+        onNodeWithTag("wildcard").onChild().assertTextEquals("Hello!")
     }
 }
 

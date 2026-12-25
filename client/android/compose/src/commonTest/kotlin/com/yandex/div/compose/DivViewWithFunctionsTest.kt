@@ -1,32 +1,23 @@
 package com.yandex.div.compose
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.yandex.div.model.Div
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.yandex.div.model.DivEvaluableType
 import com.yandex.div.model.DivFunction
 import com.yandex.div.model.DivFunctionArgument
-import com.yandex.div.model.DivVariable
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.test.model.constant
 import com.yandex.div.test.model.container
-import com.yandex.div.test.model.data
 import com.yandex.div.test.model.expression
 import com.yandex.div.test.model.text
 import com.yandex.div.test.model.visibilityExpression
-import org.junit.Rule
-import org.junit.runner.RunWith
 import kotlin.test.Test
 
-@RunWith(AndroidJUnit4::class)
-class DivViewWithFunctionsTest {
-
-    @get:Rule
-    val rule = createComposeRule()
-
+@OptIn(ExperimentalTestApi::class)
+class DivViewWithFunctionsTest : ComposeTestBase() {
     private val variableController = DivVariableController()
 
     private val configuration = divConfiguration {
@@ -35,8 +26,9 @@ class DivViewWithFunctionsTest {
     }
 
     @Test
-    fun `expression with DivData-level function`() {
-        setContent(
+    fun `expression with DivData-level function`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             text(
                 id = "title",
                 text = expression("getMessage() = '@{getMessage()}'")
@@ -44,12 +36,13 @@ class DivViewWithFunctionsTest {
             functions = listOf(getMessageFunction("@{'Hello!'}"))
         )
 
-        rule.onNodeWithTag("title").assertTextEquals("getMessage() = 'Hello!'")
+        onNodeWithTag("title").assertTextEquals("getMessage() = 'Hello!'")
     }
 
     @Test
-    fun `container local function is available in items`() {
-        setContent(
+    fun `container local function is available in items`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             container(
                 items = listOf(
                     text(
@@ -61,12 +54,13 @@ class DivViewWithFunctionsTest {
             functions = listOf(getMessageFunction("@{'Hello!'}"))
         )
 
-        rule.onNodeWithTag("title").assertTextEquals("getMessage() = 'Hello!'")
+        onNodeWithTag("title").assertTextEquals("getMessage() = 'Hello!'")
     }
 
     @Test
-    fun `local function shadows parent local function`() {
-        setContent(
+    fun `local function shadows parent local function`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             text(
                 functions = listOf(getMessageFunction("@{'Hello from div-text!'}")),
                 id = "title",
@@ -75,12 +69,13 @@ class DivViewWithFunctionsTest {
             functions = listOf(getMessageFunction("@{'Hello!'}")),
         )
 
-        rule.onNodeWithTag("title").assertTextEquals("getMessage() = 'Hello from div-text!'")
+        onNodeWithTag("title").assertTextEquals("getMessage() = 'Hello from div-text!'")
     }
 
     @Test
-    fun `local function shadows system function`() {
-        setContent(
+    fun `local function shadows system function`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             text(
                 functions = listOf(
                     DivFunction(
@@ -100,40 +95,31 @@ class DivViewWithFunctionsTest {
             )
         )
 
-        rule.onNodeWithTag("title").assertTextEquals("len('123') = 20")
+        onNodeWithTag("title").assertTextEquals("len('123') = 20")
     }
 
     @Test
-    fun `container resolves the visibility of a child with a local function in its scope`() {
-        setContent(
-            container(
-                items = listOf(
-                    text(
-                        id = "title",
-                        text = constant("Hello!"),
-                        functions = listOf(isHiddenFunction("@{false}")),
-                        visibility = visibilityExpression(
-                            "@{isHidden() ? 'gone' : 'visible'}"
+    fun `container resolves the visibility of a child with a local function in its scope`() =
+        runComposeUiTest {
+            setDivContent(
+                configuration,
+                container(
+                    items = listOf(
+                        text(
+                            id = "title",
+                            text = constant("Hello!"),
+                            functions = listOf(isHiddenFunction("@{false}")),
+                            visibility = visibilityExpression(
+                                "@{isHidden() ? 'gone' : 'visible'}"
+                            )
                         )
                     )
-                )
-            ),
-            functions = listOf(isHiddenFunction("@{true}"))
-        )
+                ),
+                functions = listOf(isHiddenFunction("@{true}"))
+            )
 
-        rule.onNodeWithTag("title").assertIsDisplayed()
-    }
-
-    private fun setContent(
-        content: Div,
-        functions: List<DivFunction>? = null,
-        variables: List<DivVariable>? = null
-    ) {
-        rule.setContent(
-            configuration = configuration,
-            data = data(content, functions = functions, variables = variables)
-        )
-    }
+            onNodeWithTag("title").assertIsDisplayed()
+        }
 }
 
 private fun getMessageFunction(body: String): DivFunction {

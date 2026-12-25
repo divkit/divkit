@@ -3,27 +3,19 @@ package com.yandex.div.compose
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.yandex.div.compose.custom.DivCustomEnvironment
 import com.yandex.div.compose.custom.DivCustomViewFactory
-import com.yandex.div.model.Div
 import com.yandex.div.test.model.custom
-import com.yandex.div.test.model.data
 import com.yandex.div.test.model.jsonObject
-import org.junit.Rule
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@RunWith(AndroidJUnit4::class)
-class DivViewWithCustomTest {
-
-    @get:Rule
-    val rule = createComposeRule()
-
+@OptIn(ExperimentalTestApi::class)
+class DivViewWithCustomTest : ComposeTestBase() {
     private val reporter = TestReporter()
 
     private val configuration = divConfiguration {
@@ -32,10 +24,11 @@ class DivViewWithCustomTest {
     }
 
     @Test
-    fun `error is reported if factory not found`() {
+    fun `error is reported if factory not found`() = runComposeUiTest {
         reporter.failOnError = false
 
-        setContent(
+        setDivContent(
+            configuration,
             custom(type = "unknown")
         )
 
@@ -43,22 +36,16 @@ class DivViewWithCustomTest {
     }
 
     @Test
-    fun `custom is composed`() {
-        setContent(
+    fun `custom is composed`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             custom(
                 type = "custom_text",
                 customProps = jsonObject("text" to "Hello!")
             )
         )
 
-        rule.onNodeWithText("Hello!").assertIsDisplayed()
-    }
-
-    private fun setContent(content: Div) {
-        rule.setContent(
-            configuration = configuration,
-            data = data(content)
-        )
+        onNodeWithText("Hello!").assertIsDisplayed()
     }
 }
 

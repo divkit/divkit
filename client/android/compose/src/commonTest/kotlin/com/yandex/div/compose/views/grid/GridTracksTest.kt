@@ -2,10 +2,12 @@ package com.yandex.div.compose.views.grid
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.compose.ComposeTestBase
 import com.yandex.div.compose.DivView
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
@@ -23,17 +25,11 @@ import com.yandex.div.test.model.grid
 import com.yandex.div.test.model.insets
 import com.yandex.div.test.model.matchParent
 import com.yandex.div.test.model.separator
-import org.junit.Rule
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@RunWith(AndroidJUnit4::class)
-class GridTracksTest {
-
-    @get:Rule
-    val rule = createComposeRule()
-
+@OptIn(ExperimentalTestApi::class)
+class GridTracksTest : ComposeTestBase() {
     private val variableController = DivVariableController()
 
     private val configuration = divConfiguration {
@@ -42,7 +38,7 @@ class GridTracksTest {
     }
 
     @Test
-    fun `zero column and row spans occupy one cell`() {
+    fun `zero column and row spans occupy one cell`() = runComposeUiTest {
         val item = separator(
             id = "item",
             columnSpan = 0,
@@ -50,7 +46,7 @@ class GridTracksTest {
             width = matchParent(),
             height = matchParent(),
         )
-        setContent(
+        setGridContent(
             grid(
                 columnCount = constant(2L),
                 width = fixed(20),
@@ -67,12 +63,12 @@ class GridTracksTest {
     }
 
     @Test
-    fun `weighted tracks react to expression changes on both axes`() {
+    fun `weighted tracks react to expression changes on both axes`() = runComposeUiTest {
         val weight = Variable.DoubleVariable("weight", 1.0)
         variableController.declare(weight)
         val observedWeight = doubleExpression("@{weight}")
 
-        setContent(
+        setGridContent(
             grid(
                 columnCount = constant(2L),
                 width = fixed(120),
@@ -90,16 +86,16 @@ class GridTracksTest {
         assertNodeSize("bottom-right", width = 60, height = 60)
 
         weight.set(3.0)
-        rule.waitForIdle()
+        waitForIdle()
 
         assertNodeSize("top-left", width = 90, height = 90)
         assertNodeSize("bottom-right", width = 30, height = 30)
     }
 
     @Test
-    fun `match parent margins set the weighted track base size`() {
+    fun `match parent margins set the weighted track base size`() = runComposeUiTest {
         val itemMargins = insets(start = 10, end = 10)
-        setContent(
+        setGridContent(
             grid(
                 columnCount = constant(2L),
                 width = fixed(10),
@@ -129,16 +125,16 @@ class GridTracksTest {
             )
         )
 
-        val firstLeft = rule.onNodeWithTag("first-marker").fetchSemanticsNode().boundsInRoot.left
-        val secondLeft = rule.onNodeWithTag("second-marker").fetchSemanticsNode().boundsInRoot.left
+        val firstLeft = onNodeWithTag("first-marker").fetchSemanticsNode().boundsInRoot.left
+        val secondLeft = onNodeWithTag("second-marker").fetchSemanticsNode().boundsInRoot.left
 
         assertEquals(20f, secondLeft - firstLeft)
     }
 
     @Test
-    fun `resolved base size is applied to a non weighted track`() {
+    fun `resolved base size is applied to a non weighted track`() = runComposeUiTest {
         val itemMargins = insets(start = 10, end = 10)
-        setContent(
+        setGridContent(
             grid(
                 columnCount = constant(3L),
                 width = fixed(40),
@@ -169,22 +165,22 @@ class GridTracksTest {
             )
         )
 
-        val secondLeft = rule.onNodeWithTag("second-marker").fetchSemanticsNode().boundsInRoot.left
-        val thirdLeft = rule.onNodeWithTag("third-marker").fetchSemanticsNode().boundsInRoot.left
+        val secondLeft = onNodeWithTag("second-marker").fetchSemanticsNode().boundsInRoot.left
+        val thirdLeft = onNodeWithTag("third-marker").fetchSemanticsNode().boundsInRoot.left
 
         assertEquals(20f, thirdLeft - secondLeft)
     }
 
-    private fun setContent(content: Div) {
-        rule.setContentWithDivContext(configuration) {
+    private fun ComposeUiTest.setGridContent(content: Div) {
+        setContentWithDivContext(configuration) {
             CompositionLocalProvider(LocalDensity provides Density(1f)) {
                 DivView(data = data(content))
             }
         }
     }
 
-    private fun assertNodeSize(tag: String, width: Int, height: Int) {
-        val size = rule.onNodeWithTag(tag).fetchSemanticsNode().size
+    private fun ComposeUiTest.assertNodeSize(tag: String, width: Int, height: Int) {
+        val size = onNodeWithTag(tag).fetchSemanticsNode().size
         assertEquals(width, size.width)
         assertEquals(height, size.height)
     }

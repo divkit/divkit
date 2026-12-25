@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonSkippableComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.v2.runComposeUiTest
 import com.yandex.div.compose.extensions.DivExtensionEnvironment
 import com.yandex.div.compose.extensions.DivExtensionHandler
 import com.yandex.div.model.Div
@@ -20,7 +20,6 @@ import com.yandex.div.test.model.action
 import com.yandex.div.test.model.color
 import com.yandex.div.test.model.colorExpression
 import com.yandex.div.test.model.container
-import com.yandex.div.test.model.data
 import com.yandex.div.test.model.expression
 import com.yandex.div.test.model.fixed
 import com.yandex.div.test.model.gallery
@@ -34,19 +33,16 @@ import com.yandex.div.test.model.solidBackground
 import com.yandex.div.test.model.text
 import com.yandex.div.test.model.variable
 import com.yandex.div.test.model.visibilityExpression
-import org.junit.Rule
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import com.yandex.div.core.type.Color as DivColor
 
-@RunWith(AndroidJUnit4::class)
-class DivViewRecompositionCountTest {
-
-    @get:Rule
-    val rule = createComposeRule()
-
-    private val background = Variable.ColorVariable(name = "background", defaultValue = DivColor.create(0))
+@OptIn(ExperimentalTestApi::class)
+class DivViewRecompositionCountTest : ComposeTestBase() {
+    private val background = Variable.ColorVariable(
+        name = "background",
+        defaultValue = DivColor.create(0)
+    )
     private val counter = Variable.IntegerVariable(name = "counter", defaultValue = 0)
 
     private val variableController = DivVariableController().apply {
@@ -62,8 +58,9 @@ class DivViewRecompositionCountTest {
     }
 
     @Test
-    fun `every node is composed once on initial composition`() {
-        setContent(
+    fun `every node is composed once on initial composition`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             container(
                 extensions = compositionCounter("container"),
                 items = listOf(
@@ -87,23 +84,28 @@ class DivViewRecompositionCountTest {
     }
 
     @Test
-    fun `items without menus are not recomposed when container becomes invisible`() {
-        val visibility = Variable.StringVariable("visibility", "visible")
-        variableController.declare(visibility)
-        setContent(container(
-            visibility = visibilityExpression("@{visibility}"),
-            items = listOf(text(extensions = compositionCounter("item"), text = "Item")),
-        ))
+    fun `items without menus are not recomposed when container becomes invisible`() =
+        runComposeUiTest {
+            val visibility = Variable.StringVariable("visibility", "visible")
+            variableController.declare(visibility)
+            setDivContent(
+                configuration,
+                container(
+                    visibility = visibilityExpression("@{visibility}"),
+                    items = listOf(text(extensions = compositionCounter("item"), text = "Item")),
+                )
+            )
 
-        rule.runOnIdle { visibility.setValueDirectly("invisible") }
-        rule.waitForIdle()
+            runOnIdle { visibility.setValueDirectly("invisible") }
+            waitForIdle()
 
-        assertCompositions("item" to 1)
-    }
+            assertCompositions("item" to 1)
+        }
 
     @Test
-    fun `only affected item is recomposed when background color is changed`() {
-        setContent(
+    fun `only affected item is recomposed when background color is changed`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             container(
                 extensions = compositionCounter("container"),
                 items = listOf(
@@ -126,7 +128,7 @@ class DivViewRecompositionCountTest {
         )
 
         background.set(color(0xFFAABBCC))
-        rule.waitForIdle()
+        waitForIdle()
 
         assertCompositions(
             "container" to 1,
@@ -137,8 +139,9 @@ class DivViewRecompositionCountTest {
     }
 
     @Test
-    fun `whole text node is not recomposed when text is changed`() {
-        setContent(
+    fun `whole text node is not recomposed when text is changed`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             container(
                 extensions = compositionCounter("container"),
                 items = listOf(
@@ -155,7 +158,7 @@ class DivViewRecompositionCountTest {
         )
 
         counter.set(1)
-        rule.waitForIdle()
+        waitForIdle()
 
         // The text is read in the composition of the text view, so the element node itself is left
         // alone.
@@ -167,11 +170,12 @@ class DivViewRecompositionCountTest {
     }
 
     @Test
-    fun `nothing is recomposed when unused variable is changed`() {
+    fun `nothing is recomposed when unused variable is changed`() = runComposeUiTest {
         val unused = Variable.IntegerVariable(name = "unused", defaultValue = 0)
         variableController.putOrUpdate(unused)
 
-        setContent(
+        setDivContent(
+            configuration,
             container(
                 extensions = compositionCounter("container"),
                 items = listOf(
@@ -185,7 +189,7 @@ class DivViewRecompositionCountTest {
         )
 
         unused.set(1)
-        rule.waitForIdle()
+        waitForIdle()
 
         assertCompositions(
             "container" to 1,
@@ -194,11 +198,12 @@ class DivViewRecompositionCountTest {
     }
 
     @Test
-    fun `items are not recomposed when container margins are changed`() {
+    fun `items are not recomposed when container margins are changed`() = runComposeUiTest {
         val margin = Variable.IntegerVariable(name = "margin", defaultValue = 0)
         variableController.putOrUpdate(margin)
 
-        setContent(
+        setDivContent(
+            configuration,
             container(
                 extensions = compositionCounter("container"),
                 margins = DivEdgeInsets(
@@ -215,7 +220,7 @@ class DivViewRecompositionCountTest {
         )
 
         margin.set(10)
-        rule.waitForIdle()
+        waitForIdle()
 
         assertCompositions(
             "container" to 2,
@@ -224,46 +229,48 @@ class DivViewRecompositionCountTest {
     }
 
     @Test
-    fun `item_builder items are not recomposed when container margins are changed`() {
-        val margin = Variable.IntegerVariable(name = "margin", defaultValue = 0)
-        variableController.putOrUpdate(margin)
+    fun `item_builder items are not recomposed when container margins are changed`() =
+        runComposeUiTest {
+            val margin = Variable.IntegerVariable(name = "margin", defaultValue = 0)
+            variableController.putOrUpdate(margin)
 
-        setContent(
-            container(
-                extensions = compositionCounter("container"),
-                itemBuilder = itemBuilder(
-                    data = jsonArray(jsonObject()),
-                    prototypes = listOf(
-                        prototype(
-                            div = text(
-                                extensions = compositionCounter("item"),
-                                text = "Item"
+            setDivContent(
+                configuration,
+                container(
+                    extensions = compositionCounter("container"),
+                    itemBuilder = itemBuilder(
+                        data = jsonArray(jsonObject()),
+                        prototypes = listOf(
+                            prototype(
+                                div = text(
+                                    extensions = compositionCounter("item"),
+                                    text = "Item"
+                                )
                             )
                         )
+                    ),
+                    margins = DivEdgeInsets(
+                        start = intExpression("@{margin}"),
+                        end = intExpression("@{margin}")
                     )
-                ),
-                margins = DivEdgeInsets(
-                    start = intExpression("@{margin}"),
-                    end = intExpression("@{margin}")
                 )
             )
-        )
 
-        margin.set(10)
-        rule.waitForIdle()
+            margin.set(10)
+            waitForIdle()
 
-        assertCompositions(
-            "container" to 2,
-            "item" to 1
-        )
-    }
+            assertCompositions(
+                "container" to 2,
+                "item" to 1
+            )
+        }
 
     @Test
-    fun `static gallery item is not recomposed when item_spacing is changed`() {
-        setContent(galleryWithSpacing(variables = null))
+    fun `static gallery item is not recomposed when item_spacing is changed`() = runComposeUiTest {
+        setDivContent(configuration, galleryWithSpacing(variables = null))
 
         counter.set(10)
-        rule.waitForIdle()
+        waitForIdle()
 
         assertCompositions(
             "gallery" to 1,
@@ -272,80 +279,89 @@ class DivViewRecompositionCountTest {
     }
 
     @Test
-    fun `scoped static gallery item is not recomposed when item_spacing is changed`() {
-        setContent(galleryWithSpacing(variables = listOf(variable("local", "value"))))
+    fun `scoped static gallery item is not recomposed when item_spacing is changed`() =
+        runComposeUiTest {
+            setDivContent(
+                configuration,
+                galleryWithSpacing(variables = listOf(variable("local", "value")))
+            )
 
-        counter.set(10)
-        rule.waitForIdle()
+            counter.set(10)
+            waitForIdle()
 
-        assertCompositions(
-            "gallery" to 1,
-            "item" to 1
-        )
-    }
+            assertCompositions(
+                "gallery" to 1,
+                "item" to 1
+            )
+        }
 
     @Test
-    fun `gallery item_builder item is not recomposed when item_spacing is changed`() {
-        setContent(
-            gallery(
-                extensions = compositionCounter("gallery"),
-                itemBuilder = itemBuilder(
-                    data = jsonArray(jsonObject()),
-                    prototypes = listOf(
-                        prototype(
-                            div = text(
-                                extensions = compositionCounter("item"),
-                                text = "Item"
+    fun `gallery item_builder item is not recomposed when item_spacing is changed`() =
+        runComposeUiTest {
+            setDivContent(
+                configuration,
+                gallery(
+                    extensions = compositionCounter("gallery"),
+                    itemBuilder = itemBuilder(
+                        data = jsonArray(jsonObject()),
+                        prototypes = listOf(
+                            prototype(
+                                div = text(
+                                    extensions = compositionCounter("item"),
+                                    text = "Item"
+                                )
                             )
                         )
-                    )
-                ),
-                itemSpacing = intExpression("@{counter}")
+                    ),
+                    itemSpacing = intExpression("@{counter}")
+                )
             )
-        )
 
-        counter.set(10)
-        rule.waitForIdle()
+            counter.set(10)
+            waitForIdle()
 
-        assertCompositions(
-            "gallery" to 1,
-            "item" to 1
-        )
-    }
+            assertCompositions(
+                "gallery" to 1,
+                "item" to 1
+            )
+        }
 
     @Test
-    fun `pager item_builder page is not recomposed when item_spacing is changed`() {
-        setContent(
-            pager(
-                extensions = compositionCounter("pager"),
-                height = fixed(100),
-                itemBuilder = itemBuilder(
-                    data = jsonArray(jsonObject()),
-                    prototypes = listOf(
-                        prototype(
-                            div = text(
-                                extensions = compositionCounter("item"),
-                                text = "Item"
+    fun `pager item_builder page is not recomposed when item_spacing is changed`() =
+        runComposeUiTest {
+            setDivContent(
+                configuration,
+                pager(
+                    extensions = compositionCounter("pager"),
+                    height = fixed(100),
+                    itemBuilder = itemBuilder(
+                        data = jsonArray(jsonObject()),
+                        prototypes = listOf(
+                            prototype(
+                                div = text(
+                                    extensions = compositionCounter("item"),
+                                    text = "Item"
+                                )
                             )
                         )
-                    )
-                ),
-                itemSpacing = intExpression("@{counter}")
+                    ),
+                    itemSpacing = intExpression("@{counter}")
+                )
             )
-        )
 
-        counter.set(10)
-        rule.waitForIdle()
+            counter.set(10)
+            waitForIdle()
 
-        assertCompositions(
-            "pager" to 1,
-            "item" to 1
-        )
-    }
+            assertCompositions(
+                "pager" to 1,
+                "item" to 1
+            )
+        }
 
     @Test
-    fun `items are not recomposed when container background is changed`() {
-        setContent(
+    fun `items are not recomposed when container background is changed`() = runComposeUiTest {
+        setDivContent(
+            configuration,
             container(
                 extensions = compositionCounter("container"),
                 backgrounds = listOf(solidBackground(colorExpression("@{background}"))),
@@ -359,7 +375,7 @@ class DivViewRecompositionCountTest {
         )
 
         background.set(color(0xFFAABBCC))
-        rule.waitForIdle()
+        waitForIdle()
 
         assertCompositions(
             "container" to 2,
@@ -368,28 +384,30 @@ class DivViewRecompositionCountTest {
     }
 
     @Test
-    fun `element with action with animation is recomposed once on touch input`() {
-        setContent(
-            text(
-                action = action(id = "button"),
-                extensions = compositionCounter("button"),
-                text = "Button"
+    fun `element with action with animation is recomposed once on touch input`() =
+        runComposeUiTest {
+            setDivContent(
+                configuration,
+                text(
+                    action = action(id = "button"),
+                    extensions = compositionCounter("button"),
+                    text = "Button"
+                )
             )
-        )
 
-        assertCompositions("button" to 1)
+            assertCompositions("button" to 1)
 
-        val button = rule.onNodeWithText("Button")
-        button.performTouchInput { down(position = center) }
-        rule.waitForIdle()
+            val button = onNodeWithText("Button")
+            button.performTouchInput { down(position = center) }
+            waitForIdle()
 
-        assertCompositions("button" to 2)
+            assertCompositions("button" to 2)
 
-        button.performTouchInput { up() }
-        rule.waitForIdle()
+            button.performTouchInput { up() }
+            waitForIdle()
 
-        assertCompositions("button" to 3)
-    }
+            assertCompositions("button" to 3)
+        }
 
     private fun galleryWithSpacing(variables: List<DivVariable>?): Div = gallery(
         extensions = compositionCounter("gallery"),
@@ -403,9 +421,6 @@ class DivViewRecompositionCountTest {
         )
     )
 
-    private fun setContent(content: Div) {
-        rule.setContent(configuration = configuration, data = data(content))
-    }
 
     private fun assertCompositions(vararg expected: Pair<String, Int>) {
         assertEquals(expected.toMap(), compositionCounterExtensionHandler.compositions)

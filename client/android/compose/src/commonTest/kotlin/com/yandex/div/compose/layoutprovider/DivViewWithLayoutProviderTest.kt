@@ -1,32 +1,31 @@
 package com.yandex.div.compose.layoutprovider
 
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.v2.runComposeUiTest
+import com.yandex.div.compose.ComposeTestBase
 import com.yandex.div.compose.TestReporter
 import com.yandex.div.compose.divConfiguration
-import com.yandex.div.compose.setContent
+import com.yandex.div.compose.setDivContent
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivLayoutProvider
 import com.yandex.div.runtime.variable.DivVariableController
 import com.yandex.div.runtime.variable.Variable
 import com.yandex.div.test.model.constant
 import com.yandex.div.test.model.container
-import com.yandex.div.test.model.data
 import com.yandex.div.test.model.expression
 import com.yandex.div.test.model.fixed
 import com.yandex.div.test.model.insets
 import com.yandex.div.test.model.intExpression
 import com.yandex.div.test.model.text
 import com.yandex.div.test.model.variable
-import org.junit.Rule
-import org.junit.runner.RunWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@RunWith(AndroidJUnit4::class)
-class DivViewWithLayoutProviderTest {
+@OptIn(ExperimentalTestApi::class)
+class DivViewWithLayoutProviderTest : ComposeTestBase() {
     private val reporter = TestReporter()
     private val widthVariable = Variable.IntegerVariable("width", 0)
     private val heightVariable = Variable.IntegerVariable("height", 0)
@@ -40,12 +39,9 @@ class DivViewWithLayoutProviderTest {
         variableController = this@DivViewWithLayoutProviderTest.variableController
     }
 
-    @get:Rule
-    val rule = createComposeRule()
-
     @Test
-    fun `variables are updated after the initial layout`() {
-        setContent(
+    fun `variables are updated after the initial layout`() = runComposeUiTest {
+        setContentAndWaitForLayout(
             text(
                 text = constant("Test"),
                 width = fixed(80),
@@ -64,30 +60,31 @@ class DivViewWithLayoutProviderTest {
     }
 
     @Test
-    fun `width variable is updated when the value of the size expression changes`() {
-        val desiredWidth = Variable.IntegerVariable("desired_width", 40)
-        variableController.declare(desiredWidth)
+    fun `width variable is updated when the value of the size expression changes`() =
+        runComposeUiTest {
+            val desiredWidth = Variable.IntegerVariable("desired_width", 40)
+            variableController.declare(desiredWidth)
 
-        setContent(
-            text(
-                text = constant("Test"),
-                width = fixed(intExpression("@{desired_width}")),
-                layoutProvider = DivLayoutProvider(widthVariableName = "width"),
+            setContentAndWaitForLayout(
+                text(
+                    text = constant("Test"),
+                    width = fixed(intExpression("@{desired_width}")),
+                    layoutProvider = DivLayoutProvider(widthVariableName = "width"),
+                )
             )
-        )
 
-        desiredWidth.set(80)
-        rule.waitForIdle()
+            desiredWidth.set(80)
+            waitForIdle()
 
-        assertEquals(80L, widthVariable.getValue())
-    }
+            assertEquals(80L, widthVariable.getValue())
+        }
 
     @Test
-    fun `height variable is updated when the text content changes`() {
+    fun `height variable is updated when the text content changes`() = runComposeUiTest {
         val content = Variable.StringVariable("content", "One")
         variableController.declare(content)
 
-        setContent(
+        setContentAndWaitForLayout(
             text(
                 text = expression("@{content}"),
                 lineHeight = 20,
@@ -96,14 +93,14 @@ class DivViewWithLayoutProviderTest {
         )
 
         content.set("One\nTwo\nThree")
-        rule.waitForIdle()
+        waitForIdle()
 
         assertEquals(60L, heightVariable.getValue())
     }
 
     @Test
-    fun `local variable is updated`() {
-        setContent(
+    fun `local variable is updated`() = runComposeUiTest {
+        setContentAndWaitForLayout(
             container(
                 items = listOf(
                     text(
@@ -117,14 +114,14 @@ class DivViewWithLayoutProviderTest {
             ),
         )
 
-        rule.onNodeWithTag("text").assertTextEquals("width = 200")
+        onNodeWithTag("text").assertTextEquals("width = 200")
 
         assertEquals(0L, widthVariable.getValue())
     }
 
     @Test
-    fun `variable is not updated when the maximum update count is reached`() {
-        setContent(
+    fun `variable is not updated when the maximum update count is reached`() = runComposeUiTest {
+        setContentAndWaitForLayout(
             text(
                 text = constant(""),
                 width = fixed(intExpression("@{width + 1}")),
@@ -136,11 +133,8 @@ class DivViewWithLayoutProviderTest {
         assertEquals(listOf("Recursive layout for variable: width"), reporter.warnings)
     }
 
-    private fun setContent(content: Div) {
-        rule.setContent(
-            configuration = configuration,
-            data = data(content),
-        )
-        rule.waitForIdle()
+    private fun ComposeUiTest.setContentAndWaitForLayout(content: Div) {
+        setDivContent(configuration, content)
+        waitForIdle()
     }
 }

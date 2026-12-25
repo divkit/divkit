@@ -63,6 +63,7 @@ kotlin {
         commonTest.dependencies {
             implementation(project(":test-utils"))
             implementation(libs.kotlin.test)
+            implementation(libs.compose.ui.test)
             implementation(libs.kotlinx.coroutines.test)
         }
 
