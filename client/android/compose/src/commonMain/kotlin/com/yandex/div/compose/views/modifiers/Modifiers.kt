@@ -22,8 +22,10 @@ import com.yandex.div.compose.views.transition.StateChangeTransitionModifier
 import com.yandex.div.compose.visibility.visibilityActions
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivBorder
+import com.yandex.div.model.DivSlider
 import com.yandex.div.model.DivVisibility
 import com.yandex.div.model.expression.Expression
+import com.yandex.div.render.common.visibility.hasSightActions
 
 @Composable
 internal fun Modifier.apply(
@@ -41,14 +43,14 @@ internal fun Modifier.apply(
     val border = focus?.border?.takeIf { isFocused && !it.isConstantlyEmpty() }
         ?: divBase.border
     return this
-        .tooltipBringToTop(divBase.id)
+        .applyIfNotNull(divBase.id) { tooltipBringToTop(it) }
         .divVisibility(visibility)
         .applyIf(visibility == DivVisibility.INVISIBLE) { then(RetainUnplacedContent) }
         .applyIfNotNull(margins) { padding(it) }
         .then(stateChangeTransition.boundsSizeModifier)
         .size(div, layoutParams, margins)
         .then(stateChangeTransition.modifier)
-        .visibilityActions(divBase)
+        .applyIf(divBase.hasSightActions) { visibilityActions(divBase) }
         .then(stateChangeTransition.snapshotModifier)
         .applyIfNotNull(divBase.layoutProvider) { layoutProvider(it) }
         .focus(div, focusState, hasActions = actions != null)
@@ -60,10 +62,12 @@ internal fun Modifier.apply(
         // The actions must be applied BEFORE the background so that the action animation is applied
         // to the background.
         .applyIfNotNull(actions) { actions(it, isFocusable = focus != null, actionOwner = divBase) }
-        .background(divBase, isFocused)
+        .applyIf(!divBase.background.isNullOrEmpty() || (isFocused && !focus?.background.isNullOrEmpty())) {
+            background(divBase, isFocused)
+        }
         .applyIfNotNull(divBase.id) { testTag(it) }
-        .accessibility(divBase)
-        .tooltipAnchors(divBase.tooltips)
+        .applyIf(divBase !is DivSlider && divBase.accessibility != null) { accessibility(divBase) }
+        .applyIf(!divBase.tooltips.isNullOrEmpty()) { tooltipAnchors(divBase.tooltips) }
 }
 
 private fun DivBorder?.isConstantlyEmpty(): Boolean {

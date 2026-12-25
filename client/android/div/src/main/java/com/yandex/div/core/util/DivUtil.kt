@@ -22,6 +22,7 @@ import com.yandex.div.internal.widget.AspectImageView
 import com.yandex.div.internal.widget.DivGravity
 import com.yandex.div.internal.widget.DivLayoutParams
 import com.yandex.div.json.expressions.ExpressionResolver
+import com.yandex.div.render.common.visibility.hasSightActions
 import com.yandex.div2.Div
 import com.yandex.div2.DivAlignmentHorizontal
 import com.yandex.div2.DivAlignmentVertical
@@ -209,7 +210,7 @@ private fun DivSize.canWrap(resolver: ExpressionResolver) =
     this !is DivSize.WrapContent || value.constrained?.evaluate(resolver) == true
 
 internal val DivBase.hasSightActions: Boolean
-    get() = visibilityAction != null || !visibilityActions.isNullOrEmpty() || !disappearActions.isNullOrEmpty()
+    get() = hasSightActions(visibilityAction != null, visibilityActions, disappearActions)
 
 internal val DivBase.allAppearActions: List<DivVisibilityAction>
     get() = visibilityActions ?: visibilityAction?.let { listOf(it) }.orEmpty()
