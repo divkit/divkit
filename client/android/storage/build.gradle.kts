@@ -39,7 +39,7 @@ kotlin {
             implementation(libs.kotlinx.atomicfu)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(libs.kotlin.test)
             implementation(libs.androidx.sqlite.bundled)
         }
     }

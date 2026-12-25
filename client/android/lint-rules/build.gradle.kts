@@ -11,5 +11,5 @@ dependencies {
 
     testImplementation(libs.android.lint)
     testImplementation(libs.android.lint.tests)
-    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlin.test.junit)
 }

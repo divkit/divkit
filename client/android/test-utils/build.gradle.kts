@@ -15,12 +15,12 @@ kotlin {
             api(project(":model"))
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(libs.kotlin.test)
         }
         androidMain.dependencies {
             implementation(project(":div-evaluable"))
             implementation(libs.androidx.core)
-            implementation(libs.kotlin.test)
+            implementation(libs.kotlin.test.junit)
         }
     }
 }

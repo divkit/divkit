@@ -21,10 +21,10 @@ kotlin {
             api(libs.androidx.core)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
-            implementation(libs.kotlin.test)
+            implementation(libs.kotlin.test.junit)
         }
     }
 }

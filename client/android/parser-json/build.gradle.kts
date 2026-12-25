@@ -24,7 +24,7 @@ kotlin {
         }
 
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(libs.kotlin.test)
             implementation(project(":div-evaluable"))
             implementation(project(":runtime"))
             implementation(libs.kotlinx.coroutines.test)
@@ -36,7 +36,7 @@ kotlin {
 
         getByName("androidHostTest").kotlin.srcDir("src/jvmAndAndroidTest/kotlin")
         getByName("androidHostTest").dependencies {
-            implementation(libs.kotlin.test)
+            implementation(libs.kotlin.test.junit)
         }
     }
 }

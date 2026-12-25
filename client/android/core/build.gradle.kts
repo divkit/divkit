@@ -42,17 +42,17 @@ kotlin {
             compileOnly(libs.json)
         }
         getByName("androidHostTest").dependencies {
-            implementation(libs.kotlin.test)
+            implementation(libs.kotlin.test.junit)
             implementation(libs.robolectric)
         }
         jvmMain.dependencies {
             api(libs.json)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
-            implementation(libs.kotlin.test)
+            implementation(libs.kotlin.test.junit)
         }
     }
 }

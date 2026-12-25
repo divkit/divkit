@@ -75,10 +75,10 @@ kotlin {
             }
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(libs.kotlin.test)
         }
         jvmTest.dependencies {
-            implementation(libs.kotlin.test)
+            implementation(libs.kotlin.test.junit)
             implementation(libs.mockito.kotlin)
         }
     }

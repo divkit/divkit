@@ -13,5 +13,5 @@ dependencies {
     implementation(project(":div-evaluable"))
     implementation(project(":test-utils"))
     implementation(libs.androidx.core)
-    implementation(libs.kotlin.test)
+    implementation(libs.kotlin.test.junit)
 }

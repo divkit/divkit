@@ -17,7 +17,7 @@ dependencies {
     implementation(libs.gson)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.webp.imageio)
-    testImplementation(kotlin("test"))
+    testImplementation(libs.kotlin.test)
 }
 
 gradlePlugin {

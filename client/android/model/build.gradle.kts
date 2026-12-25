@@ -18,7 +18,7 @@ kotlin {
             api(project(":div-evaluable"))
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
+            implementation(libs.kotlin.test)
         }
     }
 }
