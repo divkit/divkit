@@ -1,7 +1,8 @@
 {
   "description": "#80 Select: choosing an item changes the select text and the value",
   "platforms": [
-    "android"
+    "android",
+    "web"
   ],
   "div_data": {
     "card": {

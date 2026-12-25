@@ -1,7 +1,8 @@
 {
   "description": "#81 Select with default item: choosing an item replaces the default",
   "platforms": [
-    "android"
+    "android",
+    "web"
   ],
   "div_data": {
     "card": {

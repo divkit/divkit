@@ -50,6 +50,13 @@ module.exports = function(target, mode, container) {
     if (mode === 'text') {
         return elements.length === 1 ? elements[0].innerText : null;
     }
+    if (mode === 'nativeSelect') {
+        if (elements.length !== 1) {
+            return null;
+        }
+        const [element] = elements;
+        return element instanceof HTMLSelectElement ? element : element.querySelector(':scope > select');
+    }
     if (mode !== 'get') {
         return elements.length > 0;
     }

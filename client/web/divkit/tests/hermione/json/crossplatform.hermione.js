@@ -73,14 +73,67 @@ function createSimpleTestCase(testCase, testPath, only) {
     });
 }
 
+async function trySelectNativeOption(browser, steps, index) {
+    const opener = steps[index];
+    if (opener.type !== 'tap' || opener.target?.type !== 'div_id' || opener.point !== undefined) {
+        return index;
+    }
+
+    // The browser's native menu is outside the document. Handle an option
+    // choice as one sequence, leaving any other gestures to the usual runner.
+    let choiceIndex = index + 1;
+    while (steps[choiceIndex]?.type === 'verify_text' && steps[choiceIndex].target?.type === 'text') {
+        choiceIndex++;
+    }
+    const choice = steps[choiceIndex];
+    if (choice?.type !== 'tap' || choice.target?.type !== 'text' || choice.point !== undefined) {
+        return index;
+    }
+
+    const select = await browser.execute(queryInteractiveTarget, opener.target, 'nativeSelect');
+    if (!select) {
+        return index;
+    }
+
+    const options = await browser.execute(element => Array.from(element.options, option => ({
+        label: option.label,
+        disabled: option.matches(':disabled')
+    })), select);
+    const labels = options.map(option => option.label);
+    const optionIndex = labels.indexOf(choice.target.text);
+    const checks = steps.slice(index + 1, choiceIndex);
+    if (optionIndex < 0 || checks.some(step => !labels.includes(step.target.text))) {
+        return index;
+    }
+
+    for (const step of checks) {
+        const matchingLabels = labels.filter(label => label === step.target.text);
+        if (matchingLabels.length !== 1 || matchingLabels[0] !== step.text) {
+            throw new Error(`Expected text '${step.text}' for option '${step.target.text}' in select '${opener.target.id}'`);
+        }
+    }
+
+    if (optionIndex !== labels.lastIndexOf(choice.target.text) || options[optionIndex].disabled) {
+        throw new Error(`Expected one enabled option '${choice.target.text}' in select '${opener.target.id}'`);
+    }
+    await browser.$(select).then(element => element.selectByIndex(optionIndex));
+    return choiceIndex;
+}
+
 function createInteractiveTestCase(testCase, testPath) {
     const { steps } = JSON.parse(fs.readFileSync(path.join(path.resolve(__dirname, '../../..'), testPath), 'utf8'));
     it(`${testCase}`, async function() {
         await this.browser.yaOpenCrossplatformJson(testPath);
 
         let snapshotIndex = 0;
-        for (const step of steps) {
+        for (let index = 0; index < steps.length; ++index) {
+            const step = steps[index];
             if (['tap', 'long_tap', 'double_tap', 'swipe'].includes(step.type)) {
+                const choiceIndex = await trySelectNativeOption(this.browser, steps, index);
+                if (choiceIndex !== index) {
+                    index = choiceIndex;
+                    continue;
+                }
                 await this.browser.yaInteractiveGesture(step);
             } else if (step.type === 'scroll_to') {
                 await this.browser.yaInteractiveScrollTo(step);
@@ -109,6 +162,10 @@ function createInteractiveTestCase(testCase, testPath) {
                             .find(candidate => candidate.getAttribute('data-test-id') === id);
                         if (!element) {
                             return null;
+                        }
+                        if (element.querySelector(':scope > select')) {
+                            // DivSelect paints the label next to its transparent native control.
+                            return element.querySelector(':scope > span[aria-hidden="true"]')?.innerText ?? null;
                         }
                         const selector = 'input, textarea, [contenteditable]';
                         const input = element.matches(selector) ? element : element.querySelector(selector);
