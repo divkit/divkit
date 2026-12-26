@@ -11,6 +11,7 @@ import com.yandex.div.compose.preload.PreloadResult
  * to provide custom component rendering.
  *
  * For wrapping classic Android views, extend [DivCustomAndroidViewFactory] instead.
+ * For wrapping UIKit views on iOS, extend `DivCustomUIKitViewFactory` instead.
  *
  * @see com.yandex.div.compose.DivConfiguration
  */
