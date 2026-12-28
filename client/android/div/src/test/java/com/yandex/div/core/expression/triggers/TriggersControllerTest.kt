@@ -10,6 +10,7 @@ import com.yandex.div.core.view2.Div2View
 import com.yandex.div.core.view2.errors.ErrorCollector
 import com.yandex.div.json.ParsingException
 import com.yandex.div.json.expressions.Expression
+import com.yandex.div.json.resolveFailed
 import com.yandex.div2.DivAction
 import com.yandex.div2.DivTrigger
 import org.junit.Test
@@ -148,6 +149,28 @@ class TriggersControllerTest {
 
         verifyActionTriggered(actionsA, times = 1)
         verifyActionTriggered(actionsB, times = 0)
+    }
+
+    @Test
+    fun `reattaching skips only the trigger whose variable name cannot be resolved`() {
+        val dynamicCondition = mock<Expression.MutableExpression<*, Boolean>> {
+            on { getVariablesName(any()) } doReturn listOf("flag")
+            on { evaluate(any()) } doReturn false
+            on { observe(any(), any()) } doReturn Disposable.NULL
+        }
+        whenever(condition.evaluate(expressionResolver)).thenReturn(false)
+        underTest.ensureTriggersSynced(listOf(DivTrigger(actionsA, dynamicCondition), divTriggerB))
+        underTest.onAttachedToWindow(view)
+        underTest.onDetachedFromWindow(view)
+
+        whenever(dynamicCondition.getVariablesName(expressionResolver))
+            .thenThrow(resolveFailed("condition", "flag"))
+        whenever(condition.evaluate(expressionResolver)).thenReturn(true)
+        underTest.onAttachedToWindow(view)
+
+        verify(errorCollector).logError(any())
+        verify(dynamicCondition).observe(any(), any())
+        verifyActionTriggered(actionsB)
     }
 
     @Test

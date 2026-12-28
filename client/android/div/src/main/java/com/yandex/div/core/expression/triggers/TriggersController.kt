@@ -150,10 +150,16 @@ private class TriggerExecutor(
 
     private fun startObserving() {
         modeObserver.close()
-        observersDisposable = expression.observe(resolver, changeTrigger)
+        val variableNames = try {
+            expression.getVariablesName(resolver)
+        } catch (e: ParsingException) {
+            errorCollector.logError(IllegalStateException("Invalid condition: '$expression'", e))
+            return
+        }
 
+        observersDisposable = expression.observe(resolver, changeTrigger)
         removingDisposable = resolver.variableController
-            .subscribeToVariablesUndeclared(expression.getVariablesName(resolver)) { stopObserving() }
+            .subscribeToVariablesUndeclared(variableNames) { stopObserving() }
 
         modeObserver = mode.observeAndGet(resolver) { currentMode = it }
 
