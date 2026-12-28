@@ -2,6 +2,16 @@ package com.yandex.div.compose.utils
 
 import com.yandex.div.model.Div
 
+/** Stable across patches, including empty containers and elements using an item builder. */
+internal val Div.canHaveChildren: Boolean
+    get() = when (this) {
+        is Div.Container, is Div.Custom, is Div.Gallery, is Div.Grid,
+        is Div.Pager, is Div.State, is Div.Tabs -> true
+        is Div.GifImage, is Div.Image, is Div.Indicator, is Div.Input,
+        is Div.Select, is Div.Separator, is Div.Slider, is Div.Switch,
+        is Div.Text, is Div.Video -> false
+    }
+
 internal fun Div.children(): List<Div> = when (this) {
     is Div.Container -> value.items.orEmpty()
     is Div.Custom -> value.items.orEmpty()

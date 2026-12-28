@@ -6,6 +6,7 @@ import com.yandex.div.compose.actions.AccessibilityMenuScope
 import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.compose.actions.LocalAccessibilityMenuScope
 import com.yandex.div.compose.actions.observedEnabledActions
+import com.yandex.div.compose.actions.rememberAccessibilityMenuScope
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.di.handleActions
@@ -16,18 +17,24 @@ import com.yandex.div.model.DivBase
 import com.yandex.div.model.DivInput
 import com.yandex.div.model.DivSlider
 import com.yandex.div.model.DivSwitch
+import com.yandex.div.model.DivVisibility
 import com.yandex.div.runtime.expression.ExpressionResolver
 import com.yandex.div.runtime.expression.evaluate
 
 @Composable
 internal fun DivAccessibility.observeMenu(
     data: DivBase,
+    localMenuVisibility: DivVisibility? = null,
 ): List<CustomAccessibilityAction> {
     val items = menu
     if (items.isNullOrEmpty()) {
         return emptyList()
     }
-    val scope = LocalAccessibilityMenuScope.current
+    val scope = if (localMenuVisibility != null) {
+        rememberAccessibilityMenuScope(data, localMenuVisibility)
+    } else {
+        LocalAccessibilityMenuScope.current
+    }
     if (scope.hidesOwnMenu || mode.observedValue() == DivAccessibility.Mode.EXCLUDE) {
         return emptyList()
     }

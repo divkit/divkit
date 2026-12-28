@@ -6,6 +6,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import com.yandex.div.compose.expressions.observedValue
+import com.yandex.div.compose.utils.canHaveChildren
+import com.yandex.div.model.Div
 import com.yandex.div.model.DivAccessibility.Mode
 import com.yandex.div.model.DivBase
 import com.yandex.div.model.DivInput
@@ -36,12 +38,29 @@ internal val LocalAccessibilityMenuScope = compositionLocalOf {
     AccessibilityMenuScope(hidesOwnMenu = false, hidesDescendantMenus = false)
 }
 
+// A slider shares one scope between both thumbs. Other leaves only need a scope for their own menu.
+internal val Div.usesLocalMenu: Boolean
+    get() = !canHaveChildren && this !is Div.Slider
+
 @Composable
 internal fun WithAccessibilityMenuScope(
-    data: DivBase,
+    div: Div,
     visibility: DivVisibility,
     content: @Composable () -> Unit,
 ) {
+    if (div.usesLocalMenu) {
+        content()
+        return
+    }
+    val scope = rememberAccessibilityMenuScope(div.value(), visibility)
+    CompositionLocalProvider(LocalAccessibilityMenuScope provides scope, content = content)
+}
+
+@Composable
+internal fun rememberAccessibilityMenuScope(
+    data: DivBase,
+    visibility: DivVisibility,
+): AccessibilityMenuScope {
     val parent = LocalAccessibilityMenuScope.current
     val mode = data.accessibility?.mode?.observedValue()
     val hasMenu = !data.accessibility?.menu.isNullOrEmpty() ||
@@ -77,6 +96,5 @@ internal fun WithAccessibilityMenuScope(
             }
         }
     }
-    // Keep the provider call site stable so visibility changes preserve remembered child state.
-    CompositionLocalProvider(LocalAccessibilityMenuScope provides scope, content = content)
+    return scope
 }

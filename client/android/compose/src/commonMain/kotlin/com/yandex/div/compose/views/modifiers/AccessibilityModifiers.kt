@@ -16,7 +16,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import com.yandex.div.compose.actions.usesLocalMenu
 import com.yandex.div.compose.expressions.observedValue
+import com.yandex.div.model.Div
 import com.yandex.div.model.DivAccessibility
 import com.yandex.div.model.DivAccessibility.Mode
 import com.yandex.div.model.DivAccessibility.Type
@@ -29,9 +31,11 @@ import com.yandex.div.model.DivSlider
 import com.yandex.div.model.DivSwitch
 import com.yandex.div.model.DivTabs
 import com.yandex.div.model.DivText
+import com.yandex.div.model.DivVisibility
 
 @Composable
-internal fun Modifier.accessibility(data: DivBase): Modifier {
+internal fun Modifier.accessibility(div: Div, visibility: DivVisibility): Modifier {
+    val data = div.value()
     // The slider publishes its accessibility on its thumb nodes, see DivSliderView.
     if (data is DivSlider) return this
     val accessibility = data.accessibility ?: return this
@@ -52,7 +56,7 @@ internal fun Modifier.accessibility(data: DivBase): Modifier {
     val role = if (accessibility.type != Type.AUTO) type.role else data.defaultRole
 
     val isMerge = mode == Mode.MERGE
-    val menu = accessibility.observeMenu(data)
+    val menu = accessibility.observeMenu(data, visibility.takeIf { div.usesLocalMenu })
 
     if (!accessibility.hasSemantics(type, role, isMerge) && menu.isEmpty()) {
         return this

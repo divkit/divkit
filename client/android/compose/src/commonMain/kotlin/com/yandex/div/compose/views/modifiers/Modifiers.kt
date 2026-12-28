@@ -66,7 +66,7 @@ internal fun Modifier.apply(
             background(divBase, isFocused)
         }
         .applyIfNotNull(divBase.id) { testTag(it) }
-        .applyIf(divBase !is DivSlider && divBase.accessibility != null) { accessibility(divBase) }
+        .applyIf(divBase !is DivSlider && divBase.accessibility != null) { accessibility(div, visibility) }
         .applyIf(!divBase.tooltips.isNullOrEmpty()) { tooltipAnchors(divBase.tooltips) }
 }
 
