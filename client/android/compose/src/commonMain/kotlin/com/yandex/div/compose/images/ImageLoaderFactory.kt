@@ -2,6 +2,7 @@ package com.yandex.div.compose.images
 
 import coil3.ImageLoader
 import coil3.PlatformContext
+import coil3.annotation.ExperimentalCoilApi
 import coil3.network.NetworkClient
 import coil3.network.NetworkFetcher
 import com.yandex.div.compose.di.DivContextScope
@@ -16,6 +17,7 @@ internal class ImageLoaderFactory(
     private val networkClient: Lazy<NetworkClient>,
 ) {
 
+    @OptIn(ExperimentalCoilApi::class)
     fun createImageLoader(): ImageLoader {
         return ImageLoader.Builder(context)
             .also(platformImageLoaderConfiguration::applyOptions)

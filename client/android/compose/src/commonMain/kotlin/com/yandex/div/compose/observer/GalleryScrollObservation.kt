@@ -22,7 +22,6 @@ import com.yandex.div.compose.observer.events.DivGalleryScrollEvent
 import com.yandex.div.compose.observer.events.DivScrollDirection
 import com.yandex.div.compose.views.gallery.scroll.GalleryLayoutInfo
 import com.yandex.div.compose.views.gallery.scroll.GalleryLayoutItem
-import com.yandex.div.compose.views.gallery.scroll.GalleryScrollActionRunner
 import com.yandex.div.compose.views.gallery.scroll.GalleryScrollLayout
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.coroutineScope
@@ -53,7 +52,9 @@ internal fun rememberGalleryScrollObservation(
     return observation
 }
 
-/** Lets [observation] see the gestures of the gallery this modifier is applied to. */
+/**
+ * Lets [observation] see the gestures of the gallery this modifier is applied to.
+ */
 internal fun Modifier.observeGalleryScroll(observation: GalleryScrollObservation?): Modifier {
     if (observation == null) return this
     return nestedScroll(observation).pointerInput(observation) {
@@ -74,7 +75,7 @@ internal class GalleryScrollObservation(
     private val observer: DivComponentObserver,
     private val cardId: String,
     private val galleryId: String?,
-) : NestedScrollConnection, GalleryScrollActionRunner {
+) : NestedScrollConnection {
     private val measuredState = layout.scrollState as? ScrollState
     private var beforeInput: Position? = null
     private var movement by mutableStateOf<Movement?>(null)
@@ -141,7 +142,10 @@ internal class GalleryScrollObservation(
         return Velocity.Zero
     }
 
-    override suspend fun run(action: suspend () -> Unit): Unit = coroutineScope {
+    /**
+     * Tracks [action] as one scroll even if it jumps instantly or scrolls in several phases.
+     */
+    suspend fun runAction(action: suspend () -> Unit): Unit = coroutineScope {
         flinging = false
         val started = begin(isAction = true)
         var previous = Position()
@@ -165,7 +169,10 @@ internal class GalleryScrollObservation(
         }
     }
 
-    override fun discard() {
+    /**
+     * Forgets the running action when its scroll target is released.
+     */
+    fun discardAction() {
         if (movement?.isAction == true) movement = null
     }
 

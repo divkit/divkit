@@ -2,6 +2,7 @@ package com.yandex.div.compose.extensions.shine
 
 import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -12,6 +13,7 @@ import kotlin.test.assertEquals
 class ShineAnimationTest {
 
     @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun `frame gap starts a single cycle`() = runTest {
         val frames = ArrayDeque(listOf(0L, 16L, 516L))
         val clock = object : MonotonicFrameClock {

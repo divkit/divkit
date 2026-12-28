@@ -34,7 +34,6 @@ kotlin {
         optIn.addAll(
             "com.yandex.div.core.annotations.ExperimentalApi",
             "com.yandex.div.core.annotations.InternalApi",
-            "com.yandex.div.data.DivModelInternalApi",
         )
     }
 

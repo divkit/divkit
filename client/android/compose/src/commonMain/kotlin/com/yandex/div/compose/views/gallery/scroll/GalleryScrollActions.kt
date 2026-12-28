@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.yandex.div.compose.context.DivViewCoroutineScopeProvider
 import com.yandex.div.compose.di.LocalComponent
+import com.yandex.div.compose.observer.GalleryScrollObservation
 import com.yandex.div.compose.observer.observeGalleryScroll
 import com.yandex.div.compose.observer.rememberGalleryScrollObservation
 import com.yandex.div.compose.scroll.ScrollTarget
@@ -44,7 +45,7 @@ internal fun Modifier.galleryScrolling(
         layout = layout,
         scrollMode = properties.scrollMode,
         alignment = properties.scrollContentAlignment,
-        actionRunner = observation,
+        observation = observation,
     )
     return observeGalleryScroll(observation)
 }
@@ -60,7 +61,7 @@ internal fun BindGalleryScrollActions(
     layout: GalleryScrollLayout? = null,
     scrollMode: DivGallery.ScrollMode = DivGallery.ScrollMode.DEFAULT,
     alignment: DivGallery.ContentAlignment = DivGallery.ContentAlignment.START,
-    actionRunner: GalleryScrollActionRunner? = null,
+    observation: GalleryScrollObservation? = null,
 ) {
     val id = model.id ?: return
     if (LocalIsMeasurementPass.current) return
@@ -73,10 +74,10 @@ internal fun BindGalleryScrollActions(
     val currentAlignment by rememberUpdatedState(alignment)
     val resolver = component.expressionResolver
     val namespace = LocalDivStatePath.current.namespace
-    DisposableEffect(items, layout, density, actionRunner, model, resolver, namespace) {
+    DisposableEffect(items, layout, density, observation, model, resolver, namespace) {
         val scrolls = layout?.let {
             GalleryScrolls(
-                it, items, coroutineScopeProvider, density, { currentScrollMode }, { currentAlignment }, actionRunner,
+                it, items, coroutineScopeProvider, density, { currentScrollMode }, { currentAlignment }, observation,
             )
         }
         val target = ScrollTarget(
@@ -103,17 +104,8 @@ internal fun BindGalleryScrollActions(
 }
 
 /**
- * Runs scroll actions for [BindGalleryScrollActions]. An action can scroll in several phases or jump
- * instantly, so only its caller knows where it starts and ends.
+ * Runs one scroll action at a time on [layout]; a new action cancels the running one.
  */
-internal interface GalleryScrollActionRunner {
-    suspend fun run(action: suspend () -> Unit)
-
-    /** Forgets the running action: its scroll target is being released. */
-    fun discard()
-}
-
-/** Runs one scroll action at a time on [layout]; a new action cancels the running one. */
 private class GalleryScrolls(
     private val layout: GalleryScrollLayout,
     private val items: List<Div>,
@@ -121,7 +113,7 @@ private class GalleryScrolls(
     private val density: Density,
     private val scrollMode: () -> DivGallery.ScrollMode,
     private val alignment: () -> DivGallery.ContentAlignment,
-    private val actionRunner: GalleryScrollActionRunner?,
+    private val observation: GalleryScrollObservation?,
 ) {
     private var job: Job? = null
 
@@ -153,7 +145,7 @@ private class GalleryScrolls(
     }
 
     fun cancel() {
-        actionRunner?.discard()
+        observation?.discardAction()
         job?.cancel()
     }
 
@@ -161,7 +153,7 @@ private class GalleryScrolls(
         val scope = coroutineScopeProvider.get() ?: return
         job?.cancel()
         job = scope.launch {
-            if (actionRunner == null) action() else actionRunner.run(action)
+            if (observation == null) action() else observation.runAction(action)
         }
     }
 

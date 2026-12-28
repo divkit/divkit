@@ -29,7 +29,7 @@ class LineMetricsCacheTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val fontFamilyResolver = createFontFamilyResolver(context)
     private val density = Density(density = 2f, fontScale = 1f)
-    private val measurer = spy(AndroidLineMetricsMeasurer())
+    private val measurer = spy(LineMetricsMeasurer())
     private val cache = LineMetricsCache(measurer)
 
     private val defaultFontFamily = FontFamily(Typeface.DEFAULT)
@@ -151,7 +151,7 @@ class LineMetricsCacheTest {
 
     @Test
     fun `each cache instance has its own storage`() {
-        val otherCache = LineMetricsCache(AndroidLineMetricsMeasurer())
+        val otherCache = LineMetricsCache(LineMetricsMeasurer())
 
         getOrCreate()
         otherCache.getOrCreate(fontFamilyResolver, density, textStyle())

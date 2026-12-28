@@ -5,18 +5,11 @@ import android.view.ViewTreeObserver
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
-import com.yandex.div.compose.di.DivContextScope
-import dev.zacsweers.metro.Inject
 
-@DivContextScope
-@Inject
-internal class AndroidTooltipDrawObserverFactory : TooltipDrawObserverFactory {
-
-    @Composable
-    override fun rememberObserver(): TooltipDrawObserver {
-        val view = LocalView.current
-        return remember(view) { AndroidTooltipDrawObserver(view) }
-    }
+@Composable
+internal actual fun rememberTooltipDrawObserver(): TooltipDrawObserver {
+    val view = LocalView.current
+    return remember(view) { AndroidTooltipDrawObserver(view) }
 }
 
 private class AndroidTooltipDrawObserver(private val view: View) : TooltipDrawObserver {

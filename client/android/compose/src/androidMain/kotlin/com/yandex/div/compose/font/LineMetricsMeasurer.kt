@@ -8,11 +8,11 @@ import dev.zacsweers.metro.Inject
 
 @DivContextScope
 @Inject
-internal class AndroidLineMetricsMeasurer : LineMetricsMeasurer {
+internal actual class LineMetricsMeasurer {
 
     private val paint = TextPaint()
 
-    override fun measure(resolver: FontFamily.Resolver, params: FontMetricsParams): FontMetrics {
+    actual fun measure(resolver: FontFamily.Resolver, params: FontMetricsParams): FontMetrics {
         val typeface = resolver.resolveAsTypeface(
             fontFamily = params.fontFamily,
             fontWeight = params.fontWeight,

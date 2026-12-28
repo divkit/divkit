@@ -31,12 +31,11 @@ internal fun Modifier.tooltipBringToTop(id: String?): Modifier {
         return this
     }
 
-    val component = LocalComponent.current
-    val storage = component.tooltipStateStorage
+    val storage = LocalComponent.current.tooltipStateStorage
     if (!storage.isBringToTopTarget(id)) return this
 
     val layer = rememberGraphicsLayer()
-    val drawObserver = component.tooltipDrawObserverFactory.rememberObserver()
+    val drawObserver = rememberTooltipDrawObserver()
     val entry = remember(id, layer, drawObserver) { BringToTopEntry(id, layer, drawObserver) }
     DisposableEffect(entry) {
         storage.register(entry)

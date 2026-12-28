@@ -17,12 +17,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-class IosLineMetricsMeasurerTest {
+class LineMetricsMeasurerTest {
 
     private val fontFamilyResolver = createFontFamilyResolver()
     private val density = Density(density = 1f, fontScale = 1f)
     private val textMeasurer = TextMeasurer(fontFamilyResolver, density, LayoutDirection.Ltr)
-    private val measurer = IosLineMetricsMeasurer()
+    private val measurer = LineMetricsMeasurer()
 
     private fun measure(style: TextStyle) =
         measurer.measure(fontFamilyResolver, FontMetricsParams(style, density))

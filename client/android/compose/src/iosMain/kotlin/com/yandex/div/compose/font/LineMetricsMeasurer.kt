@@ -17,9 +17,9 @@ import kotlin.math.roundToInt
  */
 @DivContextScope
 @Inject
-internal class IosLineMetricsMeasurer : LineMetricsMeasurer {
+internal actual class LineMetricsMeasurer {
 
-    override fun measure(resolver: FontFamily.Resolver, params: FontMetricsParams): FontMetrics {
+    actual fun measure(resolver: FontFamily.Resolver, params: FontMetricsParams): FontMetrics {
         val resolved = resolver.resolve(
             fontFamily = params.fontFamily,
             fontWeight = params.fontWeight,

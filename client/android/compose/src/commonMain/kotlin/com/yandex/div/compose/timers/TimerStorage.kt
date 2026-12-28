@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.actions.DivActionHandler
-import com.yandex.div.compose.actions.TimerCommandExecutor
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.DivViewScope
 import com.yandex.div.compose.di.Names
@@ -25,7 +24,7 @@ internal class TimerStorage(
     @param:Named(Names.ROOT_LOCAL_COMPONENT)
     private val rootLocalComponent: Lazy<DivLocalComponent>,
     private val timeSource: TimeSource,
-) : TimerCommandExecutor {
+) {
     private val timers = mutableMapOf<String, TimerController>()
 
     var isEnabled: Boolean = false
@@ -57,17 +56,17 @@ internal class TimerStorage(
         }
     }
 
-    override fun start(id: String) = withTimer(id) { start() }
+    fun start(id: String) = withTimer(id) { start() }
 
-    override fun stop(id: String) = withTimer(id) { stop() }
+    fun stop(id: String) = withTimer(id) { stop() }
 
-    override fun pause(id: String) = withTimer(id) { pause() }
+    fun pause(id: String) = withTimer(id) { pause() }
 
-    override fun resume(id: String) = withTimer(id) { resume() }
+    fun resume(id: String) = withTimer(id) { resume() }
 
-    override fun cancel(id: String) = withTimer(id) { cancel() }
+    fun cancel(id: String) = withTimer(id) { cancel() }
 
-    override fun reset(id: String) = withTimer(id) {
+    fun reset(id: String) = withTimer(id) {
         cancel()
         start()
     }

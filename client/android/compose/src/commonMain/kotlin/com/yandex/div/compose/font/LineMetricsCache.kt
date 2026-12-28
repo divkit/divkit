@@ -1,29 +1,16 @@
 package com.yandex.div.compose.font
 
 import androidx.annotation.VisibleForTesting
-import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.yandex.div.compose.di.DivContextScope
 import dev.zacsweers.metro.Inject
-
-@Immutable
-internal data class LineMetrics(
-    val ascent: TextUnit,
-    val descent: TextUnit,
-    val ascentPx: Int,
-    val descentPx: Int,
-    val fontAscentPx: Float,
-) {
-    val heightPx: Float get() = (ascentPx + descentPx).toFloat()
-}
 
 @DivContextScope
 @Inject
@@ -80,10 +67,6 @@ internal class LineMetricsCache(
             )
         }
     }
-}
-
-internal fun interface LineMetricsMeasurer {
-    fun measure(resolver: FontFamily.Resolver, params: FontMetricsParams): FontMetrics
 }
 
 internal data class FontMetrics(

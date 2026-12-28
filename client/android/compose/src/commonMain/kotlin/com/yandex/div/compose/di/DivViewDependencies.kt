@@ -17,7 +17,6 @@ import com.yandex.div.compose.scroll.ScrollTargetStorage
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.storedvalues.DivStoredValuesStorage
 import com.yandex.div.compose.text.LabelTextStorage
-import com.yandex.div.compose.tooltips.TooltipDrawObserverFactory
 import com.yandex.div.compose.tooltips.TooltipStateStorage
 import com.yandex.div.compose.video.VideoPlayerStorage
 import com.yandex.div.compose.visibility.VisibilityActionTracker
@@ -44,7 +43,6 @@ internal interface DivViewDependencies : DivContextDependencies, DivViewPlatform
     val states: MutableState<List<DivData.State>>
     val stateStorage: DivStateStorage
     val storedValuesStorage: DivStoredValuesStorage
-    val tooltipDrawObserverFactory: TooltipDrawObserverFactory
     val tooltipStateStorage: TooltipStateStorage
     val videoPlayerStorage: VideoPlayerStorage
     val visibilityActionTracker: VisibilityActionTracker

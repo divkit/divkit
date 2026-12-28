@@ -70,8 +70,10 @@ allprojects {
             optIn.addAll(
                     "com.yandex.div.core.annotations.ExperimentalApi",
                     "com.yandex.div.core.annotations.InternalApi",
-                    "com.yandex.div.data.DivModelInternalApi",
             )
+            if (!project.plugins.hasPlugin('org.jetbrains.kotlin.multiplatform')) {
+                optIn.add("com.yandex.div.data.DivModelInternalApi")
+            }
 
             freeCompilerArgs.add("-Xannotation-default-target=param-property")
 

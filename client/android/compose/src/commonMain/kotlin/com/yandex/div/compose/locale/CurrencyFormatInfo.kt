@@ -1,22 +1,17 @@
 package com.yandex.div.compose.locale
 
-/** Currency input rules for the resolved [languageTag]; a zero [groupingSize] disables grouping. */
-internal expect class CurrencyFormatInfo {
+/**
+ * Resolves currency input rules for [languageTag], using the platform default locale when null.
+ */
+internal expect fun CurrencyFormatInfo(languageTag: String?): CurrencyFormatInfo
 
-    /** A null [languageTag] uses the current platform default locale. */
-    constructor(languageTag: String?)
-
-    constructor(
-        languageTag: String,
-        decimalSeparator: Char,
-        groupingSeparator: Char,
-        groupingSize: Int,
-        maxFractionDigits: Int,
-    )
-
-    val languageTag: String
-    val decimalSeparator: Char
-    val groupingSeparator: Char
-    val groupingSize: Int
-    val maxFractionDigits: Int
-}
+/**
+ * Currency input rules for the resolved [languageTag]. A zero [groupingSize] disables grouping.
+ */
+internal data class CurrencyFormatInfo(
+    val languageTag: String,
+    val decimalSeparator: Char,
+    val groupingSeparator: Char,
+    val groupingSize: Int,
+    val maxFractionDigits: Int,
+)

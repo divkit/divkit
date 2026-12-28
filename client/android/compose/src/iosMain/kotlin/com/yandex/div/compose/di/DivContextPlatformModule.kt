@@ -2,22 +2,17 @@
 
 package com.yandex.div.compose.di
 
-import androidx.compose.runtime.Composable
 import androidx.lifecycle.LifecycleOwner
 import coil3.network.NetworkClient
 import com.yandex.div.compose.animation.AnimationConfiguration
 import com.yandex.div.compose.font.FontFamilyFactory
 import com.yandex.div.compose.font.IosFontFamilyFactory
-import com.yandex.div.compose.font.IosLineMetricsMeasurer
-import com.yandex.div.compose.font.LineMetricsMeasurer
 import com.yandex.div.compose.images.ImageHttpClientFactory
 import com.yandex.div.compose.images.IosImageLoaderConfiguration
 import com.yandex.div.compose.images.KtorImageNetworkClient
 import com.yandex.div.compose.images.PlatformImageLoaderConfiguration
 import com.yandex.div.compose.network.NetworkRestorationController
 import com.yandex.div.compose.network.NetworkRetryScheduler
-import com.yandex.div.compose.tooltips.TooltipDrawObserver
-import com.yandex.div.compose.tooltips.TooltipDrawObserverFactory
 import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
 import com.yandex.div.storage.InMemoryStoredValuesRepository
 import com.yandex.div.storage.StoredValuesRepository
@@ -41,9 +36,6 @@ internal actual interface DivContextPlatformModule {
     fun bindFontFamilyFactory(impl: IosFontFamilyFactory): FontFamilyFactory
 
     @Binds
-    fun bindLineMetricsMeasurer(impl: IosLineMetricsMeasurer): LineMetricsMeasurer
-
-    @Binds
     fun bindImageLoaderConfiguration(impl: IosImageLoaderConfiguration): PlatformImageLoaderConfiguration
 
     @Binds
@@ -64,17 +56,6 @@ internal actual interface DivContextPlatformModule {
 
         @Provides
         fun provideLifecycleOwner(): LifecycleOwner? = null
-
-        // TODO(DIVKIT-11505): redraw tooltips with their anchors. Until then a tooltip keeps the
-        // position it got when shown.
-        @DivContextScope
-        @Provides
-        fun provideTooltipDrawObserverFactory(): TooltipDrawObserverFactory {
-            return object : TooltipDrawObserverFactory {
-                @Composable
-                override fun rememberObserver(): TooltipDrawObserver = TooltipDrawObserver { {} }
-            }
-        }
 
         // TODO(DIVKIT-11500): keep stored values between launches.
         @DivContextScope
