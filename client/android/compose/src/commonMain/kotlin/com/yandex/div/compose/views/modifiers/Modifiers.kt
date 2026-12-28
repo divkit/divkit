@@ -38,10 +38,11 @@ internal fun Modifier.apply(
     stateChangeTransition: StateChangeTransitionModifier = StateChangeTransitionModifier(),
 ): Modifier {
     val divBase = div.value()
-    val isFocused = focusState?.value == true
     val focus = divBase.focus
-    val border = focus?.border?.takeIf { isFocused && !it.isConstantlyEmpty() }
-        ?: divBase.border
+    val focusBorder = focus?.border?.takeUnless { it.isConstantlyEmpty() }
+    val hasFocusDecoration = focusBorder != null || !focus?.background.isNullOrEmpty()
+    val isFocused = hasFocusDecoration && focusState?.value == true
+    val border = focusBorder?.takeIf { isFocused } ?: divBase.border
     return this
         .applyIfNotNull(divBase.id) { tooltipBringToTop(it) }
         .divVisibility(visibility)
