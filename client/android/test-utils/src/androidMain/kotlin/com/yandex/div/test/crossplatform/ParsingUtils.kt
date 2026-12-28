@@ -65,22 +65,6 @@ public object ParsingUtils {
     }
 }
 
-public val JsonObject.isForAndroid: Boolean
-    get() {
-        val platforms = optArray("platforms") ?: return true
-        return (0 until platforms.length()).any { platforms.getString(it) == "android" }
-    }
-
-public val JsonObject.androidSnapshotFontScale: Float?
-    get() {
-        val value = optObject("configuration")?.opt("font_scale") ?: return null
-        val scale = (value as? Number)?.toFloat()
-        require(scale != null && scale.isFinite() && scale > 0) {
-            "font_scale must be a positive finite number"
-        }
-        return scale
-    }
-
 public fun parseDateTime(utcString: String): DateTime {
     val dateFormat = SimpleDateFormat("yyyy-MM-dd hh:mm:ss", Locale.getDefault())
     val date: Date = dateFormat.parse(utcString)!!

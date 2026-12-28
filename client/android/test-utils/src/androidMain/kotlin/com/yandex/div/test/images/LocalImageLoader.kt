@@ -31,7 +31,7 @@ public class LocalImageLoader(private val assetManager: AssetManager) {
     }
 
     private fun assetPath(uri: Uri): String? {
-        if (uri.scheme != "https") {
+        if (uri.scheme != "http" && uri.scheme != "https") {
             return null
         }
         val fileName = requireNotNull(uri.lastPathSegment) { "Missing image file name: $uri" }

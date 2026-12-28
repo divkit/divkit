@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.kotlin.gradle)
     implementation(libs.metalava)
     implementation(libs.nexusPublishPlugin)
+    implementation(libs.webp.imageio)
 }
 
 val detektRules = sourceSets.create("detektRules")

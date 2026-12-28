@@ -1,5 +1,10 @@
 import com.android.build.api.variant.KotlinMultiplatformAndroidComponentsExtension
+import com.yandex.div.gradle.convertPngToWebP
 import dev.detekt.gradle.Detekt
+import io.github.takahirom.roborazzi.RoborazziPlugin.RoborazziTask
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 plugins {
     id("divkit.convention.library-kmp-ios")
@@ -25,6 +30,14 @@ kotlin {
         androidResources.enable = true
         withHostTest {
             isIncludeAndroidResources = true
+        }
+    }
+
+    targets.withType<KotlinNativeTarget>().configureEach {
+        // Roborazzi compares goldens pixel by pixel, which is too slow without optimizations.
+        binaries.withType<TestExecutable>().configureEach {
+            optimized = true
+            debuggable = false
         }
     }
 
@@ -65,6 +78,7 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.compose.ui.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.roborazzi.core)
         }
 
         getByName("androidHostTest").dependencies {
@@ -88,6 +102,7 @@ kotlin {
 
         iosTest.dependencies {
             implementation(libs.ktor.client.mock)
+            implementation(libs.roborazzi.compose.ios)
         }
     }
 }
@@ -173,11 +188,62 @@ tasks.register<Detekt>("detektMetrics") {
 }
 
 roborazzi {
+    // The plugin has one directory for all targets. The iOS tests set the paths to their goldens
+    // themselves, so the iOS tasks must not modify this directory.
     outputDir = file("src/androidHostTest/screenshots")
 }
+
+tasks.named { it == "clearRoborazziIosSimulatorArm64" || it == "finalizeTestRoborazziIosSimulatorArm64" }
+    .configureEach { enabled = false }
 
 tasks.withType<Test>().configureEach {
     providers.gradleProperty("divkitTestFilter").orNull?.let { filter ->
         systemProperty("divkit.test.filter", filter)
     }
+}
+
+// Without the Roborazzi tasks the screenshot test passes, but compares nothing.
+gradle.taskGraph.whenReady {
+    val iosScreenshotRun = allTasks.any {
+        it is RoborazziTask && it.project == project && it.name.endsWith("IosSimulatorArm64")
+    }
+    if (!iosScreenshotRun) {
+        tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+            filter.excludeTestsMatching("*.RoborazziScreenshotTest")
+        }
+    }
+}
+
+tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+    val goldens = file("src/iosTest/screenshots")
+    val comparisonImages = file("build/outputs/roborazzi/ios")
+    val cleanupOldScreenshots = providers.gradleProperty("roborazzi.cleanupOldScreenshots")
+    // Files that the tests read. Roborazzi itself tracks only the Android goldens.
+    inputs.files(
+        goldens,
+        "../fonts/src/main/res/font",
+        "../test-utils/src/androidMain/assets",
+        "../test-utils/src/androidMain/res/font",
+        "../../../test_data/snapshot_test_data",
+    ).withPropertyName("divkitTestFiles").withPathSensitivity(PathSensitivity.RELATIVE)
+    // The simulator passes only the variables with this prefix to the test process.
+    environment("SIMCTL_CHILD_DIVKIT_TEST_PROJECT_DIR", projectDir.absolutePath)
+    providers.gradleProperty("divkitTestFilter").orNull?.let { filter ->
+        environment("SIMCTL_CHILD_DIVKIT_TEST_FILTER", filter)
+    }
+    doFirst {
+        check(cleanupOldScreenshots.orNull != "true") {
+            "roborazzi.cleanupOldScreenshots is not supported on iOS: it deletes the Android goldens"
+        }
+        // Otherwise the images of the previous failures look like the result of this run.
+        comparisonImages.deleteRecursively()
+    }
+    // Roborazzi writes only PNG on iOS. Unlike `doLast`, this also runs when tests fail.
+    afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ suite, _ ->
+        if (suite.parent == null) {
+            convertPngToWebP(comparisonImages)
+            val isRecording = environment["SIMCTL_CHILD_roborazzi.test.record"] == "true"
+            if (isRecording) convertPngToWebP(goldens)
+        }
+    }))
 }
