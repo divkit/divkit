@@ -2,6 +2,7 @@ package com.yandex.div.compose.actions
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.PressGestureScope
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -14,6 +15,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -28,9 +30,11 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
+import com.yandex.div.compose.expressions.observedValue
 import com.yandex.div.compose.state.LocalDivStatePath
 import com.yandex.div.compose.utils.applyIfNotNull
 import com.yandex.div.model.DivAction
+import com.yandex.div.model.DivAnimation
 import com.yandex.div.model.DivBase
 import com.yandex.div.runtime.expression.evaluate
 
@@ -62,12 +66,20 @@ internal fun Modifier.actions(
         return modifier.focusable(enabled = isFocusable)
     }
 
-    val interactionSource = remember { MutableInteractionSource() }
-
-    modifier = modifier.actionAnimation(
-        animation = actions.animation,
-        interactionSource = interactionSource,
-    )
+    val animation = actions.animation
+    val name = if (localComponent.animationConfiguration.isEnabled) {
+        animation.name.observedValue()
+    } else {
+        DivAnimation.Name.NO_ANIMATION
+    }
+    val interactionSource = if (name == DivAnimation.Name.NO_ANIMATION) {
+        null
+    } else {
+        remember { MutableInteractionSource() }
+    }
+    if (interactionSource != null) {
+        modifier = modifier.actionAnimation(animation, name, interactionSource)
+    }
 
     modifier = if (hasTapActions) {
         // The inner detector consumes touch; combinedClickable provides semantics and keys.
@@ -160,62 +172,74 @@ private class HoverState {
 @Composable
 private fun Modifier.gestures(
     handler: GestureHandler,
-    interactionSource: MutableInteractionSource,
+    interactionSource: MutableInteractionSource?,
     pressState: PressState,
 ): Modifier {
-    val currentHandler by rememberUpdatedState(handler)
+    val currentHandler = rememberUpdatedState(handler)
+    val currentSource by rememberUpdatedState(interactionSource)
     val hasDoubleTap = handler.onDoubleClick != null
     val hasLongTap = handler.onLongClick != null
-    return pointerInput(interactionSource, hasDoubleTap, hasLongTap) {
+    return pointerInput(pressState, hasDoubleTap, hasLongTap) {
         detectTapGestures(
             onPress = { position ->
-                val press = PressInteraction.Press(position)
-                var finished = false
-                fun finish(released: Boolean) {
-                    if (finished) {
-                        return
-                    }
-                    finished = true
-                    interactionSource.tryEmit(
-                        if (released) {
-                            PressInteraction.Release(press)
-                        } else {
-                            PressInteraction.Cancel(press)
-                        }
-                    )
-                    currentHandler.onPressEnd?.invoke()
-                }
-                pressState.finish = ::finish
-                var released = false
-                try {
-                    interactionSource.emit(press)
-                    currentHandler.onPressStart?.invoke()
-                    released = tryAwaitRelease()
-                } finally {
-                    finish(released)
-                }
+                handlePress(position, currentSource, pressState, currentHandler)
             },
             onTap = {
                 // onPress may resume after onTap; finish synchronously to preserve action order.
                 pressState.finish(true)
-                currentHandler.onClick()
+                currentHandler.value.onClick()
             },
             onDoubleTap = if (hasDoubleTap) {
                 {
                     pressState.finish(true)
-                    currentHandler.onDoubleClick?.invoke()
+                    currentHandler.value.onDoubleClick?.invoke()
                 }
             } else {
                 null
             },
             onLongPress = if (hasLongTap) {
                 {
-                    currentHandler.onLongClick?.invoke()
+                    currentHandler.value.onLongClick?.invoke()
                 }
             } else {
                 null
             },
         )
+    }
+}
+
+private suspend fun PressGestureScope.handlePress(
+    position: Offset,
+    source: MutableInteractionSource?,
+    pressState: PressState,
+    handler: State<GestureHandler>,
+) {
+    val press = source?.let { PressInteraction.Press(position) }
+    var finished = false
+    fun finish(released: Boolean) {
+        if (finished) {
+            return
+        }
+        finished = true
+        if (source != null && press != null) {
+            source.tryEmit(
+                if (released) {
+                    PressInteraction.Release(press)
+                } else {
+                    PressInteraction.Cancel(press)
+                }
+            )
+        }
+        handler.value.onPressEnd?.invoke()
+    }
+    pressState.finish = ::finish
+    var released = false
+    try {
+        if (source != null && press != null) source.emit(press)
+        handler.value.onPressStart?.invoke()
+        released = tryAwaitRelease()
+    } finally {
+        finish(released)
     }
 }
 
