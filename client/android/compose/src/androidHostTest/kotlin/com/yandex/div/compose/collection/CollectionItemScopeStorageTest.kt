@@ -51,6 +51,22 @@ class CollectionItemScopeStorageTest(private val case: Case) {
     }
 
     @Test
+    fun `replacing one item at the same size releases only the old scope`() {
+        val builder = leafBuilder()
+        val owner = case.owner(builder).value()
+        val first = storage.getOrCreateItem(owner, builder, id = "first")
+        val second = storage.getOrCreateItem(owner, builder, id = "second")
+        storage.retainItems(owner, parent, listOf(first, second))
+
+        val replacement = storage.getOrCreateItem(owner, builder, id = "third")
+        val released = storage.retainItems(owner, parent, listOf(first, replacement))
+
+        assertEquals(setOf(second.div.value()), released)
+        assertSame(first, storage.getOrCreateItem(owner, builder, id = "first"))
+        assertSame(replacement, storage.getOrCreateItem(owner, builder, id = "third"))
+    }
+
+    @Test
     fun `owners sharing a builder keep separate scopes`() {
         val builder = leafBuilder()
         val item = storage.getOrCreateItem(case.owner(builder).value(), builder)
@@ -121,12 +137,13 @@ class CollectionItemScopeStorageTest(private val case: Case) {
         owner: DivBase,
         builder: DivCollectionItemBuilder,
         parent: DivLocalComponent = this@CollectionItemScopeStorageTest.parent,
+        id: String? = null,
     ): CollectionItem = getOrCreateItem(
         owner = owner,
         parent = parent,
         item = SelectedCollectionItem(
             prototype = builder.prototypes.single(),
-            id = null,
+            id = id,
             elementKey = "{}:0",
             constants = emptyMap(),
         ),

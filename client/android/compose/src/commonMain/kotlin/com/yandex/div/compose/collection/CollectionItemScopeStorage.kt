@@ -108,6 +108,10 @@ internal class CollectionItemScopeStorage {
         items: List<CollectionItem>,
     ): Set<DivBase> {
         val scopes = builders[owner]?.get(parent) ?: return emptySet()
+        // Each selected item was just looked up in this map with a distinct key. Duplicate ids
+        // include the selection index, and anonymous keys include the source index.
+        if (scopes.items.size == items.size) return emptySet()
+
         val retained = items.toSet()
         val removed = scopes.items.values.filter { it !in retained }
         if (removed.isEmpty()) return emptySet()
