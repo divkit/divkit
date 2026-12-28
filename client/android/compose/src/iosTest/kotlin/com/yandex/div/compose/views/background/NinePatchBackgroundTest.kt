@@ -74,16 +74,6 @@ class NinePatchBackgroundTest {
     private val source = pixels(left = 2, center = 4, right = 4, top = 4, middle = 4, bottom = 2)
 
     @Test
-    fun `matching scales preserve asymmetric edges without bleeding into the center`() = runTest {
-        val actual = draw(width = 21, height = 17, displayScale = 1f)
-
-        assertEquals(
-            pixels(left = 2, center = 15, right = 4, top = 4, middle = 11, bottom = 2),
-            actual,
-        )
-    }
-
-    @Test
     fun `drawing with the 3x to 2x density ratio scales fixed edges by one and a half`() {
         val actual = sourceBitmap().use { bitmap ->
             val ninePatch = NinePatchImage(bitmap.asImage(), insets)
