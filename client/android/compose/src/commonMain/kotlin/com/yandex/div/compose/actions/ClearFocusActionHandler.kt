@@ -22,13 +22,9 @@ internal class ClearFocusActionHandler(
             return
         }
 
-        val wasClearing = bindingStorage.isClearing
-        bindingStorage.isClearing = true
-        try {
+        bindingStorage.runClearing {
             activeBindings.filter { it.hasFocus }.mapNotNull { it.focusManager }.toSet()
                 .forEach { it.clearFocus(force = true) }
-        } finally {
-            bindingStorage.isClearing = wasClearing
         }
         activeBindings.mapNotNull { it.keyboardController }.toSet().forEach { it.hide() }
     }

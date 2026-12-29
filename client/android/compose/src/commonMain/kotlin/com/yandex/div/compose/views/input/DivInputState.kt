@@ -7,7 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.TextRange
@@ -31,6 +34,7 @@ internal fun DivInput.rememberInputState(config: InputConfig): DivInputState {
  * The text of an input, bound to its variable: `text_variable`, or `raw_text_variable` of a masked
  * input, whose `text_variable` then receives the [formatted] text.
  */
+@Suppress("TooManyFunctions")
 internal class DivInputState(
     private var source: MutableState<String>,
     private var formatted: MutableState<String>?,
@@ -45,9 +49,20 @@ internal class DivInputState(
     private var hasFocus = false
     private var actionSelection: TextRange? = null
 
+    /**
+     * How many times the field gained focus: it may lose focus and gain it again within one frame.
+     */
+    var focusGainCount by mutableIntStateOf(0)
+        private set
+
     override fun length(): Int {
         showSource()
         return shownText().length
+    }
+
+    override fun moveCursorToEnd() {
+        showSource()
+        field.edit { placeCursorAtEnd() }
     }
 
     /** Positions of the shown text address the raw characters of a masked input between them. */
@@ -81,14 +96,15 @@ internal class DivInputState(
      * Applies `select_all_on_focus` to a gained focus, unless the input still shows the selection
      * [setCursorPosition] gave it together with that focus.
      */
-    fun onFocusChanged(isFocused: Boolean, selectAllOnFocus: Boolean) {
+    fun onFocusGained(selectAllOnFocus: Boolean) {
         val kept = actionSelection
         actionSelection = null
-        if (isFocused && selectAllOnFocus && field.selection != kept) field.edit { selectAll() }
+        if (hasFocus && selectAllOnFocus && field.selection != kept) field.edit { selectAll() }
     }
 
     /** Follows the focus of the field as it changes; a lost focus was not the one [setCursorPosition] kept. */
     fun trackFocus(hasFocus: Boolean) {
+        if (hasFocus && !this.hasFocus) focusGainCount++
         this.hasFocus = hasFocus
         if (!hasFocus) actionSelection = null
     }

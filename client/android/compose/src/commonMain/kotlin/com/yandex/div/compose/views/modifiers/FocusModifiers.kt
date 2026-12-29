@@ -83,14 +83,7 @@ private suspend fun PointerInputScope.clearInputFocusOnUnhandledTap(
         // A pointer released farther than the touch slop made a swipe, not a tap.
         val isTap = (up.position - down.position).getDistance() <= viewConfiguration.touchSlop
         if (isTap && binding.hasFocus) {
-            // The root must not hand the cleared focus back to its first focusable element.
-            val wasClearing = rootFocusBindingStorage.isClearing
-            rootFocusBindingStorage.isClearing = true
-            try {
-                inputFocus.clearOnTapOutside()
-            } finally {
-                rootFocusBindingStorage.isClearing = wasClearing
-            }
+            rootFocusBindingStorage.runClearing { inputFocus.clearOnTapOutside() }
         }
     }
 }

@@ -14,10 +14,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.yandex.div.compose.actions.DivActionSource
 import com.yandex.div.model.Div
+import com.yandex.div.model.DivFocus
 import com.yandex.div.test.model.action
+import com.yandex.div.test.model.constant
 import com.yandex.div.test.model.container
 import com.yandex.div.test.model.data
+import com.yandex.div.test.model.focusElementAction
 import com.yandex.div.test.model.input
 import com.yandex.div.test.model.insets
 import com.yandex.div.test.model.text
@@ -37,6 +41,11 @@ class DivViewInputFocusTapTest {
 
     // The paddings are wider than the touch target of the text field.
     private val paddedInput = input(id = "input", textVariable = "input", paddings = insets(40))
+    private val inputWithBlurAction = input(
+        id = "input",
+        textVariable = "input",
+        focus = DivFocus(onBlur = listOf(action(id = "blur"))),
+    )
     private val label = text(id = "label", text = "Label")
 
     @Test
@@ -46,6 +55,81 @@ class DivViewInputFocusTapTest {
         rule.onNodeWithTag("label").performTouchInput { click() }
 
         inputNode().assertIsNotFocused()
+    }
+
+    @Test
+    fun `tap on an element with actions clears the input focus before the action`() {
+        setContentWithFocusedInput(container(items = listOf(inputWithBlurAction, button())))
+
+        rule.onNodeWithTag("button").performTouchInput { click() }
+
+        inputNode().assertIsNotFocused()
+        rule.onNodeWithTag("button").assertIsNotFocused()
+        assertEquals(
+            listOf(
+                actionData(id = "blur", source = DivActionSource.BLUR),
+                actionData(id = "tap", source = DivActionSource.TAP),
+            ),
+            actions.handledActions,
+        )
+    }
+
+    @Test
+    fun `tap on an element with actions does not move the focus to another element`() {
+        val focusable = text(id = "focusable", text = "Focusable", focus = DivFocus())
+        setContentWithFocusedInput(container(items = listOf(focusable, paddedInput, button())))
+
+        rule.onNodeWithTag("button").performTouchInput { click() }
+
+        inputNode().assertIsNotFocused()
+        rule.onNodeWithTag("focusable").assertIsNotFocused()
+    }
+
+    @Test
+    fun `tap keeps the input focus when an element without focus settings does not capture it`() {
+        setContentWithFocusedInput(
+            container(items = listOf(paddedInput, button(captureFocusOnAction = false)))
+        )
+
+        rule.onNodeWithTag("button").performTouchInput { click() }
+
+        inputNode().assertIsFocused()
+        assertEquals(
+            listOf(actionData(id = "tap", source = DivActionSource.TAP)),
+            actions.handledActions,
+        )
+    }
+
+    @Test
+    fun `tap keeps the input focus set by press end actions`() {
+        val focusInput = listOf(action(typed = focusElementAction("input")))
+        setContent(
+            container(items = listOf(
+                inputWithBlurAction,
+                text(id = "button", text = "Button", pressEndActions = focusInput),
+            ))
+        )
+
+        rule.onNodeWithTag("button").performTouchInput { click() }
+
+        inputNode().assertIsFocused()
+        assertEquals(emptyList(), actions.handledActions)
+    }
+
+    @Test
+    fun `tap keeps the input focus set by press start actions`() {
+        val focusInput = listOf(action(typed = focusElementAction("input")))
+        setContent(
+            container(items = listOf(
+                inputWithBlurAction,
+                text(id = "button", text = "Button", pressStartActions = focusInput),
+            ))
+        )
+
+        rule.onNodeWithTag("button").performTouchInput { click() }
+
+        inputNode().assertIsFocused()
+        assertEquals(emptyList(), actions.handledActions)
     }
 
     @Test
@@ -97,6 +181,13 @@ class DivViewInputFocusTapTest {
 
         assertFalse(isHandled)
     }
+
+    private fun button(captureFocusOnAction: Boolean = true) = text(
+        id = "button",
+        text = "Button",
+        action = action(id = "tap"),
+        captureFocusOnAction = constant(captureFocusOnAction),
+    )
 
     private fun setContent(content: Div) {
         val card = data(content, variables = listOf(variable("input", "Text")))

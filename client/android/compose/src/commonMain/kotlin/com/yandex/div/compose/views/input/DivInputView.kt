@@ -156,7 +156,7 @@ private fun InputTextField(
     val field = state.field
     val enabled = data.isEnabled.observedValue()
     KeepFocusAcrossPasswordSwitch(field, isPassword, isFocused, enabled, state.focusRequester)
-    SelectAllOnFocus(state, isFocused, data.selectAllOnFocus.observedValue())
+    SelectAllOnFocus(state, data.selectAllOnFocus.observedValue())
 
     val fieldModifier = Modifier
         .fillMaxWidth()
@@ -214,10 +214,10 @@ private fun KeepFocusAcrossPasswordSwitch(
 }
 
 @Composable
-private fun SelectAllOnFocus(state: DivInputState, isFocused: Boolean, selectAllOnFocus: Boolean) {
+private fun SelectAllOnFocus(state: DivInputState, selectAllOnFocus: Boolean) {
     // A change of the property applies on the next focus, as in the View renderer.
     val currentSelectAllOnFocus by rememberUpdatedState(selectAllOnFocus)
-    LaunchedEffect(isFocused) { state.onFocusChanged(isFocused, currentSelectAllOnFocus) }
+    LaunchedEffect(state.focusGainCount) { state.onFocusGained(currentSelectAllOnFocus) }
 }
 
 @Composable

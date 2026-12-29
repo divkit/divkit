@@ -21,6 +21,7 @@ internal class RootFocusBindingStorage {
     private val pendingActions = mutableSetOf<() -> Unit>()
     private var wasBound = false
     var isClearing: Boolean = false
+        private set
 
     fun register(
         binding: Binding,
@@ -43,6 +44,20 @@ internal class RootFocusBindingStorage {
     }
 
     fun get(): List<Binding> = bindings.toList()
+
+    /**
+     * Runs the [clear] action so that the root does not hand the cleared focus back to its first
+     * focusable element.
+     */
+    fun runClearing(clear: () -> Unit) {
+        val wasClearing = isClearing
+        isClearing = true
+        try {
+            clear()
+        } finally {
+            isClearing = wasClearing
+        }
+    }
 
     fun runAfterFirstRootBinding(action: () -> Unit) {
         if (wasBound) {

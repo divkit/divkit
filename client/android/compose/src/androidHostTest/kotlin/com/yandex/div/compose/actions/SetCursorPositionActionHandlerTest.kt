@@ -185,6 +185,8 @@ class SetCursorPositionActionHandlerTest {
 
         override fun length(): Int = shownLength
 
+        override fun moveCursorToEnd() = Unit
+
         override fun setCursorPosition(start: Int, end: Int) {
             selection = TextRange(start, end)
         }

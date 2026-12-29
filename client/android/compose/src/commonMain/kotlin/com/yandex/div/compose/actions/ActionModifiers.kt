@@ -253,10 +253,14 @@ private class GestureHandler(
     private val focusRequester: FocusRequester?,
     private val actionContext: DivActionHandlingContext,
 ) {
+    private val hasPressActions = actions.pressStartActions != null || actions.pressEndActions != null
+
+    // Press actions capture the focus themselves. A repeated capture on tap would undo their focus changes.
     val onClick: (() -> Unit) = createHandler(
         actions = actions.tapActions,
         source = DivActionSource.TAP,
-        requestFocus = actions.tapActions.isNotEmpty() || actions.doubleTapActions == null,
+        requestFocus = actions.tapActions.isNotEmpty() ||
+                (actions.doubleTapActions == null && !hasPressActions),
     ) ?: {}
 
     val onDoubleClick = createHandler(
@@ -300,12 +304,21 @@ private class GestureHandler(
             return null
         }
         return {
-            if (requestFocus && focusRequester != null &&
-                this.actions.captureFocusOnAction.evaluate(localComponent.expressionResolver)
-            ) {
-                focusRequester.requestFocus()
+            if (requestFocus && this.actions.captureFocusOnAction.evaluate(localComponent.expressionResolver)) {
+                captureFocus()
             }
             localComponent.actionHandler.handle(actionContext, actions, source)
+        }
+    }
+
+    private fun captureFocus() {
+        if (focusRequester != null) {
+            focusRequester.requestFocus()
+        } else {
+            // An element without focus settings cannot take the focus, but still takes it from an input.
+            localComponent.rootFocusBindingStorage.runClearing {
+                localComponent.inputFocus.clearOnTapOutside()
+            }
         }
     }
 }

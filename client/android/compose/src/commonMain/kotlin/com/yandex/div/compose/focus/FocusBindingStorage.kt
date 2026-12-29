@@ -42,6 +42,8 @@ internal class FocusBindingStorage(
          */
         fun length(): Int
 
+        fun moveCursorToEnd()
+
         /**
          * Focuses the input, opening its keyboard, and selects the characters between [start] and
          * [end] of the shown text; a reversed range is allowed, an end behind the text is its end.

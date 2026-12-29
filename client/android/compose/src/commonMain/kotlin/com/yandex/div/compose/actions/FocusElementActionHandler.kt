@@ -13,6 +13,9 @@ internal class FocusElementActionHandler(
 ) {
     fun handle(context: DivActionHandlingContext, action: DivActionFocusElement, scopeId: String?) {
         val id = action.elementId.evaluate(context.expressionResolver)
-        bindingStorage.findTarget(context, id, scopeId)?.focusRequester?.requestFocus()
+        val target = bindingStorage.findTarget(context, id, scopeId) ?: return
+        // An `on_focus` action may set another cursor position, so the cursor is moved before the focus.
+        if (target is FocusBindingStorage.InputTarget) target.text.moveCursorToEnd()
+        target.focusRequester.requestFocus()
     }
 }
