@@ -91,6 +91,52 @@ class ComposePerformanceTest : BasePerformanceTest() {
         )
     }
 
+    @PerfTestParameter(
+        importantMetrics = [
+            "DivCompose.Render.Composition.Cold",
+            "DivCompose.Render.Composition.Warm",
+            "DivCompose.Render.ApplyChanges.Cold",
+            "DivCompose.Render.ApplyChanges.Warm",
+            "DivCompose.Render.Effects.Cold",
+            "DivCompose.Render.Effects.Warm",
+            "DivCompose.Render.Total.Cold",
+            "DivCompose.Render.Total.Warm",
+        ]
+    )
+    @Test
+    fun gallery_recomposition() {
+        runTest(tag = "gallery", fileName = "gallery.json", mode = Mode.RECOMPOSITION)
+    }
+
+    @PerfTestParameter(
+        importantMetrics = [
+            "DivCompose.Render.Composition.Cold",
+            "DivCompose.Render.Composition.Warm",
+            "DivCompose.Render.ApplyChanges.Cold",
+            "DivCompose.Render.ApplyChanges.Warm",
+            "DivCompose.Render.Effects.Cold",
+            "DivCompose.Render.Effects.Warm",
+            "DivCompose.Render.Total.Cold",
+            "DivCompose.Render.Total.Warm",
+        ]
+    )
+    @Test
+    fun gallery_resetContent() {
+        runTest(tag = "gallery", fileName = "gallery.json", mode = Mode.RESET_CONTENT)
+    }
+
+    @PerfTestParameter(
+        importantMetrics = [
+            "DivCompose.Scroll.FrameTime.P50",
+            "DivCompose.Scroll.FrameTime.P95",
+            "DivCompose.Scroll.FrameTime.P99",
+        ]
+    )
+    @Test
+    fun gallery_scroll() {
+        runTest(tag = "gallery", fileName = "gallery.json", mode = Mode.SCROLL)
+    }
+
     private fun runTest(
         tag: String,
         fileName: String,
@@ -105,16 +151,18 @@ class ComposePerformanceTest : BasePerformanceTest() {
                         "asset_name" to fileName,
                         "warm_render_mode" to mode.name
                     ),
-                    waitCondition = Until.findObject(By.textContains("Finished"))
+                    waitCondition = Until.findObject(By.textContains("Finished")),
+                    timeoutMs = mode.timeoutMs
                 )
             }
         }
     }
 }
 
-private enum class Mode {
+private enum class Mode(val timeoutMs: Long = DEFAULT_ACTIVITY_TIMEOUT_MS) {
     RECOMPOSITION,
-    RESET_CONTENT;
+    RESET_CONTENT,
+    SCROLL(timeoutMs = 60_000L);
 
     val tagSuffix: String
         get() = name.lowercase()

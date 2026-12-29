@@ -11,7 +11,8 @@ import com.yandex.perftests.runner.ProcessReporter
 internal fun PerfTestUtils.startActivity(
     activityClass: String,
     extras: Bundle = Bundle.EMPTY,
-    waitCondition: SearchCondition<*>? = null
+    waitCondition: SearchCondition<*>? = null,
+    timeoutMs: Long = DEFAULT_ACTIVITY_TIMEOUT_MS
 ) {
     val context = InstrumentationRegistry.getInstrumentation().targetContext
     val intent = Intent().apply {
@@ -22,9 +23,9 @@ internal fun PerfTestUtils.startActivity(
     context.startActivity(intent)
 
     if (waitCondition == null) {
-        device.waitForWindowUpdate(null, TIMEOUT)
+        device.waitForWindowUpdate(null, timeoutMs)
     } else {
-        device.wait(waitCondition, TIMEOUT)
+        device.wait(waitCondition, timeoutMs)
             ?: throw RuntimeException("Wait condition was not satisfied! ")
     }
 }
@@ -40,4 +41,4 @@ internal inline fun PerfTestUtils.report(tag: String, action: () -> Unit) {
     reporter.report(tag)
 }
 
-private const val TIMEOUT: Long = 30_000L
+internal const val DEFAULT_ACTIVITY_TIMEOUT_MS = 30_000L

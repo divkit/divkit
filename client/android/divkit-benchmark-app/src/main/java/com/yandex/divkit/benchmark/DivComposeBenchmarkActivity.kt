@@ -68,6 +68,10 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
     }
 
     private suspend fun runBenchmark() = coroutineScope {
+        val modeString = intent.getStringExtra("warm_render_mode")
+            ?: error("Extra is required: warm_render_mode")
+        val mode = WarmRenderMode.valueOf(modeString)
+        val scroll = if (mode == WarmRenderMode.SCROLL) ScrollBenchmark() else null
         showMessage("Parsing DivData...")
 
         val data = withContext(Dispatchers.IO) {
@@ -76,11 +80,11 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
 
         showMessage("Rendering cold DivView...")
 
-        measureRender("Cold") { setContent(data) }
+        measureRender("Cold") { setContent(data, scroll?.modifier ?: Modifier) }
 
-        val modeString = intent.getStringExtra("warm_render_mode")
-            ?: error("Extra is required: warm_render_mode")
-        when (WarmRenderMode.valueOf(modeString)) {
+        when (mode) {
+            WarmRenderMode.SCROLL -> requireNotNull(scroll).run(window)
+
             WarmRenderMode.RECOMPOSITION -> {
                 measureRender("Warm") { divContext.debugFeatures.forceRecomposition(data) }
             }
@@ -107,6 +111,7 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
     }
 
     private fun createDivContext(): DivContext {
+        val isGallery = intent.getStringExtra(EXTRA_ASSET_NAME) == "gallery.json"
         return DivContext(
             baseContext = this,
             configuration = divConfiguration {
@@ -114,7 +119,7 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
                     override val isEnabled = true
                     override val componentName = ""
                     override val histogramBridge = this@DivComposeBenchmarkActivity.histogramBridge
-                    override val prepareFilter = HistogramFilter.ON
+                    override val prepareFilter = if (isGallery) HistogramFilter.OFF else HistogramFilter.ON
                 }
                 imageLoaderConfiguration = object : ImageLoaderConfiguration {
                     override val reportErrors = false
@@ -124,13 +129,10 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
         )
     }
 
-    private fun setContent(data: DivData) {
+    private fun setContent(data: DivData, modifier: Modifier = Modifier) {
         composeView.setContent {
             CompositionLocalProvider(LocalContext provides divContext) {
-                DivView(
-                    data = data,
-                    modifier = Modifier.safeDrawingPadding()
-                )
+                DivView(data = data, modifier = Modifier.safeDrawingPadding().then(modifier))
             }
         }
     }
@@ -150,7 +152,8 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
 
 private enum class WarmRenderMode {
     RECOMPOSITION,
-    RESET_CONTENT
+    RESET_CONTENT,
+    SCROLL
 }
 
 private object FailingReporter : DivReporter(), ParsingErrorLogger {

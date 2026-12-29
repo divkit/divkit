@@ -5445,6 +5445,7 @@
   "client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/Metrics.kt":"divkit/public/client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/Metrics.kt",
   "client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/Profiler.kt":"divkit/public/client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/Profiler.kt",
   "client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/ProfilingLayout.kt":"divkit/public/client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/ProfilingLayout.kt",
+  "client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/ScrollBenchmark.kt":"divkit/public/client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/ScrollBenchmark.kt",
   "client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/SingleViewAdapter.kt":"divkit/public/client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/SingleViewAdapter.kt",
   "client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/div/DemoCustomContainerAdapter.kt":"divkit/public/client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/div/DemoCustomContainerAdapter.kt",
   "client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/div/DemoDivCustomViewAdapter.kt":"divkit/public/client/android/divkit-benchmark-app/src/main/java/com/yandex/divkit/benchmark/div/DemoDivCustomViewAdapter.kt",
