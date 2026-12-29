@@ -4,20 +4,33 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.internal.DivDebugConfiguration
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivData
 import com.yandex.div.model.DivFunction
 import com.yandex.div.model.DivVariable
 import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
 
 // Android host tests inherit @RunWith(AndroidJUnit4::class) to run under Robolectric.
 expect abstract class ComposeTestBase()
+
+expect abstract class NativeGraphicsComposeTestBase() : ComposeTestBase
 
 internal expect fun createDivContext(
     configuration: DivConfiguration,
     debugConfiguration: DivDebugConfiguration = DivDebugConfiguration.Default,
 ): DivContext
+
+internal fun createLocalComponent(
+    content: Div = text(text = "Root"),
+    configure: DivConfiguration.Builder.() -> Unit = {},
+): DivLocalComponent {
+    val context = createDivContext(divConfiguration(configure))
+    return context.getViewContext(data(content)).rootLocalComponent
+}
 
 @Composable
 internal expect fun rememberDivContext(
@@ -73,3 +86,11 @@ internal fun ComposeUiTest.setDivContent(
         debugConfiguration = debugConfiguration,
     )
 }
+
+@OptIn(ExperimentalTestApi::class)
+internal expect fun ComposeUiTest.setRestorableContent(
+    content: @Composable () -> Unit,
+): () -> Unit
+
+@OptIn(ExperimentalTestApi::class)
+internal expect fun ComposeUiTest.cancelTouch(node: SemanticsNodeInteraction)

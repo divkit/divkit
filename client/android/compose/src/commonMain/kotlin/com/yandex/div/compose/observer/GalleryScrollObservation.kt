@@ -28,6 +28,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import kotlin.math.abs
 import kotlin.math.sign
 
@@ -93,7 +94,12 @@ internal class GalleryScrollObservation(
     suspend fun observeLayout() {
         snapshotFlow { idleMovement?.let { it to it.wheelTick } }.collectLatest { pending ->
             val (idle, tick) = pending ?: return@collectLatest
-            if (idle.isNested) delay(NESTED_WHEEL_IDLE_MS)
+            if (idle.isNested) {
+                delay(NESTED_WHEEL_IDLE_MS)
+            } else {
+                // The drag can become idle before Compose dispatches onPreFling for the same gesture.
+                yield()
+            }
             if (idleMovement === idle && idle.wheelTick == tick) finish()
         }
     }

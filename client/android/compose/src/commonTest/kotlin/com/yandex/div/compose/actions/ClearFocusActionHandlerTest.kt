@@ -26,6 +26,7 @@ class ClearFocusActionHandlerTest {
         bindRoot(focusManager, keyboard, hasFocus = true)
 
         assertEquals(listOf(true), focusManager.clearCalls)
+        assertEquals(0, keyboard.showCalls)
         assertEquals(1, keyboard.hideCalls)
     }
 
@@ -46,6 +47,8 @@ class ClearFocusActionHandlerTest {
         assertEquals(listOf(true), first.clearCalls)
         assertEquals(listOf(true), second.clearCalls)
         assertEquals(emptyList(), unfocused.clearCalls)
+        assertEquals(0, sharedKeyboard.showCalls)
+        assertEquals(0, unfocusedKeyboard.showCalls)
         assertEquals(1, sharedKeyboard.hideCalls)
         assertEquals(1, unfocusedKeyboard.hideCalls)
         assertFalse(storage.isClearing)
@@ -72,25 +75,34 @@ class ClearFocusActionHandlerTest {
         storage.register(binding, focusManager, keyboard)
         return binding
     }
+}
 
-    private class RecordingFocusManager : FocusManager {
-        val clearCalls = mutableListOf<Boolean>()
+internal class RecordingFocusManager : FocusManager {
+    val clearCalls = mutableListOf<Boolean>()
 
-        override fun clearFocus(force: Boolean) {
-            clearCalls.add(force)
-        }
-
-        override fun moveFocus(focusDirection: FocusDirection): Boolean = error("Unexpected focus move")
+    override fun clearFocus(force: Boolean) {
+        clearCalls.add(force)
     }
 
-    private class RecordingKeyboardController : SoftwareKeyboardController {
-        var hideCalls = 0
-            private set
+    override fun moveFocus(focusDirection: FocusDirection): Boolean = error("Unexpected focus move")
+}
 
-        override fun show() = error("Unexpected keyboard show")
+internal class RecordingKeyboardController : SoftwareKeyboardController {
+    var showCalls = 0
+        private set
+    var hideCalls = 0
+        private set
 
-        override fun hide() {
-            hideCalls++
-        }
+    fun reset() {
+        showCalls = 0
+        hideCalls = 0
+    }
+
+    override fun show() {
+        showCalls++
+    }
+
+    override fun hide() {
+        hideCalls++
     }
 }
