@@ -149,7 +149,7 @@ private class TriggerExecutor(
     }
 
     private fun startObserving() {
-        modeObserver.close()
+        stopObserving()
         val variableNames = try {
             expression.getVariablesName(resolver)
         } catch (e: ParsingException) {

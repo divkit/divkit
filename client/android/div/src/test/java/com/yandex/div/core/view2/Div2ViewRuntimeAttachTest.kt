@@ -6,6 +6,7 @@ import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.DivDataTag
 import com.yandex.div.core.Div2Context
+import com.yandex.div.core.Div2Logger
 import com.yandex.div.core.DivConfiguration
 import com.yandex.div.core.expression.local.RuntimeStore
 import com.yandex.div.core.view2.divs.divBlock
@@ -19,6 +20,7 @@ import com.yandex.div.test.data.trigger
 import com.yandex.div.test.data.variable
 import com.yandex.div.test.testContextThemeWrapper
 import com.yandex.div2.DivData
+import com.yandex.div2.DivTrigger
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,9 +38,10 @@ import org.robolectric.Robolectric
 @RunWith(AndroidJUnit4::class)
 class Div2ViewRuntimeAttachTest {
     private val activity = Robolectric.buildActivity(Activity::class.java).setup()
+    private val logger = mock<Div2Logger>()
     private val context = Div2Context(
         testContextThemeWrapper(),
-        DivConfiguration.Builder(mock()).enableBindOnAttach(false).build(),
+        DivConfiguration.Builder(mock()).enableBindOnAttach(false).div2Logger(logger).build(),
     )
     private val host = FrameLayout(activity.get()).also { activity.get().setContentView(it) }
     private val view = Div2View(context).also { host.addView(it) }
@@ -160,6 +163,30 @@ class Div2ViewRuntimeAttachTest {
     @Test
     fun `root trigger subscriptions resume after every window detach`() {
         checkTriggerReattach(local = false)
+    }
+
+    @Test
+    fun `ON_VARIABLE trigger fires once per view sharing the same tag`() {
+        val flag = Variable.BooleanVariable("flag", false)
+        context.divVariableController.declare(flag, title)
+        val action = action(url = "div-action://set_variable?name=title&value=triggered")
+        val card = data(
+            text(text = "card"),
+            triggers = listOf(trigger(action, "@{flag}", DivTrigger.Mode.ON_VARIABLE)),
+        )
+        val secondView = Div2View(context).also { host.addView(it) }
+        try {
+            view.setData(card, tag)
+            secondView.setData(card, tag)
+
+            flag.set(true)
+
+            verify(logger).logTrigger(view, action)
+            verify(logger).logTrigger(secondView, action)
+        } finally {
+            host.removeView(secondView)
+            secondView.cleanup()
+        }
     }
 
     @Test
