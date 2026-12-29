@@ -200,7 +200,7 @@
 
     let transform: string | undefined;
 
-    let layoutProviderResizeObserver: ResizeObserver | undefined;
+    let stopLayoutProvider: (() => void) | undefined;
 
     let hasCustomFocus = false;
     let captureFocusOnAction = true;
@@ -1199,15 +1199,11 @@
             componentContext.attachViewInfo('tooltips', componentContext.json.tooltips);
         }
 
-        if (layoutProviderResizeObserver) {
-            layoutProviderResizeObserver.disconnect();
-            layoutProviderResizeObserver = undefined;
-        }
-        layoutProviderResizeObserver = layoutProvider(
+        stopLayoutProvider = layoutProvider(
+            rootCtx,
             currentNode,
             componentContext,
-            componentContext.json.layout_provider?.width_variable_name,
-            componentContext.json.layout_provider?.height_variable_name
+            componentContext.json.layout_provider
         );
 
         if (devtool && !componentContext.fakeElement) {
@@ -1217,6 +1213,8 @@
         componentContext.attachViewInfo('node', () => node);
         registred = {
             destroy() {
+                stopLayoutProvider?.();
+                stopLayoutProvider = undefined;
                 componentContext.detachViewInfo('node');
                 if (idUnregister) {
                     idUnregister();
@@ -1307,10 +1305,7 @@
         });
         prevChilds = [];
 
-        if (layoutProviderResizeObserver) {
-            layoutProviderResizeObserver.disconnect();
-            layoutProviderResizeObserver = undefined;
-        }
+        stopLayoutProvider?.();
 
         componentContext.detachViewInfo('tooltips');
 

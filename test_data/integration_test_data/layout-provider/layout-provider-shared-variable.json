@@ -1,0 +1,111 @@
+{
+  "description": "Independent elements can report sizes to a shared layout_provider variable after an external resize.",
+  "div_data": {
+    "templates": {
+      "writer": {
+        "type": "text",
+        "text": "",
+        "width": {
+          "type": "fixed",
+          "$value": "reported_width"
+        },
+        "height": {
+          "type": "fixed",
+          "value": 20
+        },
+        "layout_provider": {
+          "width_variable_name": "measured_width"
+        }
+      }
+    },
+    "card": {
+      "log_id": "layout_provider_shared_variable",
+      "variables": [
+        {
+          "name": "measured_width",
+          "type": "integer",
+          "value": 0
+        },
+        {
+          "name": "width_delta",
+          "type": "integer",
+          "value": 0
+        },
+        {
+          "name": "requested_delta",
+          "type": "integer",
+          "value": 10
+        }
+      ],
+      "states": [
+        {
+          "state_id": 0,
+          "div": {
+            "type": "container",
+            "items": [
+              {
+                "type": "text",
+                "text": "",
+                "width": {
+                  "type": "fixed",
+                  "value": "@{requested_delta}"
+                },
+                "height": {
+                  "type": "fixed",
+                  "value": 20
+                },
+                "layout_provider": {
+                  "width_variable_name": "width_delta"
+                }
+              },
+              {
+                "type": "writer",
+                "reported_width": "@{40 + width_delta}"
+              },
+              {
+                "type": "writer",
+                "reported_width": "@{80 + width_delta}"
+              },
+              {
+                "type": "writer",
+                "reported_width": "@{120 + width_delta}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "steps": [
+        {
+          "type": "div_action",
+          "action": {
+            "log_id": "resize_writers",
+            "typed": {
+              "type": "set_variable",
+              "variable_name": "requested_delta",
+              "value": {
+                "type": "integer",
+                "value": 20
+              }
+            }
+          }
+        },
+        {
+          "type": "verify_variable",
+          "variable_name": "measured_width",
+          "value": {
+            "type": "integer",
+            "value": 140
+          }
+        }
+      ],
+      "platforms": [
+        "android",
+        "web"
+      ]
+    }
+  ]
+}

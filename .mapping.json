@@ -17908,6 +17908,7 @@
   "test_data/integration_test_data/expression_with_several_local_functions.json":"divkit/public/test_data/integration_test_data/expression_with_several_local_functions.json",
   "test_data/integration_test_data/item_builder_variable_triggers.json":"divkit/public/test_data/integration_test_data/item_builder_variable_triggers.json",
   "test_data/integration_test_data/layout-provider/layout-provider-recursive-termination.json":"divkit/public/test_data/integration_test_data/layout-provider/layout-provider-recursive-termination.json",
+  "test_data/integration_test_data/layout-provider/layout-provider-shared-variable.json":"divkit/public/test_data/integration_test_data/layout-provider/layout-provider-shared-variable.json",
   "test_data/integration_test_data/local_functions/local_functions_array.json":"divkit/public/test_data/integration_test_data/local_functions/local_functions_array.json",
   "test_data/integration_test_data/local_functions/local_functions_color.json":"divkit/public/test_data/integration_test_data/local_functions/local_functions_color.json",
   "test_data/integration_test_data/local_functions/local_functions_datetime.json":"divkit/public/test_data/integration_test_data/local_functions/local_functions_datetime.json",

@@ -126,6 +126,7 @@ private class Reporter(private val logger: IntegrationTestLogger) : DivReporter(
 private val ignoredFiles = listOf(
     "action_before_bind.json",
     "action_same_id_in_states.json",
+    "layout-provider-shared-variable.json",
     "local-triggers-tabs.json",
     "no_scope_duplicate_instance_errors.json",
     "no_scope_missing_instance_errors.json",
