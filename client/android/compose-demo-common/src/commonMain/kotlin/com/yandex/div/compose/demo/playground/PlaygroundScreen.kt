@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,15 +16,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
+import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.demo.BackHandler
 import com.yandex.div.compose.demo.Section
+import com.yandex.div.compose.demo.card.CardState
 import com.yandex.div.compose.demo.ui.DivKitView
 import com.yandex.div.compose.demo.ui.Screen
 import com.yandex.div.compose.demo.ui.ScreenTransition
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun PlaygroundScreen(viewModel: PlaygroundViewModel, onBack: () -> Unit) {
+internal fun PlaygroundScreen(viewModel: PlaygroundViewModel, divContext: DivContext, onBack: () -> Unit) {
     val state = viewModel.state
 
     // Outside the transition: a card that is being closed must not take the next back action.
@@ -43,7 +42,12 @@ internal fun PlaygroundScreen(viewModel: PlaygroundViewModel, onBack: () -> Unit
                 onBack = onBack,
             )
         } else {
-            PlaygroundCardScreen(state.card, onReload = viewModel::reloadCard, onBack = viewModel::closeCard)
+            PlaygroundCardScreen(
+                card = state.card,
+                divContext = divContext,
+                onReload = viewModel::reloadCard,
+                onBack = viewModel::closeCard,
+            )
         }
     }
 }
@@ -84,20 +88,12 @@ private fun PasteButton(modifier: Modifier, onPaste: (String?) -> Unit) {
 }
 
 @Composable
-private fun PlaygroundCardScreen(card: CardState, onReload: () -> Unit, onBack: () -> Unit) {
+private fun PlaygroundCardScreen(card: CardState, divContext: DivContext, onReload: () -> Unit, onBack: () -> Unit) {
     Screen(
         title = Section.Playground.title,
         onBack = onBack,
         actions = { TextButton(onReload, Modifier.padding(end = 8.dp)) { Text("Reload") } },
     ) {
-        when (card) {
-            CardState.Loading -> Text("Loading the card…", Modifier.padding(16.dp))
-            is CardState.Failed -> Text(
-                text = card.message,
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-                color = MaterialTheme.colorScheme.error,
-            )
-            is CardState.Loaded -> DivKitView("Loaded: ${card.card.keys.joinToString()}")
-        }
+        DivKitView(divContext, card, Modifier.fillMaxSize())
     }
 }

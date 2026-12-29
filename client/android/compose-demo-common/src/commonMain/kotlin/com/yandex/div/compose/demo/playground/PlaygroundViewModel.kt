@@ -5,18 +5,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yandex.div.compose.demo.card.CardException
+import com.yandex.div.compose.demo.card.CardSource
+import com.yandex.div.compose.demo.card.CardState
+import com.yandex.div.compose.demo.card.parseCardSource
+import com.yandex.div.model.DivData
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonObject
-
-internal sealed interface CardState {
-    data object Loading : CardState
-
-    data class Loaded(val card: JsonObject) : CardState
-
-    data class Failed(val message: String) : CardState
-}
 
 internal data class PlaygroundViewState(
     val input: String = "",
@@ -29,7 +25,7 @@ internal data class PlaygroundViewState(
     val card: CardState = CardState.Loading,
 )
 
-internal class PlaygroundViewModel(private val loadCard: suspend (CardSource) -> JsonObject) : ViewModel() {
+internal class PlaygroundViewModel(private val loadCard: suspend (CardSource) -> DivData) : ViewModel() {
     var state by mutableStateOf(PlaygroundViewState())
         private set
 

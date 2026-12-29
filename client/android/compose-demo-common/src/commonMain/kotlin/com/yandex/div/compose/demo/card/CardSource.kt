@@ -1,4 +1,4 @@
-package com.yandex.div.compose.demo.playground
+package com.yandex.div.compose.demo.card
 
 internal sealed interface CardSource {
     data class Url(val value: String) : CardSource

@@ -5,15 +5,16 @@ import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 
-internal actual object LocalDivContext {
+public actual object LocalDivContext {
     private val local = staticCompositionLocalOf<DivContext> {
-        error("DivContext not provided")
+        error("DivContext not provided. Supply it through LocalDivContext.")
     }
 
-    actual val current: DivContext
+    internal actual val current: DivContext
         @Composable
         @ReadOnlyComposable
         get() = local.current
 
-    actual infix fun provides(context: DivContext): ProvidedValue<*> = local provides context
+    public actual infix fun provides(context: DivContext): ProvidedValue<*> =
+        local provides context
 }

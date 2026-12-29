@@ -6,9 +6,8 @@ clipboard, reloads it and shows the errors of loading and parsing. The "Testing"
 catalog of regression scenarios from `public/test_data/regression_test_data` for the platform it runs
 on: a list with a search and a scenario screen, where the steps and the expected result open from the
 round button. The "Settings" section keeps the theme of the demo and the layout direction of the card
-between launches. DivKit cards are not rendered yet. They will be rendered with the Kotlin
-Multiplatform Compose renderer (`public/client/android/compose`) once it has an entry point in common
-code.
+between launches. DivKit cards are rendered with the Kotlin Multiplatform Compose renderer
+(`public/client/android/compose`): `DivKitView` shows a card through the common `DivView`.
 
 Everything the app shows lives in the Kotlin module `public/client/android/compose-demo-common` and is
 shared with the Android host `public/client/android/compose-demo-android`:

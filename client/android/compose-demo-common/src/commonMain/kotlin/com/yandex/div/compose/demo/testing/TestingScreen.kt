@@ -12,13 +12,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.yandex.div.compose.DivContext
 import com.yandex.div.compose.demo.BackHandler
 import com.yandex.div.compose.demo.Section
 import com.yandex.div.compose.demo.ui.Screen
 import com.yandex.div.compose.demo.ui.ScreenTransition
 
 @Composable
-internal fun TestingScreen(viewModel: TestingViewModel, onBack: () -> Unit) {
+internal fun TestingScreen(viewModel: TestingViewModel, divContext: DivContext, onBack: () -> Unit) {
     // The opened scenario and the position of the list belong to the navigation and are kept here,
     // so that the list is restored when the user returns from a scenario.
     var openedPosition by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -41,7 +42,13 @@ internal fun TestingScreen(viewModel: TestingViewModel, onBack: () -> Unit) {
                         onBack = onBack,
                     )
                 } else {
-                    ScenarioScreen(opened, state.rtl, onBack = { openedPosition = null })
+                    ScenarioScreen(
+                        scenario = opened,
+                        rtl = state.rtl,
+                        divContext = divContext,
+                        loadCard = viewModel::loadCard,
+                        onBack = { openedPosition = null },
+                    )
                 }
             }
         }

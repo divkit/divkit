@@ -1,5 +1,9 @@
 package com.yandex.div.compose.demo.playground
 
+import com.yandex.div.compose.demo.card.CardException
+import com.yandex.div.compose.demo.card.CardState
+import com.yandex.div.compose.demo.card.parseCard
+import com.yandex.div.model.DivData
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -9,7 +13,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonObject
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -18,8 +21,19 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlaygroundViewModelTest {
 
-    private val card = JsonObject(emptyMap())
-    private val loads = ArrayDeque<suspend () -> JsonObject>()
+    private val card = parseCard(
+        """
+        {
+          "card": {
+            "log_id": "card",
+            "states": [
+              { "state_id": 0, "div": { "type": "text", "text": "Hello" } }
+            ]
+          }
+        }
+        """
+    )
+    private val loads = ArrayDeque<suspend () -> DivData>()
     private val viewModel = PlaygroundViewModel { loads.removeFirst().invoke() }
 
     @BeforeTest
@@ -44,7 +58,7 @@ class PlaygroundViewModelTest {
 
     @Test
     fun `reloaded card stays loaded when the cancelled load fails late`() {
-        val cancelledLoad = CompletableDeferred<JsonObject>()
+        val cancelledLoad = CompletableDeferred<DivData>()
         loads += ignoringCancellation(cancelledLoad)
         loads += { card }
         viewModel.showCard()
@@ -57,7 +71,7 @@ class PlaygroundViewModelTest {
 
     @Test
     fun `state of the card does not change when the load of a closed card ends late`() {
-        val cancelledLoad = CompletableDeferred<JsonObject>()
+        val cancelledLoad = CompletableDeferred<DivData>()
         loads += ignoringCancellation(cancelledLoad)
         viewModel.showCard()
         viewModel.closeCard()
@@ -67,6 +81,6 @@ class PlaygroundViewModelTest {
         assertEquals(CardState.Loading, viewModel.state.card)
     }
 
-    private fun ignoringCancellation(result: Deferred<JsonObject>): suspend () -> JsonObject =
+    private fun ignoringCancellation(result: Deferred<DivData>): suspend () -> DivData =
         { withContext(NonCancellable) { result.await() } }
 }

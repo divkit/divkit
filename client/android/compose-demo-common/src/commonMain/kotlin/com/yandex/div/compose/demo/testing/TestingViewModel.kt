@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yandex.div.compose.demo.card.CardException
+import com.yandex.div.compose.demo.card.CardState
 import com.yandex.div.compose.demo.settings.SettingsRepository
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -41,6 +43,17 @@ internal class TestingViewModel(
     }
 
     fun search(query: String) = update { copy(query = query) }
+
+    /**
+     * Loads the card of [scenario]. The card is not kept: a scenario that is opened again starts
+     * from its initial state.
+     */
+    suspend fun loadCard(scenario: TestingScenario): CardState =
+        try {
+            CardState.Loaded(scenarioRepository.loadCard(scenario))
+        } catch (e: CardException) {
+            CardState.Failed(e.message.orEmpty())
+        }
 
     private fun update(change: TestingViewState.Loaded.() -> TestingViewState.Loaded) {
         (state as? TestingViewState.Loaded)?.let { state = it.change() }

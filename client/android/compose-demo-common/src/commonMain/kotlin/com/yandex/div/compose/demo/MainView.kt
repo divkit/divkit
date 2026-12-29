@@ -27,6 +27,7 @@ import com.yandex.div.compose.demo.ui.ScreenTransition
 @Composable
 fun MainView(dependencies: DemoDependencies, modifier: Modifier = Modifier) {
     val settingsViewModel = viewModel { SettingsViewModel(dependencies.settingsRepository) }
+    val divContext = rememberDivContext(dependencies.divConfiguration)
     var opened by rememberSaveable { mutableStateOf<Section?>(null) }
     val close = { opened = null }
 
@@ -38,12 +39,14 @@ fun MainView(dependencies: DemoDependencies, modifier: Modifier = Modifier) {
                 null -> MenuScreen(onOpen = { opened = it })
                 Section.Playground -> PlaygroundScreen(
                     viewModel = viewModel { PlaygroundViewModel(dependencies.cardRepository::load) },
+                    divContext = divContext,
                     onBack = close,
                 )
                 Section.Testing -> TestingScreen(
                     viewModel = viewModel {
                         TestingViewModel(dependencies.scenarioRepository, dependencies.settingsRepository)
                     },
+                    divContext = divContext,
                     onBack = close,
                 )
                 Section.Settings -> SettingsScreen(settingsViewModel, onBack = close)

@@ -26,6 +26,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":compose"))
+            implementation(project(":network-ktor"))
+            implementation(project(":parser-json"))
+
             implementation(libs.compose.components.resources)
             implementation(libs.compose.foundation)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -48,12 +52,12 @@ kotlin {
     }
 }
 
-// The index of regression scenarios is bundled from the shared test data and is not copied into
-// the module, so the resources of the module are merged with it into one directory.
+// The regression scenarios, their index and their cards, are bundled from the shared test data and
+// are not copied into the module, so the resources of the module are merged with them into one directory.
 val demoResources = tasks.register<Sync>("syncDemoResources") {
     from("src/commonMain/composeResources")
     from("../../../test_data/regression_test_data") {
-        include("index.json")
+        include("**/*.json")
         into("files/regression")
     }
     into(layout.buildDirectory.dir("generated/demoResources"))

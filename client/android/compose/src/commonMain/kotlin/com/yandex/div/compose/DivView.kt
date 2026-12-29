@@ -17,7 +17,13 @@ import kotlin.time.measureTimedValue
 /**
  * A composable that builds its own layout according to the provided [DivData].
  *
- * Requires a [DivContext] in the composition. On Android, provide it through `LocalContext`.
+ * Requires a [DivContext] in the composition, provide it with [LocalDivContext].
+ *
+ *    CompositionLocalProvider(LocalDivContext provides divContext) {
+ *        DivView(data = data)
+ *    }
+ *
+ * On Android, it can be provided through `LocalContext` as well.
  *
  *    val configuration = divConfiguration {}
  *    val divContext = DivContext(activity, configuration)

@@ -1,13 +1,17 @@
 package com.yandex.div.compose.demo.testing
 
+import com.yandex.div.compose.demo.card.CardException
+import com.yandex.div.compose.demo.card.parseCard
 import com.yandex.div.compose.demo.hostPlatform
 import com.yandex.div.compose.demo.resources.Res
+import com.yandex.div.model.DivData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import org.jetbrains.compose.resources.MissingResourceException
 
 internal class ScenarioRepository {
     /**
@@ -15,7 +19,20 @@ internal class ScenarioRepository {
      * in `build.gradle.kts`.
      */
     suspend fun load(): List<TestingScenario> = withContext(Dispatchers.Default) {
-        parseScenarioIndex(Res.readBytes("files/regression/index.json").decodeToString(), hostPlatform)
+        parseScenarioIndex(Res.readBytes("$REGRESSION_DIRECTORY/index.json").decodeToString(), hostPlatform)
+    }
+
+    /**
+     * Loads the card of [scenario], which is bundled from the shared test data as the index is.
+     * Fails with [CardException].
+     */
+    suspend fun loadCard(scenario: TestingScenario): DivData = withContext(Dispatchers.Default) {
+        val json = try {
+            Res.readBytes("$REGRESSION_DIRECTORY/${scenario.file}").decodeToString()
+        } catch (e: MissingResourceException) {
+            throw CardException("The demo has no card '${scenario.file}'", e)
+        }
+        parseCard(json)
     }
 }
 
@@ -59,3 +76,4 @@ private fun JsonObject.strings(key: String): List<String> =
 private val JsonPrimitive.stringOrNull: String? get() = if (isString) content else null
 
 private const val ANDROID = "android"
+private const val REGRESSION_DIRECTORY = "files/regression"

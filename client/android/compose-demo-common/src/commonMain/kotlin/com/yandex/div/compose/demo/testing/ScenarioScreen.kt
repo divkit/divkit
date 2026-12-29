@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -29,6 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.yandex.div.compose.DivContext
+import com.yandex.div.compose.demo.card.CardState
 import com.yandex.div.compose.demo.resources.Res
 import com.yandex.div.compose.demo.resources.close
 import com.yandex.div.compose.demo.resources.metadata
@@ -38,12 +41,19 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-internal fun ScenarioScreen(scenario: TestingScenario, rtl: Boolean, onBack: () -> Unit) {
+internal fun ScenarioScreen(
+    scenario: TestingScenario,
+    rtl: Boolean,
+    divContext: DivContext,
+    loadCard: suspend (TestingScenario) -> CardState,
+    onBack: () -> Unit,
+) {
     var detailsShown by rememberSaveable { mutableStateOf(false) }
+    val card by produceState<CardState>(CardState.Loading, scenario) { value = loadCard(scenario) }
     Screen(scenario.title, MaterialTheme.typography.titleLarge, onBack) {
         val direction = if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
-            DivKitView(scenario.file, Modifier.fillMaxSize())
+            DivKitView(divContext, card, Modifier.fillMaxSize())
         }
         FloatingActionButton(
             onClick = { detailsShown = true },
