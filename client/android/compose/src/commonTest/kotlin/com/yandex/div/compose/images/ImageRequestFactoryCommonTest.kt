@@ -10,6 +10,7 @@ import coil3.size.Size
 import coil3.size.SizeResolver
 import coil3.transform.Transformation
 import com.yandex.div.compose.TestReporter
+import com.yandex.div.core.type.Url
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,6 +39,13 @@ class ImageRequestFactoryCommonTest {
         assertNull(request.defined.precision)
         assertFalse(request.getExtra(unthrottledImageDecodeKey))
         assertNull(request.defined.decoderCoroutineContext)
+    }
+
+    @Test
+    fun `request keeps data URL with a nested URL unchanged`() {
+        val request = factory.build(ImageRequestParams(data = Url.wrap(DATA_URL_WITH_NESTED_URL)))
+
+        assertEquals(DATA_URL_WITH_NESTED_URL, request.data.toString())
     }
 
     @Test
@@ -74,6 +82,9 @@ class ImageRequestFactoryCommonTest {
 
     private companion object {
         const val IMAGE_URL = "https://divkit.tech/image.png"
+        const val DATA_URL_WITH_NESTED_URL =
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E" +
+                "%3Crect width='10' height='10' fill='%2300ff00'/%3E%3C/svg%3E"
         const val MAX_DISPLAY_SIZE = 512
     }
 }

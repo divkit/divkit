@@ -75,4 +75,16 @@ class ImagePreviewDecoderTest {
         assertNull(preview)
         assertEquals(listOf("Failed to decode Base64 image preview"), reporter.errors)
     }
+
+    @Test
+    fun `reports data URL with a nested URL that is not Base64 and returns null`() {
+        reporter.failOnError = false
+
+        val preview = decoder.decodePreview(
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"
+        )
+
+        assertNull(preview)
+        assertEquals(listOf("Failed to decode Base64 image preview"), reporter.errors)
+    }
 }

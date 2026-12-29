@@ -8,7 +8,6 @@ import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.size.Precision
 import coil3.size.Scale
-import coil3.toUri
 import com.yandex.div.compose.di.DivContextScope
 import com.yandex.div.compose.di.Names
 import com.yandex.div.core.type.Url
@@ -27,7 +26,7 @@ internal class ImageRequestFactory(
     fun build(params: ImageRequestParams): ImageRequest {
         val data = params.data
         return ImageRequest.Builder(context)
-            .data(if (data is Url) data.toString().toUri() else data)
+            .data(if (data is Url) data.toCoilUri() else data)
             .transformations(params.transformations)
             .listener(imageRequestListener)
             .apply {
