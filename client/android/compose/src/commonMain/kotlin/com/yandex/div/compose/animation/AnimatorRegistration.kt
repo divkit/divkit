@@ -8,23 +8,37 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.yandex.div.compose.DivReporter
 import com.yandex.div.compose.di.LocalComponent
+import com.yandex.div.compose.visibility.hasVisibilityTransition
 import com.yandex.div.model.DivAnimator
 import com.yandex.div.model.DivBase
 
-private val LocalAnimatorOwners = staticCompositionLocalOf<List<AnimatorOwner>> {
+internal val LocalAnimatorOwners = staticCompositionLocalOf<List<AnimatorOwner>> {
     emptyList()
 }
 
 @Composable
-internal fun WithAnimatorTarget(data: DivBase, content: @Composable () -> Unit) {
+internal inline fun WithAnimatorTarget(data: DivBase, crossinline content: @Composable () -> Unit) {
     val parentOwners = LocalAnimatorOwners.current
-    val animators = data.animators.orEmpty()
-    val registersTarget = data.id != null && (animators.isNotEmpty() || parentOwners.isNotEmpty())
-    if (!registersTarget && animators.isEmpty()) {
+    val animators = data.animators
+    val registersTarget = data.id != null && (!animators.isNullOrEmpty() || parentOwners.isNotEmpty())
+    // Keep visibility animation frames in the item's own recomposition scope.
+    if (!registersTarget && animators.isNullOrEmpty() && !data.hasVisibilityTransition()) {
         content()
         return
     }
+    WithAnimatorTargetImpl(data, parentOwners, animators.orEmpty(), registersTarget) {
+        content()
+    }
+}
 
+@Composable
+internal fun WithAnimatorTargetImpl(
+    data: DivBase,
+    parentOwners: List<AnimatorOwner>,
+    animators: List<DivAnimator>,
+    registersTarget: Boolean,
+    content: @Composable () -> Unit,
+) {
     val component = LocalComponent.current
     val owners = if (animators.isEmpty()) {
         parentOwners

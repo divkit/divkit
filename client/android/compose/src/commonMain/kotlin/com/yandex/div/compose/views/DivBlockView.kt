@@ -60,15 +60,16 @@ internal inline fun DivBlockView(
                     null
                 }
                 val visibility = transition?.visibility ?: requestedVisibility
-                if (visibility == DivVisibility.GONE) return@WithAnimatorTarget
-                WithAccessibilityMenuScope(data, visibility) {
-                    VisibleDivBlockView(
-                        data = data,
-                        modifier = modifier,
-                        layoutParams = layoutParams,
-                        visibility = visibility,
-                        visibilityTransition = transition,
-                    )
+                if (visibility != DivVisibility.GONE) {
+                    WithAccessibilityMenuScope(data, visibility) {
+                        VisibleDivBlockView(
+                            data = data,
+                            modifier = modifier,
+                            layoutParams = layoutParams,
+                            visibility = visibility,
+                            visibilityTransition = transition,
+                        )
+                    }
                 }
             }
         }

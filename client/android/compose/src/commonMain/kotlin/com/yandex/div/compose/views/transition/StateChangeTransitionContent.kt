@@ -7,14 +7,14 @@ import androidx.compose.ui.Modifier
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivVisibility
 
-private val neutralStateChangeTransition = StateChangeTransitionModifier()
+internal val neutralStateChangeTransition = StateChangeTransitionModifier()
 
 @Composable
-internal fun WithStateChangeTransition(
+internal inline fun WithStateChangeTransition(
     data: Div,
     visibility: DivVisibility,
     alphaOverride: Float? = null,
-    content: @Composable (StateChangeTransitionModifier) -> Unit,
+    crossinline content: @Composable (StateChangeTransitionModifier) -> Unit,
 ) {
     val transitionContext = LocalStateChangeTransitionContext.current
     val scope = transitionContext.scope
@@ -22,6 +22,20 @@ internal fun WithStateChangeTransition(
         content(neutralStateChangeTransition)
         return
     }
+    WithStateChangeTransitionImpl(data, visibility, alphaOverride, transitionContext, scope) {
+        content(it)
+    }
+}
+
+@Composable
+internal fun WithStateChangeTransitionImpl(
+    data: Div,
+    visibility: DivVisibility,
+    alphaOverride: Float?,
+    transitionContext: StateChangeTransitionContext,
+    scope: StateChangeTransitionScope,
+    content: @Composable (StateChangeTransitionModifier) -> Unit,
+) {
     val contentVisible = transitionContext.contentVisible &&
         visibility == DivVisibility.VISIBLE
     TrackRenderedStateTransitionId(data, contentVisible, scope)

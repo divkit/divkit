@@ -63,6 +63,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.runner.RunWith
+import org.mockito.kotlin.atLeastOnce
+import org.mockito.kotlin.clearInvocations
+import org.mockito.kotlin.never
+import org.mockito.kotlin.spy
+import org.mockito.kotlin.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -459,6 +464,25 @@ class DivVisibilityTransitionTest {
         rule.mainClock.advanceTimeBy(500)
 
         rule.onNodeWithText("Content").assertExists()
+    }
+
+    @Test
+    fun `fade frames do not reread sibling visibility in an overlap with 100 children`() {
+        val sibling = spy(text(text = constant("Sibling")).value)
+        setContent(container(
+            orientation = DivContainer.Orientation.OVERLAP,
+            items = List(98) { text(text = constant("Item $it")) } + Div.Text(sibling) + transitioningText(),
+        ))
+        setVisibility("gone")
+        rule.mainClock.advanceTimeBy(250)
+        rule.waitForIdle()
+        verify(sibling, atLeastOnce()).visibility
+        clearInvocations(sibling)
+
+        rule.mainClock.advanceTimeBy(250)
+
+        rule.onNodeWithText("Content").assertExists()
+        verify(sibling, never()).visibility
     }
 
     @Test
