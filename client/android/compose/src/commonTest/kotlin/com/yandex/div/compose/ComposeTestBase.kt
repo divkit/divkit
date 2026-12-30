@@ -94,3 +94,6 @@ internal expect fun ComposeUiTest.setRestorableContent(
 
 @OptIn(ExperimentalTestApi::class)
 internal expect fun ComposeUiTest.cancelTouch(node: SemanticsNodeInteraction)
+
+@OptIn(ExperimentalTestApi::class)
+internal expect fun ComposeUiTest.drawFrame()

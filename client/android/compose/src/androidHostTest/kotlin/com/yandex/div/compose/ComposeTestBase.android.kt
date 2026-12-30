@@ -3,11 +3,14 @@ package com.yandex.div.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.StateRestorationTester
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.view.drawToBitmap
 import androidx.test.core.app.ApplicationProvider.getApplicationContext
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yandex.div.compose.internal.DivDebugConfiguration
@@ -48,4 +51,11 @@ internal actual fun ComposeUiTest.setRestorableContent(
 @OptIn(ExperimentalTestApi::class)
 internal actual fun ComposeUiTest.cancelTouch(node: SemanticsNodeInteraction) {
     node.performTouchInput { cancel() }
+}
+
+@OptIn(ExperimentalTestApi::class)
+internal actual fun ComposeUiTest.drawFrame() {
+    val view = (onRoot().fetchSemanticsNode().root as ViewRootForTest).view
+    runOnIdle { view.drawToBitmap().recycle() }
+    waitForIdle()
 }

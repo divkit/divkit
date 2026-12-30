@@ -54,3 +54,8 @@ internal actual fun ComposeUiTest.cancelTouch(node: SemanticsNodeInteraction) {
     node.performTouchInput { cancel() }
     (this as SkikoComposeUiTest).scene.cancelPointerInput()
 }
+
+@OptIn(ExperimentalTestApi::class)
+internal actual fun ComposeUiTest.drawFrame() {
+    waitForIdle()
+}

@@ -3,53 +3,25 @@ package com.yandex.div.compose
 import androidx.compose.runtime.mutableStateOf
 import com.yandex.div.compose.actions.ActionBlockLocatorFactory
 import com.yandex.div.compose.actions.DivActionHandlingContext
+import com.yandex.div.compose.context.DivViewContextStorage
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.expressions.DivComposeExpressionResolver
-import com.yandex.div.compose.expressions.ExpressionCache
-import com.yandex.div.compose.images.transformations.TransformationFactory
-import com.yandex.div.compose.network.NetworkRetryScheduler
 import com.yandex.div.compose.state.DivStateStorage
 import com.yandex.div.compose.tooltips.TooltipStateStorage
-import com.yandex.div.compose.visibility.VisibilityActionTracker
 import com.yandex.div.model.Div
 import com.yandex.div.model.DivData
-import com.yandex.div.runtime.variable.DivVariableController
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.text
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
-internal fun createStateStorage(data: DivData = mock()): DivStateStorage = DivStateStorage(
-    data = data,
-    viewContextStorage = mock(),
-)
-
-internal fun mockLocalComponent(
-    reporter: DivReporter = TestReporter(),
-    networkRetryScheduler: NetworkRetryScheduler? = null,
-    stateStorage: DivStateStorage = createStateStorage(),
-    transformationFactory: TransformationFactory = mock(),
-    variableController: DivVariableController = DivVariableController(),
-    visibilityActionTracker: VisibilityActionTracker = mock(),
-): DivLocalComponent {
-    val variableProvider = rootVariableProvider(variableController)
-    val expressionResolver = createExpressionResolver(
-        reporter = reporter,
-        variableProvider = variableProvider
+internal fun createStateStorage(
+    data: DivData = data(content = text(text = "Root")),
+): DivStateStorage {
+    return DivStateStorage(
+        data = data,
+        viewContextStorage = DivViewContextStorage(),
     )
-    val actionHandlingContext = createActionHandlingContext(expressionResolver)
-    val expressionCache = ExpressionCache(expressionResolver)
-    return mock<DivLocalComponent> {
-        on { this.actionHandlingContext } doReturn actionHandlingContext
-        on { this.expressionCache } doReturn expressionCache
-        on { this.expressionResolver } doReturn expressionResolver
-        on { this.reporter } doReturn reporter
-        on { this.stateStorage } doReturn stateStorage
-        on { this.transformationFactory } doReturn transformationFactory
-        on { this.variableProvider } doReturn variableProvider
-        on { this.visibilityActionTracker } doReturn visibilityActionTracker
-        networkRetryScheduler?.let {
-            on { this.networkRetryScheduler } doReturn it
-        }
-    }
 }
 
 internal fun createActionHandlingContext(

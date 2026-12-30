@@ -37,7 +37,7 @@ import org.robolectric.annotation.LooperMode
 import java.util.concurrent.TimeUnit
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
-class DivVisibilityActionTrackerTest(private val indexEnabled: Boolean) {
+class DivVisibilityActionTrackerTest(indexEnabled: Boolean) {
     private val visibleDivsChangedCaptor = argumentCaptor<Map<View, Div>>()
     private val viewVisibilityCalculator = mock<ViewVisibilityCalculator>()
     private val resolver = mock<ExpressionResolver>()

@@ -1,0 +1,527 @@
+package com.yandex.div.compose.views.text
+
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.v2.runComposeUiTest
+import com.yandex.div.compose.setContentWithDivContext
+import com.yandex.div.core.json.JsonArray
+import com.yandex.div.core.type.Url
+import com.yandex.div.model.Div
+import com.yandex.div.model.DivFixedSize
+import com.yandex.div.model.DivText
+import com.yandex.div.model.expression.Expression
+import com.yandex.div.model.expression.MutableExpression
+import com.yandex.div.model.value.ExpressionValueConversion
+import com.yandex.div.model.value.TypeHelper
+import com.yandex.div.runtime.variable.Variable
+import com.yandex.div.test.model.animatedTextGradient
+import com.yandex.div.test.model.arrayExpression
+import com.yandex.div.test.model.booleanExpression
+import com.yandex.div.test.model.constant
+import com.yandex.div.test.model.data
+import com.yandex.div.test.model.doubleExpression
+import com.yandex.div.test.model.expression
+import com.yandex.div.test.model.intExpression
+import com.yandex.div.test.model.jsonArray
+import com.yandex.div.test.model.jsonObject
+import com.yandex.div.test.model.text
+import com.yandex.div.test.model.throwingErrorHandler
+import com.yandex.div.test.model.uriExpression
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class DivTextInlineImagesTest : DivTextLayoutTestBase() {
+
+    @Test
+    fun `inline image keeps animated gradient on the surrounding text`() = runComposeUiTest {
+        // Arrange
+        mainClock.autoAdvance = false
+        val content = text(
+            id = "text",
+            text = "abc",
+            images = listOf(inlineImage(constant(1L))),
+            textGradient = animatedTextGradient(),
+        )
+
+        // Act
+        setContent(content)
+
+        // Assert
+        val rendered = onNodeWithTag("text")
+            .fetchSemanticsNode().config[SemanticsProperties.Text].single()
+        assertEquals("a\u2060\u2060bc", rendered.text)
+        val gradientSpan = rendered.spanStyles.single { it.item.brush != null }
+        assertEquals(0 until 5, gradientSpan.start until gradientSpan.end)
+        assertNotNull(gradientSpan.item.brush)
+    }
+
+    @Test
+    fun `image position changes when expression value changes`() = runComposeUiTest {
+        val position = Variable.IntegerVariable("image_position", 0)
+        variableController.declare(position)
+        setContent(
+            text(
+                id = "text",
+                text = "abc",
+                images = listOf(inlineImage(intExpression("@{image_position}"))),
+            )
+        )
+
+        assertEquals("\u2060abc", renderedText())
+
+        position.set(3)
+
+        assertEquals("abc\u2060\u2060", renderedText())
+    }
+
+    @Test
+    fun `indexing direction changes image position`() = runComposeUiTest {
+        val isReversed = Variable.BooleanVariable("is_reversed", false)
+        variableController.declare(isReversed)
+        setContent(
+            text(
+                id = "text",
+                text = "abc",
+                images = listOf(
+                    inlineImage(
+                        start = constant(1L),
+                        indexingDirection = indexingDirectionExpression(
+                            "@{is_reversed ? 'reversed' : 'normal'}"
+                        ),
+                    )
+                ),
+            )
+        )
+
+        assertEquals("a\u2060\u2060bc", renderedText())
+
+        isReversed.set(true)
+
+        assertEquals("ab\u2060\u2060c", renderedText())
+    }
+
+    @Test
+    fun `image with start beyond the integer range is not inserted`() = runComposeUiTest {
+        setContent(
+            text(
+                id = "text",
+                text = "abc",
+                images = listOf(inlineImage(constant(4_294_967_296L))),
+            )
+        )
+
+        assertEquals("abc", renderedText())
+    }
+
+    @Test
+    fun `image size changes layout height`() = runComposeUiTest {
+        val imageSize = Variable.IntegerVariable("image_size", 8)
+        variableController.declare(imageSize)
+        val size = DivFixedSize(value = intExpression("@{image_size}"))
+        setContent(
+            text(
+                id = "text",
+                text = "abc",
+                images = listOf(
+                    inlineImage(
+                        start = constant(1L),
+                        height = size,
+                        width = size,
+                    )
+                ),
+            )
+        )
+
+        val smallImageHeight = renderedHeight()
+
+        imageSize.set(40)
+
+        assertTrue(renderedHeight() > smallImageHeight)
+    }
+
+    @Test
+    fun `image request changes only when url changes`() = runComposeUiTest {
+        val position = Variable.IntegerVariable("image_position", 0)
+        val urlIndex = Variable.IntegerVariable("image_url_index", 0)
+        variableController.declare(position)
+        variableController.declare(urlIndex)
+        val isVisible = mutableStateOf(true)
+        val data = data(
+            text(
+                id = "text",
+                text = "abc",
+                images = listOf(
+                    inlineImage(
+                        start = intExpression("@{image_position}"),
+                        url = uriExpression(
+                            "@{image_url_index == 0 ? " +
+                                "'https://divkit.tech/first.png' : " +
+                                "'https://divkit.tech/second.png'}"
+                        ),
+                    )
+                ),
+            )
+        )
+        setContentWithDivContext(configuration) {
+            if (isVisible.value) {
+                TestDivView(data)
+            }
+        }
+
+        waitUntil { imageLoaderConfiguration.capturedRequests.size == 1 }
+
+        position.set(3)
+        waitForIdle()
+        assertEquals(1, imageLoaderConfiguration.capturedRequests.size)
+
+        urlIndex.set(1)
+        waitForIdle()
+        waitUntil { imageLoaderConfiguration.capturedRequests.size == 2 }
+
+        runOnIdle { isVisible.value = false }
+        waitForIdle()
+        urlIndex.set(0)
+        waitForIdle()
+        assertEquals(2, imageLoaderConfiguration.capturedRequests.size)
+        assertEquals(
+            listOf(
+                "https://divkit.tech/first.png",
+                "https://divkit.tech/second.png",
+            ),
+            imageLoaderConfiguration.capturedRequests.map { it.data.toString() },
+        )
+    }
+
+    @Test
+    fun `accessibility type none hides inline image from text semantics`() = runComposeUiTest {
+        setContent(
+            text(
+                id = "text",
+                text = "abc",
+                images = listOf(
+                    inlineImage(
+                        start = constant(0L),
+                        url = constant(Url.absolute("https://divkit.tech/image.png")),
+                        accessibility = DivText.Image.Accessibility(
+                            type = DivText.Image.Accessibility.Type.NONE,
+                        ),
+                    )
+                ),
+            )
+        )
+
+        assertEquals("\u2060abc", renderedText())
+        onNodeWithTag("text").assert(!keyIsDefined(SemanticsProperties.Role))
+    }
+
+    @Test
+    fun `accessibility description and type are applied to inline image`() = runComposeUiTest {
+        setContent(
+            text(
+                id = "text",
+                text = "abcde",
+                images = DivText.Image.Accessibility.Type.entries.mapIndexed { index, type ->
+                    inlineImage(
+                        start = constant(index.toLong()),
+                        url = constant(Url.absolute("https://divkit.tech/$index.png")),
+                        accessibility = DivText.Image.Accessibility(
+                            description = constant(type.name),
+                            type = type,
+                        ),
+                    )
+                },
+            )
+        )
+
+        onNodeWithContentDescription("NONE", useUnmergedTree = true)
+            .assert(!keyIsDefined(SemanticsProperties.Role))
+        onNodeWithContentDescription("TEXT", useUnmergedTree = true)
+            .assert(!keyIsDefined(SemanticsProperties.Role))
+        onNodeWithContentDescription("BUTTON", useUnmergedTree = true)
+            .assert(hasRole(Role.Button))
+        onNodeWithContentDescription("IMAGE", useUnmergedTree = true)
+            .assert(hasRole(Role.Image))
+        onNodeWithContentDescription("AUTO", useUnmergedTree = true)
+            .assert(hasRole(Role.Image))
+    }
+
+    @Test
+    fun `accessibility description reacts without an image request`() = runComposeUiTest {
+        val description = Variable.StringVariable("image_description", "First")
+        variableController.declare(description)
+        setContent(
+            text(
+                id = "text",
+                text = "abc",
+                images = listOf(
+                    inlineImage(
+                        start = constant(0L),
+                        accessibility = DivText.Image.Accessibility(
+                            description = expression("@{image_description}"),
+                        ),
+                    )
+                ),
+            )
+        )
+
+        onNodeWithContentDescription("First", useUnmergedTree = true)
+            .assert(hasRole(Role.Image))
+
+        description.set("Second")
+
+        onNodeWithContentDescription("Second", useUnmergedTree = true)
+            .assert(hasRole(Role.Image))
+        assertEquals(emptyList(), imageLoaderConfiguration.capturedRequests)
+    }
+
+    @Test
+    fun `baseline offset reserves shifted image bounds`() = runComposeUiTest {
+        val offset = Variable.DoubleVariable("baseline_offset", 0.0)
+        variableController.declare(offset)
+        setContent(textWithImage(baselineOffset = doubleExpression("@{baseline_offset}")))
+
+        val zeroOffsetHeight = renderedHeight()
+
+        offset.set(10.0)
+        val positiveOffsetHeight = renderedHeight()
+
+        offset.set(-15.0)
+        val negativeOffsetHeight = renderedHeight()
+
+        assertTrue(positiveOffsetHeight > zeroOffsetHeight)
+        assertTrue(negativeOffsetHeight > zeroOffsetHeight)
+    }
+
+    @Test
+    fun `line height constrains baseline offset`() = runComposeUiTest {
+        val offset = Variable.DoubleVariable("baseline_offset", 0.0)
+        variableController.declare(offset)
+        setContent(
+            textWithImage(
+                baselineOffset = doubleExpression("@{baseline_offset}"),
+                lineHeight = 20,
+            )
+        )
+
+        val zeroOffsetHeight = renderedHeight()
+
+        offset.set(10.0)
+        val positiveOffsetHeight = renderedHeight()
+
+        offset.set(-15.0)
+        val negativeOffsetHeight = renderedHeight()
+
+        assertEquals(zeroOffsetHeight, positiveOffsetHeight)
+        assertEquals(zeroOffsetHeight, negativeOffsetHeight)
+    }
+
+    @Test
+    fun `images follow builder data`() = runComposeUiTest {
+        val positions = Variable.ArrayVariable("positions", jsonArray(jsonObject("pos" to 0)))
+        variableController.declare(positions)
+        setContent(textWithImageBuilder(imageBuilder(arrayExpression("@{positions}"))))
+
+        positions.set(jsonArray(jsonObject("pos" to 3)))
+
+        assertEquals("abc\u2060\u2060", renderedText())
+    }
+
+    @Test
+    fun `builder images replace static images`() = runComposeUiTest {
+        setContent(
+            textWithImageBuilder(
+                imageBuilder = imageBuilder(constant(jsonArray(jsonObject("pos" to 3)))),
+                images = listOf(inlineImage(constant(0L))),
+            )
+        )
+
+        assertEquals("abc\u2060\u2060", renderedText())
+    }
+
+    @Test
+    fun `builder selector reacts to card variable`() = runComposeUiTest {
+        val isShown = Variable.BooleanVariable("is_shown", false)
+        variableController.declare(isShown)
+        setContent(
+            textWithImageBuilder(
+                imageBuilder(
+                    data = constant(jsonArray(jsonObject("pos" to 3))),
+                    selector = booleanExpression("@{is_shown}"),
+                )
+            )
+        )
+
+        isShown.set(true)
+
+        assertEquals("abc\u2060\u2060", renderedText())
+    }
+
+    @Test
+    fun `builder image reads its data element`() = runComposeUiTest {
+        setContent(
+            textWithImageBuilder(
+                imageBuilder(
+                    data = constant(jsonArray(jsonObject("pos" to 0, "title" to "Star"))),
+                    image = inlineImage(
+                        start = intExpression("@{it.getInteger('pos')}"),
+                        accessibility = DivText.Image.Accessibility(
+                            description = expression("@{it.getString('title')}"),
+                        ),
+                    ),
+                )
+            )
+        )
+
+        onNodeWithContentDescription("Star", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `replaced card exposes builder element under new data element name`() = runComposeUiTest {
+        val elements = constant(jsonArray(jsonObject("pos" to 0, "title" to "Star")))
+        fun card(dataElementName: String) = data(
+            textWithImageBuilder(
+                imageBuilder(
+                    data = elements,
+                    dataElementName = dataElementName,
+                    image = inlineImage(
+                        start = constant(0L),
+                        accessibility = DivText.Image.Accessibility(
+                            description = expression("@{$dataElementName.getString('title')}"),
+                        ),
+                    ),
+                )
+            )
+        )
+        val currentData = mutableStateOf(card("it"))
+        setContentWithDivContext(configuration) {
+            TestDivView(currentData.value)
+        }
+        onNodeWithContentDescription("Star", useUnmergedTree = true).assertExists()
+
+        runOnIdle { currentData.value = card("row") }
+
+        onNodeWithContentDescription("Star", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `builder element without matching prototype adds no image`() = runComposeUiTest {
+        val elements = jsonArray(
+            jsonObject("pos" to 0, "kind" to "chess"),
+            jsonObject("pos" to 3, "kind" to "star"),
+        )
+        setContent(
+            textWithImageBuilder(
+                imageBuilder(
+                    data = constant(elements),
+                    selector = booleanExpression("@{it.getString('kind') == 'star'}"),
+                )
+            )
+        )
+
+        assertEquals("abc\u2060\u2060", renderedText())
+    }
+
+    private fun ComposeUiTest.renderedText(): String {
+        waitForIdle()
+        return onNodeWithTag("text")
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.Text]
+            .single()
+            .text
+    }
+
+    private fun ComposeUiTest.renderedHeight(): Int {
+        waitForIdle()
+        return onNodeWithTag("text").fetchSemanticsNode().size.height
+    }
+
+    private fun inlineImage(
+        start: Expression<Long>,
+        accessibility: DivText.Image.Accessibility? = null,
+        url: Expression<Url> = constant(Url.absolute("empty://")),
+        baselineOffset: Expression<Double>? = null,
+        height: DivFixedSize = DivFixedSize(value = constant(20L)),
+        indexingDirection: Expression<DivText.Image.IndexingDirection> =
+            constant(DivText.Image.IndexingDirection.NORMAL),
+        width: DivFixedSize = DivFixedSize(value = constant(20L)),
+    ) = DivText.Image(
+        accessibility = accessibility,
+        baselineOffset = baselineOffset,
+        height = height,
+        indexingDirection = indexingDirection,
+        start = start,
+        url = url,
+        width = width,
+    )
+
+    private fun imageBuilder(
+        data: Expression<JsonArray>,
+        selector: Expression<Boolean> = constant(true),
+        image: DivText.Image = inlineImage(intExpression("@{it.getInteger('pos')}")),
+        dataElementName: String = "it",
+    ) = DivText.ImageBuilder(
+        data = data,
+        dataElementName = dataElementName,
+        prototypes = listOf(DivText.ImageBuilder.Prototype(image = image, selector = selector)),
+    )
+
+    private fun textWithImageBuilder(
+        imageBuilder: DivText.ImageBuilder,
+        images: List<DivText.Image>? = null,
+    ) = text(
+        id = "text",
+        imageBuilder = imageBuilder,
+        images = images,
+        text = constant("abc"),
+    )
+
+    private fun indexingDirectionExpression(
+        expression: String,
+    ): Expression<DivText.Image.IndexingDirection> {
+        return MutableExpression(
+            expressionKey = "test",
+            rawExpression = expression,
+            converter = DivText.Image.IndexingDirection::fromString,
+            validator = { true },
+            valueConversion = ExpressionValueConversion.DEFAULT,
+            evaluationErrorHandler = throwingErrorHandler,
+            typeHelper = TypeHelper.from(default = DivText.Image.IndexingDirection.NORMAL) {
+                it is DivText.Image.IndexingDirection
+            },
+        )
+    }
+
+    private fun textWithImage(
+        baselineOffset: Expression<Double>,
+        lineHeight: Long? = null,
+    ): Div {
+        val text = text(
+            fontSize = 16,
+            id = "text",
+            images = listOf(
+                inlineImage(
+                    start = constant(1L),
+                    baselineOffset = baselineOffset,
+                )
+            ),
+            text = constant("abc"),
+        )
+        return Div.Text(
+            text.value.copy(lineHeight = lineHeight?.let(::constant))
+        )
+    }
+}
+
+private fun hasRole(role: Role) =
+    SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
