@@ -25,7 +25,6 @@ import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.drawFrame
 import com.yandex.div.compose.setContentWithDivContext
 import com.yandex.div.core.histogram.HistogramBridge
-import com.yandex.div.core.histogram.HistogramFilter
 import com.yandex.div.core.histogram.NoOpHistogramBridge
 import com.yandex.div.test.model.data
 import com.yandex.div.test.model.text
@@ -53,7 +52,7 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
         val reporter = createReporter()
 
         setContent {
-            reporter.measure(prepareDuration = 1.milliseconds) { modifier ->
+            reporter.measure { modifier ->
                 timeSource += 2.milliseconds
                 Box(
                     modifier = modifier
@@ -84,7 +83,6 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
 
         assertEquals(
             listOf(
-                "DivCompose.Render.Prepare.Cold" to 1_000L,
                 "DivCompose.Render.Composition.Cold" to 6_000L,
                 "DivCompose.Render.ApplyChanges.Cold" to 8_000L,
                 "DivCompose.Render.Effects.Cold" to 48_000L,
@@ -100,7 +98,7 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
         var drawDuration by mutableIntStateOf(8)
 
         setContent {
-            reporter.measure(prepareDuration = 1.milliseconds) { modifier ->
+            reporter.measure { modifier ->
                 Box(
                     modifier = modifier
                         .size(10.dp)
@@ -140,7 +138,6 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
 
             assertEquals(
                 listOf(
-                    "DivCompose.Render.Prepare.Warm",
                     "DivCompose.Render.Composition.Warm",
                     "DivCompose.Render.ApplyChanges.Warm",
                     "DivCompose.Render.Effects.Warm",
@@ -156,7 +153,7 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
             val reporter = createReporter()
 
             setContent {
-                reporter.measure(prepareDuration = 1.milliseconds) { modifier ->
+                reporter.measure { modifier ->
                     Box(modifier = modifier.size(10.dp))
                     DisposableEffect(Unit) {
                         timeSource += 8.milliseconds
@@ -173,7 +170,6 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
 
             assertEquals(
                 listOf(
-                    "DivCompose.Render.Prepare.Warm" to 1_000L,
                     "DivCompose.Render.Composition.Warm" to 0L,
                     "DivCompose.Render.ApplyChanges.Warm" to 4_000L,
                     "DivCompose.Render.Effects.Warm" to 8_000L,
@@ -184,89 +180,52 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
         }
 
     @Test
-    fun `prepare duration is reported for cold and warm renders`() = runComposeUiTest {
+    fun `composition duration is reported for cold and warm renders`() = runComposeUiTest {
         val reporter = createReporter()
-        var prepareDuration = 3.milliseconds
+        var compositionDuration = 3.milliseconds
 
         setContent {
-            reporter.measure(prepareDuration) { modifier ->
+            reporter.measure { modifier ->
+                timeSource += compositionDuration
                 Box(modifier = modifier.size(10.dp))
             }
         }
         drawFrame()
 
-        prepareDuration = 5.milliseconds
+        compositionDuration = 5.milliseconds
 
         reporter.forceRecomposition()
         drawFrame()
 
         assertEquals(
             listOf(
-                "DivCompose.Render.Prepare.Cold" to 3_000L,
-                "DivCompose.Render.Prepare.Warm" to 5_000L,
+                "DivCompose.Render.Composition.Cold" to 3_000L,
+                "DivCompose.Render.Composition.Warm" to 5_000L,
             ),
-            histogramsWith("DivCompose.Render.Prepare.")
+            histogramsWith("DivCompose.Render.Composition.")
         )
     }
 
     @Test
-    fun `prepare is not reported by default`() = runComposeUiTest {
-        val reporter = DivViewHistogramReporter(
-            configuration = object : DivHistogramConfiguration {
-                override val isEnabled = true
-                override val componentName = ""
-                override val histogramBridge = this@DivViewHistogramReporterTest.histogramBridge
-            },
-            timeSource = timeSource
-        )
+    fun `component name prefixes all metrics`() = runComposeUiTest {
+        val reporter = createReporter(componentName = "Card")
 
         setContent {
-            reporter.measure(prepareDuration = 1.milliseconds) { modifier ->
-                Box(modifier = modifier.size(10.dp))
-            }
-        }
-        drawFrame()
-
-        assertEquals(emptyList(), histogramsWith("DivCompose.Render.Prepare."))
-    }
-
-    @Test
-    fun `prepare filter gets the component name`() = runComposeUiTest {
-        val reporter = createReporter(
-            componentName = "Card",
-            prepareFilter = { it == "Card" }
-        )
-
-        setContent {
-            reporter.measure(prepareDuration = 1.milliseconds) { modifier ->
+            reporter.measure { modifier ->
+                timeSource += 1.milliseconds
                 Box(modifier = modifier.size(10.dp))
             }
         }
         drawFrame()
 
         assertEquals(
-            listOf("Card.DivCompose.Render.Prepare.Cold" to 1_000L),
-            histogramsWith("DivCompose.Render.Prepare.")
-        )
-    }
-
-    @Test
-    fun `prepare filter gets null when component name is empty`() = runComposeUiTest {
-        val reporter = createReporter(
-            componentName = "",
-            prepareFilter = { it == null }
-        )
-
-        setContent {
-            reporter.measure(prepareDuration = 1.milliseconds) { modifier ->
-                Box(modifier = modifier.size(10.dp))
-            }
-        }
-        drawFrame()
-
-        assertEquals(
-            listOf("DivCompose.Render.Prepare.Cold" to 1_000L),
-            histogramsWith("DivCompose.Render.Prepare.")
+            listOf(
+                "Card.DivCompose.Render.Composition.Cold" to 1_000L,
+                "Card.DivCompose.Render.ApplyChanges.Cold" to 0L,
+                "Card.DivCompose.Render.Effects.Cold" to 0L,
+                "Card.DivCompose.Render.Total.Cold" to 1_000L,
+            ),
+            histogramBridge.histograms
         )
     }
 
@@ -275,7 +234,7 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
         val reporter = createReporter(isEnabled = false)
 
         setContent {
-            reporter.measure(prepareDuration = 1.milliseconds) { modifier ->
+            reporter.measure { modifier ->
                 Box(
                     modifier = modifier
                         .size(10.dp)
@@ -297,13 +256,14 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
         val reporter = createReporter()
 
         setContent {
-            reporter.measure(prepareDuration = 1234.microseconds) { modifier ->
+            reporter.measure { modifier ->
+                timeSource += 1234.microseconds
                 Box(modifier = modifier.size(10.dp))
             }
         }
         drawFrame()
 
-        val name = "DivCompose.Render.Prepare.Cold"
+        val name = "DivCompose.Render.Composition.Cold"
         assertEquals(
             Histogram(
                 name = name,
@@ -324,10 +284,9 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
     private fun createReporter(
         isEnabled: Boolean = true,
         componentName: String = "",
-        prepareFilter: HistogramFilter = HistogramFilter.ON,
     ): DivViewHistogramReporter {
         return DivViewHistogramReporter(
-            configuration = createConfiguration(isEnabled, componentName, prepareFilter),
+            configuration = createConfiguration(isEnabled, componentName),
             timeSource = timeSource
         )
     }
@@ -335,13 +294,11 @@ class DivViewHistogramReporterTest : ComposeTestBase() {
     private fun createConfiguration(
         isEnabled: Boolean,
         componentName: String = "",
-        prepareFilter: HistogramFilter = HistogramFilter.ON,
     ): DivHistogramConfiguration {
         return object : DivHistogramConfiguration {
             override val isEnabled = isEnabled
             override val componentName = componentName
             override val histogramBridge = this@DivViewHistogramReporterTest.histogramBridge
-            override val prepareFilter = prepareFilter
         }
     }
 

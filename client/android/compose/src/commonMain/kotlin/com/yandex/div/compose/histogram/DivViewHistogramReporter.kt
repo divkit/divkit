@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import com.yandex.div.compose.di.DivViewScope
-import com.yandex.div.core.histogram.HistogramFilter
 import dev.zacsweers.metro.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -24,7 +23,6 @@ internal class DivViewHistogramReporter(
     private val configuration: DivHistogramConfiguration,
     private val timeSource: TimeSource,
 ) {
-    private var prepareDuration: Duration? = null
     private var compositionStartedTime: TimeMark? = null
     private var compositionFinishedTime: TimeMark? = null
     private var changesAppliedTime: TimeMark? = null
@@ -41,7 +39,7 @@ internal class DivViewHistogramReporter(
 
     @Composable
     @Suppress("ComposableNaming")
-    inline fun measure(prepareDuration: Duration, content: @Composable (Modifier) -> Unit) {
+    inline fun measure(content: @Composable (Modifier) -> Unit) {
         if (!configuration.isEnabled) {
             content(Modifier)
             return
@@ -50,7 +48,7 @@ internal class DivViewHistogramReporter(
         // Restart phase markers on every measured composition, including ordinary recompositions.
         val measurement = Any()
         key(counter) {
-            onCompositionStarted(prepareDuration)
+            onCompositionStarted()
             DisposableEffect(measurement) {
                 onChangesApplied()
                 onDispose {}
@@ -74,9 +72,8 @@ internal class DivViewHistogramReporter(
 
     private fun now() = timeSource.markNow()
 
-    private fun onCompositionStarted(prepareDuration: Duration) {
+    private fun onCompositionStarted() {
         reset()
-        this.prepareDuration = prepareDuration
         compositionStartedTime = now()
     }
 
@@ -103,11 +100,6 @@ internal class DivViewHistogramReporter(
     private fun onDrawFinished() {
         if (totalDuration == null) {
             totalDuration = compositionStartedTime?.elapsedNow()
-            report(
-                name = "DivCompose.Render.Prepare",
-                duration = prepareDuration,
-                filter = configuration.prepareFilter
-            )
             report(name = "DivCompose.Render.Composition", duration = compositionDuration)
             report(name = "DivCompose.Render.ApplyChanges", duration = applyChangesDuration)
             report(name = "DivCompose.Render.Effects", duration = effectsDuration)
@@ -117,7 +109,6 @@ internal class DivViewHistogramReporter(
     }
 
     private fun reset() {
-        prepareDuration = null
         compositionStartedTime = null
         compositionFinishedTime = null
         changesAppliedTime = null
@@ -130,10 +121,9 @@ internal class DivViewHistogramReporter(
     private fun report(
         name: String,
         duration: Duration?,
-        filter: HistogramFilter = HistogramFilter.ON,
     ) {
         val componentName = configuration.componentName
-        if (duration == null || !filter.report(componentName.ifEmpty { null })) {
+        if (duration == null) {
             return
         }
 

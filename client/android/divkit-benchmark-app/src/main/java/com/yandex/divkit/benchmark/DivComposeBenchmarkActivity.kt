@@ -18,7 +18,6 @@ import com.yandex.div.compose.DivView
 import com.yandex.div.compose.divConfiguration
 import com.yandex.div.compose.histogram.DivHistogramConfiguration
 import com.yandex.div.compose.images.ImageLoaderConfiguration
-import com.yandex.div.core.histogram.HistogramFilter
 import com.yandex.div.model.DivData
 import com.yandex.div.parser.json.logger.ParsingErrorLogger
 import com.yandex.divkit.benchmark.div.histogram.LoggingHistogramBridge
@@ -111,7 +110,6 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
     }
 
     private fun createDivContext(): DivContext {
-        val isGallery = intent.getStringExtra(EXTRA_ASSET_NAME) == "gallery.json"
         return DivContext(
             baseContext = this,
             configuration = divConfiguration {
@@ -119,7 +117,6 @@ class DivComposeBenchmarkActivity : AppCompatActivity() {
                     override val isEnabled = true
                     override val componentName = ""
                     override val histogramBridge = this@DivComposeBenchmarkActivity.histogramBridge
-                    override val prepareFilter = if (isGallery) HistogramFilter.OFF else HistogramFilter.ON
                 }
                 imageLoaderConfiguration = object : ImageLoaderConfiguration {
                     override val reportErrors = false

@@ -12,7 +12,6 @@ import com.yandex.div.compose.utils.reportError
 import com.yandex.div.compose.views.DivRootStateView
 import com.yandex.div.compose.views.modifiers.bindRootFocus
 import com.yandex.div.model.DivData
-import kotlin.time.measureTimedValue
 
 /**
  * A composable that builds its own layout according to the provided [DivData].
@@ -49,11 +48,9 @@ internal fun DivView(
     preparedContext: PreparedViewContext?,
     onRootApplied: (() -> Unit)? = null,
 ) {
-    val (viewContext, prepareDuration) = measureTimedValue {
-        LocalDivContext.current.getViewContext(data, preparedContext)
-    }
+    val viewContext = LocalDivContext.current.getViewContext(data, preparedContext)
     val component = viewContext.component
-    component.histogramReporter.measure(prepareDuration) { drawModifier ->
+    component.histogramReporter.measure { drawModifier ->
         val localComponent = viewContext.rootLocalComponent
         val boundModifier = drawModifier
             .then(modifier)

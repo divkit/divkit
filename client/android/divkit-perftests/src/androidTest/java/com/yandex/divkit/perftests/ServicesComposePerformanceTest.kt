@@ -15,8 +15,6 @@ class ServicesComposePerformanceTest : BaseComposePerformanceTest("services.json
 
     @PerfTestParameter(
         importantMetrics = [
-            "DivCompose.Render.Prepare.Cold",
-            "DivCompose.Render.Prepare.Warm",
             "DivCompose.Render.Composition.Cold",
             "DivCompose.Render.Composition.Warm",
             "DivCompose.Render.ApplyChanges.Cold",
