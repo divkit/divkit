@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -28,6 +29,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import com.yandex.div.compose.TapActionDispatchMode
 import com.yandex.div.compose.di.DivLocalComponent
 import com.yandex.div.compose.di.LocalComponent
 import com.yandex.div.compose.expressions.observedValue
@@ -37,6 +39,10 @@ import com.yandex.div.model.DivAction
 import com.yandex.div.model.DivAnimation
 import com.yandex.div.model.DivBase
 import com.yandex.div.runtime.expression.evaluate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun Modifier.actions(
@@ -179,7 +185,11 @@ private fun Modifier.gestures(
     val currentSource by rememberUpdatedState(interactionSource)
     val hasDoubleTap = handler.onDoubleClick != null
     val hasLongTap = handler.onLongClick != null
-    return pointerInput(pressState, hasDoubleTap, hasLongTap) {
+    // Another card can take over the element's slot. The key cancels a deferred tap of the
+    // previous card.
+    val deferredTapScope = handler.deferredTapScope
+    return pointerInput(pressState, hasDoubleTap, hasLongTap, deferredTapScope) {
+        val tapScope = CoroutineScope(currentCoroutineContext())
         detectTapGestures(
             onPress = { position ->
                 handlePress(position, currentSource, pressState, currentHandler)
@@ -187,12 +197,14 @@ private fun Modifier.gestures(
             onTap = {
                 // onPress may resume after onTap; finish synchronously to preserve action order.
                 pressState.finish(true)
-                currentHandler.value.onClick()
+                tapScope.dispatchTap(deferredTapScope != null) { currentHandler.value.onClick }
             },
             onDoubleTap = if (hasDoubleTap) {
                 {
                     pressState.finish(true)
-                    currentHandler.value.onDoubleClick?.invoke()
+                    tapScope.dispatchTap(deferredTapScope != null) {
+                        currentHandler.value.onDoubleClick
+                    }
                 }
             } else {
                 null
@@ -205,6 +217,24 @@ private fun Modifier.gestures(
                 null
             },
         )
+    }
+}
+
+/**
+ * Captures the focus, then runs the actions of a tap in place or, when [deferred], after the next
+ * frame. Deferred actions are cancelled together with the gesture detector, so they never run for
+ * an element that left composition or was replaced by an element of another card.
+ */
+private fun CoroutineScope.dispatchTap(deferred: Boolean, handler: () -> GestureActions?) {
+    // An input under the finger keeps its focus only until the touch event ends.
+    handler()?.captureFocus?.invoke()
+    if (!deferred) {
+        handler()?.runActions?.invoke()
+        return
+    }
+    launch(start = CoroutineStart.UNDISPATCHED) {
+        withFrameNanos { }
+        handler()?.runActions?.invoke()
     }
 }
 
@@ -247,6 +277,16 @@ private class PressState {
     var finish: (Boolean) -> Unit = {}
 }
 
+private class GestureActions(
+    val captureFocus: () -> Unit,
+    val runActions: () -> Unit,
+) : () -> Unit {
+    override fun invoke() {
+        captureFocus()
+        runActions()
+    }
+}
+
 private class GestureHandler(
     private val actions: DivActions,
     private val localComponent: DivLocalComponent,
@@ -255,13 +295,18 @@ private class GestureHandler(
 ) {
     private val hasPressActions = actions.pressStartActions != null || actions.pressEndActions != null
 
+    /** The scope that owns deferred taps, or `null` when taps run immediately. */
+    val deferredTapScope: DivLocalComponent? = localComponent.takeIf {
+        it.tapActionDispatchMode == TapActionDispatchMode.AFTER_NEXT_FRAME
+    }
+
     // Press actions capture the focus themselves. A repeated capture on tap would undo their focus changes.
-    val onClick: (() -> Unit) = createHandler(
+    val onClick: GestureActions = createHandler(
         actions = actions.tapActions,
         source = DivActionSource.TAP,
         requestFocus = actions.tapActions.isNotEmpty() ||
                 (actions.doubleTapActions == null && !hasPressActions),
-    ) ?: {}
+    ) ?: GestureActions(captureFocus = {}, runActions = {})
 
     val onDoubleClick = createHandler(
         actions = actions.doubleTapActions,
@@ -299,16 +344,20 @@ private class GestureHandler(
         actions: List<DivAction>?,
         source: DivActionSource,
         requestFocus: Boolean = true,
-    ): (() -> Unit)? {
+    ): GestureActions? {
         if (actions == null) {
             return null
         }
-        return {
-            if (requestFocus && this.actions.captureFocusOnAction.evaluate(localComponent.expressionResolver)) {
-                captureFocus()
-            }
-            localComponent.actionHandler.handle(actionContext, actions, source)
-        }
+        return GestureActions(
+            captureFocus = {
+                if (requestFocus &&
+                    this.actions.captureFocusOnAction.evaluate(localComponent.expressionResolver)
+                ) {
+                    captureFocus()
+                }
+            },
+            runActions = { localComponent.actionHandler.handle(actionContext, actions, source) },
+        )
     }
 
     private fun captureFocus() {

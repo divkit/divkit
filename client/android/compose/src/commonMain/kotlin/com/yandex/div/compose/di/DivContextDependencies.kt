@@ -2,6 +2,7 @@ package com.yandex.div.compose.di
 
 import coil3.ImageLoader
 import com.yandex.div.compose.DivReporter
+import com.yandex.div.compose.TapActionDispatchMode
 import com.yandex.div.compose.animation.AnimationConfiguration
 import com.yandex.div.compose.context.DivViewContextFactory
 import com.yandex.div.compose.context.DivViewContextStorage
@@ -43,6 +44,7 @@ internal interface DivContextDependencies {
     val preloader: DivPreloader
     val reporter: DivReporter
     val storedValuesStorageFactory: DivStoredValuesStorageFactory
+    val tapActionDispatchMode: TapActionDispatchMode
     val tooltipController: DivTooltipController
     val viewContextFactory: DivViewContextFactory
     val viewContextStorage: DivViewContextStorage

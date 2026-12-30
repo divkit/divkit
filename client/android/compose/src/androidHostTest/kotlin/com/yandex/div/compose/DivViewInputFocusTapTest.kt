@@ -167,6 +167,20 @@ class DivViewInputFocusTapTest {
     }
 
     @Test
+    fun `deferred tap on the padding of a focused input keeps its focus`() {
+        setContentWithFocusedInput(
+            container(action = action(url = "test://container"), items = listOf(paddedInput)),
+            tapActionDispatchMode = TapActionDispatchMode.AFTER_NEXT_FRAME,
+        )
+
+        tapInputPadding()
+        rule.mainClock.advanceTimeByFrame()
+
+        assertEquals(listOf(actionData(url = "test://container")), actions.handledActions)
+        inputNode().assertIsFocused()
+    }
+
+    @Test
     fun `touch on an element without actions is left to the host while no input has focus`() {
         setContent(container(items = listOf(paddedInput, label)))
         val node = rule.onNodeWithTag("label").fetchSemanticsNode()
@@ -189,13 +203,23 @@ class DivViewInputFocusTapTest {
         captureFocusOnAction = constant(captureFocusOnAction),
     )
 
-    private fun setContent(content: Div) {
+    private fun setContent(
+        content: Div,
+        tapActionDispatchMode: TapActionDispatchMode = TapActionDispatchMode.IMMEDIATE,
+    ) {
         val card = data(content, variables = listOf(variable("input", "Text")))
-        rule.setContentWithDivContext(divConfiguration { actionHandler = actions }) { DivView(card) }
+        val configuration = divConfiguration {
+            actionHandler = actions
+            this.tapActionDispatchMode = tapActionDispatchMode
+        }
+        rule.setContentWithDivContext(configuration) { DivView(card) }
     }
 
-    private fun setContentWithFocusedInput(content: Div) {
-        setContent(content)
+    private fun setContentWithFocusedInput(
+        content: Div,
+        tapActionDispatchMode: TapActionDispatchMode = TapActionDispatchMode.IMMEDIATE,
+    ) {
+        setContent(content, tapActionDispatchMode)
         inputNode().performTouchInput { click() }
         inputNode().assertIsFocused()
     }

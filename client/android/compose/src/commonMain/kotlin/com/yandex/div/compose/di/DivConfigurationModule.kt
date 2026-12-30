@@ -2,6 +2,7 @@ package com.yandex.div.compose.di
 
 import com.yandex.div.compose.DivConfiguration
 import com.yandex.div.compose.DivReporter
+import com.yandex.div.compose.TapActionDispatchMode
 import com.yandex.div.compose.actions.DivExternalActionHandler
 import com.yandex.div.compose.custom.DivCustomViewFactory
 import com.yandex.div.compose.extensions.DivExtensionHandler
@@ -66,6 +67,9 @@ internal class DivConfigurationModule(
 
     @get:Provides
     val componentObserver: DivComponentObserver = configuration.componentObserver
+
+    @get:Provides
+    val tapActionDispatchMode: TapActionDispatchMode = configuration.tapActionDispatchMode
 
     @get:Provides
     val tooltipRestrictor: DivTooltipRestrictor = configuration.tooltipRestrictor

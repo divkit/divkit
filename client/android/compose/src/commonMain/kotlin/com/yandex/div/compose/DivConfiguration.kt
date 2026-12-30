@@ -16,6 +16,7 @@ import com.yandex.div.compose.tooltips.DivTooltipShowParams
 import com.yandex.div.compose.video.DisabledVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPlayerFactory
 import com.yandex.div.compose.video.DivVideoPreloader
+import com.yandex.div.core.annotations.ExperimentalApi
 import com.yandex.div.core.network.DivNetworkClient
 import com.yandex.div.core.type.Url
 import com.yandex.div.render.common.animation.DivAnimationsEnabledProvider
@@ -47,6 +48,8 @@ public class DivConfiguration private constructor(
     public val networkClient: DivNetworkClient,
     public val reporter: DivReporter,
     public val componentObserver: DivComponentObserver,
+    @property:ExperimentalApi
+    public val tapActionDispatchMode: TapActionDispatchMode,
     public val tooltipRestrictor: DivTooltipRestrictor,
     public val variableController: DivVariableController,
     public val videoPreloader: DivVideoPreloader,
@@ -82,6 +85,7 @@ public class DivConfiguration private constructor(
         playerFactory = playerFactory,
         reporter = reporter,
         componentObserver = defaultComponentObserver,
+        tapActionDispatchMode = TapActionDispatchMode.IMMEDIATE,
         tooltipRestrictor = defaultTooltipRestrictor,
         variableController = variableController,
         videoPreloader = videoPreloader,
@@ -112,6 +116,10 @@ public class DivConfiguration private constructor(
         public var reporter: DivReporter = DivReporter()
         public var componentObserver: DivComponentObserver = defaultComponentObserver
         public var networkClient: DivNetworkClient = disabledNetworkClient
+
+        @ExperimentalApi
+        public var tapActionDispatchMode: TapActionDispatchMode = TapActionDispatchMode.IMMEDIATE
+
         public var tooltipRestrictor: DivTooltipRestrictor = defaultTooltipRestrictor
         public var variableController: DivVariableController = DivVariableController()
         public var videoPreloader: DivVideoPreloader = disabledVideoPreloader
@@ -132,6 +140,7 @@ public class DivConfiguration private constructor(
             networkClient = configuration.networkClient
             reporter = configuration.reporter
             componentObserver = configuration.componentObserver
+            tapActionDispatchMode = configuration.tapActionDispatchMode
             tooltipRestrictor = configuration.tooltipRestrictor
             variableController = configuration.variableController
             videoPreloader = configuration.videoPreloader
@@ -150,6 +159,7 @@ public class DivConfiguration private constructor(
             playerFactory = playerFactory,
             reporter = reporter,
             componentObserver = componentObserver,
+            tapActionDispatchMode = tapActionDispatchMode,
             tooltipRestrictor = tooltipRestrictor,
             variableController = variableController,
             videoPreloader = videoPreloader,
