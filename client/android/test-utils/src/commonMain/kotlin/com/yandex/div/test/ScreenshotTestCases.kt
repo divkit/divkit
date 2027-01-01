@@ -73,8 +73,6 @@ public val viewDeviceIgnoredScreenshotCases: List<String> = listOf(
     "interactive_snapshot_test_data/div-gallery/scroll-content-alignment-rtl.json",
     // Flaky on API 26.
     "interactive_snapshot_test_data/div-input/focus/disabled-input.json",
-    // Flaky on API 26.
-    "interactive_snapshot_test_data/div-layout-provider/layout-provider-recursive.json",
     // Flaky on API 26, 32.
     "interactive_snapshot_test_data/div-pager/multi-page-scroll.json",
     // Flaky on API 26.

@@ -154,13 +154,23 @@ internal class DebugView(
             onCounterClick = { errorModel.onCounterClick() }
         )
 
+        val panel = holder.rootView
         root.addView(
-            holder.rootView, ViewGroup.MarginLayoutParams(
+            panel, ViewGroup.MarginLayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
         )
         counterViewHolder = holder
+
+        // Android can ignore the layout request from addView during a layout pass.
+        if (root.isInLayout) {
+            root.post {
+                if (panel.parent === root && !panel.isLaidOut) {
+                    root.requestLayout()
+                }
+            }
+        }
     }
 
     @MainThread
